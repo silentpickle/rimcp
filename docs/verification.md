@@ -20,15 +20,16 @@ Tool schemas live in the [shared manifest](../Shared/ToolManifest.cs), routes in
 
 ## Automated checks
 
-On macOS, run [`scripts/check-rimcp.sh`](../scripts/check-rimcp.sh) from the repo root, optionally
-with the path to RimWorld 1.6's `Data/Managed` folder. It:
+Run [`scripts/check-rimcp.sh`](../scripts/check-rimcp.sh) from the repo root on macOS, Linux or Windows
+(Git Bash), optionally with the path to RimWorld 1.6's `Data/Managed` folder. Only macOS has been
+tested so far. It:
 
 1. builds the mod DLL against the game's assemblies;
 2. runs the proxy tests (`cargo test`);
 3. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
    `python3 scripts/tool-reference.py`);
-4. builds and runs the compatibility harness under Mono. Three checks need Unity's runtime and fail
-   under standalone Mono; the script accepts exactly those three.
+4. builds and runs the compatibility harness, under Mono outside Windows. Three checks need Unity's
+   runtime and fail under standalone Mono; the script accepts exactly those three.
    [Harness notes](../tests/CompatibilityRegression/README.md)
 
 Rebuild the proxy as well as the DLL whenever the manifest changes.
