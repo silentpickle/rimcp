@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-28
+
+### Changed
+
+- **The fork has its own identity.** Package ID `silentpickle.rimcp` (was `rakanssh.rimcp`), name **RimMCP Campaign Fork**, author silentpickle, and source and bug links to github.com/silentpickle/rimcp. The original mod's Workshop ID file is removed, so a future upload creates a new Workshop item instead of touching the original. Saves made with the old package ID list a different mod, so loading one shows the game's mod-mismatch question (`load_game` waits in `awaitingConfirmation`); the save itself loads fine. Mod settings carry over when the folder name is unchanged. Enable only one of the two mods.
+- `scripts/check-rimcp.sh` runs on Linux and Windows (Git Bash) as well as macOS, with each platform's Steam path as the default. It also checks that the tool reference is current.
+
+### Documentation
+
+- A [usage manual](docs/manual.md), a [tool reference](docs/tool-reference.md) generated from the manifest by `scripts/tool-reference.py`, a [verification guide](docs/verification.md), and [distribution notes](docs/distribution.md). The roadmap and wave workflow docs are retired into these.
+
 ### Added
 
 - A new **Presentation** access group for what viewers see, starting with `focus_camera`: move the game's camera to a pawn, building, item or cell, with a smooth pan (or `motion: "cut"`), an optional pan time, and the game's zoom levels. It switches maps or leaves the world view as the game's own jumps do, and finds no things in fog. For 5 seconds after the player moves the camera, calls answer `held` with `retryAfterSeconds` and leave it alone. The reply gives `previous`, where the camera was. Camera moves stay out of the agent log. Full control and Control include the group; Administration and Read only do not.
@@ -262,6 +273,7 @@ All notable changes to this project are documented in this file.
 - Detail, include, pagination, map selection, and ids-only controls for supported read tools.
 - RimWorld mod settings flow for copying MCP client configuration.
 
+[2.0.0]: https://github.com/silentpickle/rimcp/releases/tag/v2.0.0
 [1.2.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.2.0
 [1.1.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.1.0
 [1.0.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.0.0

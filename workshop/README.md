@@ -1,6 +1,8 @@
 # Workshop assets
 
-Title: **RimMCP - AI Agents for RimWorld (MCP)**
+Title: **RimMCP Campaign Fork - AI Agents for RimWorld (MCP)**
+
+This fork has no Workshop item yet. The first upload creates a new one and writes its ID to `RiMCP/About/PublishedFileId.txt`; commit that file then. Never reuse the original mod's ID (3809698070).
 
 - [Description](description.bbcode)
 - [Preview](../RiMCP/About/Preview.png) — 1280 × 720

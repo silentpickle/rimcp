@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>RimMCP</name>
-  <author>rakan</author>
-  <packageId>rakanssh.rimcp</packageId>
-  <modVersion>1.2.0</modVersion>
+  <name>RimMCP Campaign Fork</name>
+  <author>silentpickle</author>
+  <packageId>silentpickle.rimcp</packageId>
+  <modVersion>2.0.0</modVersion>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
@@ -12,6 +12,8 @@
     <li>brrainz.harmony</li>
   </loadAfter>
   <description>Agentic intelligence for the Rim.
+
+A fork of rakan's RimMCP (rakanssh.rimcp) that adds whole-map surveys, watcher-driven time, construction planning, caravans and role-scoped agent connections. It replaces the original: enable only one.
 
 What is this?
 RimMCP connects your colony to any AI agent with MCP support. Your agent will be able to see and do almost anything in the game.
@@ -67,5 +69,5 @@ Multiplayer Mod? Supported, read-only operations will work, but anything that ch
 
 Privacy? If your client uses a cloud model, it may send colony data to that provider. Your colony data could help shape the mind of future LLMs, what could possibly go wrong?
 
-Source: https://github.com/rakanssh/rimcp | Bugs: https://github.com/rakanssh/rimcp/issues</description>
+Source: https://github.com/silentpickle/rimcp | Bugs: https://github.com/silentpickle/rimcp/issues | Original: https://github.com/rakanssh/rimcp</description>
 </ModMetaData>
