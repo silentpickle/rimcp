@@ -1,0 +1,506 @@
+# RimMCP usage manual
+
+RimMCP lets an MCP client play a running RimWorld game: read the colony, give orders, run the clock,
+and answer the game's questions, all through the game's own checks. This manual explains how the
+tools fit together. The [tool reference](tool-reference.md) lists every tool and parameter, and the
+[getting-started guide](getting-started.md) is the short version an agent receives when it connects.
+
+## Contents
+
+- [How it fits together](#how-it-fits-together)
+- [Install and connect](#install-and-connect)
+- [Access: what agents may do](#access-what-agents-may-do)
+- [How every call works](#how-every-call-works)
+- [Reading the game](#reading-the-game)
+- [Reply budgets and paging](#reply-budgets-and-paging)
+- [Running time](#running-time)
+- [Dialogs, letters and the player](#dialogs-letters-and-the-player)
+- [Tasks](#tasks): [map](#read-the-map), [work](#work-schedules-and-areas),
+  [building](#build), [orders](#map-orders-and-pawn-orders), [menus and buttons](#right-click-menus-and-buttons),
+  [production](#production), [zones](#zones-storage-and-crops), [animals](#animals),
+  [research](#research), [quests](#quests), [rituals](#ideology-rituals), [caravans](#caravans),
+  [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
+  [camera](#camera)
+- [Several agents at once](#several-agents-at-once)
+- [Troubleshooting](#troubleshooting)
+
+## How it fits together
+
+RimMCP has two parts:
+
+- **The mod** runs inside RimWorld. It serves a local HTTP bridge protected by a token and does every
+  read and change on the game's main thread, with the game's own rules.
+- **The stdio proxy** (`RiMCP.McpProxy`) is the MCP server your client starts. It lists the tools,
+  checks arguments against each tool's schema, forwards calls to the bridge, and caps reply sizes.
+
+Both are built from one tool manifest (`Shared/ToolManifest.cs`), so the proxy's tool list and the
+mod's routes always agree. The proxy works while the game is closed: it still lists tools and serves
+the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
+
+## Install and connect
+
+1. Enable the mod and open its settings page in RimWorld.
+2. On the **Connection** tab, click **Copy MCP config**. It copies the proxy command, the bridge URL
+   and the token. Keep the token private.
+3. Add that configuration to your MCP client. Most agents can configure themselves from it.
+4. Turn on RimWorld's **Run in background** option. Without it, calls time out while the game window
+   is unfocused or minimized.
+5. In the client, call `get_game_context`. It reports whether the game is at the main menu, in
+   new-game setup, or playing, plus the shown map, the load ID, and the mod and proxy builds.
+
+**Agents on**, at the top of the mod settings, is the master switch. Off stops the bridge and keeps
+your access choices. In game, the RimMCP button on the bottom bar shows whether agents are working.
+Click it to open the **Agent log**, which lists every change agents made this session, in plain
+words, with its outcome and which client made it. Click an entry to jump to what it acted on.
+
+The settings' other tabs:
+
+- **Activity** chooses which agent changes show in game (off, decisions and notes, or every change),
+  turns the agent cursor off, and counts calls per tool.
+- **Safety** holds **Unattended game setup** (off by default; lets agents answer setup questions and
+  start a colony without asking you) and **Mods' menu options and buttons** (on by default; lets
+  agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance).
+
+## Access: what agents may do
+
+Tools are grouped. The **Access** tab picks a level, then lets you turn groups or single tools on or
+off. Agents see only the tools that are on, and their tool list updates when you change it.
+
+| Level | Groups on |
+| --- | --- |
+| Full control | Every group. New installs start here. |
+| Control | Everything except Game settings and Game setup. |
+| Administration | Observe, Diagnostics, Time and Administration. |
+| Read only | Observe and Diagnostics. |
+
+| Group | ID | What it allows |
+| --- | --- | --- |
+| Observe | `observe` | Read the colony, pawns, map, defs, and time status. Also answering dialogs a permitted call opened. |
+| Diagnostics | `diagnostics` | Read loaded mods, the game log, and game options; export reference data. |
+| Time | `time` | Pause, set the speed, and advance time. |
+| Administration | `administration` | Work priorities, assignments, policies, bills, zones, storage, areas, owners, building toggles and thermostats, research, animal training, starting rituals. |
+| Orders | `orders` | Forbid, haul, cut, harvest, mine, deconstruct, cancel; animal designations; blueprints, floors, roofs; caravan departure and routes. |
+| Pawn control | `pawnControl` | Draft pawns and give direct orders; right-click options; pressing buttons and steppers. |
+| Decisions | `decisions` | Answer letters and quest offers; tell the player things. |
+| Game settings | `gameSettings` | Storyteller, difficulty, and global game options. |
+| Game setup | `gameSetup` | Save, load, leave, and set up new games. It can abandon a colony or overwrite a save. |
+| Presentation | `presentation` | Move the camera for viewers. Never changes the colony. |
+
+Each proxy can narrow this further for one agent with `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS`. See
+[Several agents at once](#several-agents-at-once). The mod's settings always win: a proxy cannot
+grant a tool the mod has turned off.
+
+## How every call works
+
+### The reply envelope
+
+Every successful reply has the same shape:
+
+```json
+{
+  "schemaVersion": "1",
+  "loadId": "…",
+  "tick": 12345,
+  "mapId": "0",
+  "changed": true,
+  "truncated": false,
+  "data": {}
+}
+```
+
+- `tick` is the game tick the reply describes. One in-game hour is 2,500 ticks.
+- `loadId` identifies the loaded game. It changes on every load, so it tells you whether earlier
+  evidence still applies.
+- `changed` appears on commands: `false` means the game already matched the request, or a retry
+  returned the first result.
+- `truncated` and `budget` appear when the reply hit its byte budget. See
+  [Reply budgets](#reply-budgets-and-paging).
+
+The proxy puts the same JSON in the text content too, for clients that ignore `structuredContent`.
+
+### Refusals and errors
+
+A refused call returns an MCP error result (`isError: true`) whose text is the game's or bridge's
+reason, such as "Building not found." or a work type the pawn is incapable of. The reason is written
+for the agent: read it before retrying. Behind it is an HTTP status:
+
+| Status | Meaning |
+| --- | --- |
+| 400 | An argument is missing, invalid, or doesn't fit the game (for example, a cell off the map). |
+| 403 | A setting forbids it: the tool's group is off, or a mod's option needs the Safety setting. |
+| 404 | The ID, scenario, operation or save doesn't exist. |
+| 409 | The game is in the wrong state: another save is loaded, the menu or setup changed, a run is already going. |
+| 429 | Too many: `tell_player`'s note and letter limits, or too many requests queued for the game. |
+| 501 | This game version doesn't expose what RimMCP needs for that screen or data; finish it in game. |
+| 503 | The game can't take requests now: it is loading, saving or changing games (follow `get_operation`), or it is unfocused with **Run in background** off. |
+
+Batch commands (`designate`, `place_blueprint`, `set_work_priorities`, `order_pawns`, `set_storage`
+and others) don't fail as a whole for one bad entry. Each entry comes back `applied`,
+`alreadySatisfied`, or `rejected` with its reason.
+
+### Load IDs: don't act on a different game
+
+Pass `expectedLoadId` (the `loadId` from a recent reply) on commands that take it. If another save
+was loaded since, the call is refused instead of acting on the wrong colony. Always pass it when the
+player might load, or another agent might.
+
+### Request IDs: safe retries
+
+Give each change a fresh `requestId`. If the call times out or you aren't sure it ran, repeat it with
+the same `requestId`: the bridge returns the first result without acting again. It remembers the last
+64 request IDs in the loaded game (32 runs for `advance_time`, 1,000 for operations). Use a new
+`requestId` for a new action, even an identical one.
+
+### Previews, revisions and receipts
+
+- **Preview first.** `place_blueprint`, `place_floor`, `build_roof` and `smooth_walls` take
+  `preview: true` and report what would happen (footprint, costs, rejected cells, roof support)
+  without placing anything. Add `verdicts: true` for per-cell verdicts. Submit the same arguments
+  with `preview: false`. `check_placement`, `preview_rescue`, `preview_ritual`,
+  `preview_caravan_draft`, `preview_caravan_route` and `preview_scenario` are read-only previews.
+- **Revisions guard menus and screens.** `list_pawn_actions`, `list_gizmos`, `get_events` (letters),
+  `get_setup` and `preview_caravan_draft` return a `revision`. The command that follows takes it
+  (`revision` or `expectedRevision`) and is refused if the menu or screen changed since. Read again
+  and choose again.
+- **Receipts aren't results.** A placed blueprint isn't a built wall, and a `jobIssued` order isn't a
+  finished job. Check finished work separately: `get_construction`, `get_building`, `list_work`.
+
+### Operations
+
+Saving, loading, leaving, world generation, site searches and new-game steps run as **operations**.
+The command returns an `operationId` at once. Follow it with `get_operation` (add `waitSeconds` to
+wait). It reports through loads, with states such as `running`, `awaitingConfirmation` (the game or
+the player must answer), `succeeded`, `failed`, `unverified`, `declined` or `cancelled`. Stop one
+with `cancel_operation`.
+
+## Reading the game
+
+Start every session with `get_game_context`, then `get_colony_status` or `get_turn_digest`:
+
+- `get_game_context`: the shown map and all map IDs, time, pause and speed, blocking windows
+  (`blockedBy`), storyteller and difficulty, expansions, build identity, and per-proxy play metrics.
+- `get_colony_status`: the dashboard. `topRisks` lists the colony's dangers worst first, each with
+  what to read next; `mood` gives each pawn's break risk; `food` gives stored meals and raw nutrition,
+  days left and the trend.
+- `get_turn_digest`: a 2 KiB turn read: pause, blocking windows and their decisions, immediate risks,
+  top movers, food, recent letters and the last advance's outcome.
+
+Dangers are defined once: the digest's `risks` counts them, and `get_colony_status` `topRisks` and
+`list_threats` `dangers` list them. Drill down only when a decision needs more.
+
+### Read controls shared by most reads
+
+| Control | Effect |
+| --- | --- |
+| `mapId` | Read a map other than the shown one. Commands marked "acts on the map shown in game" ignore it. |
+| `detail` | `summary` (default), `normal`, or `full`, which adds every `include` section. |
+| `include` | Add named heavier sections without going to `full`, such as `thoughts` on `get_pawn`. |
+| `fields` | Return only these fields. `["id","def","cell"]` gives compact rows. |
+| `id` / `ids` | `get_pawn`, `get_building` and `list_gizmos` read one ID or up to 32 in input order; missing IDs come back as per-row errors. |
+| `idsOnly` | Return IDs only, where a list supports it. |
+| `area`, `filter` | `list_buildings`, `find_things` and `list_plants` take an area (`{"x":132,"z":90,"radius":8}`, a rectangle, `{"map":true}`, or a room or zone ID) and a filter (`{"def":["Steel"],"forbidden":false}`). |
+| `limit`, `cursor` | Page long lists. Pass `nextCursor` back with the same filters. |
+
+### Follow changes instead of rereading
+
+`get_map_survey`, `list_pawns`, `list_buildings`, `find_things`, `list_resources`, `list_work` and
+`list_zones` accept `trackRevision: true`. Keep the returned `revision` and pass it as `since` on the
+same query. The reply then has only changes:
+
+- `delta: true`: merge the changed fields in `data` and drop the names in `removedFields`.
+- `listDelta`: upsert rows by ID, drop `removed` IDs, and use `order` when given.
+- `reset: true`: replace your copy with the full reply. This follows a reload, a changed query, or
+  the revision falling out of the 48-entry cache.
+
+A reply cut by the byte budget carries no revision. Each page of a paged list has its own.
+
+### Stable and changing facts
+
+Needs, mood and health change by the hour: read them at every checkpoint. Gear, backstory, traits and
+incapable work change only when something happens, so read them once per pawn and again after a new
+colonist, a fight, or new equipment.
+
+## Reply budgets and paging
+
+Each reply's game payload defaults to 4,096 UTF-8 bytes. Set `maxBytes` from 1,024 to 32,768 to change
+it. A capped reply sets `truncated: true` and a `budget` naming the omitted fields or row count.
+
+- If `nextCursor` is present, continue with the same filters and that cursor.
+- If a section was omitted, retry with a larger budget, less detail, fewer fields or a narrower area.
+- For event history, keep the original `since` when the history section was omitted.
+
+The proxy also caps bridge replies at 64 KiB and MCP results at 128 KiB. A capped command still
+reports success and its receipt. To recover detail, repeat it with the same `requestId` and a larger
+budget where the tool supports retries; otherwise read the game state back.
+
+## Running time
+
+`advance_time` runs the clock and pauses when something needs attention. One run owns time per
+loaded game.
+
+- **A fixed stretch:** `hours` from 0.01 to 24. 0.01 hours (25 ticks) follows a fight closely.
+- **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
+  condition, a blocking window, manual time control, or a load ends it.
+- **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
+  `temperature`, `hostiles`, `lowFood` and `threatLetter`. Opt in to `built`, `researchDone`,
+  `pawnIdle`, `letter`, and the caravan stops. An explicit list replaces the defaults; an empty list
+  disables event stops.
+- **Watch one build:** with `built`, pass `watch` (`blueprintIds` and/or a `rect`) to stop only for
+  that construction.
+- **Follow it:** `digest: true` returns the turn digest with the run under `data.advance`.
+  `waitSeconds` (up to 90) waits for the end; keep it below your client's timeout. Otherwise follow
+  with `get_advance` (also with `digest` and `waitSeconds`).
+- **Stop it:** `set_game_speed` pauses or changes speed and ends the run. Cancelling the MCP call does
+  not.
+
+Stops fire on changes after the run starts, so read the current risks first. A danger that already
+exists won't stop the run.
+
+```json
+{
+  "untilStopped": true,
+  "digest": true,
+  "stopOn": ["death", "downed", "injured", "mentalBreak", "breakRisk", "temperature",
+             "hostiles", "lowFood", "threatLetter", "built"],
+  "watch": {"blueprintIds": ["<id from place_blueprint results[].id>"]},
+  "requestId": "wait-for-cooler-1",
+  "waitSeconds": 60
+}
+```
+
+The run's `summary` counts completed construction, new letters, colonists who went down or idle,
+the change in stored food, and research progress, even when the event timeline is full.
+
+## Dialogs, letters and the player
+
+The game asks questions in windows. RimMCP shows them; it never answers one on its own.
+
+- **Blocking windows.** A window that pauses the game ends any run and appears in `blockedBy`
+  (`get_game_context`, `get_advance`) and `blockingDetails` (digests). An entry with `dialog` is
+  answerable: pass its `interactionId`, `page` and an option ID to `answer_dialog`, with a fresh
+  `requestId`. `needsPlayer: true` means agents can't answer it; the player must close it. Start a
+  new run after it clears.
+- **Follow-up questions.** A command that triggers an "are you sure?" returns it in `dialogs`, or
+  comes back `awaitingInput`. Answer with `answer_dialog`, or leave it on screen for the player.
+  Once the player answers or the page changes, the agent's answer is refused.
+- **Letters.** `get_events` lists alerts (with the pawns and places they concern), letters waiting
+  (with a choice letter's options and `revision`), and the History tab page by page. Pass
+  `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
+  another load. Answer a choice letter with `answer_letter`.
+- **Talking to the player.** `tell_player` shows a message in game labelled as the agent's, up to 280
+  characters, one every 10 seconds. `attention: true` sends a letter instead (three per in-game day),
+  which may pause the game. If the player pauses the game or asks agents to stop, don't restart time.
+
+## Tasks
+
+### Read the map
+
+1. `get_map_survey` gives a whole-map overview of up to 45 tiles on a side, its largest regions, and
+   the 32-cell tile lattice anchored at the southwest corner. Add `include: ["movers", "notable"]`
+   for visible parties, herds, landmarks, exposed ore and loose items (`overview: false` returns
+   only those).
+2. `get_map_view` zooms in: `tile: "x4z2"` opens that tile, or give `x`, `z`, `width` and `height`.
+   `scale` 1–16 shrinks large areas; `as: "counts"` gives exact symbol counts over up to 400×400
+   cells; `as: "cells"` gives exact per-cell data for up to 64 cells.
+3. Layers: `roof`, `designations`, `terrain`, `fertility`, `passable`, `zone`, `area`, `room`,
+   `temperature`, `building`, `blueprint`, `item`, `plant`, `pawn`, `effects` (a cooler's, lamp's or
+   turret's overlay), and derived `soilPatch`, `ore`, `buildSite`, `reach` and `chokepoints`. Derived
+   layers report `derivedTick`; pass `refreshDerived: true` after a change while paused.
+4. Inspect what you found: `list_buildings` (`scope: "map"` includes non-colony structures and ore),
+   `find_things`, `list_plants`, then `get_building` or `get_info` on an ID.
+
+Fogged cells return only coordinates. Nothing reveals what the player can't see.
+
+### Work, schedules and areas
+
+- **Review:** `list_work` with `sweep: true` gives each pawn's job, priorities and schedule in about
+  1 KB. `patient` marks a pawn in bed rest, who does no work. `include: ["suggestions"]` ranks
+  entries by skill and passion in the shape `set_work_priorities` takes; it changes nothing.
+- **Set priorities:** `set_work_priorities` sets up to 100 entries (pawn, work type, priority 0–4).
+  `set_pawn_work_priority` sets one. Manual priorities turn on once roles differ.
+- **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
+  `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
+  `prisonerInteraction`.
+- **Areas:** `set_area` paints the Home area or an allowed area, or creates, renames or deletes one.
+  Restrict every pawn you want kept safe, downed ones included, and keep food they will eat inside.
+- **Stalled work:** ask why before changing priorities. `get_construction` gives each site a verdict
+  (`building`, `ready`, `needsMaterial`, `materialUnusable`, `clearing`, `blocked`, `forbidden`, `noBuilder`).
+  A pawn's right-click menu (`list_pawn_actions`) gives the game's reason a job is refused.
+
+### Build
+
+1. Find a spot: `check_placement` on a cell or rectangle, or the `buildSite` map layer.
+2. Preview one large `place_blueprint` call: a perimeter (`shape` with `width` and `height`), its
+   `openings`, a `Door` placement in each opening, interior partitions as lines, and `columns: true`
+   once both interior sides are over 12. Up to 50 entries and 256 placements per call.
+3. Check rejections, the material budget, columns and roof support. Then submit the same call with
+   `preview: false` and a `requestId`.
+4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
+5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
+   Check rooms with `get_environment`: a room missing from its list is open to the outdoors.
+
+Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
+side. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
+`set_target_temperature` sets its thermostat. Coolers need power: check `get_power` shows the cooler
+on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
+outer wall during a heat wave or cold snap.
+
+### Map orders and pawn orders
+
+- `designate` forbids, unforbids, hauls, cuts, harvests, chops, mines, deconstructs or cancels, by
+  thing IDs or by rectangles (optionally one def). Unexplored cells are never mined.
+- `order_pawn` orders one pawn: `equip`, `wear` (`queue` waits behind the current job like
+  shift-click), `rescue`, and, drafted, `move`, `attack` and `tend`. `order_pawns` gives up to 20 and
+  never sends two pawns for the same item. Draft with `set_pawn_drafted` first.
+- An order can return `queued` behind a job that can't be interrupted, such as resting. Drafting
+  doesn't clear it.
+- To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from
+  `list_pawn_actions`, walk with `order_pawn` `move`, then press **Drop** with `use_gizmo`.
+  `preview_rescue` shows which bed a normal rescue would use and its temperature.
+
+### Right-click menus and buttons
+
+- `list_pawn_actions` lists the right-click menu a pawn gets on a thing or cell, as the game builds
+  it, with disabled options and their reasons. `choose_pawn_action` picks one by its `revision` and
+  option. This covers capturing, arresting, stripping, prioritizing a job and anything mods add.
+- `list_gizmos` lists the buttons a selected building or pawn shows. `use_gizmo` presses one: an
+  action (repeat up to 20 times with `times`), a toggle, or a targeted ability.
+- `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
+  `set_building_toggles` sets one toggle by label, such as a power switch, on up to 50 buildings.
+  `set_stepper` moves a +/- control to a target value.
+- Flows agents can't finish, such as trading, are refused before anything runs. Mods' options run as
+  your click would; they need **Mods' menu options and buttons** on.
+
+### Production
+
+`list_production` and `list_workshops` show bills and benches and whether each bill will run.
+`get_workshop` and `get_bill` read one. `add_bill_to_workshop` adds a bill; `set_bill` updates or
+deletes one. Cooking every crop leaves no raw food, and taming needs raw food.
+
+### Zones, storage and crops
+
+`set_zone` creates, grows, shrinks, renames or deletes a stockpile or growing zone. `set_storage` sets
+a stockpile's or shelf's priority and what it accepts. `set_growing_zone` chooses the crop and reports
+why nothing grows (night rest, season, no grower). `list_zones`, `get_zone` and `list_resources` read
+them. `assign_owner` assigns beds, thrones and other owned buildings.
+
+### Animals
+
+`designate_animal` sets hunt, tame or slaughter on one animal; wild people are tamed this way, since
+they can't be recruited. `set_animal_training` sets training flags. `get_building` reads a pen's
+enclosure and nutrition.
+
+### Research
+
+`get_research` shows the current project and what blocks it. `set_research_project` chooses one by
+defName and reports blockers such as a missing bench. Add `researchDone` to `advance_time` to stop
+when it finishes; the completion window then appears in `blockedBy`.
+
+### Quests
+
+`list_quests` lists quests as the Quests tab shows them, with whether each offer can be accepted, its
+rewards and who can accept it. `respond_to_quest` accepts (with `reward` and `accepter` when needed),
+dismisses or restores one.
+
+### Ideology rituals
+
+1. `list_ideoligions`, then `get_ideoligion` with `view: "rituals"` for role holders and rituals.
+2. `preview_ritual` with a ritual precept ID and a target. For a role change, give `pawnId` and the
+   role's `roleId` (`"none"` removes the role). Read `blockers` and the cast.
+3. Choose the cast with `rolePawns` (such as `"speaker=Human285"`) and `spectatorIds`, or omit them
+   for the game's choice.
+4. `start_ritual` with the same arguments, a `requestId` and `expectedLoadId`. Advance time, then
+   reread role holders to see whether it succeeded.
+
+### Caravans
+
+1. Plan home food, medicine and defense for while the party is away. `list_world` gives the
+   destination's world object ID, used as `targetId` below.
+2. `get_caravan_candidates` with `view: "supplies"` gives transfer group IDs and counts.
+3. `preview_caravan_draft` with `pawnIds`, `targetId` and `supplies`; check `accepted`, the carry
+   limit and the outbound and return food estimates.
+4. `commit_caravan_draft` with the same selection, `expectedLoadId`, `expectedRevision` and a
+   `requestId`. The result is `packing`; follow `list_caravans` until the caravan forms.
+5. Route with `preview_caravan_route` then `set_caravan_route` (`action: "enter"` with the home
+   object's ID to return; `"attack"` against a hostile settlement).
+6. Travel with `advance_time` and caravan stops: `caravanHungry`, `caravanImmobilized`,
+   `caravanDepartureBlocked`, `caravanRouteEnded`, `caravanArrived`. Read the home map with
+   `get_colony_status(mapId: …)` meanwhile.
+
+After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
+reforming while threats remain.
+
+### Saves, loads and leaving
+
+- `list_saves` lists saves, newest first, with whether their mods match. It works at the main menu.
+- `save_game` succeeds only once the file is verified complete. Treat `failed` or `unverified` as no
+  save. Use a new name each time unless you mean `overwrite`.
+- `load_game` and `leave_game` need `saveFirst` (a save name) or `discardUnsaved: true` when a colony
+  is loaded. A version or mod mismatch waits for the player (`awaitingConfirmation`).
+- Commitment-mode games save to their own slot, as in game.
+
+### New games
+
+`start_setup` opens the game's new-colony screens from a scenario. Then, in order:
+`set_setup_storyteller`, `generate_world`, `find_starting_sites` and `choose_starting_site`,
+`set_setup_ideoligion` (and `edit_setup_ideoligion` for a custom one), `set_starting_pawns`, and
+`start_game`. `get_setup` shows the current screen and its `revision`; the setup steps take it as
+`expectedRevision` and are refused if the player changed the setup since. `find_starting_sites` is a
+read, in the Observe group. `setup_back` goes back a screen and
+`cancel_setup` abandons it. The player approves the start in game unless **Unattended game setup** is
+on; only then can agents answer setup questions with `answer_confirmation`. `list_scenarios` and
+`preview_scenario` show what each scenario starts with.
+
+### Reference and diagnostics
+
+- `search_defs` and `get_def` read loaded definitions, mods' included. `get_info` reads info-card
+  stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
+- `export_reference` writes the building catalog, research tree and setup lists as JSON under the
+  game's save-data folder.
+- `list_mods`, `get_mod` and `get_game_log` help when something misbehaves. `get_game_settings` and
+  `set_game_settings` read and change storyteller, difficulty and options.
+- For the exact rule behind a behaviour, read the game's source with RimSage. See
+  [source research](source-research.md).
+
+### Camera
+
+`focus_camera` moves the camera to a pawn, building, item or cell, panning or cutting, at one of the
+game's zoom levels. For a few seconds after the player moves the camera, agent moves wait (`held`,
+with `retryAfterSeconds`). It never changes the colony.
+
+## Several agents at once
+
+Run one proxy per agent against the same game. Set on each proxy:
+
+| Variable | Effect |
+| --- | --- |
+| `RIMCP_ROLE` | An activity label shown in the Agent log, such as `main` or `scribe`. Known roles get startup guidance. |
+| `RIMCP_TOOL_GROUPS` | Comma-separated group IDs this agent may use. |
+| `RIMCP_TOOLS` | Comma-separated exact tool names, added to the groups. |
+
+An unknown group or tool name stops the proxy at startup, as does a role that isn't 1–32 letters,
+digits, underscores or hyphens. `RIMCP_URL` and `RIMCP_TOKEN` (from **Copy MCP config**) tell each
+proxy where the bridge is. A call outside the proxy's scope is refused before it
+reaches the game.
+
+One agent, **main**, owns the clock, dialogs and saves. Others read from main's evidence and change
+the game only for assigned actions. Pass the load ID, map ID and evidence ticks with every
+assignment and report. [Role connections](wave-5-roles.md) has suggested scopes for each role and
+client configuration examples; the [getting-started guide](getting-started.md#keep-the-game-moving)
+describes each role's duties.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Tools missing from the client | The tool's group or the tool is off on the **Access** tab, or the proxy's `RIMCP_TOOL_GROUPS`/`RIMCP_TOOLS` leaves it out. Restart the client session after changing a proxy's settings. |
+| Calls time out or return 503 | The game is unfocused without **Run in background**, it is mid-load or mid-save, or a long `waitSeconds` exceeds the client's timeout. |
+| "another save was loaded" | Read `get_game_context` for the new `loadId`; recheck evidence before acting. |
+| `advance_time` returns at once | A blocking window is open (`blockedBy`), or a run is already going (`get_advance`). |
+| A dialog answer is refused | The player answered, or the page changed. Read the dialog again. |
+| A reply has `truncated: true` | Follow `nextCursor`, or retry with a larger `maxBytes`, less detail or fewer fields. |
+| Wrong build under test | Compare `get_game_context` `data.build.modSha256` with the DLL and check `proxyVersion`. |
+| A mod's button is refused with 403 | Turn on **Mods' menu options and buttons** on the Safety tab. |
+| An order says `queued` | The pawn is in a job that can't be interrupted; it starts when that ends. |
+
+For changes to RimMCP itself, see [Building from source](../README.md#building-from-source).

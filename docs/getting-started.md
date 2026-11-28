@@ -36,6 +36,8 @@ The host starts and coordinates the agents. Prefer one watcher-driven run and sh
 
 ## References
 
+- [Usage manual: how the tools fit together](https://github.com/silentpickle/rimcp/blob/main/docs/manual.md)
+- [Tool reference: every tool and parameter](https://github.com/silentpickle/rimcp/blob/main/docs/tool-reference.md)
 - [Install and connect RimMCP](https://github.com/silentpickle/rimcp#using-the-mod)
 - [Set up separate role connections](https://github.com/silentpickle/rimcp/blob/main/docs/wave-5-roles.md)
 - [Use watcher-driven time and compact reads](https://github.com/silentpickle/rimcp/blob/main/docs/wave-3-workflow.md)

@@ -13,6 +13,7 @@ cd -- "$repo"
 
 dotnet build RiMCP/Source/RiMCP.csproj -c Release "-p:RimWorldManagedPath=$managed"
 cargo test --manifest-path McpProxy/Cargo.toml
+python3 scripts/tool-reference.py --check
 dotnet build tests/CompatibilityRegression/CompatibilityRegression.csproj -c Release "-p:RimWorldManagedPath=$managed"
 
 harness_log=$(mktemp)

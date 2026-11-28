@@ -16,7 +16,7 @@ I want an agent to play a RimWorld colony across many sessions and eventually ma
 
 Advance runs can keep the game moving between turns and stop for events, such as a blueprint finishing or a caravan arriving. The fork adds construction planning, live reference exports, and caravan workflows from packing through return. Each role can now use a separate proxy connection with its own tool scope and activity label.
 
-[Roadmap overview](docs/roadmap.md) · [Detailed fork roadmap](docs/roadmap-detail.md) · [Survey workflow](docs/survey-workflow.md) · [Wave 2 workflow and verification](docs/wave-2-workflow.md) · [Wave 3 turns and planning](docs/wave-3-workflow.md) · [Wave 4 caravan workflow](docs/wave-4-campaign.md) · [Wave 5 role connections](docs/wave-5-roles.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp) · [Build this fork](#building-from-source)
+**[Usage manual](docs/manual.md)** · [Tool reference](docs/tool-reference.md) · [Getting started](docs/getting-started.md) · [Roadmap overview](docs/roadmap.md) · [Detailed fork roadmap](docs/roadmap-detail.md) · [Survey workflow](docs/survey-workflow.md) · [Wave 2 workflow and verification](docs/wave-2-workflow.md) · [Wave 3 turns and planning](docs/wave-3-workflow.md) · [Wave 4 caravan workflow](docs/wave-4-campaign.md) · [Wave 5 role connections](docs/wave-5-roles.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp) · [Build this fork](#building-from-source)
 
 ## Current MCP tools
 
@@ -43,6 +43,8 @@ Advance runs can keep the game moving between turns and stop for events, such as
 | Plants and care | `list_plants`, `get_pawn`, `preview_rescue`, `get_building` | Find productive plants by ID, inspect immunity and bleeding, preview a rescue bed and its temperature, and check a pen's enclosure and nutrition. An active rescue order reports its assigned bed and temperature. |
 | Sessions | `list_saves`, `save_game`, `load_game`, `leave_game`, `get_operation`, `cancel_operation` | List saves, and save, load, or return to the main menu. Each runs as an operation that keeps reporting through loads. A save counts only once verified, and replacing a loaded colony always asks for a save first or an explicit discard. |
 | New games | `list_scenarios`, `get_setup`, `start_setup`, `set_setup_storyteller`, `generate_world`, `find_starting_sites`, `choose_starting_site`, `set_setup_ideoligion`, `edit_setup_ideoligion`, `set_starting_pawns`, `start_game`, `setup_back`, `cancel_setup`, `answer_confirmation` | Set up a new colony through the game's own screens, in view: scenario, storyteller and difficulty (a preset or custom), world, starting site (searched by biome, terrain, water, climate, growing period and distance to other factions), ideoligion (classic, a preset, a saved one, or a custom fixed or fluid one, with its memes, precepts, rituals, roles, buildings and the rest edited under the screen's rules), and colonists arranged, given age and xenotype preferences, and rerolled until they meet skill, trait, work, xenotype and age criteria. Each change takes the setup revision the agent last read, a change by the player stops the agent's next step, and the player approves the start. Screens RimMCP does not drive are left to the player. |
+
+The [usage manual](docs/manual.md) explains how these fit together, and the [tool reference](docs/tool-reference.md) lists every tool's parameters.
 
 Most tools accept the same optional read controls:
 
