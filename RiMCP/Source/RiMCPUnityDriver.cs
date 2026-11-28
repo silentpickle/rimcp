@@ -35,6 +35,8 @@ namespace RiMCP
             FoodHistory.Update();
             OldGames.Update();
             UI.AgentActivity.Update();
+            // Before requests, so a camera move asked this frame sees the player's latest move.
+            CameraWatch.Sample();
             BridgeRuntime.ProcessMainThreadQueue();
             // Read after handling requests: set_game_settings may have just turned this off, and an
             // unfocused game stops calling Update before the next frame.

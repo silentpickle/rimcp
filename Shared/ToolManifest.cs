@@ -91,8 +91,11 @@ namespace RiMCP.Shared
         public const string Decisions = "decisions";
         public const string GameSettings = "gameSettings";
         public const string GameSetup = "gameSetup";
+        // What viewers see: the camera now, and later overlays and captions for streams. It changes
+        // the view, never the colony.
+        public const string Presentation = "presentation";
 
-        public static readonly string[] All = { Observe, Diagnostics, Time, Administration, Orders, PawnControl, Decisions, GameSettings, GameSetup };
+        public static readonly string[] All = { Observe, Diagnostics, Time, Administration, Orders, PawnControl, Decisions, GameSettings, GameSetup, Presentation };
 
         public static string Label(string group)
         {
@@ -107,6 +110,7 @@ namespace RiMCP.Shared
                 case Decisions: return "Decisions";
                 case GameSettings: return "Game settings";
                 case GameSetup: return "Game setup";
+                case Presentation: return "Presentation";
                 default: return group;
             }
         }
@@ -124,6 +128,7 @@ namespace RiMCP.Shared
                 case Decisions: return "Answer letters and quest offers: who joins the colony, what comes to it, and which rewards.";
                 case GameSettings: return "Change the storyteller, difficulty, and global game options.";
                 case GameSetup: return "Save, load, and leave games, and set up new ones. It can abandon a colony or overwrite a save, so only Full control includes it.";
+                case Presentation: return "Move the camera to show viewers what agents are doing. It changes the view, never the colony, and waits while the player moves the camera.";
                 default: return "";
             }
         }
@@ -304,6 +309,7 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Administration, "start-ritual", "start_ritual", "Start the previewed Ideology ritual without opening the ritual window. Rechecks the target and cast. A role change takes effect if the ceremony succeeds. Give requestId to safely retry.", "/v1/rituals/{ritualId}/start", RitualInput(true), Mutation(false, true), Body("mapId", "targetId", "x", "z", "pawnId", "roleId", "rolePawns", "spectatorIds", "requestId")),
                 Get(ToolGroups.Observe, "quests", "list_quests", "Quests as the Quests tab lists them, hidden ones left out; tab picks available, active, or historical (with dismissed ones). An available quest shows canAccept (else reason and unmetRequirements), expiresInTicks, rewardChoices (each with index, value, and needsAccepter), and accepters: the colonists who can accept it. An accepted quest shows its accepter and the reward chosen. detail=normal adds the description and parts.", "/v1/quests", Input(Detail(), Limit(), Cursor(), Prop("tab",EnumString("Quests tab. Defaults to all three.", "available", "active", "historical"))), "tab"),
                 Post(ToolGroups.Decisions, "answer-letter", "answer_letter", "Answer a letter waiting (letterId) as its dialog does, by option and revision from get_events; refused if its options changed since. dismiss: true dismisses it where the game allows. Shown in game. If the answer leads to another question, dialogs has it for answer_dialog.", "/v1/letters/{letterId}/answer", AnswerLetterInput(), Mutation(false, true), Body("option", "revision", "dismiss", "requestId")),
+                Post(ToolGroups.Presentation, "focus-camera", "focus_camera", "Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. Not shown in the agent log.", "/v1/camera/focus", FocusCameraInput(), IdempotentMutation(), Body("mapId", "targetId", "x", "z", "zoom", "motion", "seconds")),
                 Post(ToolGroups.Decisions, "tell-player", "tell_player", "Tell the player something in game, in your own words: a plan, a warning, or something to look at. It shows as a message labelled as yours; attention: true sends a letter instead, which pauses the game if the player's options say so. Up to 280 characters; one note every 10 seconds, and 3 letters per in-game day. The agent log shows notes apart from what agents did.", "/v1/notes", TellPlayerInput(), Mutation(false, false), Body("text", "about", "x", "z", "attention", "requestId")),
                 Post(ToolGroups.Decisions, "respond-to-quest", "respond_to_quest", "Accept a quest offer as the Quests tab does, or dismiss or restore a quest. An offer with rewardChoices is accepted for one (reward, its index), and one that needs an accepter takes accepter, one of its accepters in list_quests. If the game asks first, as before giving royal favor, dialogs has the question for answer_dialog. Shown in game.", "/v1/quests/{questId}/response", RespondToQuestInput(), Mutation(false, true), Body("action", "reward", "accepter", "requestId")),
                 Post(ToolGroups.Observe, "answer-dialog", "answer_dialog", "Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. Needs the tool that opened it to be on.", "/v1/interactions/{interactionId}/answer", AnswerDialogInput(), Mutation(false, true), Body("page", "option", "value", "cancel", "aimId", "aimX", "aimZ", "requestId")),
@@ -653,6 +659,19 @@ namespace RiMCP.Shared
             props["attention"] = Bool("Send a letter, for something the player should look at.");
             props["requestId"] = SafeRetry();
             return ObjectSchema(props, "text");
+        }
+
+        private static Dictionary<string, object> FocusCameraInput()
+        {
+            Dictionary<string, object> props = new Dictionary<string, object>();
+            props["mapId"] = Str("Map to show. With targetId, where to look for it; without, the map shown in game. Defaults to the map shown, then other maps for targetId.");
+            props["targetId"] = Str("A pawn's, building's or item's ThingID or load id, to centre on.");
+            props["x"] = Int("Cell x to centre on, with z.", 0, 1000);
+            props["z"] = Int("Cell z to centre on, with x.", 0, 1000);
+            props["zoom"] = EnumString("The game's zoom level; omit to keep the current zoom.", "closest", "close", "middle", "far", "furthest");
+            props["motion"] = EnumString("pan (default) moves smoothly; cut jumps at once.", "pan", "cut");
+            props["seconds"] = J(F("type", "number"), F("minimum", 0), F("maximum", 5), F("description", "Pan duration in seconds for a move of 70 cells or more; shorter moves are quicker, as in game. Default 1."));
+            return ObjectSchema(props);
         }
 
         private static Dictionary<string, object> AnswerLetterInput()

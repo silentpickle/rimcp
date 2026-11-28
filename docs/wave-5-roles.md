@@ -9,7 +9,7 @@ For the role labels in the table below, the proxy returns role-specific startup 
 | Variable | Behavior |
 | --- | --- |
 | `RIMCP_ROLE` | Optional label carried alongside the MCP client name and proxy session. Use 1–32 ASCII letters, digits, underscores, or hyphens. It is an activity label. |
-| `RIMCP_TOOL_GROUPS` | Optional comma-separated group IDs. Valid IDs are `observe`, `diagnostics`, `time`, `administration`, `orders`, `pawnControl`, `decisions`, `gameSettings`, and `gameSetup`. |
+| `RIMCP_TOOL_GROUPS` | Optional comma-separated group IDs. Valid IDs are `observe`, `diagnostics`, `time`, `administration`, `orders`, `pawnControl`, `decisions`, `gameSettings`, `gameSetup`, and `presentation`. |
 | `RIMCP_TOOLS` | Optional comma-separated exact MCP tool names. Use this to give a role just a few tools, including diagnostic reads such as `get_game_log`. |
 
 When both scope variables are present, their tools are combined. Omit an unused variable. Empty and unknown entries stop startup. Unscoped clients keep the original behavior. The proxy lists the intersection of its scope and the mod's enabled tools. If the game is offline, it advertises only its local scope. A direct call outside that scope is refused before any game request. The mod still enforces global access for every forwarded call.

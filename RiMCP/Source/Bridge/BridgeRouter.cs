@@ -65,6 +65,7 @@ namespace RiMCP.Bridge
             { "answer-letter", DecisionCommandService.AnswerLetter },
             { "respond-to-quest", DecisionCommandService.RespondToQuest },
             { "tell-player", NoteCommandService.TellPlayer },
+            { "focus-camera", CameraCommandService.FocusCamera },
             { "answer-dialog", DecisionCommandService.AnswerDialog },
             { "assign-owner", OwnerCommandService.AssignOwner },
             { "pawn-actions", PawnActionService.ListPawnActions },
@@ -220,7 +221,8 @@ namespace RiMCP.Bridge
             public bool Preview { get; set; }
         }
 
-        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites" };
+        // A camera move changes only the view; logging each would bury what agents did.
+        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites", "focus_camera" };
 
         private static BridgeResponse Recorded(BridgeRoute route, BridgeRequest bridgeRequest, RouteMatch match)
         {
