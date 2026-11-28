@@ -1,0 +1,82 @@
+# Verifying a RimMCP build
+
+How to check a change to RimMCP before relying on it: the automated checks, confirming which build
+the game is running, the pinned fixture replays, and live checks for each area. For how the tools
+work, see the [usage manual](manual.md).
+
+## Rules for every change
+
+- Before a refactor, pin the current behaviour in its own test commit. Keep that test unchanged and
+  passing through the refactor commit.
+- Run the automated checks below.
+- Verify the normal MCP path on a disposable save, never the colony a handoff points to. Record the
+  build, save name, load ID, tick and what you saw.
+- When changing a read, compare UTF-8 payload sizes for the same call under the same conditions,
+  with the game paused.
+
+Tool schemas live in the [shared manifest](../Shared/ToolManifest.cs), routes in the
+[bridge router](../RiMCP/Source/Bridge/BridgeRouter.cs), and compatibility checks in the
+[harness](../tests/CompatibilityRegression/Program.cs).
+
+## Automated checks
+
+On macOS, run [`scripts/check-rimcp.sh`](../scripts/check-rimcp.sh) from the repo root, optionally
+with the path to RimWorld 1.6's `Data/Managed` folder. It:
+
+1. builds the mod DLL against the game's assemblies;
+2. runs the proxy tests (`cargo test`);
+3. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
+   `python3 scripts/tool-reference.py`);
+4. builds and runs the compatibility harness under Mono. Three checks need Unity's runtime and fail
+   under standalone Mono; the script accepts exactly those three.
+   [Harness notes](../tests/CompatibilityRegression/README.md)
+
+Rebuild the proxy as well as the DLL whenever the manifest changes.
+
+## Confirm the build under test
+
+1. Start a fresh MCP client against the proxy built from the same checkout.
+2. Check that `tools/list` advertises the tools and parameters you changed.
+3. Call `get_game_context`. Compare `data.build.modSha256` with
+   `shasum -a 256 RiMCP/Assemblies/RiMCP.dll`, and check `proxyVersion` and `enabledGroups`. A
+   rebuilt proxy can keep the same version string, so the hash is the reliable check.
+4. Record the save name, `loadId` and tick. If tools are missing, check the client's proxy path, the
+   mod's **Access** tab and the proxy's `RIMCP_TOOL_GROUPS`/`RIMCP_TOOLS`.
+
+## Pinned fixture replays
+
+The selector and map-layer replays compare replies with recorded ones. Load **Room planner - paused
+handoff** at tick **150001**, set `RIMCP_URL` and `RIMCP_TOKEN`, and pass the built proxy's path:
+
+```sh
+python3 -B tests/Selectors/check.py "/path/to/rimcp-proxy"
+python3 -B tests/MapLayers/check.py "/path/to/rimcp-proxy"
+```
+
+Expect 23 selector replies and eight map-layer replies to match. They need that exact save and tick.
+
+## Live checks by area
+
+Run the checks for the areas a change touches, on a disposable save.
+
+| Area | Check |
+| --- | --- |
+| Survey and map | `get_map_survey` with and without `include: ["movers","notable"]`; `get_map_view` on a named tile matches the same explicit rectangle; a surveyed building's `sampleId` round-trips through `get_building`; a fully fogged tile's `list_buildings` with `scope: "map"` returns no rows. |
+| Cells and controls | An `as: "cells"` read at a cooler gives the same ID as `get_building`; `get_info` explains its Power stat; `set_stepper` changes its target by one large and one small step; replaying the `requestId` changes nothing. The food `unforbid` hint moves nutrition from forbidden to allowed. |
+| Construction | Place blueprints, then `advance_time` with `stopOn: ["built"]` and a scoped `watch` stops when that building is built; the cell's new building ID matches. `get_construction` verdicts and shortfalls match what's on the map. |
+| Time and dialogs | On a copy with research nearly done, advance once with `stopOn: []` and once with `["researchDone"]`; answer the completion window through `answer_dialog`; the next advance moves the clock. A retry with the same `requestId` returns `changed: false`; a fresh ID on the answered page is refused. |
+| Digest and revisions | `get_turn_digest` stays under 2 KiB, including at a blocking window. A `list_pawns` read with `trackRevision` gives an empty delta when repeated; drafting one pawn upserts only that row; a reload gives `reset`. |
+| Rituals | On an Ideology save, preview a role change, try an invalid target or cast, start the valid cast, replay the `requestId`, and advance until the role holder changes. |
+| Scenarios | `preview_scenario` for Crashlanded and Naked Brutality at the main menu and while a colony is paused; the paused clock doesn't move. |
+| Caravans | Draft, commit and replay the commit (one formation); refuse a stale draft and an overweight plan; travel, answer a home dialog that stops travel, arrive, and return to the loaded home map. |
+| Roles | Follow [Verify a role](wave-5-roles.md#verify-a-role). |
+
+## Earlier results
+
+Dated results from the November 26–27 waves are kept in git history:
+[Wave 2](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/wave-2-workflow.md#recorded-results),
+[Wave 3](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/wave-3-workflow.md#recorded-results),
+[Wave 4](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/wave-4-campaign.md#recorded-live-verification),
+[survey](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/survey-workflow.md), and the
+[roadmap's package log](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/roadmap-detail.md#progress).
+Wave 5 results are in [role connections](wave-5-roles.md#november-27-verification).

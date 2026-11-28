@@ -40,6 +40,6 @@ The host starts and coordinates the agents. Prefer one watcher-driven run and sh
 - [Tool reference: every tool and parameter](https://github.com/silentpickle/rimcp/blob/main/docs/tool-reference.md)
 - [Install and connect RimMCP](https://github.com/silentpickle/rimcp#using-the-mod)
 - [Set up separate role connections](https://github.com/silentpickle/rimcp/blob/main/docs/wave-5-roles.md)
-- [Use watcher-driven time and compact reads](https://github.com/silentpickle/rimcp/blob/main/docs/wave-3-workflow.md)
+- [Verify a build](https://github.com/silentpickle/rimcp/blob/main/docs/verification.md)
 - [Research versioned game code and definitions with RimSage](https://github.com/silentpickle/rimcp/blob/main/docs/source-research.md)
 - [RimWorld Wiki](https://rimworldwiki.com/wiki/Main_Page) for general mechanics and [RimWorld](https://rimworldgame.com/) for official game information. If your workspace provides Rimdex Reference, it can search an offline wiki snapshot.

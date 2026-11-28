@@ -16,7 +16,7 @@ I want an agent to play a RimWorld colony across many sessions and eventually ma
 
 Advance runs can keep the game moving between turns and stop for events, such as a blueprint finishing or a caravan arriving. The fork adds construction planning, live reference exports, and caravan workflows from packing through return. Each role can now use a separate proxy connection with its own tool scope and activity label.
 
-**[Usage manual](docs/manual.md)** · [Tool reference](docs/tool-reference.md) · [Getting started](docs/getting-started.md) · [Roadmap overview](docs/roadmap.md) · [Detailed fork roadmap](docs/roadmap-detail.md) · [Survey workflow](docs/survey-workflow.md) · [Wave 2 workflow and verification](docs/wave-2-workflow.md) · [Wave 3 turns and planning](docs/wave-3-workflow.md) · [Wave 4 caravan workflow](docs/wave-4-campaign.md) · [Wave 5 role connections](docs/wave-5-roles.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp) · [Build this fork](#building-from-source)
+**[Usage manual](docs/manual.md)** · [Tool reference](docs/tool-reference.md) · [Getting started](docs/getting-started.md) · [Role connections](docs/wave-5-roles.md) · [Verifying a build](docs/verification.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp) · [Build this fork](#building-from-source)
 
 ## Current MCP tools
 
