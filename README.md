@@ -2,7 +2,7 @@
 
 <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070"><img src="RiMCP/About/Preview.png" alt="RimMCP: agentic intelligence for the Rim" width="640"></a>
 
-[Original RimMCP on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070)
+[Original RimMCP on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070) (the upstream mod; this fork isn't on the Workshop yet, so [install it from source](#install-this-fork))
 
 RimMCP is a RimWorld mod that connects MCP-compatible clients to a live colony. The mod runs inside RimWorld and hosts a token-protected HTTP endpoint on `127.0.0.1`. MCP clients can then use the bundled stdio proxy.
 
@@ -142,6 +142,20 @@ Use `place_floor` for a single finish (`def` and `rects`) or a mixed floor plan.
 ```
 
 Use `smooth_walls` with rectangles for exposed natural rock walls. Use `list_buildings` with `defNames:["Bed"]` and `x,z,width,height` to get finished beds anchored inside the room. `excludeDefs:["Wall"]` omits walls before pagination.
+
+## Install this fork
+
+This fork has no prebuilt release yet, so build it once and copy it into RimWorld:
+
+1. Build the mod DLL and the MCP proxy for your platform, as in [Building from source](#building-from-source): `dotnet build RiMCP/Source/RiMCP.csproj -c Release -p:RimWorldManagedPath=...`, then `python scripts/publish-mcp-proxy.py`.
+2. Quit RimWorld and copy the repo's `RiMCP` folder into RimWorld's `Mods` folder. It must contain `About/About.xml`, `Assemblies/RiMCP.dll` and `Tools/McpProxy/<platform>/`.
+   - macOS (Steam): `~/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Mods/`
+   - Windows (Steam): `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\`
+   - Linux (Steam): `~/.steam/steam/steamapps/common/RimWorld/Mods/`
+3. Start RimWorld through Steam (on macOS, opening the app directly skips Workshop mods). In **Mods**, enable this copy and disable the Workshop **RimMCP** if you have it: both use the package ID `rakanssh.rimcp`, so only one can be active.
+4. Follow [Using the mod](#using-the-mod) to connect a client. `get_game_context` reports the loaded DLL's SHA-256 in `data.build.modSha256`; compare it with `shasum -a 256 RiMCP/Assemblies/RiMCP.dll` to confirm the game runs your build.
+
+After pulling changes, rebuild both and copy the folder again. Read the [usage manual](docs/manual.md) next.
 
 ## Using The Mod
 
