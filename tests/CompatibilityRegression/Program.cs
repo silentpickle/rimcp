@@ -171,6 +171,7 @@ internal static partial class Program
         RegisterHarnessFollowUpChecks();
         RegisterDangerChecks();
         RegisterCameraChecks();
+        RegisterRouterJsonChecks();
         RegisterAdvanceChoiceChecks();
         RegisterRescueRaceChecks();
         RegisterErrorClarityChecks();
