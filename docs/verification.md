@@ -37,8 +37,9 @@ Rebuild the proxy as well as the DLL whenever the manifest changes.
 
 ## Static analysis
 
-[`scripts/static-checks.sh`](../scripts/static-checks.sh) is the pre-commit hook (`git config core.hooksPath
-.githooks`) and a CI job. It runs, and a failure in any blocks the commit:
+[`scripts/static-checks.sh`](../scripts/static-checks.sh) is a CI job, where a failure in any check fails the
+build. The pre-commit hook (`git config core.hooksPath .githooks`) runs the same checks as advice: it reports
+problems and commits anyway. It runs:
 
 - the complexity ratchet, [`scripts/complexity.py`](../scripts/complexity.py): lizard's cyclomatic complexity and
   nesting for every C# and Rust function. A new function fails over 20 and warns over 15 or nesting deeper than 2;

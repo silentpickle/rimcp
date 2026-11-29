@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Every static analysis check: the pre-commit hook (.githooks/pre-commit) and CI run this. A failure blocks the
-# commit. Pass RimWorld 1.6's Data/Managed folder, or set RimWorldManagedPath, for the C# analyzer ratchet.
+# Every static analysis check. CI runs it as a gate; the pre-commit hook (.githooks/pre-commit) runs it as advice
+# and commits anyway. Pass RimWorld 1.6's Data/Managed folder, or set RimWorldManagedPath, for the C# analyzer ratchet.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)

@@ -214,7 +214,7 @@ Without a 1.6 installation, the `ref/net472` folder of the [Krafs.Rimworld.Ref](
 
 Run `scripts/check-rimcp.sh` on macOS, Linux or Windows (Git Bash) with the game installed through Steam, or pass the path to a RimWorld 1.6 `Data/Managed` directory. The script runs the static checks, builds the mod, runs the proxy tests, checks the tool reference, and runs the compatibility checks (under Mono on macOS and Linux). It requires the .NET SDK, Cargo, Python 3, [uv](https://docs.astral.sh/uv/) and ShellCheck, plus Mono and ripgrep outside Windows. Only macOS has been tested; see the [distribution notes](docs/distribution.md).
 
-`scripts/static-checks.sh` runs the static analysis alone: the complexity ratchet, ruff and mypy on the Python scripts, ShellCheck, rustfmt and clippy (pedantic), and the .NET analyzer ratchet. CI runs it, and it is the pre-commit hook; turn the hook on once per clone:
+`scripts/static-checks.sh` runs the static analysis alone: the complexity ratchet, ruff and mypy on the Python scripts, ShellCheck, rustfmt and clippy (pedantic), and the .NET analyzer ratchet. CI runs it as a gate. The pre-commit hook runs it too, but only reports: it never blocks a commit. Turn the hook on once per clone:
 
 ```sh
 git config core.hooksPath .githooks

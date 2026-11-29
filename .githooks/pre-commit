@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
-# Static analysis before every commit. Turn it on once per clone: git config core.hooksPath .githooks
-set -euo pipefail
-exec "$(git rev-parse --show-toplevel)/scripts/static-checks.sh"
+# Static analysis before every commit, as advice: it reports problems but never blocks the commit
+# (the owner's call, 2026-11-29). CI's Static analysis job is the gate. Turn it on once per clone:
+#   git config core.hooksPath .githooks
+set -uo pipefail
+
+if ! "$(git rev-parse --show-toplevel)/scripts/static-checks.sh"; then
+    printf '\npre-commit: static checks found problems (above). Committing anyway; CI will fail until they are fixed.\n' >&2
+fi
+exit 0
