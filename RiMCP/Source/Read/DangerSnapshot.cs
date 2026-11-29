@@ -117,12 +117,28 @@ namespace RiMCP.Read
         public List<Dictionary<string, object>> Rows()
         {
             var rows = new List<Dictionary<string, object>>();
-            AddPawnRows(rows);
-            AddThreatRows(rows);
-            AddFoodRows(rows);
-            AddWorkRow(rows);
+            foreach (RowMaker make in RowMakers)
+            {
+                make(this, rows);
+            }
             return Sorted(rows);
         }
+
+        private delegate void RowMaker(DangerSnapshot snapshot, List<Dictionary<string, object>> rows);
+
+        // One function per row, in the order rows of one severity are listed.
+        private static readonly RowMaker[] RowMakers =
+        {
+            (snapshot, rows) => snapshot.AddDownedRow(rows),
+            (snapshot, rows) => snapshot.AddBreakRiskRow(rows),
+            (snapshot, rows) => snapshot.AddHarmRow(rows),
+            (snapshot, rows) => snapshot.AddExposedRow(rows),
+            (snapshot, rows) => snapshot.AddHungryRow(rows),
+            (snapshot, rows) => snapshot.AddThreatRows(rows),
+            (snapshot, rows) => snapshot.AddLowFoodRow(rows),
+            (snapshot, rows) => snapshot.AddRottingRow(rows),
+            (snapshot, rows) => snapshot.AddWorkRow(rows)
+        };
 
         public static List<Dictionary<string, object>> Sorted(IEnumerable<Dictionary<string, object>> rows)
         {
@@ -134,25 +150,43 @@ namespace RiMCP.Read
             return severity == null ? (int)DangerLevel.None : (int)(DangerLevel)System.Enum.Parse(typeof(DangerLevel), severity, true);
         }
 
-        private void AddPawnRows(List<Dictionary<string, object>> rows)
+        private void AddDownedRow(List<Dictionary<string, object>> rows)
         {
             Add(rows, Downed, "medical", "downedCorePawns", DangerLevel.Major, "Downed core pawns need attention.", "list_pawns?filter=core&include=health");
-            if (breakRisk.Count > 0)
+        }
+
+        private void AddBreakRiskRow(List<Dictionary<string, object>> rows)
+        {
+            if (breakRisk.Count == 0)
             {
-                rows.Add(Row("mood", "breakRisk", breakRisk[0].Level, "Core pawns are near a mental break by the game's own thresholds for each pawn.",
-                    breakRisk.Count, "list_pawns?filter=core&include=needs",
-                    breakRisk.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
-                        Dto.Field("breakRisk", ColonyDangers.LevelName(entry.Level)),
-                        Dto.Field("causes", PawnDetails.TopPenalties(entry.Pawn, MaxCauses))))));
+                return;
             }
-            if (harmed.Count > 0)
+            rows.Add(Row("mood", "breakRisk", breakRisk[0].Level, "Core pawns are near a mental break by the game's own thresholds for each pawn.",
+                breakRisk.Count, "list_pawns?filter=core&include=needs",
+                breakRisk.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
+                    Dto.Field("breakRisk", ColonyDangers.LevelName(entry.Level)),
+                    Dto.Field("causes", PawnDetails.TopPenalties(entry.Pawn, MaxCauses))))));
+        }
+
+        private void AddHarmRow(List<Dictionary<string, object>> rows)
+        {
+            if (harmed.Count == 0)
             {
-                rows.Add(Row("temperature", "temperatureHarm", harmed[0].Harm.Level, "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
-                    harmed.Count, "get_environment",
-                    harmed.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
-                        Dto.Field("hediff", entry.Harm.Kind), Dto.Field("stage", entry.Harm.Stage), Dto.Field("severity", System.Math.Round(entry.Harm.Severity, 2))))));
+                return;
             }
+            rows.Add(Row("temperature", "temperatureHarm", harmed[0].Harm.Level, "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
+                harmed.Count, "get_environment",
+                harmed.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
+                    Dto.Field("hediff", entry.Harm.Kind), Dto.Field("stage", entry.Harm.Stage), Dto.Field("severity", System.Math.Round(entry.Harm.Severity, 2))))));
+        }
+
+        private void AddExposedRow(List<Dictionary<string, object>> rows)
+        {
             Add(rows, Exposed, "temperature", "unsafeTemperature", DangerLevel.Minor, "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.", "get_environment");
+        }
+
+        private void AddHungryRow(List<Dictionary<string, object>> rows)
+        {
             Add(rows, UrgentlyHungry, "resources", "hungryPawns", DangerLevel.Major, "Core pawns are urgently hungry or starving.", "list_pawns?filter=core&include=needs");
         }
 
@@ -167,18 +201,24 @@ namespace RiMCP.Read
             Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning.", "list_threats");
         }
 
-        private void AddFoodRows(List<Dictionary<string, object>> rows)
+        private void AddLowFoodRow(List<Dictionary<string, object>> rows)
         {
-            if (LowFood)
+            if (!LowFood)
             {
-                rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is below the game's Low food threshold of 4 per colonist.",
-                    (int)ResourceReadService.StoredHumanNutrition(map), "list_resources", null));
+                return;
             }
-            if (Food != null && Food.Wasting)
+            rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is below the game's Low food threshold of 4 per colonist.",
+                (int)ResourceReadService.StoredHumanNutrition(map), "list_resources", null));
+        }
+
+        private void AddRottingRow(List<Dictionary<string, object>> rows)
+        {
+            if (Food == null || !Food.Wasting)
             {
-                rows.Add(Row("resources", "foodRotting", DangerLevel.Minor, "More stored food will rot within a day than the colonists eat in a day; cook it, or keep it cold.",
-                    (int)Food.RotsWithinDay, "list_resources", null));
+                return;
             }
+            rows.Add(Row("resources", "foodRotting", DangerLevel.Minor, "More stored food will rot within a day than the colonists eat in a day; cook it, or keep it cold.",
+                (int)Food.RotsWithinDay, "list_resources", null));
         }
 
         private void AddWorkRow(List<Dictionary<string, object>> rows)
