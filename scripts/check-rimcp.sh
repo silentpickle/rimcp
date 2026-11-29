@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# Build the mod, test the proxy, check the tool reference, and run the compatibility harness.
+# Run the static checks, build the mod, test the proxy, check the tool reference, and run the compatibility harness.
 # Runs on macOS, Linux and Windows (Git Bash). Pass RimWorld 1.6's Data/Managed folder, or set
 # RimWorldManagedPath; otherwise the platform's default Steam location is used.
 set -euo pipefail
 
-steam_managed_dir() {
-    case "$(uname -s)" in
-        Darwin) printf '%s\n' "$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed" ;;
-        Linux) printf '%s\n' "$HOME/.steam/steam/steamapps/common/RimWorld/RimWorldLinux_Data/Managed" ;;
-        MINGW* | MSYS* | CYGWIN*) printf '%s\n' "/c/Program Files (x86)/Steam/steamapps/common/RimWorld/RimWorldWin64_Data/Managed" ;;
-        *) printf '\n' ;;
-    esac
-}
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=scripts/rimworld-managed.sh
+source "$repo/scripts/rimworld-managed.sh"
 
 is_windows() {
     case "$(uname -s)" in
@@ -50,18 +45,13 @@ run_harness() {
 }
 
 main() {
-    local repo managed
-    repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-    managed=${1:-${RimWorldManagedPath:-$(steam_managed_dir)}}
-    if [[ ! -f "$managed/Assembly-CSharp.dll" ]]; then
-        printf 'Usage: %s /path/to/RimWorld-1.6/Data/Managed\n' "$0" >&2
-        exit 1
-    fi
-    managed=$(cd -- "$managed" && pwd)
+    local managed
+    managed=$(rimworld_managed_dir "${1:-}")
     cd -- "$repo"
 
+    scripts/static-checks.sh "$managed"
     dotnet build RiMCP/Source/RiMCP.csproj -c Release "-p:RimWorldManagedPath=$managed"
-    cargo test --manifest-path McpProxy/Cargo.toml
+    cargo test --locked --manifest-path McpProxy/Cargo.toml
     python3 scripts/tool-reference.py --check
     dotnet build tests/CompatibilityRegression/CompatibilityRegression.csproj -c Release "-p:RimWorldManagedPath=$managed"
     run_harness "$managed"

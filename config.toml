@@ -11,8 +11,10 @@ baseline = "scripts/baselines/complexity.json"
 sources = ["RiMCP/Source", "Shared", "tests/CompatibilityRegression", "McpProxy/src", "McpProxy/build.rs"]
 
 # The Roslyn analyzer ratchet (scripts/analyzers.py): warnings per file and rule may only go down.
+# Rule sets change between SDKs, so the baseline is only exact on the SDK it was written with; CI installs this one.
 [analyzers]
 baseline = "scripts/baselines/analyzers.json"
+sdk = "11.0.100"
 
 # Names of the secrets the project uses, never their values. These are GitHub Actions repository secrets for
 # signing the macOS helper (.github/workflows/sign-macos-proxy.yml); nothing local reads secrets.env today.

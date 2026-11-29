@@ -29,10 +29,24 @@ FAILED = 1
 Counts = dict[str, dict[str, int]]
 
 
-def baseline_path() -> Path:
-    """Read the baseline path from [analyzers] in config.toml."""
+def settings() -> tuple[Path, str]:
+    """Read the baseline path and the SDK it was written with from [analyzers] in config.toml."""
     with (ROOT / "config.toml").open("rb") as handle:
-        return ROOT / str(tomllib.load(handle)["analyzers"]["baseline"])
+        section = tomllib.load(handle)["analyzers"]
+    return ROOT / str(section["baseline"]), str(section["sdk"])
+
+
+def warn_on_other_sdk(expected: str) -> None:
+    """Say when this SDK differs from the baseline's, since its analyzers may count differently."""
+    found = subprocess.run(
+        ["dotnet", "--version"],  # noqa: S607 - dotnet is a required tool here
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if found != expected:
+        print(f"warning: the baseline was written with .NET SDK {expected}; this is {found}, so counts may differ.")
 
 
 def build(project: str, managed: Path, output: Path) -> str:
@@ -108,7 +122,8 @@ def main() -> int:
     parser.add_argument("managed", type=Path, help="RimWorld 1.6's Data/Managed folder")
     parser.add_argument("--update", action="store_true", help="rewrite the baseline from the code")
     arguments = parser.parse_args()
-    path = baseline_path()
+    path, sdk = settings()
+    warn_on_other_sdk(sdk)
     counts = measure(arguments.managed.resolve())
     if arguments.update:
         path.parent.mkdir(parents=True, exist_ok=True)

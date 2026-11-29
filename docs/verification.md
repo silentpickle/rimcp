@@ -24,15 +24,34 @@ Run [`scripts/check-rimcp.sh`](../scripts/check-rimcp.sh) from the repo root on 
 (Git Bash), optionally with the path to RimWorld 1.6's `Data/Managed` folder. Only macOS has been
 tested so far. It:
 
-1. builds the mod DLL against the game's assemblies;
-2. runs the proxy tests (`cargo test`);
-3. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
+1. runs the static checks below;
+2. builds the mod DLL against the game's assemblies;
+3. runs the proxy tests (`cargo test --locked`);
+4. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
    `python3 scripts/tool-reference.py`);
-4. builds and runs the compatibility harness, under Mono outside Windows. Three checks need Unity's
+5. builds and runs the compatibility harness, under Mono outside Windows. Three checks need Unity's
    runtime and fail under standalone Mono; the script accepts exactly those three.
    [Harness notes](../tests/CompatibilityRegression/README.md)
 
 Rebuild the proxy as well as the DLL whenever the manifest changes.
+
+## Static analysis
+
+[`scripts/static-checks.sh`](../scripts/static-checks.sh) is the pre-commit hook (`git config core.hooksPath
+.githooks`) and a CI job. It runs, and a failure in any blocks the commit:
+
+- the complexity ratchet, [`scripts/complexity.py`](../scripts/complexity.py): lizard's cyclomatic complexity and
+  nesting for every C# and Rust function. A new function fails over 20 and warns over 15 or nesting deeper than 2;
+  a function in `scripts/baselines/complexity.json` may shrink but never grow. `--report` lists them worst first.
+- `ruff format --check`, `ruff check` (every rule) and `mypy --strict` on the Python scripts. Existing ruff hits
+  carry `noqa` comments and existing scripts are in mypy's `exclude` list in `pyproject.toml`; both only shrink.
+- ShellCheck at style level on every shell script.
+- `cargo fmt --check` and `cargo clippy --all-targets -D warnings` with the pedantic group on (`McpProxy/Cargo.toml`).
+- the .NET analyzer ratchet, [`scripts/analyzers.py`](../scripts/analyzers.py): both C# projects rebuilt with
+  `RiMCPAnalyze=true` (every analyzer rule), warnings counted per file and rule against
+  `scripts/baselines/analyzers.json`. Counts are exact on the SDK named in `config.toml`.
+
+After a reviewed change that should move a baseline, rewrite it with `--update` and commit it with the change.
 
 ## Confirm the build under test
 

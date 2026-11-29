@@ -227,7 +227,15 @@ RimWorld 1.7 puts its assemblies in the game root and uses .NET 10 with `UnitySt
 
 Without a 1.6 installation, the `ref/net472` folder of the [Krafs.Rimworld.Ref](https://www.nuget.org/packages/Krafs.Rimworld.Ref) package, version 1.6, works as `RimWorldManagedPath`. The **CI** workflow builds the mod against it, and checks and tests the MCP helper, on every push and pull request. The compatibility tests in `tests/CompatibilityRegression` run real game code, so they need a 1.6 installation and run locally.
 
-Run `scripts/check-rimcp.sh` on macOS, Linux or Windows (Git Bash) with the game installed through Steam, or pass the path to a RimWorld 1.6 `Data/Managed` directory. The script builds the mod, runs the proxy tests, checks the tool reference, and runs the compatibility checks (under Mono on macOS and Linux). It requires the .NET SDK, Cargo and Python 3, plus Mono and ripgrep outside Windows. Only macOS has been tested; see the [distribution notes](docs/distribution.md).
+Run `scripts/check-rimcp.sh` on macOS, Linux or Windows (Git Bash) with the game installed through Steam, or pass the path to a RimWorld 1.6 `Data/Managed` directory. The script runs the static checks, builds the mod, runs the proxy tests, checks the tool reference, and runs the compatibility checks (under Mono on macOS and Linux). It requires the .NET SDK, Cargo, Python 3, [uv](https://docs.astral.sh/uv/) and ShellCheck, plus Mono and ripgrep outside Windows. Only macOS has been tested; see the [distribution notes](docs/distribution.md).
+
+`scripts/static-checks.sh` runs the static analysis alone: the complexity ratchet, ruff and mypy on the Python scripts, ShellCheck, rustfmt and clippy (pedantic), and the .NET analyzer ratchet. CI runs it, and it is the pre-commit hook; turn the hook on once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Existing complexity and analyzer warnings are baselined in `scripts/baselines/` and may only go down; thresholds are in `config.toml`. See [the verification guide](docs/verification.md#static-analysis).
 
 `get_game_context` reports the DLL's SHA-256 and enabled access groups in `build`. The stdio proxy adds its version. On a loaded game, `playMetrics` reports wall seconds since load and the running share (0 to 1), sampled on the game thread. Advance summaries include a current sample for the same load. The stdio proxy also reports `replyBytesPerGameHour` once its observed tick range is positive. This rate uses UTF-8 bridge response body bytes, including the current reply, for successful tool replies carrying that load ID and tick. Each proxy process measures its own traffic, and the same load starts a new measurement when the proxy restarts.
 
