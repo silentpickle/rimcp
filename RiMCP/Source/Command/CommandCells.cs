@@ -85,6 +85,8 @@ namespace RiMCP.Command
     internal sealed class CellOutcomes
     {
         private const int MaxListed = 200;
+        // How many distinct refusal reasons a reply and the agent log keep.
+        private const int MaxReasons = 3;
         private readonly List<object> rejected = new List<object>();
         private readonly List<string> reasons = new List<string>();
         private int rejectedCount;
@@ -103,13 +105,19 @@ namespace RiMCP.Command
             get { return string.Join("; ", reasons.ToArray()); }
         }
 
-        public void Reject(IntVec3 cell, string reason)
+        // Keeps the first few distinct reasons; later or repeated ones are only counted.
+        public static void NoteReason(List<string> reasons, string reason)
         {
-            rejectedCount++;
-            if (reason != null && reasons.Count < 3 && !reasons.Contains(reason))
+            if (reason != null && reasons.Count < MaxReasons && !reasons.Contains(reason))
             {
                 reasons.Add(reason);
             }
+        }
+
+        public void Reject(IntVec3 cell, string reason)
+        {
+            rejectedCount++;
+            NoteReason(reasons, reason);
             if (rejected.Count < MaxListed)
             {
                 rejected.Add(Dto.Obj(Dto.Field("x", cell.x), Dto.Field("z", cell.z), Dto.Field("reason", reason)));

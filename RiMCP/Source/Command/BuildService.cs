@@ -190,9 +190,9 @@ namespace RiMCP.Command
                     placedThings.Add(thing);
                     placedKinds.Add(building.Def);
                 }
-                else if (outcome == "rejected" && reason != null && refusals.Count < 3 && !refusals.Contains(reason))
+                else if (outcome == "rejected")
                 {
-                    refusals.Add(reason);
+                    CellOutcomes.NoteReason(refusals, reason);
                 }
                 applied += outcome == "applied" ? 1 : 0;
                 satisfied += outcome == "alreadySatisfied" ? 1 : 0;
