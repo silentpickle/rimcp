@@ -75,6 +75,22 @@ python3 -B tests/MapLayers/check.py "/path/to/rimcp-proxy"
 
 Expect 23 selector replies and eight map-layer replies to match. They need that exact save and tick.
 
+The danger replay, [`tests/Dangers/golden.py`](../tests/Dangers/golden.py), pins the reads that report
+a danger to the colony: `get_turn_digest`, `get_colony_status`, `list_threats` (full detail),
+`get_environment` and the `list_work` sweep. It drops envelope fields that change between identical
+reads (`loadId`, `revision`, `build` and similar). The recorded copy,
+`tests/Dangers/golden/tedshobrad-628831.json`, is the **Tedshobrad** colony paused at tick
+**628831**. Load that save paused, set `RIMCP_URL` and `RIMCP_TOKEN` (or pass `--claude-config` with
+a Claude config whose `rimcp` server has them, and `--project` for its project key), and compare:
+
+```sh
+python3 -B tests/Dangers/golden.py compare tests/Dangers/golden/tedshobrad-628831.json --proxy "/path/to/rimcp-proxy"
+```
+
+It prints `identical`, or each changed field with its old and new value, and exits 1 on a
+difference. `capture` in place of `compare` writes a new golden from the game as it is, for a
+reviewed change or another save.
+
 ## Live checks by area
 
 Run the checks for the areas a change touches, on a disposable save.
