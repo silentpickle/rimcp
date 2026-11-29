@@ -49,6 +49,13 @@ const GUIDE: &str = include_str!("../../docs/getting-started.md");
 
 type ProxyError = Box<dyn Error>;
 
+/// What a tool call got back from the bridge, with whether its status was a success.
+enum BridgeReply {
+    Text(bool, String),
+    TooLarge(bool),
+    NotText,
+}
+
 struct Proxy {
     manifest: Manifest,
     allowed_tools: Option<HashSet<String>>,
@@ -617,7 +624,7 @@ impl Proxy {
             request = request.header("X-RimMCP-Role", role.as_str());
         }
         request = request.header("X-RimMCP-Session", self.session.as_str());
-        let received = (|| -> Result<(bool, Option<String>), ProxyError> {
+        let received = (|| -> Result<BridgeReply, ProxyError> {
             let mut response = self.agent.run(request.body(data)?)?;
             let success = response.status().is_success();
             let mut bytes = Vec::new();
@@ -627,17 +634,40 @@ impl Proxy {
                 .take(MAX_BRIDGE_REPLY_BYTES + 1)
                 .read_to_end(&mut bytes)?;
             if bytes.len() as u64 > MAX_BRIDGE_REPLY_BYTES {
-                return Ok((success, None));
+                return Ok(BridgeReply::TooLarge(success));
             }
-            Ok((success, Some(String::from_utf8(bytes)?)))
+            Ok(
+                String::from_utf8(bytes).map_or(BridgeReply::NotText, |text| {
+                    BridgeReply::Text(success, text)
+                }),
+            )
         })();
         let read_only = matches!(tool.method, manifest::Method::Get);
+        self.reply_to_call(id, name, read_only, max_bytes, received)
+    }
+
+    /// The tools/call result for what the bridge sent back, or why nothing usable came.
+    fn reply_to_call(
+        &self,
+        id: &Value,
+        name: &str,
+        read_only: bool,
+        max_bytes: u64,
+        received: Result<BridgeReply, ProxyError>,
+    ) -> Value {
         match received {
-            Ok((success, Some(text))) => result(
+            Ok(BridgeReply::Text(success, text)) => result(
                 id,
                 self.tool_reply(name, read_only, success, text, max_bytes),
             ),
-            Ok((success, None)) => result(
+            Ok(BridgeReply::NotText) => result(
+                id,
+                tool_error(&format!(
+                    "RimMCP at {} replied with text that is not UTF-8.",
+                    self.base_url
+                )),
+            ),
+            Ok(BridgeReply::TooLarge(success)) => result(
                 id,
                 reply_budget::omitted(
                     read_only,
@@ -1058,6 +1088,41 @@ mod tests {
             }
         });
         (format!("http://{address}"), received)
+    }
+
+    /// A bridge that answers every request with 200 and the given body bytes.
+    fn raw_bridge(body: &'static [u8]) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut reader = io::BufReader::new(stream.try_clone().unwrap());
+                let mut line = String::new();
+                while reader.read_line(&mut line).unwrap() > 2 {
+                    line.clear();
+                }
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                stream.write_all(head.as_bytes()).unwrap();
+                stream.write_all(body).unwrap();
+            }
+        });
+        format!("http://{address}")
+    }
+
+    #[test]
+    fn a_reply_that_is_not_utf8_is_not_reported_as_unreachable() {
+        const NOT_UTF8: &[u8] = b"{\"label\":\"\xff\"}";
+        let proxy = test_proxy(raw_bridge(NOT_UTF8));
+        let reply = proxy
+            .handle(br#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fast"}}"#)
+            .unwrap();
+        let text = reply["result"]["content"][0]["text"].as_str().unwrap();
+        assert_eq!(reply["result"]["isError"], true);
+        assert!(!text.contains("Unable to reach"), "{text}");
+        assert!(text.contains("not UTF-8"), "{text}");
     }
 
     fn bridge_proxy() -> (Arc<Proxy>, Received) {
