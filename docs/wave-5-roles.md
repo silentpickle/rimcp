@@ -28,6 +28,8 @@ Keep the bridge token and broad proxy configuration in the trusted runner. The l
 
 For scribe sessions with no diagnostics assignment, omit `get_game_log` from the comma-separated list. An exact list avoids enabling other diagnostic commands, including `export_reference`.
 
+Main trades through its `observe` and `orders` groups (`preview_trade`, `commit_trade`). No role gets `spawn_test_incident`: it sits in `diagnostics` but stays hidden unless the player turns on **Test incidents** and development mode, and a test session should name it in `RIMCP_TOOLS` on a disposable save only.
+
 Most maintenance roles can work from evidence supplied by main. Give them live reads for specific gaps, and grant mutations for explicitly assigned actions. A scribe that receives a sufficient brief and receipts can work without any game connection. If evidence spans several ticks, record the individual ticks and any gaps while play continues.
 
 Use a passive work and schedule sweep at the first stable opening checkpoint. Send current jobs, relevant work flags, schedule blocks, pending work and known blockers. Ask for one recommendation and the evidence that would justify changing it. At Tedshobrad, a zero-call Luna review kept automatic work and the shared schedule. The idle constructor's generator job resumed once steel became available. Main can gather that evidence with `list_work` (`sweep: true`) and `get_construction`. In the November 27 fixture, a zero-call Sonnet steward held settings after `get_construction` showed a plasteel shortfall rather than a priority problem.

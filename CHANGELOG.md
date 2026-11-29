@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Trading.** `preview_trade` lists who the colony can trade with (ships in orbit over the map, trader pawns on it, settlements a colony caravan is visiting) and what blocks each; with a `traderId` it previews the game's own trade deal without opening the window: the negotiator (the best able colonist by trade price improvement, or `negotiatorId`), both sides' silver, and each tradeable's counts and buy and sell price. `commit_trade` buys (positive `count`) and sells (negative) in one deal, checks each line as the window would, refuses a deal either side cannot pay for before the game's `TryExecute`, and reports what changed hands, silver before and after, and where goods land. The session always closes. Royal-favor traders and gifts are not supported. Right-click trading and comms-console refusals now point at these tools.
+- `spawn_test_incident` (Diagnostics) fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar flare with the game's own worker, for setting up tests. It needs the new **Test incidents** setting on the Safety tab (off by default; while off the tool is hidden from agents) and the game's development mode.
+
 ## [2.0.0] - 2026-11-28
 
 ### Changed
