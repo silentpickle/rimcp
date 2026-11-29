@@ -432,54 +432,66 @@ namespace RiMCP.Read
             return dto;
         }
 
+        // The def types with a fixed kind name, in the legacy sort order. Other types are named for
+        // themselves and sort after these.
+        private static readonly ListedKind[] ListedKinds =
+        {
+            new ListedKind(typeof(ThingDef), "thing"),
+            new ListedKind(typeof(RecipeDef), "recipe"),
+            new ListedKind(typeof(ResearchProjectDef), "research"),
+            new ListedKind(typeof(WorkTypeDef), "workType"),
+            new ListedKind(typeof(StatDef), "stat"),
+            new ListedKind(typeof(TerrainDef), "terrain"),
+            new ListedKind(typeof(BiomeDef), "biome"),
+            new ListedKind(typeof(PawnKindDef), "pawnKind"),
+            new ListedKind(typeof(DesignationCategoryDef), "designation"),
+            new ListedKind(typeof(JobDef), "job"),
+            new ListedKind(typeof(WeatherDef), "weather"),
+        };
+
+        private const int UnlistedSortIndex = 1000;
+
+        // A def's kind: a listed type's name for an instance of it or of a subclass, so a mod's
+        // ThingDef subclass reads as "thing". KindForType, by contrast, names a subclass for itself.
         private static string KindForDef(Def def)
         {
-            if (def is ThingDef) return "thing";
-            if (def is RecipeDef) return "recipe";
-            if (def is ResearchProjectDef) return "research";
-            if (def is WorkTypeDef) return "workType";
-            if (def is StatDef) return "stat";
-            if (def is TerrainDef) return "terrain";
-            if (def is BiomeDef) return "biome";
-            if (def is PawnKindDef) return "pawnKind";
-            if (def is DesignationCategoryDef) return "designation";
-            if (def is JobDef) return "job";
-            if (def is WeatherDef) return "weather";
-            return KindForType(def.GetType());
+            ListedKind listed = ListedKinds.FirstOrDefault(entry => entry.Type.IsInstanceOfType(def));
+            return listed != null ? listed.Kind : KindForType(def.GetType());
         }
 
         private static string KindForType(Type type)
         {
-            if (type == typeof(ThingDef)) return "thing";
-            if (type == typeof(RecipeDef)) return "recipe";
-            if (type == typeof(ResearchProjectDef)) return "research";
-            if (type == typeof(WorkTypeDef)) return "workType";
-            if (type == typeof(StatDef)) return "stat";
-            if (type == typeof(TerrainDef)) return "terrain";
-            if (type == typeof(BiomeDef)) return "biome";
-            if (type == typeof(PawnKindDef)) return "pawnKind";
-            if (type == typeof(DesignationCategoryDef)) return "designation";
-            if (type == typeof(JobDef)) return "job";
-            if (type == typeof(WeatherDef)) return "weather";
-
+            int index = ListedIndex(type);
+            if (index >= 0)
+            {
+                return ListedKinds[index].Kind;
+            }
             string name = TrimDefSuffix(type.Name);
             return name.Length == 0 ? type.Name : char.ToLowerInvariant(name[0]) + name.Substring(1);
         }
 
         private static int LegacyKindSortIndex(Type type)
         {
-            if (type == typeof(ThingDef)) return 0;
-            if (type == typeof(RecipeDef)) return 1;
-            if (type == typeof(ResearchProjectDef)) return 2;
-            if (type == typeof(WorkTypeDef)) return 3;
-            if (type == typeof(StatDef)) return 4;
-            if (type == typeof(TerrainDef)) return 5;
-            if (type == typeof(BiomeDef)) return 6;
-            if (type == typeof(PawnKindDef)) return 7;
-            if (type == typeof(DesignationCategoryDef)) return 8;
-            if (type == typeof(JobDef)) return 9;
-            if (type == typeof(WeatherDef)) return 10;
-            return 1000;
+            int index = ListedIndex(type);
+            return index >= 0 ? index : UnlistedSortIndex;
+        }
+
+        // The type's place in ListedKinds, by exact type, or -1.
+        private static int ListedIndex(Type type)
+        {
+            return Array.FindIndex(ListedKinds, entry => entry.Type == type);
+        }
+
+        private sealed class ListedKind
+        {
+            public readonly Type Type;
+            public readonly string Kind;
+
+            public ListedKind(Type type, string kind)
+            {
+                Type = type;
+                Kind = kind;
+            }
         }
 
         private sealed class DefKind
