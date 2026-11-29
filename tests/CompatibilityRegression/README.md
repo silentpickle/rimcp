@@ -221,6 +221,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 
 - `AdvanceChoiceChecks.cs`: advance stopping on choice letters, threat choices, the default
   stop conditions and letter counting.
+- `BridgeServerChecks.cs`: the bridge's listen loop ending, and reporting itself stopped, when its
+  listener closes under it.
 - `BuildingPlanChecks.cs`: room and building plan expansion against a golden, column edges,
   refused plans and the expansion limit, partitions and line openings.
 - `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
