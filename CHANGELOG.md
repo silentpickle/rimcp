@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - `place_blueprint`: a `line` takes `openings`, so a partition with doors is one entry instead of several segments.
+- `place_blueprint`: `columns: true` counts walls elsewhere in the same request, so partition lines that already hold the roof leave no redundant columns inside the rooms.
 
 ## [2.0.0] - 2026-11-28
 

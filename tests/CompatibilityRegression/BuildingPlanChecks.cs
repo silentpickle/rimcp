@@ -187,6 +187,51 @@ internal static partial class Program
     }
 }
 
+// B4: automatic columns skip tiles that partition walls in the same request already hold up.
+internal static partial class Program
+{
+    private const int WideHallWidth = 24;
+    private const int PartitionX = 17;
+    private const int HallInteriorTop = PinOriginZ + InteriorThirteenSide - 2;
+
+    private static void RegisterPartitionColumnChecks()
+    {
+        Test("B4_partition_columns", CheckPartitionColumns);
+    }
+
+    private static object HallWithColumns(int width)
+    {
+        return Entry("Wall", PinOriginX, PinOriginZ, "Shape", "perimeter", "Width", (int?)width, "Height", (int?)InteriorThirteenSide,
+            "Stuff", "BlocksGranite", "Columns", true);
+    }
+
+    private static object Partition(string def)
+    {
+        return Entry(def, PartitionX, PinOriginZ + 1, "Shape", "line", "Height", (int?)(InteriorThirteenSide - 2), "Stuff", "BlocksGranite",
+            "Openings", Openings(PartitionX, HallInteriorTop));
+    }
+
+    private static string ColumnText(params object[] entries)
+    {
+        return string.Join(" ", Expanded(entries).Select(PlacementText).Where(text => text.Contains(":Column/")).ToArray());
+    }
+
+    private static void CheckPartitionColumns()
+    {
+        CheckGolden(ColumnText(HallWithColumns(InteriorThirteenSide), Partition("Wall")), "",
+            "a partition through the middle holds the whole roof");
+        CheckGolden(ColumnText(HallWithColumns(WideHallWidth), Partition("Wall")),
+            "0:Column/BlocksGranite/-@22,24 0:Column/BlocksGranite/-@22,30 0:Column/BlocksGranite/-@29,24 0:Column/BlocksGranite/-@29,30",
+            "only tiles beyond the partition's reach keep columns");
+        CheckGolden(ColumnText(Partition("Wall"), HallWithColumns(WideHallWidth)),
+            "1:Column/BlocksGranite/-@22,24 1:Column/BlocksGranite/-@22,30 1:Column/BlocksGranite/-@29,24 1:Column/BlocksGranite/-@29,30",
+            "a partition given before the perimeter counts too");
+        CheckGolden(ColumnText(HallWithColumns(InteriorThirteenSide), Partition("Fence")),
+            "0:Column/BlocksGranite/-@14,24 0:Column/BlocksGranite/-@14,30 0:Column/BlocksGranite/-@20,24 0:Column/BlocksGranite/-@20,30",
+            "a line that holds no roof leaves the columns");
+    }
+}
+
 // B3: a partition line takes door openings like a perimeter.
 internal static partial class Program
 {

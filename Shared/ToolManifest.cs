@@ -1093,7 +1093,7 @@ namespace RiMCP.Shared
                             F("description", "Override perimeter edges. North/south overrides win at shared corners. Openings always stay open."),
                             F("items", ObjectSchema(J(F("edge", EnumString("Edge to override.", "north", "south", "east", "west")),
                                 F("def", Str("Optional alternative building defName.")), F("stuff", Str("Material for this edge."))), "edge")))),
-                        F("columns", Bool("For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). Preview their positions first.")),
+                        F("columns", Bool("For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). A grid tile that walls elsewhere in the same request, such as partition lines, already hold up gets no column. Preview their positions first.")),
                         F("rotation", EnumString("Facing. Defaults to the building's usual facing.", "north", "east", "south", "west")))),
                     F("required", A("def", "x", "z")),
                     F("additionalProperties", false))));

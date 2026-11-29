@@ -22,16 +22,58 @@ namespace RiMCP.Command
 
         private static PlacementBody[] Expand(PlacementBody[] entries)
         {
-            var cells = new List<PlacementBody>();
+            var expanded = new List<List<PlacementBody>>();
+            int count = 0;
             for (int index = 0; index < entries.Length; index++)
             {
-                cells.AddRange(ExpandEntry(entries[index], index));
-                if (cells.Count > MaxExpandedPlacements)
-                    throw new CommandException(400, "Split plans larger than 256 expanded placements.");
+                expanded.Add(ExpandEntry(entries[index], index));
+                count += expanded[index].Count;
+                RequireWithinExpansionLimit(count);
             }
+            AddColumns(entries, expanded);
+            var cells = expanded.SelectMany(list => list).ToList();
+            RequireWithinExpansionLimit(cells.Count);
             if (cells.Count == 0)
                 throw new CommandException(400, "The plan leaves no placements.");
             return cells.ToArray();
+        }
+
+        private static void RequireWithinExpansionLimit(int count)
+        {
+            if (count > MaxExpandedPlacements)
+                throw new CommandException(400, "Split plans larger than 256 expanded placements.");
+        }
+
+        // Columns come last, so walls anywhere in the request (partitions given after the
+        // perimeter included) can hold the roof instead. Each perimeter's columns follow its walls.
+        private static void AddColumns(PlacementBody[] entries, List<List<PlacementBody>> expanded)
+        {
+            for (int index = 0; index < entries.Length; index++)
+            {
+                if (!entries[index].Columns) continue;
+                HashSet<IntVec3> supports = PlannedSupports(expanded, index);
+                expanded[index].AddRange(Columns(entries[index], ShapeBounds(entries[index]), supports));
+            }
+        }
+
+        // Cells of roof-holding placements from the request's other entries.
+        private static HashSet<IntVec3> PlannedSupports(List<List<PlacementBody>> expanded, int except)
+        {
+            var supports = new HashSet<IntVec3>();
+            for (int index = 0; index < expanded.Count; index++)
+            {
+                if (index == except) continue;
+                supports.UnionWith(expanded[index].Where(p => HoldsRoof(p.Def)).Select(p => new IntVec3(p.X.Value, 0, p.Z.Value)));
+            }
+            return supports;
+        }
+
+        private static readonly HashSet<string> KnownRoofHolders = new HashSet<string> { "Wall", "Column" };
+
+        private static bool HoldsRoof(string defName)
+        {
+            ThingDef def = string.IsNullOrEmpty(defName) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            return def?.holdsRoof ?? KnownRoofHolders.Contains(defName ?? "");
         }
 
         private static List<PlacementBody> ExpandEntry(PlacementBody entry, int index)
@@ -70,8 +112,8 @@ namespace RiMCP.Command
                 if ((shell && !bounds.IsOnEdge(cell)) || holes.Contains(cell)) continue;
                 cells.Add(EdgePlacement(entry, cell, SideFor(cell, bounds, sides)));
             }
-            if (entry.Columns)
-                cells.AddRange(Columns(entry, bounds));
+            if (entry.Columns && entry.Def != "Wall")
+                throw new CommandException(400, "Automatic columns require a Wall perimeter.");
             return cells;
         }
 
@@ -135,10 +177,9 @@ namespace RiMCP.Command
                 Stuff = side?.Stuff ?? (changedDef ? null : entry.Stuff), Rotation = changedDef ? null : entry.Rotation, X = cell.x, Z = cell.z };
         }
 
-        private static List<PlacementBody> Columns(PlacementBody entry, CellRect bounds)
+        // A tile whose every cell is already within the support radius of planned walls needs no column.
+        private static List<PlacementBody> Columns(PlacementBody entry, CellRect bounds, HashSet<IntVec3> supports)
         {
-            if (entry.Def != "Wall")
-                throw new CommandException(400, "Automatic columns require a Wall perimeter.");
             var columns = new List<PlacementBody>();
             int width = bounds.Width - 2, height = bounds.Height - 2;
             if (width <= MaxInteriorWithoutColumns || height <= MaxInteriorWithoutColumns)
@@ -149,11 +190,32 @@ namespace RiMCP.Command
             for (int ix = 0; ix < nx; ix++)
             {
                 for (int iz = 0; iz < nz; iz++)
-                    columns.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
-                        X = bounds.minX + 1 + (2 * ix + 1) * width / (2 * nx),
-                        Z = bounds.minZ + 1 + (2 * iz + 1) * height / (2 * nz) });
+                    columns.AddRange(TileColumn(entry, bounds, new IntVec3(ix, 0, iz), new IntVec3(nx, 0, nz), supports));
             }
             return columns;
+        }
+
+        // The column at the middle of tile (ix, iz) of an nx by nz grid over the interior, or none
+        // when planned walls already hold the roof over the whole tile.
+        private static IEnumerable<PlacementBody> TileColumn(PlacementBody entry, CellRect bounds, IntVec3 tile, IntVec3 grid, HashSet<IntVec3> supports)
+        {
+            int width = bounds.Width - 2, height = bounds.Height - 2;
+            var area = CellRect.FromLimits(bounds.minX + 1 + tile.x * width / grid.x, bounds.minZ + 1 + tile.z * height / grid.z,
+                bounds.minX + (tile.x + 1) * width / grid.x, bounds.minZ + (tile.z + 1) * height / grid.z);
+            if (supports.Count > 0 && area.Cells.All(cell => WithinSupportRadius(cell, supports)))
+                yield break;
+            yield return new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
+                X = bounds.minX + 1 + (2 * tile.x + 1) * width / (2 * grid.x),
+                Z = bounds.minZ + 1 + (2 * tile.z + 1) * height / (2 * grid.z) };
+        }
+
+        private static bool WithinSupportRadius(IntVec3 cell, HashSet<IntVec3> supports)
+        {
+            for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
+            {
+                if (supports.Contains(cell + GenRadial.RadialPattern[i])) return true;
+            }
+            return false;
         }
 
         private sealed class BuildingPlan

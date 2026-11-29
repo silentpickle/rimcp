@@ -1463,7 +1463,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].sides[].edge` | string; one of `north`, `south`, `east`, `west` | yes | Edge to override. |
 | `placements[].sides[].def` | string |  | Optional alternative building defName. |
 | `placements[].sides[].stuff` | string |  | Material for this edge. |
-| `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). Preview their positions first. |
+| `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). A grid tile that walls elsewhere in the same request, such as partition lines, already hold up gets no column. Preview their positions first. |
 | `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
