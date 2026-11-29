@@ -14,33 +14,18 @@ namespace RiMCP.Command
         // Walls hold the roof up to RoofCollapseUtility's support radius (6.9 cells), so an interior
         // no deeper than this on either axis is fully supported without columns.
         private const int MaxInteriorWithoutColumns = 12;
+        // Columns stand one per tile of at most this many cells a side.
+        private const int ColumnTile = 9;
+        private const int MaxShapeOrigin = 1000;
+        private const int MaxShapeSide = 60;
+        private const int MinPerimeterSide = 3;
 
         private static PlacementBody[] Expand(PlacementBody[] entries)
         {
             var cells = new List<PlacementBody>();
             for (int index = 0; index < entries.Length; index++)
             {
-                PlacementBody entry = entries[index];
-                if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
-                    throw new CommandException(400, "placements[" + index + "] needs x and z.");
-                entry.EntryIndex = index;
-                if (entry.Shape == null)
-                {
-                    if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
-                        throw new CommandException(400, "Dimensions, openings and columns require a shape.");
-                    cells.Add(entry);
-                }
-                else
-                {
-                    try
-                    {
-                        ExpandShape(entry, cells);
-                    }
-                    catch (CommandException exception)
-                    {
-                        throw new CommandException(400, "placements[" + index + "]: " + exception.Message);
-                    }
-                }
+                cells.AddRange(ExpandEntry(entries[index], index));
                 if (cells.Count > MaxExpandedPlacements)
                     throw new CommandException(400, "Split plans larger than 256 expanded placements.");
             }
@@ -49,17 +34,62 @@ namespace RiMCP.Command
             return cells.ToArray();
         }
 
-        private static void ExpandShape(PlacementBody entry, List<PlacementBody> cells)
+        private static List<PlacementBody> ExpandEntry(PlacementBody entry, int index)
+        {
+            if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
+                throw new CommandException(400, "placements[" + index + "] needs x and z.");
+            entry.EntryIndex = index;
+            if (entry.Shape != null)
+                return ExpandShapeAt(entry, index);
+            if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
+                throw new CommandException(400, "Dimensions, openings and columns require a shape.");
+            return new List<PlacementBody> { entry };
+        }
+
+        private static List<PlacementBody> ExpandShapeAt(PlacementBody entry, int index)
+        {
+            try
+            {
+                return ExpandShape(entry);
+            }
+            catch (CommandException exception)
+            {
+                throw new CommandException(400, "placements[" + index + "]: " + exception.Message);
+            }
+        }
+
+        private static List<PlacementBody> ExpandShape(PlacementBody entry)
+        {
+            CellRect bounds = ShapeBounds(entry);
+            bool shell = entry.Shape == "perimeter";
+            HashSet<IntVec3> holes = ShapeHoles(entry, bounds);
+            Dictionary<string, SideBody> sides = ShapeSides(entry);
+            var cells = new List<PlacementBody>();
+            foreach (var cell in bounds)
+            {
+                if ((shell && !bounds.IsOnEdge(cell)) || holes.Contains(cell)) continue;
+                cells.Add(EdgePlacement(entry, cell, SideFor(cell, bounds, sides)));
+            }
+            if (entry.Columns)
+                cells.AddRange(Columns(entry, bounds));
+            return cells;
+        }
+
+        private static CellRect ShapeBounds(PlacementBody entry)
         {
             int x = entry.X.Value, z = entry.Z.Value;
             int width = entry.Width ?? 1, height = entry.Height ?? 1;
-            if (x < 0 || x > 1000 || z < 0 || z > 1000 || width < 1 || width > 60 || height < 1 || height > 60)
+            if (x < 0 || x > MaxShapeOrigin || z < 0 || z > MaxShapeOrigin || width < 1 || width > MaxShapeSide || height < 1 || height > MaxShapeSide)
                 throw new CommandException(400, "Shape origin must be 0–1000 and dimensions 1–60.");
             bool shell = entry.Shape == "perimeter";
-            if (shell ? width < 3 || height < 3 :
+            if (shell ? width < MinPerimeterSide || height < MinPerimeterSide :
                 entry.Shape != "line" || (width > 1 && height > 1) || entry.Openings != null || entry.Sides != null || entry.Columns)
                 throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have openings or columns.");
-            var bounds = new CellRect(x, z, width, height);
+            return new CellRect(x, z, width, height);
+        }
+
+        private static HashSet<IntVec3> ShapeHoles(PlacementBody entry, CellRect bounds)
+        {
             var holes = new HashSet<IntVec3>();
             foreach (var opening in entry.Openings ?? new CellRectBody[0])
             {
@@ -69,41 +99,61 @@ namespace RiMCP.Command
                 if (!bounds.Contains(cell) || !bounds.IsOnEdge(cell) || !holes.Add(cell))
                     throw new CommandException(400, "Openings must be unique cells on the perimeter.");
             }
+            return holes;
+        }
+
+        private static readonly string[] CompassEdges = { "north", "south", "east", "west" };
+
+        private static Dictionary<string, SideBody> ShapeSides(PlacementBody entry)
+        {
             var sides = new Dictionary<string, SideBody>();
             foreach (SideBody side in entry.Sides ?? new SideBody[0])
             {
-                if (side == null || !new[] { "north", "south", "east", "west" }.Contains(side.Edge)
+                if (side == null || !CompassEdges.Contains(side.Edge)
                     || sides.ContainsKey(side.Edge) || (string.IsNullOrWhiteSpace(side.Def) && string.IsNullOrWhiteSpace(side.Stuff)))
                     throw new CommandException(400, "Each side needs a unique compass edge and a def or stuff override.");
                 sides.Add(side.Edge, side);
             }
-            foreach (var cell in bounds)
+            return sides;
+        }
+
+        // North and south overrides win at shared corners.
+        private static SideBody SideFor(IntVec3 cell, CellRect bounds, Dictionary<string, SideBody> sides)
+        {
+            SideBody side = null;
+            if (cell.z == bounds.maxZ) sides.TryGetValue("north", out side);
+            if (cell.z == bounds.minZ) sides.TryGetValue("south", out side);
+            if (side == null && cell.x == bounds.maxX) sides.TryGetValue("east", out side);
+            if (side == null && cell.x == bounds.minX) sides.TryGetValue("west", out side);
+            return side;
+        }
+
+        private static PlacementBody EdgePlacement(PlacementBody entry, IntVec3 cell, SideBody side)
+        {
+            bool changedDef = side?.Def != null && side.Def != entry.Def;
+            return new PlacementBody { EntryIndex = entry.EntryIndex, Def = side?.Def ?? entry.Def,
+                Stuff = side?.Stuff ?? (changedDef ? null : entry.Stuff), Rotation = changedDef ? null : entry.Rotation, X = cell.x, Z = cell.z };
+        }
+
+        private static List<PlacementBody> Columns(PlacementBody entry, CellRect bounds)
+        {
+            if (entry.Def != "Wall")
+                throw new CommandException(400, "Automatic columns require a Wall perimeter.");
+            var columns = new List<PlacementBody>();
+            int width = bounds.Width - 2, height = bounds.Height - 2;
+            if (width <= MaxInteriorWithoutColumns || height <= MaxInteriorWithoutColumns)
+                return columns;
+            // Cover the entire interior independently of missing perimeter segments. Each
+            // tile is at most 9x9, with its furthest corner inside the game's support radius.
+            int nx = (width + ColumnTile - 1) / ColumnTile, nz = (height + ColumnTile - 1) / ColumnTile;
+            for (int ix = 0; ix < nx; ix++)
             {
-                if ((shell && !bounds.IsOnEdge(cell)) || holes.Contains(cell)) continue;
-                SideBody side = null;
-                if (cell.z == bounds.maxZ) sides.TryGetValue("north", out side);
-                if (cell.z == bounds.minZ) sides.TryGetValue("south", out side);
-                if (side == null && cell.x == bounds.maxX) sides.TryGetValue("east", out side);
-                if (side == null && cell.x == bounds.minX) sides.TryGetValue("west", out side);
-                bool changedDef = side?.Def != null && side.Def != entry.Def;
-                cells.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = side?.Def ?? entry.Def,
-                    Stuff = side?.Stuff ?? (changedDef ? null : entry.Stuff), Rotation = changedDef ? null : entry.Rotation, X = cell.x, Z = cell.z });
+                for (int iz = 0; iz < nz; iz++)
+                    columns.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
+                        X = bounds.minX + 1 + (2 * ix + 1) * width / (2 * nx),
+                        Z = bounds.minZ + 1 + (2 * iz + 1) * height / (2 * nz) });
             }
-            if (entry.Columns)
-            {
-                if (entry.Def != "Wall")
-                    throw new CommandException(400, "Automatic columns require a Wall perimeter.");
-                if (width - 2 <= MaxInteriorWithoutColumns || height - 2 <= MaxInteriorWithoutColumns)
-                    return;
-                // Cover the entire interior independently of missing perimeter segments. Each
-                // tile is at most 9x9, with its furthest corner inside the game's support radius.
-                int nx = (width - 2 + 8) / 9, nz = (height - 2 + 8) / 9;
-                for (int ix = 0; ix < nx; ix++)
-                    for (int iz = 0; iz < nz; iz++)
-                        cells.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
-                            X = x + 1 + (2 * ix + 1) * (width - 2) / (2 * nx),
-                            Z = z + 1 + (2 * iz + 1) * (height - 2) / (2 * nz) });
-            }
+            return columns;
         }
 
         private sealed class BuildingPlan
