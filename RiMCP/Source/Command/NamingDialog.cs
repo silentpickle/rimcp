@@ -4,6 +4,7 @@ using System.Reflection;
 using RimWorld;
 using RiMCP.Read;
 using Verse;
+using static RiMCP.Util.GameText;
 
 namespace RiMCP.Command
 {
@@ -230,11 +231,6 @@ namespace RiMCP.Command
             // Positional, as the window's own implicit conversions pass them.
             NamedArgument[] named = Array.ConvertAll(args, arg => new NamedArgument(arg, null));
             return key.Translate(named).CapitalizeFirst().ToString();
-        }
-
-        private static string Clean(string text)
-        {
-            return string.IsNullOrEmpty(text) ? text : text.StripTags().Trim();
         }
 
         private static bool ReflectionComplete()

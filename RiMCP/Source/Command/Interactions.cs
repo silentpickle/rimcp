@@ -5,6 +5,7 @@ using System.Reflection;
 using RiMCP.Read;
 using UnityEngine;
 using Verse;
+using static RiMCP.Util.GameText;
 
 namespace RiMCP.Command
 {
@@ -286,11 +287,6 @@ namespace RiMCP.Command
             {
                 throw ex.InnerException ?? ex;
             }
-        }
-
-        private static string Clean(string text)
-        {
-            return string.IsNullOrEmpty(text) ? text : text.StripTags().Trim();
         }
     }
 

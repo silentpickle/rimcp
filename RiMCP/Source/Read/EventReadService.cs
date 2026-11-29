@@ -7,6 +7,7 @@ using RimWorld.Planet;
 using RiMCP.Bridge;
 using RiMCP.Command;
 using Verse;
+using static RiMCP.Util.GameText;
 
 namespace RiMCP.Read
 {
@@ -198,11 +199,6 @@ namespace RiMCP.Read
                     Dto.Field("position", ReadUtil.Cell(target.Cell)));
             }
             return Dto.Obj(Dto.Field("tile", ReadUtil.TileId(target.Tile)));
-        }
-
-        private static string Clean(string text)
-        {
-            return string.IsNullOrEmpty(text) ? text : text.StripTags().Trim();
         }
     }
 }
