@@ -1099,7 +1099,7 @@ namespace RiMCP.Shared
                     F("additionalProperties", false))));
             props["verdicts"] = Bool("Include each expanded cell verdict and its zero-based input entry index.");
             props["effects"] = Bool("Capture overlays for the first four supported placements in a preview. Requires Harmony.");
-            props["preview"] = Bool("Check against the current map and request, returning footprint, projected material cost, columns and exceptions without placing anything.");
+            props["preview"] = Bool("Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (such as a cooler whose cooled or exhaust cell is or will be impassable) without placing anything.");
             props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat returns the original result." + RetryWindow));
             return ObjectSchema(props, "placements");
         }

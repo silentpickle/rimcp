@@ -1467,7 +1467,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
-| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns and exceptions without placing anything. |
+| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (such as a cooler whose cooled or exhaust cell is or will be impassable) without placing anything. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the original result. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

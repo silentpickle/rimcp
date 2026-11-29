@@ -169,6 +169,7 @@ internal static partial class Program
         RegisterBuildingPlanChecks();
         RegisterLineOpeningChecks();
         RegisterPartitionColumnChecks();
+        RegisterConstructionChecks();
         Test("advance runs complete at the target and end on outside changes", () =>
         {
             object game = new object();

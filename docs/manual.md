@@ -341,7 +341,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    Check rooms with `get_environment`: a room missing from its list is open to the outdoors.
 
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
-side. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
+side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
+cooler does nothing until both are clear. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
 `set_target_temperature` sets its thermostat. Coolers need power: check `get_power` shows the cooler
 on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
 outer wall during a heat wave or cold snap.

@@ -218,6 +218,22 @@ namespace RiMCP.Command
             return false;
         }
 
+        // A cooler does nothing while its cooled or exhaust cell is impassable (Building_Cooler.TickRare).
+        // The placement stays allowed, since a plug wall on the exhaust is a deliberate retrofit step.
+        private static List<string> BlockedCoolerSides(IntVec3 cooled, IntVec3 exhaust, Func<IntVec3, bool> blocked)
+        {
+            var sides = new List<string>();
+            if (blocked(cooled)) sides.Add(CoolerSideText("cooled", cooled));
+            if (blocked(exhaust)) sides.Add(CoolerSideText("exhaust", exhaust));
+            return sides;
+        }
+
+        private static string CoolerSideText(string side, IntVec3 cell)
+        {
+            return "The cooler's " + side + " side " + cell.x + "," + cell.z
+                + " is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear.";
+        }
+
         private sealed class BuildingPlan
         {
             private readonly BuildPlacement[] buildings;
@@ -283,6 +299,26 @@ namespace RiMCP.Command
                         Dto.Field("exhaustCell", Position(TemperatureControlRead.ExhaustCell(anchors[i], buildings[i].Rotation)))));
                 }
                 return coolers.Count == 0 ? null : coolers.ToArray();
+            }
+
+            private IEnumerable<object> CoolerWarnings(Map map)
+            {
+                for (int i = 0; i < buildings.Length; i++)
+                {
+                    if (!typeof(Building_Cooler).IsAssignableFrom(buildings[i].Def.thingClass)) continue;
+                    IntVec3 cooled = TemperatureControlRead.CooledCell(anchors[i], buildings[i].Rotation);
+                    IntVec3 exhaust = TemperatureControlRead.ExhaustCell(anchors[i], buildings[i].Rotation);
+                    foreach (string reason in BlockedCoolerSides(cooled, exhaust, cell => CoolerCellBlocked(cell, map)))
+                        yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "coolerSideBlocked", reason);
+                }
+            }
+
+            // Impassable now, or once this request or an earlier blueprint is built.
+            private bool CoolerCellBlocked(IntVec3 cell, Map map)
+            {
+                if (impassable.Contains(cell) || !cell.InBounds(map) || cell.Fogged(map) || cell.Impassable(map))
+                    return true;
+                return cell.GetThingList(map).Any(t => BlocksApproach(t.def.entityDefToBuild as ThingDef));
             }
 
             // Radial coverage after construction. The game also needs a connected roof and
@@ -384,6 +420,7 @@ namespace RiMCP.Command
                         costs[name] = count + material.count;
                     }
                 }
+                warnings.AddRange(CoolerWarnings(map));
                 int[] effectIndices = includeEffects ? Enumerable.Range(0, buildings.Length).Where(index =>
                     anchors[index].InBounds(map) && !anchors[index].Fogged(map) && EffectCapture.Supports(buildings[index].Def)).ToArray() : null;
                 return Dto.Obj(Dto.Field("ready", ready), Dto.Field("alreadySatisfied", satisfied), Dto.Field("rejectedCount", rejected.Count),
