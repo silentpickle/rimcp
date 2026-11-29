@@ -14,7 +14,7 @@ internal static partial class Program
 
     private static void RegisterErrorClarityChecks()
     {
-        Test("B1_save_name_limit", CheckSaveNameLimit);
+        Test("B1_save_limit", CheckSaveNameLimit);
         Test("B2_research_prerequisites", CheckResearchPrerequisites);
         Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
         Test("B4_pawn_fields", CheckPawnFields);

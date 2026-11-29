@@ -28,10 +28,11 @@ dotnet build tests/CompatibilityRegression/CompatibilityRegression.csproj -c Rel
 mono tests/CompatibilityRegression/bin/Release/net472/CompatibilityRegression.exe "$managed" RiMCP/Assemblies/RiMCP.dll
 ```
 
-Under Mono, the three checks that construct the game's commands fail in
-`Verse.Command`'s static constructor, which needs Unity's native runtime, and
-Mono prints a warning that its class libraries are out of sync. Every other
-check should pass.
+Under Mono, the three checks that construct the game's commands (`U1_action_origins`,
+`U2_audited_origins`, `U3_composed_audit`) fail in `Verse.Command`'s static constructor,
+which needs Unity's native runtime, and Mono prints a warning that its class libraries
+are out of sync. Every other check should pass. `scripts/check-rimcp.sh` accepts exactly
+three failures with a `U` code and that error; give any new Unity-only check a `U` code.
 
 When using the repository-local dependency cache:
 

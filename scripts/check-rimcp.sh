@@ -15,13 +15,13 @@ is_windows() {
     esac
 }
 
-# Mono can't run three checks that need Unity's native runtime; accept exactly those.
+# Mono can't run the checks that need Unity's native runtime (harness codes U1, U2, U3); accept exactly those.
 accept_mono_unity_failures() {
     local log=$1 status=$2
     local harness_failed=1 expected=3 failures unity_failures
     [[ "$status" == "$harness_failed" ]] || return 1
     failures=$(rg -c '^FAIL ' "$log" || true)
-    unity_failures=$(rg -c "^FAIL (options and buttons are the game's only when their code is|the audit tables name launching|game buttons and options are refused by the code they compose).*TypeInitializationException: The type initializer for 'Verse.Command' threw an exception[.]$" "$log" || true)
+    unity_failures=$(rg -c "^FAIL U[0-9]+_[a-z]+_[a-z]+.*TypeInitializationException: The type initializer for 'Verse.Command' threw an exception[.]$" "$log" || true)
     [[ "$failures" == "$expected" && "$unity_failures" == "$expected" ]] || return 1
     printf 'Compatibility checks accepted with the three expected Unity-native failures under Mono.\n'
 }

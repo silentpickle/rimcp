@@ -110,9 +110,14 @@ internal static partial class Program
         Test("notes are limited to one every 10 seconds and 3 letters per in-game day per loaded game, and are logged apart from actions", CheckNotes);
         Test("letter revisions belong to one loaded game", CheckLetterRevision);
         Test("every right-click menu provider and button type in the game is classified", CheckGameActionTables);
-        Test("options and buttons are the game's only when their code is, and the audited ones are refused", CheckActionOrigins);
-        Test("the audit tables name launching, comms calls, ceremonies, and permits", CheckAuditedOrigins);
-        Test("game buttons and options are refused by the code they compose: ritual ability parts, a sealable, a bed's owner code, and a comms call", CheckComposedAudit);
+        // U codes need Unity's native runtime: under standalone Mono they fail, and check-rimcp.sh accepts exactly those.
+        // Options and buttons are the game's only when their code is, and the audited ones are refused.
+        Test("U1_action_origins", CheckActionOrigins);
+        // The audit tables name launching, comms calls, ceremonies, and permits.
+        Test("U2_audited_origins", CheckAuditedOrigins);
+        // Game buttons and options are refused by the code they compose: ritual ability parts, a sealable, a bed's
+        // owner code, and a comms call.
+        Test("U3_composed_audit", CheckComposedAudit);
         Test("ideology enumeration without a world is empty", () =>
         {
             // This is the exact enumerable used by both ideology endpoints.
@@ -427,8 +432,9 @@ internal static partial class Program
         Test("L2_page_cursor", CheckPageReplyBudget);
         Test("L2_oversized_row", CheckNestedReplyBudget);
         Test("L2_byte_boundary", CheckExactReplyBudget);
-        Test("L2_digest_blocking_decisions", CheckDigestBlockingDecisions);
-        Test("L4 revisions address projected rows and reset across loads, selectors and byte limits", CheckReadRevisions);
+        Test("L2_digest_blocking", CheckDigestBlockingDecisions);
+        // Revisions address projected rows and reset across loads, selectors and byte limits.
+        Test("L4_read_revisions", CheckReadRevisions);
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }

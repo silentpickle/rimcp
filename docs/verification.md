@@ -30,7 +30,7 @@ tested so far. It:
 4. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
    `python3 scripts/tool-reference.py`);
 5. builds and runs the compatibility harness, under Mono outside Windows. Three checks need Unity's
-   runtime and fail under standalone Mono; the script accepts exactly those three.
+   runtime and fail under standalone Mono; the script accepts exactly those three (codes `U1`–`U3`).
    [Harness notes](../tests/CompatibilityRegression/README.md)
 
 Rebuild the proxy as well as the DLL whenever the manifest changes.
