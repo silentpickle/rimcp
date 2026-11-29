@@ -533,6 +533,7 @@ Run one proxy per agent against the same game. Set on each proxy:
 | `RIMCP_ROLE` | An activity label shown in the Agent log, such as `main` or `scribe`. Known roles get startup guidance. |
 | `RIMCP_TOOL_GROUPS` | Comma-separated group IDs this agent may use. |
 | `RIMCP_TOOLS` | Comma-separated exact tool names, added to the groups. |
+| `RIMCP_ACCESS_POLL_SECONDS` | How often, in seconds, the proxy checks the game's **Access** settings and tells the client its tool list changed. Default 5; 0 stops checking. It must be a whole number of seconds. |
 
 An unknown group or tool name stops the proxy at startup, as does a role that isn't 1–32 letters,
 digits, underscores or hyphens. `RIMCP_URL` and `RIMCP_TOKEN` (from **Copy MCP config**) tell each
