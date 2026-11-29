@@ -167,6 +167,7 @@ internal static partial class Program
         RegisterDangerChecks();
         RegisterCameraChecks();
         RegisterAdvanceChoiceChecks();
+        RegisterRescueRaceChecks();
         Test("advance runs complete at the target and end on outside changes", () =>
         {
             object game = new object();

@@ -359,7 +359,10 @@ outer wall during a heat wave or cold snap.
   doesn't clear it.
 - To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from
   `list_pawn_actions`, walk with `order_pawn` `move`, then press **Drop** with `use_gizmo`.
-  `preview_rescue` shows which bed a normal rescue would use and its temperature.
+  `preview_rescue` shows which bed a normal rescue would use and its temperature. Its `bleedOut`
+  gives the patient's time to bleed out and the rescuer's walk to the patient and on to the bed;
+  `rescueBeatsBleedOut: false` means send a doctor to tend in place first. The walk leaves out
+  tending time.
 
 ### Right-click menus and buttons
 

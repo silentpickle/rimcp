@@ -133,7 +133,8 @@ namespace RiMCP.Command
                 Dto.Field("patientAmbientTemperatureC", patient.AmbientTemperature),
                 Dto.Field("available", bed != null),
                 Dto.Field("reason", reason),
-                Dto.Field("rescueBed", BedSummary(bed))));
+                Dto.Field("rescueBed", BedSummary(bed)),
+                Dto.Field("bleedOut", RescueRace.Describe(PawnReadService.TicksToBleedOut(patient), RescueRace.WalkTicks(rescuer, patient, bed)))));
         }
 
         public static BridgeResponse OrderPawn(BridgeRequest request, RouteMatch route)

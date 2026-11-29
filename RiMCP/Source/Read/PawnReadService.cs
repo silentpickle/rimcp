@@ -314,6 +314,22 @@ namespace RiMCP.Read
             return mood;
         }
 
+        // The game's estimate of ticks until the pawn dies of blood loss, or null when it is not
+        // bleeding, already dead, or cannot die of it (Deathless).
+        public static int? TicksToBleedOut(Pawn pawn)
+        {
+            if (pawn.Dead || pawn.health?.hediffSet == null || pawn.health.hediffSet.BleedRateTotal <= 0f)
+            {
+                return null;
+            }
+            if (ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Deathless))
+            {
+                return null;
+            }
+            int ticks = HealthUtility.TicksUntilDeathDueToBloodLoss(pawn);
+            return ticks < int.MaxValue ? ticks : (int?)null;
+        }
+
         public static object SerializeHealth(Pawn pawn, ReadDetail detail)
         {
             List<object> hediffs = new List<object>();
@@ -357,14 +373,10 @@ namespace RiMCP.Read
             {
                 float bleedRate = pawn.health.hediffSet.BleedRateTotal;
                 health["bleedRatePerDay"] = bleedRate;
-                if (!pawn.Dead && bleedRate > 0f
-                    && !(ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Deathless)))
+                int? ticks = TicksToBleedOut(pawn);
+                if (ticks.HasValue)
                 {
-                    int ticks = HealthUtility.TicksUntilDeathDueToBloodLoss(pawn);
-                    if (ticks < int.MaxValue)
-                    {
-                        health["estimatedTicksToBleedOut"] = ticks;
-                    }
+                    health["estimatedTicksToBleedOut"] = ticks.Value;
                 }
             }
 

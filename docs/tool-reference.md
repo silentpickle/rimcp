@@ -650,7 +650,7 @@ Pass one of these argument sets: `id`; or `ids`.
 
 *Observe · read-only*
 
-Preview the game's rescue option for a rescuer and patient on the shown map, including the bed and its ambient temperature.
+Preview the game's rescue option for a rescuer and patient on the shown map, including the bed and its ambient temperature. bleedOut gives the patient's ticks and hours to bleed out (left out, with bleeding false, when not bleeding), the rescuer's walk to the patient and on to the bed by path cost, and whether that walk beats the bleed-out (tending time not included).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
