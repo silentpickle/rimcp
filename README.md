@@ -173,23 +173,7 @@ The proxy sends a short operating guide when the MCP client connects. Clients th
 
 If you want MCP to work while RimWorld is alt-tabbed or minimized, enable RimWorld's **Run in background** setting. Otherwise requests will timeout when the game is not in focus.
 
-Current command HTTP endpoints:
-
-- `PUT /v1/pawns/{pawnId}/drafted`
-- `PUT /v1/pawns/{pawnId}/work/{workTypeDefName}`
-- `PUT /v1/pawns/{pawnId}/assignments/{assignmentKind}`
-- `PUT /v1/bills/{id}`
-- `POST /v1/workshops/{workshopId}/bills`
-- `PUT /v1/animals/{pawnId}/designation`
-- `PUT /v1/animals/{pawnId}/training`
-- `PUT /v1/research/current`
-- `PUT /v1/time/speed`
-- `POST /v1/time/advance`
-- `PUT /v1/designations`
-- `PUT /v1/zones`
-- `PUT /v1/storage`
-- `PUT /v1/areas`
-- `POST /v1/pawns/{pawnId}/orders`
+Each MCP tool is one HTTP route on the bridge (`/v1/...`); the proxy turns tool calls into those requests. [The tool reference](docs/tool-reference.md) documents every tool and its parameters, and `Shared/ToolManifest.cs`, which it is generated from, gives each tool's method and path.
 
 ## Building From Source
 
