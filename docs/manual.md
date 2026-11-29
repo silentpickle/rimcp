@@ -219,7 +219,9 @@ A reply cut by the byte budget carries no revision. Each page of a paged list ha
 
 Needs, mood and health change by the hour: read them at every checkpoint. Gear, backstory, traits and
 incapable work change only when something happens, so read them once per pawn and again after a new
-colonist, a fight, or new equipment.
+colonist, a fight, or new equipment. For just those, `get_pawn` or `list_pawns` with
+`fields: ["incapable", "incapableTags", "thoughts"]` returns the work types and work tags (such as
+Violent) a pawn can never do and its mood thoughts, worst first.
 
 ## Reply budgets and paging
 

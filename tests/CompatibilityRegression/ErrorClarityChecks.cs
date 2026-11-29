@@ -18,6 +18,7 @@ internal static partial class Program
         Test("B1_save_name_limit", CheckSaveNameLimit);
         Test("B2_research_prerequisites", CheckResearchPrerequisites);
         Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
+        Test("B4_pawn_fields", CheckPawnFields);
     }
 
     private const float FrameProgress = 0.354f;
@@ -100,6 +101,24 @@ internal static partial class Program
         Check(blueprint == "Electric stove (Blueprint_Install123) is still a blueprint; construction has not started. It takes bills once it is built; get_construction shows what it waits for.", "a blueprint says construction has not started: " + blueprint);
         string frame = (string)message.Invoke(null, new object[] { "Electric stove", "Frame_ElectricStove7", FrameProgress });
         Check(frame.StartsWith("Electric stove (Frame_ElectricStove7) is still a frame, 35% built.", StringComparison.Ordinal), "a frame says how far it is built: " + frame);
+    }
+
+    // get_pawn and list_pawns accept incapable, incapableTags and thoughts as fields, and the
+    // incapable tags read back by name. Serializing a pawn needs a spawned pawn, so the
+    // projection itself is not driven offline.
+    private static void CheckPawnFields()
+    {
+        var supported = (string[])mod.GetType("RiMCP.Shared.ReadShape", true).GetField("PawnFields", Static).GetValue(null);
+        object request = Invoke("RiMCP.Read.ReadRequest", "FromUri", new Uri("http://localhost/v1/pawns/x?fields=incapable,incapableTags,thoughts"));
+        Type projection = mod.GetType("RiMCP.Read.ReadProjection", true);
+        object fields = projection.GetMethod("Parse", Static).Invoke(null, new[] { request, supported });
+        MethodInfo includes = projection.GetMethod("Includes");
+        foreach (string field in new[] { "incapable", "incapableTags", "thoughts" })
+            Check((bool)includes.Invoke(fields, new object[] { field }), field + " must be a pawn field");
+        MethodInfo names = mod.GetType("RiMCP.Read.PawnDetails", true).GetMethod("TagNames", Static);
+        var tags = (string[])names.Invoke(null, new object[] { WorkTags.Violent | WorkTags.Caring });
+        Check(string.Join(",", tags) == "Violent,Caring", "incapable tags read back by name: " + string.Join(",", tags));
+        Check(((string[])names.Invoke(null, new object[] { WorkTags.None })).Length == 0, "no tags when capable of everything");
     }
 
     // A project outside the def database, so other checks never list it.

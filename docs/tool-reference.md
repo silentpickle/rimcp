@@ -175,7 +175,7 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 | `idsOnly` | boolean |  | Return only ids. |
 | `filter` | string; one of `core`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `colonyAnimal`, `colonyAnimals`, `wildAnimal`, `wildAnimals`, `hostile`, `hostiles`, `animals`, `wildlife`, `threats`, `other`, `others`, `all` |  | Pawn filter to list. Defaults to core. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 8 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 11 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -196,7 +196,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 8 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 11 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `list_resources`
 
