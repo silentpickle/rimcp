@@ -32,6 +32,7 @@ internal static partial class Program
         Test("T4_danger_order", CheckDangerOrder);
         Test("T5_apparel_wear", CheckApparelWear);
         Test("T6_cause_text", CheckCauseText);
+        RegisterDangerRowChecks();
     }
 
     private static Type DangerLevelType()
