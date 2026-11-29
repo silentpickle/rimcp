@@ -23,6 +23,7 @@ internal static partial class Program
         Test("R2_unarmed_fighter", CheckUnarmedFighter);
         Test("R3_repeat_subdue", CheckRepeatSubdue);
         Test("R5_kidnap_risk", CheckKidnapRisk);
+        Test("R4_power_faults", CheckPowerFaults);
     }
 
     private static List<Dictionary<string, object>> ProbeRows(string type, params object[] fields)
@@ -123,5 +124,32 @@ internal static partial class Program
         ((System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe)).Add(kidnap);
         string rows = RowsOf(probe);
         Check(rows.Contains("\"code\":\"kidnapRisk\",\"severity\":\"major\"") && rows.Contains("\"name\":\"Ada\",\"carrierId\":\"PinHuman8\",\"carrier\":\"Raider\""), "the kidnap row: " + rows);
+    }
+
+    private static Building PinBuilding(string def, int number)
+    {
+        return new Building { def = PlainDef(def), thingIDNumber = number };
+    }
+
+    private static void CheckPowerFaults()
+    {
+        Func<string, object[], bool> decide = (method, args) => (bool)Invoke("RiMCP.Read.PowerReadService", method, args);
+        Check(decide("LostPower", new object[] { true, false, true }), "a cooler switched on with no power has lost power");
+        Check(!decide("LostPower", new object[] { true, false, false }), "a cooler the player switched off is no fault");
+        Check(!decide("LostPower", new object[] { false, false, true }), "an unpowered lamp is not a temperature fault");
+        Check(!decide("LostPower", new object[] { true, true, true }), "a powered cooler is fine");
+        Check(decide("OutOfFuel", new object[] { true, false, true }), "a generator switched on with no fuel is out");
+        Check(!decide("OutOfFuel", new object[] { false, false, true }), "an unfueled stove is not a generator");
+        Check(!decide("OutOfFuel", new object[] { true, true, true }), "a fueled generator is fine");
+        object probe = NewRead("PowerProbe");
+        var found = (System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe);
+        found.Add(NewRead("PowerReadService+PowerFault", "Building", PinBuilding("Cooler", PinPawnNumber), "Code", "powerLoss"));
+        found.Add(NewRead("PowerReadService+PowerFault", "Building", PinBuilding("WoodFiredGenerator", PinSecondPawnNumber), "Code", "fuelOut"));
+        found.Add(NewRead("PowerReadService+PowerFault", "Building", PinBuilding("StandingLamp", PinFires), "Code", "offGrid"));
+        var rows = new List<Dictionary<string, object>>();
+        probe.GetType().GetMethod("AddRows").Invoke(probe, new object[] { rows });
+        string summary = string.Join(" ", rows.Select(RowSummary));
+        Check(summary == "powerLoss|major|1 fuelOut|major|1 offGrid|minor|1", "one row for each kind of fault: " + summary);
+        Check(Json.Serialize(rows[0]["examples"]) == "[{\"id\":\"Cooler7\",\"def\":\"Cooler\"}]", "examples name the building: " + Json.Serialize(rows[0]["examples"]));
     }
 }
