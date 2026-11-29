@@ -19,8 +19,8 @@ something.
 | Group | Tool | What it does |
 | --- | --- | --- |
 | Observe | [`get_game_context`](#get_game_context) | Game-wide context: the current map and map ids, time, pause and speed (blockedBy lists windows holding the game paused; one with dialog is answered with answer_dialog, needsPlayer means the player must close it), storyteller and difficulty, loaded expansions and mod count, build identity, and play metrics for the loaded game; include=["mods"] lists every mod, and list_mods has more. |
-| Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, and the daily trend over up to three days. |
-| Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats), top movers, food (meals and raw), recent letters, and the latest advance's outcomes. |
+| Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (stored medicine at 0.2 a colonist a day). |
+| Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, and more: the other danger rows by code, severity and count), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. |
 | Observe | [`list_pawns`](#list_pawns) | Pawns by filter. |
 | Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. |
 | Observe | [`list_resources`](#list_resources) | Map resources grouped by def, with food, medicine, stack, forbidden, roof, and rot details. |
@@ -38,7 +38,7 @@ something.
 | Observe | [`get_zone`](#get_zone) | Get full details for one zone or area by id. |
 | Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and enclosed rooms with role, size, unroofed cells, and temperature. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
-| Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. |
+| Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires in the home area, as the game's alert counts them; summary.firesMapWide counts every visible fire; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. |
 | Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and paged projects; availableOnly lists those that can start now. |
 | Observe | [`list_ideoligions`](#list_ideoligions) | Ideoligions with identity, memes, culture, and mode flags; active=false and an empty list without Ideology. |
 | Observe | [`get_ideoligion`](#get_ideoligion) | Get an ideoligion by id from list_ideoligions. |
@@ -144,7 +144,7 @@ Game-wide context: the current map and map ids, time, pause and speed (blockedBy
 
 *Observe · read-only*
 
-Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, and the daily trend over up to three days. Only stored food counts.
+Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (stored medicine at 0.2 a colonist a day). Only stored food counts, and food in prison cells, which colonists will not eat, is left out (prisonCellNutrition).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -154,7 +154,7 @@ Colony dashboard: topRisks are the colony's dangers (the same rows as list_threa
 
 *Observe · read-only*
 
-A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats), top movers, food (meals and raw), recent letters, and the latest advance's outcomes. If blockingDetails is omitted for size, read get_game_context.
+A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, and more: the other danger rows by code, severity and count), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. If blockingDetails is omitted for size, read get_game_context.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -454,7 +454,7 @@ Get power grid, stored energy, generation/consumption, and powered component con
 
 *Observe · read-only*
 
-Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. Dangers cover downed pawns, mental break risk by the game's own thresholds, heatstroke and hypothermia, pawns outside their safe temperature, hunger, threats and fires, low or rotting food, and vital work (firefighting, doctoring, cooking, harvesting) needed now that nobody can do. The digest and get_colony_status count the same dangers.
+Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires in the home area, as the game's alert counts them; summary.firesMapWide counts every visible fire; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. Dangers cover downed pawns, mental break risk by the game's own thresholds, heatstroke and hypothermia, pawns outside their safe temperature, hunger, threats and fires, kidnapRisk (a hostile carrying a colony pawn), low or rotting food, foodOnlyInPrison, medicineDays, vital work (firefighting, doctoring, cooking, harvesting) needed now that nobody can do, unarmedFighter, repeatSubdue (melee on someone hurt or downed within a day), powerLoss, fuelOut and offGrid power faults, workMismatch (a recent botched construction, food poisoning from an incompetent cook or failed taming by someone other than the best-skilled pawn), and billSkillFloor (a bill whose skill range leaves out every worker). The digest and get_colony_status count the same dangers.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -35,6 +35,7 @@ internal static partial class Program
         Test("R7_work_mismatch", CheckWorkMismatch);
         Test("R7_skill_suggestions", CheckSkillSuggestions);
         Test("R8_bill_skill", CheckBillSkillFloor);
+        Test("R0_probe_digest", CheckProbeDigest);
     }
 
     private static List<Dictionary<string, object>> ProbeRows(string type, params object[] fields)
@@ -209,5 +210,17 @@ internal static partial class Program
         string rows = RowsOf(probe);
         Check(rows.Contains("\"code\":\"billSkillFloor\",\"severity\":\"minor\""), "the bill skill row: " + rows);
         Check(rows.Contains("{\"label\":\"Make simple meal\",\"workType\":\"Cooking\",\"skill\":\"Cooking\",\"skillRange\":{\"min\":6,\"max\":20},\"workers\":[{\"name\":\"Bo\",\"level\":3}]}"), "the example names the range and each worker's level: " + rows);
+    }
+
+    // A probe's row joins the snapshot's rows, and the digest names it briefly.
+    private static void CheckProbeDigest()
+    {
+        object snapshot = NewRead("DangerSnapshot");
+        object probe = NewRead("MedicineProbe", "Medicine", 0, "Colonists", 2, "NeedTending", 1);
+        ((System.Collections.IList)snapshot.GetType().GetField("Probes").GetValue(snapshot)).Add(probe);
+        string brief = Json.Serialize(snapshot.GetType().GetMethod("ProbeSummary").Invoke(snapshot, null));
+        Check(brief == "[{\"code\":\"medicineDays\",\"severity\":\"major\",\"count\":0}]", "the digest names the probe's row: " + brief);
+        Check(RowsJson(snapshot).Contains("\"code\":\"medicineDays\""), "the probe's row is among the danger rows");
+        Check(snapshot.GetType().GetMethod("ProbeSummary").Invoke(NewRead("DangerSnapshot"), null) == null, "no probe rows, nothing in the digest");
     }
 }

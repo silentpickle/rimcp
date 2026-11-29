@@ -50,6 +50,7 @@ namespace RiMCP.Read
                     Dto.Field("breakRisk", dangers.BreakRiskCounts()),
                     Dto.Field("temperature", dangers.TemperatureSummary()),
                     Dto.Field("uncoveredWork", dangers.WorkGapNames()),
+                    Dto.Field("more", dangers.ProbeSummary()),
                     Dto.Field("threats", dangers.Threats.ToDto()))),
                 Dto.Field("food", food == null ? null : Dto.Obj(
                     Dto.Field("low", dangers.LowFood),

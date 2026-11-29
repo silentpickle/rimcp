@@ -135,6 +135,18 @@ namespace RiMCP.Read
                 Dto.Field("exposed", Nonzero(Exposed)));
         }
 
+        // The probes' rows in brief, worst first, for the digest: code, severity and count only.
+        public object[] ProbeSummary()
+        {
+            var rows = new List<Dictionary<string, object>>();
+            foreach (DangerProbe probe in Probes)
+            {
+                probe.AddRows(rows);
+            }
+            return rows.Count == 0 ? null : Sorted(rows).Select(row => (object)Dto.Obj(
+                Dto.Field("code", row["code"]), Dto.Field("severity", row["severity"]), Dto.Field("count", row["count"]))).ToArray();
+        }
+
         public string[] WorkGapNames()
         {
             return Work.Count == 0 ? null : Work.Select(gap => gap.WorkType).ToArray();
