@@ -19,6 +19,7 @@ internal static partial class Program
         Test("B2_research_prerequisites", CheckResearchPrerequisites);
         Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
         Test("B4_pawn_fields", CheckPawnFields);
+        Test("B5_ignored_stuff", CheckIgnoredStuff);
     }
 
     private const float FrameProgress = 0.354f;
@@ -119,6 +120,32 @@ internal static partial class Program
         var tags = (string[])names.Invoke(null, new object[] { WorkTags.Violent | WorkTags.Caring });
         Check(string.Join(",", tags) == "Violent,Caring", "incapable tags read back by name: " + string.Join(",", tags));
         Check(((string[])names.Invoke(null, new object[] { WorkTags.None })).Length == 0, "no tags when capable of everything");
+    }
+
+    // A material given for a building made of none is noted, not refused, and placements share
+    // one note. Resolving a def needs the game's build tool, so the note and the reply's notes
+    // list are driven directly.
+    private static void CheckIgnoredStuff()
+    {
+        Type placement = mod.GetType("RiMCP.Command.BuildPlacement", true);
+        string note = (string)placement.GetMethod("IgnoredStuff", Static).Invoke(null, new object[] { "Campfire", " Steel ", "placements[2]." });
+        Check(note == "Campfire is not made from a material, so placements[2].stuff 'Steel' was ignored.", "the note names the building, field and material: " + note);
+        Func<string, object> noted = text =>
+        {
+            object built = FormatterServices.GetUninitializedObject(placement);
+            placement.GetField("Note").SetValue(built, text);
+            return built;
+        };
+        MethodInfo notes = placement.GetMethod("Notes", Static);
+        Array many = Array.CreateInstance(placement, 3);
+        many.SetValue(noted(note), 0);
+        many.SetValue(noted(note), 1);
+        many.SetValue(noted(null), 2);
+        var listed = (string[])notes.Invoke(null, new object[] { many });
+        Check(listed.Length == 1 && listed[0] == note, "a repeated note is listed once");
+        Array none = Array.CreateInstance(placement, 1);
+        none.SetValue(noted(null), 0);
+        Check(notes.Invoke(null, new object[] { none }) == null, "no notes leaves the field out");
     }
 
     // A project outside the def database, so other checks never list it.

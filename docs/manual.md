@@ -337,7 +337,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    `openings`, a `Door` placement in each opening, interior partitions as lines, and `columns: true`
    once both interior sides are over 12. Up to 50 entries and 256 placements per call.
 3. Check rejections, the material budget, columns and roof support. Then submit the same call with
-   `preview: false` and a `requestId`.
+   `preview: false` and a `requestId`. A `stuff` given for a building made of no material, such
+   as a campfire, is ignored and said in `notes` (`note` in `check_placement`).
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
 5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
    Check rooms with `get_environment`: a room missing from its list is open to the outdoors.

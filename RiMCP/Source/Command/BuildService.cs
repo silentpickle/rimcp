@@ -87,6 +87,7 @@ namespace RiMCP.Command
                 Dto.Field("building", building.Describe()),
                 Dto.Field("available", unavailable == null),
                 Dto.Field("reason", unavailable),
+                Dto.Field("note", building.Note),
                 Dto.Field("fitsCount", fits.Count),
                 Dto.Field("fits", fits.Take(MaxListedFits).Select(Position).ToArray()),
                 Dto.Field("rejected", rejected
@@ -132,10 +133,10 @@ namespace RiMCP.Command
             }
             var plan = new BuildingPlan(buildings, body.Placements);
             if (body.Preview)
-                return CommandEnvelope.Ok(context, false, plan.Preview(map, rooms, body.Verdicts, body.Effects));
+                return CommandEnvelope.Ok(context, false, WithNotes(plan.Preview(map, rooms, body.Verdicts, body.Effects), buildings));
             // The material counts only when given: the game's default depends on what the colony has.
             RequestKey key = RequestKey.For("place_blueprint", requestId, map, (compact ? "shape:" : "") + string.Join(";", buildings.Select((building, i) =>
-                building.Def.defName + "," + (string.IsNullOrWhiteSpace(body.Placements[i].Stuff) ? "" : building.Stuff.defName) + "," + BuildPlacement.RotationName(building.Rotation) + "," + body.Placements[i].X + "," + body.Placements[i].Z).ToArray()));
+                building.Def.defName + "," + (string.IsNullOrWhiteSpace(body.Placements[i].Stuff) || building.Stuff == null ? "" : building.Stuff.defName) + "," + BuildPlacement.RotationName(building.Rotation) + "," + body.Placements[i].X + "," + body.Placements[i].Z).ToArray()));
             return CommandReceipts.Once(context, key, () => Place(buildings, body.Placements, map, plan, compact, rooms));
         }
 
@@ -224,7 +225,20 @@ namespace RiMCP.Command
                 Dto.Field("blockers", Blockers.ToArray(BuildPlacement.BuildBlockers(map, placed))));
             if (rooms.Length > 0)
                 data["roofSupport"] = plan.SubmittedRoofCoverage(map, rooms);
+            WithNotes(data, buildings);
             return new CommandResult(applied > 0, data);
+        }
+
+        // Adds what the placements left out instead of refusing, such as an ignored material.
+        private static object WithNotes(object reply, IEnumerable<BuildPlacement> buildings)
+        {
+            string[] notes = BuildPlacement.Notes(buildings);
+            Dictionary<string, object> data = reply as Dictionary<string, object>;
+            if (notes != null && data != null)
+            {
+                data["notes"] = notes;
+            }
+            return reply;
         }
 
         // "3 beds, 1 door"
