@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file.
 - `place_blueprint`: `columns: true` counts walls elsewhere in the same request, so partition lines that already hold the roof leave no redundant columns inside the rooms.
 - `place_blueprint` preview and reply warn (`coolerSideBlocked`) when a cooler's cooled or exhaust cell is a wall, rock, unexplored, or a planned impassable building, naming the side and cell. The placement stays allowed for plug-wall retrofits.
 - `place_blueprint` preview and reply warn (`noPowerConnection`) when a powered building has no conduit within the game's 6-cell reach, or its nearest conduit is on a grid with no generator or battery. A conduit planned in the same request within reach suppresses the warning.
+- `preview_fight` (Observe) plans a fight: for each colonist (`pawnIds`; default the drafted ones, else every core colonist able to fight) the weapon's `range`, `minRange`, `warmupSec`, `cooldownSec` and `melee`, and `outrangedBy`; from its own cell and up to 6 candidate `cells` (`"x:z"`), one shot per target with `distance` and `hitPercent` (the game's estimate with cover), or `reason`: `outOfRange`, `tooClose`, `noLineOfSight` (with `blockedBy`, the first wall on the line), `apparelBlocks`, `noWeapon` or `incapable`. `targets` (default the 6 nearest visible hostiles still standing) gives each one's weapon and range and `outranges`.
+- A refused `attack` order (`order_pawn`, `order_pawns`) says what stops the shot after the game's label, such as "Out of range: the target is 31.6 cells away, the weapon reaches 25." or the wall that blocks the line, and adds a `shot` row like `preview_fight`'s.
 
 ### Changed
 
