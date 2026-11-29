@@ -177,6 +177,7 @@ internal static partial class Program
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();
         RegisterBuildingPlanChecks();
+        RegisterReadCoreChecks();
         RegisterLineOpeningChecks();
         RegisterPartitionColumnChecks();
         RegisterConstructionChecks();
