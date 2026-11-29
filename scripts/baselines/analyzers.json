@@ -131,7 +131,6 @@
   "CA1859": 1
  },
  "RiMCP/Source/Command/SaveFiles.cs": {
-  "CA1031": 1,
   "CA1305": 1,
   "CA1840": 2,
   "CA1859": 2
@@ -223,7 +222,7 @@
   "CA1859": 6
  },
  "RiMCP/Source/Read/EventHistory.cs": {
-  "CA1305": 10
+  "CA1305": 5
  },
  "RiMCP/Source/Read/EventReadService.cs": {
   "CA1031": 1,

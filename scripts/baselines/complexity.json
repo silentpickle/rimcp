@@ -11,18 +11,6 @@
    3
   ]
  ],
- "McpProxy/src/main.rs::call": [
-  [
-   18,
-   2
-  ]
- ],
- "McpProxy/src/main.rs::dispatch": [
-  [
-   23,
-   3
-  ]
- ],
  "McpProxy/src/main.rs::every_path_argument_of_its_schema_type_fills_the_path": [
   [
    8,
@@ -63,12 +51,6 @@
   [
    7,
    3
-  ]
- ],
- "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Dispatch": [
-  [
-   27,
-   2
   ]
  ],
  "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Handle": [
@@ -122,12 +104,6 @@
  "RiMCP/Source/Command/AgentLog.cs::AgentLog::Counted": [
   [
    7,
-   3
-  ]
- ],
- "RiMCP/Source/Command/AgentLog.cs::AgentLog::End": [
-  [
-   24,
    3
   ]
  ],
@@ -236,12 +212,6 @@
  "RiMCP/Source/Command/GameActions.cs::GameActions::CodeTypes": [
   [
    9,
-   3
-  ]
- ],
- "RiMCP/Source/Command/GameSettingsCommandService.cs::GameSettingsCommandService::ReadBody": [
-  [
-   18,
    3
   ]
  ],
@@ -417,12 +387,6 @@
   [
    38,
    2
-  ]
- ],
- "RiMCP/Source/Command/SaveFiles.cs::SaveHeader::Read": [
-  [
-   27,
-   5
   ]
  ],
  "RiMCP/Source/Command/SaveFiles.cs::SaveVerifier::CheckFile": [
@@ -731,12 +695,6 @@
    3
   ]
  ],
- "RiMCP/Source/Read/ReadRevisions.cs::ReadRevisions::TrySerialize": [
-  [
-   26,
-   3
-  ]
- ],
  "RiMCP/Source/Read/ReadSelector.cs::ReadArea::RectangleArea": [
   [
    22,
@@ -809,15 +767,15 @@
    3
   ]
  ],
- "RiMCP/Source/Util/Json.cs::Json::WriteValue": [
-  [
-   20,
-   1
-  ]
- ],
  "Shared/ToolManifest.cs::ToolManifest::Validate": [
   [
    11,
+   3
+  ]
+ ],
+ "tests/CompatibilityRegression/AgentLogEndChecks.cs::Program::CheckEndCases": [
+  [
+   4,
    3
   ]
  ],
