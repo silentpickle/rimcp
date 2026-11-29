@@ -45,7 +45,7 @@ internal static partial class Program
         Test("Q2_revision_flow", CheckRevisionFlow);
         Test("Q2_revision_refusals", CheckRevisionRefusals);
         Test("Q2_revision_budget", CheckRevisionBudget);
-        Test("K1_def_kinds", CheckDefKinds);
+        Test("Y1_def_kinds", CheckDefKinds);
     }
 
     // History cursor --------------------------------------------------------------------------
