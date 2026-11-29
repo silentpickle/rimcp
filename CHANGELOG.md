@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `place_blueprint`: a `line` takes `openings`, so a partition with doors is one entry instead of several segments.
+
 ## [2.0.0] - 2026-11-28
 
 ### Changed

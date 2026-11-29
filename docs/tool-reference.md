@@ -1456,7 +1456,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].shape` | string; one of `line`, `perimeter` |  | Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3. |
 | `placements[].width` | integer; 1–60 |  | Outside width extending east from x. |
 | `placements[].height` | integer; 1–60 |  | Outside height extending north from z. |
-| `placements[].openings` | array of object |  | Boundary cells to leave empty. Add a separate Door placement at an opening to fill it. |
+| `placements[].openings` | array of object |  | Cells on a perimeter or line to leave empty, such as door gaps in a partition line. Add a separate Door placement at an opening to fill it. |
 | `placements[].openings[].x` | integer; 0–1000 | yes | Absolute x. |
 | `placements[].openings[].z` | integer; 0–1000 | yes | Absolute z. |
 | `placements[].sides` | array of object; ≤ 4 items |  | Override perimeter edges. North/south overrides win at shared corners. Openings always stay open. |

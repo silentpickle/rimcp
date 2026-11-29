@@ -1088,7 +1088,7 @@ namespace RiMCP.Shared
                         F("shape", EnumString("Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3.", "line", "perimeter")),
                         F("width", Int("Outside width extending east from x.", 1, 60)),
                         F("height", Int("Outside height extending north from z.", 1, 60)),
-                        F("openings", J(F("type", "array"), F("description", "Boundary cells to leave empty. Add a separate Door placement at an opening to fill it."), F("items", ObjectSchema(J(F("x", Int("Absolute x.", 0, 1000)), F("z", Int("Absolute z.", 0, 1000))), "x", "z")))),
+                        F("openings", J(F("type", "array"), F("description", "Cells on a perimeter or line to leave empty, such as door gaps in a partition line. Add a separate Door placement at an opening to fill it."), F("items", ObjectSchema(J(F("x", Int("Absolute x.", 0, 1000)), F("z", Int("Absolute z.", 0, 1000))), "x", "z")))),
                         F("sides", J(F("type", "array"), F("maxItems", 4),
                             F("description", "Override perimeter edges. North/south overrides win at shared corners. Openings always stay open."),
                             F("items", ObjectSchema(J(F("edge", EnumString("Edge to override.", "north", "south", "east", "west")),

@@ -332,8 +332,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 
 1. Find a spot: `check_placement` on a cell or rectangle, or the `buildSite` map layer.
 2. Preview one large `place_blueprint` call: a perimeter (`shape` with `width` and `height`), its
-   `openings`, a `Door` placement in each opening, interior partitions as lines, and `columns: true`
-   once both interior sides are over 12. Up to 50 entries and 256 placements per call.
+   `openings`, a `Door` placement in each opening, interior partitions as lines (a line takes
+   `openings` for its doors too), and `columns: true` once both interior sides are over 12. Up to 50 entries and 256 placements per call.
 3. Check rejections, the material budget, columns and roof support. Then submit the same call with
    `preview: false` and a `requestId`.
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.

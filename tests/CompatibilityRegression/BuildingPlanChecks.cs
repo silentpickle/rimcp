@@ -186,3 +186,27 @@ internal static partial class Program
         ExpectCommandError(BadRequest, () => Expanded(LimitPlan(SinglesToLimit + 1)));
     }
 }
+
+// B3: a partition line takes door openings like a perimeter.
+internal static partial class Program
+{
+    private const int PartitionLength = 6;
+
+    private static void RegisterLineOpeningChecks()
+    {
+        Test("B3_line_openings", CheckLineOpenings);
+    }
+
+    private static void CheckLineOpenings()
+    {
+        object line = Entry("Wall", PinOriginX, PinOriginZ, "Shape", "line", "Width", (int?)PartitionLength, "Stuff", "WoodLog",
+            "Openings", Openings(PinOriginX + 2, PinOriginZ, PinOriginX + PartitionLength - 1, PinOriginZ));
+        CheckGolden(ExpandedText(line),
+            "0:Wall/WoodLog/-@10,20 0:Wall/WoodLog/-@11,20 0:Wall/WoodLog/-@13,20 0:Wall/WoodLog/-@14,20",
+            "a line with two openings");
+        ExpectCommandError(BadRequest, () => Expanded(Entry("Wall", PinOriginX, PinOriginZ, "Shape", "line", "Width", (int?)PartitionLength,
+            "Openings", Openings(PinOriginX + 2, PinOriginZ + 1))));
+        ExpectCommandError(BadRequest, () => Expanded(Entry("Wall", PinOriginX, PinOriginZ, "Shape", "line", "Width", (int?)PartitionLength,
+            "Openings", Openings(PinOriginX + PartitionLength, PinOriginZ))));
+    }
+}

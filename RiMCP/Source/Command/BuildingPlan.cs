@@ -83,8 +83,8 @@ namespace RiMCP.Command
                 throw new CommandException(400, "Shape origin must be 0–1000 and dimensions 1–60.");
             bool shell = entry.Shape == "perimeter";
             if (shell ? width < MinPerimeterSide || height < MinPerimeterSide :
-                entry.Shape != "line" || (width > 1 && height > 1) || entry.Openings != null || entry.Sides != null || entry.Columns)
-                throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have openings or columns.");
+                entry.Shape != "line" || (width > 1 && height > 1) || entry.Sides != null || entry.Columns)
+                throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have sides or columns.");
             return new CellRect(x, z, width, height);
         }
 
@@ -97,7 +97,7 @@ namespace RiMCP.Command
                     throw new CommandException(400, "Each opening needs one absolute x and z.");
                 var cell = new IntVec3(opening.X.Value, 0, opening.Z.Value);
                 if (!bounds.Contains(cell) || !bounds.IsOnEdge(cell) || !holes.Add(cell))
-                    throw new CommandException(400, "Openings must be unique cells on the perimeter.");
+                    throw new CommandException(400, "Openings must be unique cells on the perimeter or line.");
             }
             return holes;
         }
