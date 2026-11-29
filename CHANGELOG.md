@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `advance_time` stop condition `choiceLetter`: a new letter with options that waits for an answer (a joiner, refugee or ransom offer). **On by default**, because such a letter waits for the player and often expires. A plain letter with only Close and Jump to location does not count. A choice letter that is also a threat stops as `threatLetter`; `stopOn: ["letter"]` also matches it. Letter events (`letter`, `threatLetter`, `choiceLetter`) now carry `letterId`, the id `answer_letter` takes, and the digest's `advance` gives `stoppedBy` (kind, detail, letterId), so the firing stop is visible even after newer events.
+
 ## [2.0.0] - 2026-11-28
 
 ### Changed

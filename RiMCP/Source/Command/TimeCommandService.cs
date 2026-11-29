@@ -240,6 +240,7 @@ namespace RiMCP.Command
                     Dto.Field("id", change.PawnId),
                     Dto.Field("name", change.PawnName))),
                 Dto.Field("detail", change.Detail),
+                Dto.Field("letterId", change.LetterId),
                 Dto.Field("construction", change.Construction == null ? null : Dto.Obj(
                     Dto.Field("mapId", change.Construction.Map.uniqueID.ToString()),
                     Dto.Field("cell", ReadUtil.Cell(change.Construction.Cell)),

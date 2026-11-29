@@ -31,6 +31,9 @@ namespace RiMCP.Command
         public string Label;
         public string DefName;
         public bool Threat;
+        // A choice letter with options to answer (a joiner, refugee or ransom offer): it waits for
+        // the player, or answer_letter.
+        public bool Choice;
     }
 
     internal sealed class AdvanceObservation
@@ -68,6 +71,8 @@ namespace RiMCP.Command
         public string PawnName;
         public string Detail;
         public BuildWork Construction;
+        // The letter's id for a letter event, for answer_letter.
+        public int? LetterId;
     }
 
     // One advance_time request. Step only compares observations, so the lifecycle can be tested
@@ -571,9 +576,11 @@ namespace RiMCP.Command
                     Id = letter.ID,
                     Label = letter.Label.ToString().StripTags(),
                     DefName = letter.def == null ? null : letter.def.defName,
-                    Threat = letter.def != null && (letter.def == LetterDefOf.ThreatBig || letter.def == LetterDefOf.ThreatSmall)
+                    Threat = letter.def != null && (letter.def == LetterDefOf.ThreatBig || letter.def == LetterDefOf.ThreatSmall),
+                    Choice = ChoiceLetterCache.Answerable(letter)
                 };
             }
+            ChoiceLetterCache.Keep(Find.LetterStack.LettersListForReading);
         }
 
         // Labels carry rich-text markup, such as the coloured title after a raider's name.

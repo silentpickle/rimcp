@@ -78,6 +78,12 @@ namespace RiMCP.Read
                 Dto.Field("id", run.Id),
                 Dto.Field("status", run.Status),
                 Dto.Field("endReason", run.EndReason),
+                // The event that fired the stop, which recentEvents can push out; a letter's id is
+                // what answer_letter takes.
+                Dto.Field("stoppedBy", run.StoppedBy == null ? null : Dto.Obj(
+                    Dto.Field("kind", run.StoppedBy.Kind),
+                    Dto.Field("detail", Bounded(run.StoppedBy.Detail)),
+                    Dto.Field("letterId", run.StoppedBy.LetterId))),
                 Dto.Field("startTick", run.StartTick),
                 Dto.Field("targetTick", run.TargetTick),
                 Dto.Field("endTick", run.EndTick < 0 ? (int?)null : run.EndTick),

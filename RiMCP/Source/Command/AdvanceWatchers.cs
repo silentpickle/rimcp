@@ -60,12 +60,14 @@ namespace RiMCP.Command
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
             Appeared("lowFood", "low food", Food, observation => observation.LowFood),
-            Letter("threatLetter", "a threat letter", threat: true, stopAlias: "letter"),
+            Letter("threatLetter", "a threat letter", letter => letter.Threat, defaultStop: true, stopAlias: "letter"),
+            // A choice letter waits for the player; a threat that is also a choice stops as threatLetter.
+            Letter("choiceLetter", "a letter waiting for an answer", letter => letter.Choice, defaultStop: true, stopAlias: "letter"),
             CaravanSignal("caravanHungry", "urgent caravan hunger", observation => observation.HungryCaravans, "caravan"),
             CaravanSignal("caravanImmobilized", "an immobilized caravan", observation => observation.ImmobilizedCaravans, "caravan"),
             CaravanSignal("caravanDepartureBlocked", "paused caravan packing", observation => observation.PausedFormations, "formation"),
             new Watcher("caravanRouteEnded", "a caravan route ending", Pawns, EndedCaravans, defaultStop: false),
-            Letter("letter", "a letter", threat: false),
+            Letter("letter", "a letter", letter => !letter.Threat, defaultStop: false),
             new Watcher("built", "construction completed", Pawns, Built, defaultStop: false),
             new Watcher("researchDone", "research completed", Pawns, ResearchDone, defaultStop: false),
             Pawn("pawnIdle", "a colonist becoming idle", (before, now) => now.Idle && !before.Idle, now => "idle", defaultStop: false),
@@ -188,18 +190,20 @@ namespace RiMCP.Command
             });
         }
 
-        private static Watcher Letter(string kind, string summary, bool threat, string stopAlias = null)
+        private static Watcher Letter(string kind, string summary, Func<LetterState, bool> match, bool defaultStop, string stopAlias = null)
         {
             return new Watcher(kind, summary, Letters, (before, now, events) =>
             {
                 var newLetters = now.Letters.Values
-                    .Where(letter => letter.Threat == threat && !before.Letters.ContainsKey(letter.Id))
+                    .Where(letter => match(letter) && !before.Letters.ContainsKey(letter.Id))
                     .OrderBy(letter => letter.Id);
                 foreach (LetterState letter in newLetters)
                 {
-                    events.Add(Event(kind, now.Tick, letter.Label));
+                    AdvanceEvent arrived = Event(kind, now.Tick, letter.Label);
+                    arrived.LetterId = letter.Id;
+                    events.Add(arrived);
                 }
-            }, defaultStop: threat, stopAlias: stopAlias);
+            }, defaultStop, stopAlias);
         }
 
         private static void EndedCaravans(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events)

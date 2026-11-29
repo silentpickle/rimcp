@@ -243,7 +243,9 @@ loaded game.
 - **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
   condition, a blocking window, manual time control, or a load ends it.
 - **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
-  `temperature`, `hostiles`, `lowFood` and `threatLetter`. Opt in to `built`, `researchDone`,
+  `temperature`, `hostiles`, `lowFood`, `threatLetter` and `choiceLetter` (a letter with options
+  that waits for an answer: a joiner, refugee or ransom offer; its event carries `letterId` for
+  `answer_letter`). Opt in to `built`, `researchDone`,
   `pawnIdle`, `letter`, and the caravan stops. An explicit list replaces the defaults; an empty list
   disables event stops.
 - **Watch one build:** with `built`, pass `watch` (`blueprintIds` and/or a `rect`) to stop only for
