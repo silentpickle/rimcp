@@ -385,7 +385,8 @@ namespace RiMCP.Shared
                 RouteOnly("tools", "GET", "/v1/tools"),
                 RouteOnly("access", "GET", "/v1/access"),
                 RouteOnly("agent-log", "GET", "/v1/agent-log"),
-                Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), or solarFlare. Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId"))
+                Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), or solarFlare. Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId")),
+                Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. Opens no window; use commit_trade to trade.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query")
             };
         }
 
@@ -1561,6 +1562,14 @@ namespace RiMCP.Shared
             props["z"] = Int("Fire cell z; give with x.", 0, MaxCellCoordinate);
             props["requestId"] = SafeRetry();
             return ObjectSchema(props, "kind");
+        }
+
+        private static Dictionary<string, object> TradePreviewInput()
+        {
+            return Input(MapId(), Limit(), Cursor(),
+                Prop("traderId", Str("Trader from preview_trade's list: a ship's id (PassingShip_N) or name, a trader pawn's id, or a visited settlement's id (WorldObject_N). Omit to list traders.")),
+                Prop("negotiatorId", Str("Optional colonist id to negotiate; defaults to the best able colonist by trade price improvement.")),
+                Prop("query", Str("Optional text matched against tradeable defName and label.")));
         }
     }
 }
