@@ -22,6 +22,38 @@ internal static partial class Program
         Test("H2_power_reach", CheckPowerReach);
         Test("H2_powered_kinds", CheckPoweredKinds);
         Test("C9_blocked_builders", CheckBlockedBuilders);
+        Test("B2_open_rooms", CheckOpenRooms);
+    }
+
+    private const int OutdoorCells = 5000;
+    private const int OutdoorOpenRoof = 4940;
+    private const int RoofedBarracksCells = OutdoorCells - OutdoorOpenRoof;
+    private const int EnclosedCells = 30;
+    private const int TwoBeds = 2;
+
+    private static Dictionary<string, object> Openness(bool open, int cells, int openRoof)
+    {
+        return (Dictionary<string, object>)Invoke("RiMCP.Read.EnvironmentReadService", "Openness", open, cells, openRoof);
+    }
+
+    private static bool ListedWhenOpen(bool doorway, bool fogged, bool edge, int beds)
+    {
+        return (bool)Invoke("RiMCP.Read.EnvironmentReadService", "ListedWhenOpen", doorway, fogged, edge, beds);
+    }
+
+    private static void CheckOpenRooms()
+    {
+        Check(ListedWhenOpen(false, false, true, TwoBeds), "the outdoors holding colony beds is listed, as a room opened to it");
+        Check(!ListedWhenOpen(false, false, true, 0), "the outdoors with no colony beds stays out");
+        Check(!ListedWhenOpen(false, true, true, TwoBeds) && !ListedWhenOpen(true, false, true, TwoBeds), "fogged rooms and doorways stay out");
+        Check(!ListedWhenOpen(false, false, false, TwoBeds), "an enclosed room is listed by the enclosed list, not again");
+        Dictionary<string, object> open = Openness(true, OutdoorCells, OutdoorOpenRoof);
+        Check((bool)open["openToOutdoors"] && !(bool)open["roofed"] && (int)open["roofedCells"] == RoofedBarracksCells,
+            "an open room says it is open and how many of its cells are roofed");
+        Dictionary<string, object> closed = Openness(false, EnclosedCells, 0);
+        Check(!(bool)closed["openToOutdoors"] && (bool)closed["roofed"] && !closed.ContainsKey("roofedCells"),
+            "an enclosed, fully roofed room says so");
+        Check(!(bool)Openness(false, EnclosedCells, 1)["roofed"], "one open roof cell means not roofed");
     }
 
     private const int AbleBuilders = 2;

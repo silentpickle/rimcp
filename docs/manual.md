@@ -338,7 +338,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    `preview: false` and a `requestId`.
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
 5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
-   Check rooms with `get_environment`: a room missing from its list is open to the outdoors.
+   Check rooms with `get_environment`: a room with beds that has been opened to the outdoors shows
+   `openToOutdoors: true` (it has merged with the outdoors, so it has no id).
 
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
 side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a

@@ -36,7 +36,7 @@ something.
 | Observe | [`get_workshop`](#get_workshop) | Get one workshop by ThingID or load id, including current bills and available recipes that can be added at that bench. |
 | Observe | [`list_zones`](#list_zones) | Stockpiles, growing zones, and allowed areas. |
 | Observe | [`get_zone`](#get_zone) | Get full details for one zone or area by id. |
-| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and enclosed rooms with role, size, unroofed cells, and temperature. |
+| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
 | Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. |
 | Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and paged projects; availableOnly lists those that can start now. |
@@ -429,7 +429,7 @@ Get full details for one zone or area by id.
 
 *Observe · read-only*
 
-Weather, season, conditions, hazards, and enclosed rooms with role, size, unroofed cells, and temperature. Rooms open to the outdoors or under fog are not listed.
+Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
