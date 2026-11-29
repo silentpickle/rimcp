@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.Serialization;
+using RimWorld;
 using Verse;
 
 // Refusals that say how to go on: the game's real save-name limit, research prerequisites, unbuilt
@@ -13,7 +16,11 @@ internal static partial class Program
     private static void RegisterErrorClarityChecks()
     {
         Test("B1_save_name_limit", CheckSaveNameLimit);
+        Test("B2_research_prerequisites", CheckResearchPrerequisites);
     }
+
+    private const float ResearchCost = 100f;
+    private const float PartialProgress = 40f;
 
     // The message of the CommandException the action throws, or a failed check if none.
     private static string CommandRefusal(int status, Action action)
@@ -49,5 +56,41 @@ internal static partial class Program
         Check(message.Contains("saveFirst") && message.Contains("at most " + GameSaveNameLimit + " characters"), "the refusal must name the field and the real limit: " + message);
         string bad = CommandRefusal(SaveNameStatus, () => validate.Invoke(null, new object[] { "a:b", "name" }));
         Check(bad.Contains("leave out"), "a bad character is refused for what it is: " + bad);
+    }
+
+    // The refusal names each unfinished prerequisite, hidden ones included, and no finished one.
+    // Offline, only the prerequisite reason is driven: the others read ModsConfig, which needs
+    // Unity's native runtime.
+    private static void CheckResearchPrerequisites()
+    {
+        Game game = (Game)FormatterServices.GetUninitializedObject(typeof(Game));
+        game.researchManager = new ResearchManager();
+        var progress = (Dictionary<ResearchProjectDef, float>)typeof(ResearchManager)
+            .GetField("progress", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game.researchManager);
+        ResearchProjectDef started = LooseProject("RegressionStarted");
+        ResearchProjectDef done = LooseProject("RegressionDone");
+        ResearchProjectDef secret = LooseProject("RegressionSecret");
+        ResearchProjectDef target = LooseProject("RegressionTarget");
+        target.prerequisites = new List<ResearchProjectDef> { started, done };
+        target.hiddenPrerequisites = new List<ResearchProjectDef> { secret };
+        progress[started] = PartialProgress;
+        progress[done] = ResearchCost;
+        MethodInfo reason = mod.GetType("RiMCP.Command.ResearchStartRefusal", true).GetMethod("Prerequisites", Static);
+        Current.Game = game;
+        try
+        {
+            string missing = (string)reason.Invoke(null, new object[] { target });
+            Check(missing == "Finish first: RegressionStarted, RegressionSecret.", "unfinished prerequisites must be named: " + missing);
+            progress[started] = ResearchCost;
+            progress[secret] = ResearchCost;
+            Check(reason.Invoke(null, new object[] { target }) == null, "finished prerequisites give no reason");
+        }
+        finally { Current.Game = null; }
+    }
+
+    // A project outside the def database, so other checks never list it.
+    private static ResearchProjectDef LooseProject(string name)
+    {
+        return new ResearchProjectDef { defName = name, label = name, baseCost = ResearchCost };
     }
 }

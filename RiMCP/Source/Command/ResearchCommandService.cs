@@ -32,7 +32,7 @@ namespace RiMCP.Command
             }
             if (!project.CanStartNow)
             {
-                throw new CommandException(409, "Research project cannot be started now.");
+                throw new CommandException(409, ResearchStartRefusal.Describe(project));
             }
 
             // Anomaly knowledge projects occupy one slot per knowledge category, alongside the

@@ -394,7 +394,9 @@ enclosure and nutrition.
 ### Research
 
 `get_research` shows the current project and what blocks it. `set_research_project` chooses one by
-defName and reports blockers such as a missing bench. Add `researchDone` to `advance_time` to stop
+defName and reports blockers such as a missing bench. A project that cannot start yet is refused
+with what it is missing: unfinished prerequisites, techprints, a research bench, a mechanitor, or
+things to study. Add `researchDone` to `advance_time` to stop
 when it finishes; the completion window then appears in `blockedBy`.
 
 ### Quests
