@@ -28,6 +28,17 @@ def native_rid():
     return rid
 
 
+def ensure_target(target, command_options):
+    """Install the Rust target with rustup, or accept a toolchain that already builds for it natively."""
+    if shutil.which("rustup") is not None:
+        subprocess.run(["rustup", "target", "add", target], **command_options)
+        return
+    details = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, **command_options).stdout
+    host = next((line.split(":", 1)[1].strip() for line in details.splitlines() if line.startswith("host:")), "")
+    if host != target:
+        raise ValueError(f"Rust here builds for {host or 'an unknown host'}, not {target}. Install rustup to add that target.")
+
+
 def dependency_notices(metadata, rust_version):
     parts = [f"Rust {rust_version} standard library (MIT OR Apache-2.0)"]
     for name in ("LICENSE-MIT", "LICENSE-APACHE"):
@@ -71,7 +82,7 @@ def main():
     if rid.startswith("osx-"):
         environment["MACOSX_DEPLOYMENT_TARGET"] = "10.15" if rid == "osx-x64" else "11.0"
     command_options = {"cwd": root, "env": environment, "check": True}
-    subprocess.run(["rustup", "target", "add", target], **command_options)
+    ensure_target(target, command_options)
     cargo = ["cargo", "build", "--locked", "--release", "--manifest-path", "McpProxy/Cargo.toml", "--target", target]
     subprocess.run(cargo, **command_options)
     metadata = json.loads(subprocess.run(
