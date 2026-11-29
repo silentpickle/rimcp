@@ -182,78 +182,146 @@ namespace RiMCP.Command
         public bool CommitmentMode;
         public string Problem;
 
-        // Tracks the elements above the current one, since XmlReader has no parent pointer.
+        // The header fields, where each sits in the save: its depth, the top-level element it is
+        // under, and its parent (null for any). The first field that matches an element reads it.
+        private static readonly HeaderField[] Fields =
+        {
+            new HeaderField(2, "meta", null, "gameVersion", (header, text) => header.GameVersion = text.Trim()),
+            new HeaderField(3, "meta", "modIds", "li", (header, text) => header.ModIds.Add(text.Trim())),
+            new HeaderField(3, "game", "info", "permadeathMode", (header, text) => header.CommitmentMode = string.Equals(text.Trim(), "True", StringComparison.OrdinalIgnoreCase)),
+        };
+
+        // A header that could not be read says why in Problem, rather than throwing.
         public static SaveHeader Read(string path)
         {
             SaveHeader header = new SaveHeader();
             try
             {
-                XmlReaderSettings settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, IgnoreComments = true };
-                using (XmlReader reader = XmlReader.Create(path, settings))
-                {
-                    reader.MoveToContent();
-                    if (reader.Name != "savegame")
-                    {
-                        header.Problem = "Not a savegame file.";
-                        return header;
-                    }
-                    // stack[i] is the open element at depth i + 1. Reading an element's content
-                    // already moves to the next node, so the loop advances itself only otherwise.
-                    List<string> stack = new List<string>();
-                    reader.Read();
-                    while (!reader.EOF)
-                    {
-                        if (reader.NodeType == XmlNodeType.Element)
-                        {
-                            int depth = reader.Depth;
-                            while (stack.Count >= depth)
-                            {
-                                stack.RemoveAt(stack.Count - 1);
-                            }
-                            string parent = stack.Count > 0 ? stack[stack.Count - 1] : null;
-                            string section = stack.Count > 0 ? stack[0] : reader.Name;
-                            string name = reader.Name;
-                            if (depth == 2 && section == "meta" && name == "gameVersion")
-                            {
-                                header.GameVersion = reader.ReadElementContentAsString().Trim();
-                                continue;
-                            }
-                            if (depth == 3 && section == "meta" && parent == "modIds" && name == "li")
-                            {
-                                header.ModIds.Add(reader.ReadElementContentAsString().Trim());
-                                continue;
-                            }
-                            if (depth == 3 && section == "game" && parent == "info" && name == "permadeathMode")
-                            {
-                                header.CommitmentMode = string.Equals(reader.ReadElementContentAsString().Trim(), "True", StringComparison.OrdinalIgnoreCase);
-                                continue;
-                            }
-                            if (!reader.IsEmptyElement)
-                            {
-                                stack.Add(name);
-                            }
-                        }
-                        else if (reader.NodeType == XmlNodeType.EndElement)
-                        {
-                            // game/info is near the top; nothing after it is needed.
-                            if (reader.Depth == 2 && reader.Name == "info" && stack.Count > 0 && stack[0] == "game")
-                            {
-                                return header;
-                            }
-                            while (stack.Count >= reader.Depth && stack.Count > 0)
-                            {
-                                stack.RemoveAt(stack.Count - 1);
-                            }
-                        }
-                        reader.Read();
-                    }
-                }
+                header.ReadFrom(path);
             }
-            catch (Exception ex)
+            catch (XmlException ex)
             {
-                header.Problem = "The header could not be read: " + ex.Message;
+                header.Unreadable(ex);
+            }
+            catch (IOException ex)
+            {
+                header.Unreadable(ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                header.Unreadable(ex);
+            }
+            catch (ArgumentException ex)
+            {
+                // XmlReader.Create takes the path as a URI: an empty or null one is refused here.
+                header.Unreadable(ex);
             }
             return header;
+        }
+
+        private void Unreadable(Exception ex)
+        {
+            Problem = "The header could not be read: " + ex.Message;
+        }
+
+        private void ReadFrom(string path)
+        {
+            XmlReaderSettings settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, IgnoreComments = true };
+            using (XmlReader reader = XmlReader.Create(path, settings))
+            {
+                reader.MoveToContent();
+                if (reader.Name != "savegame")
+                {
+                    Problem = "Not a savegame file.";
+                    return;
+                }
+                ReadElements(reader);
+            }
+        }
+
+        // Tracks the elements above the current one, since XmlReader has no parent pointer: stack[i]
+        // is the open element at depth i + 1. Reading an element's content already moves to the next
+        // node, so the loop advances itself only otherwise.
+        private void ReadElements(XmlReader reader)
+        {
+            List<string> stack = new List<string>();
+            reader.Read();
+            while (!reader.EOF)
+            {
+                if (reader.NodeType == XmlNodeType.Element && OpenElement(reader, stack))
+                {
+                    continue;
+                }
+                if (reader.NodeType == XmlNodeType.EndElement && CloseElement(reader, stack))
+                {
+                    return;
+                }
+                reader.Read();
+            }
+        }
+
+        // Reads the header field this element holds, or tracks it as open. True when its content was
+        // read, which moves the reader on.
+        private bool OpenElement(XmlReader reader, List<string> stack)
+        {
+            int depth = reader.Depth;
+            PopTo(stack, depth - 1);
+            string parent = stack.Count > 0 ? stack[stack.Count - 1] : null;
+            string section = stack.Count > 0 ? stack[0] : reader.Name;
+            HeaderField field = Fields.FirstOrDefault(each => each.Matches(depth, section, parent, reader.Name));
+            if (field != null)
+            {
+                field.Set(this, reader.ReadElementContentAsString());
+                return true;
+            }
+            if (!reader.IsEmptyElement)
+            {
+                stack.Add(reader.Name);
+            }
+            return false;
+        }
+
+        // True at the end of game/info: it is near the top, and nothing after it is needed.
+        private static bool CloseElement(XmlReader reader, List<string> stack)
+        {
+            if (reader.Depth == 2 && reader.Name == "info" && stack.Count > 0 && stack[0] == "game")
+            {
+                return true;
+            }
+            PopTo(stack, reader.Depth - 1);
+            return false;
+        }
+
+        // Closes open elements until at most count remain.
+        private static void PopTo(List<string> stack, int count)
+        {
+            while (stack.Count > Math.Max(count, 0))
+            {
+                stack.RemoveAt(stack.Count - 1);
+            }
+        }
+
+        private sealed class HeaderField
+        {
+            private readonly int depth;
+            private readonly string section;
+            private readonly string parent;
+            private readonly string name;
+            public readonly Action<SaveHeader, string> Set;
+
+            public HeaderField(int depth, string section, string parent, string name, Action<SaveHeader, string> set)
+            {
+                this.depth = depth;
+                this.section = section;
+                this.parent = parent;
+                this.name = name;
+                Set = set;
+            }
+
+            public bool Matches(int atDepth, string inSection, string underParent, string named)
+            {
+                return atDepth == depth && inSection == section && (parent == null || underParent == parent) && named == name;
+            }
         }
 
         // Whether this save's mods match the running ones, in order and ignoring case, by package id or
