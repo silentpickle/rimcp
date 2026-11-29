@@ -4,19 +4,22 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-// spawn_test_incident: the dev-mode and setting gate, hiding the tool while the setting is off, and
-// argument checks before the game is touched.
+// spawn_test_incident: the dev-mode and setting gate, hiding the tool while the setting is off,
+// argument checks before the game is touched, and every offered kind having a firer.
 internal static partial class Program
 {
     private const string SpawnTool = "spawn_test_incident";
     private const int Forbidden = 403;
     private const int TooManyRaidPoints = 10001;
+    private const string IncidentService = "RiMCP.Command.TestIncidentService";
+    private const string WandererJoinKind = "wandererJoin";
 
     private static void RegisterTestIncidentChecks()
     {
         Test("E1_dev_gate", CheckTestIncidentGate);
         Test("E1_setting_hides", CheckTestIncidentHidden);
         Test("E1_incident_arguments", CheckTestIncidentArguments);
+        Test("E1_wanderer_join", CheckWandererJoinKind);
     }
 
     private static void CheckTestIncidentGate()
@@ -65,15 +68,38 @@ internal static partial class Program
         return (IList)body["tools"];
     }
 
-    private static void CheckTestIncidentArguments()
+    private static Func<string, string> IncidentValidator()
     {
-        Type bodyType = mod.GetType("RiMCP.Command.TestIncidentService+IncidentBody", true);
+        Type bodyType = mod.GetType(IncidentService + "+IncidentBody", true);
         MethodInfo read = mod.GetType("RiMCP.Command.CommandUtil", true).GetMethod("ReadBody", Static).MakeGenericMethod(bodyType);
-        Func<string, string> validate = json =>
+        return json =>
         {
             object body = read.Invoke(null, new[] { Request("/v1/debug/incident", "POST", json) });
-            return (string)Invoke("RiMCP.Command.TestIncidentService", "Validate", body);
+            return (string)Invoke(IncidentService, "Validate", body);
         };
+    }
+
+    // wandererJoin is offered, valid on its own, takes none of the other kinds' options, and like
+    // every kind the schema offers it has a firer.
+    private static void CheckWandererJoinKind()
+    {
+        Type service = mod.GetType(IncidentService, true);
+        string[] kinds = (string[])service.GetField("Kinds", Static).GetValue(null);
+        IDictionary firers = (IDictionary)service.GetField("Firers", Static).GetValue(null);
+        string[] offered = (string[])((Dictionary<string, object>)ToolProperties(Tool(SpawnTool))["kind"])["enum"];
+        Check(kinds.Contains(WandererJoinKind), "the service lists wandererJoin");
+        Check(offered.OrderBy(name => name, StringComparer.Ordinal).SequenceEqual(kinds.OrderBy(name => name, StringComparer.Ordinal)), "the schema offers " + string.Join(", ", offered) + " but the service has " + string.Join(", ", kinds));
+        Check(kinds.All(kind => firers.Contains(kind)) && firers.Count == kinds.Length, "every kind has exactly one firer");
+        Func<string, string> validate = IncidentValidator();
+        Check(validate("{\"kind\":\"wandererJoin\"}") == null, "a plain wandererJoin is valid");
+        Check(validate("{\"kind\":\"wandererJoin\",\"points\":50}") != null, "points apply only to raids");
+        Check(validate("{\"kind\":\"wandererJoin\",\"traderKind\":\"Caravan_Outlander_BulkGoods\"}") != null, "traderKind applies only to traders");
+        Check(validate("{\"kind\":\"wandererJoin\",\"x\":3,\"z\":4}") != null, "a cell applies only to fire");
+    }
+
+    private static void CheckTestIncidentArguments()
+    {
+        Func<string, string> validate = IncidentValidator();
         Check(validate("{\"kind\":\"raid\"}") == null, "a plain raid is valid");
         Check(validate("{\"kind\":\"raid\",\"points\":10000}") == null, "the most raid points is valid");
         Check(validate("{\"kind\":\"raid\",\"points\":" + TooManyRaidPoints + "}") != null, "one point more is refused");

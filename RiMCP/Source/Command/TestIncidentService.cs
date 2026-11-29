@@ -11,7 +11,7 @@ using Verse;
 namespace RiMCP.Command
 {
     // spawn_test_incident: fires an incident with the game's own worker, forced, on one map, so a
-    // test can make the trader, raid or fire it needs. Development mode and the Test incidents
+    // test can make the trader, raid, fire or joiner it needs. Development mode and the Test incidents
     // setting gate it.
     internal static class TestIncidentService
     {
@@ -21,12 +21,13 @@ namespace RiMCP.Command
         public const string KidnapRaid = "kidnapRaid";
         public const string Fire = "fire";
         public const string SolarFlare = "solarFlare";
+        public const string WandererJoin = "wandererJoin";
         public const int MaxRaidPoints = 10000;
         public const float StartingFireSize = 0.5f;
         // Cells tried at random in the home area before a fire with no cell gives up.
         public const int FireCellTries = 50;
 
-        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare };
+        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin };
 
         private static readonly Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>> Firers =
             new Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>>
@@ -36,7 +37,8 @@ namespace RiMCP.Command
                 { Raid, FireRaid },
                 { KidnapRaid, FireKidnapRaid },
                 { Fire, StartFire },
-                { SolarFlare, FireSolarFlare }
+                { SolarFlare, FireSolarFlare },
+                { WandererJoin, FireWandererJoin }
             };
 
         public static BridgeResponse Spawn(BridgeRequest request, RouteMatch route)
@@ -182,6 +184,16 @@ namespace RiMCP.Command
         private static Dictionary<string, object> FireSolarFlare(Map map, IncidentBody body)
         {
             return Execute(IncidentDefOf.SolarFlare, Parms(IncidentDefOf.SolarFlare, map));
+        }
+
+        // The game's WandererJoin worker gives a quest that sends a joiner's choice letter (accept or
+        // reject, timing out after a day), so this is the fixture for advance_time's choiceLetter stop.
+        // The quest picks the player home map itself.
+        private static Dictionary<string, object> FireWandererJoin(Map map, IncidentBody body)
+        {
+            Dictionary<string, object> result = Execute(IncidentDefOf.WandererJoin, Parms(IncidentDefOf.WandererJoin, map));
+            result["note"] = "The joiner waits for an answer in a choice letter: answer_letter with its letterId.";
+            return result;
         }
 
         // Fires have no incident of their own, so this starts one as the game's fire code does.
