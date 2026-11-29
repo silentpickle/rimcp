@@ -43,6 +43,13 @@ namespace RiMCP.Read
         private const char CellSeparator = ':';
         private const int CellParts = 2;
 
+        // Whether a colonist can join the default fight plan now: standing, in control of
+        // themselves, humanlike, and willing to do violence.
+        public static bool CanFightNow(bool downed, bool mentalState, bool humanlike, bool violentDisabled)
+        {
+            return !downed && !mentalState && humanlike && !violentDisabled;
+        }
+
         // Why the shot cannot be taken, or null when it can. Ranges compare squared, as
         // Verb.OutOfRange does: exactly at range is in range, exactly at the minimum is not too close.
         public static string Reason(bool violent, bool hasWeapon, float distanceSquared, float range, float minRange, bool apparelBlocks, bool lineOfSight)

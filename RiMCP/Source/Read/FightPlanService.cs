@@ -73,7 +73,8 @@ namespace RiMCP.Read
                     .Select(pawn => ReadUtil.ThingId(pawn)).ToArray()));
         }
 
-        // The colonists asked for, or the drafted ones, or every core colonist able to fight.
+        // The colonists asked for, or the drafted ones, or every core colonist able to fight now
+        // (not downed or in a mental state).
         private static List<Pawn> Fighters(Map map, string[] ids)
         {
             Refuse(FightPlanRules.TooMany("pawnIds", ids.Length, FightPlanRules.MaxPawns));
@@ -84,7 +85,7 @@ namespace RiMCP.Read
             List<Pawn> drafted = map.mapPawns.FreeColonistsSpawned.Where(pawn => pawn.Drafted && PawnReadService.Visible(map, pawn)).ToList();
             IEnumerable<Pawn> fighters = drafted.Count > 0 ? drafted
                 : PawnReadService.PawnsForFilter(map, "core").Select(role => role.Pawn)
-                    .Where(pawn => pawn.RaceProps.Humanlike && !pawn.WorkTagIsDisabled(WorkTags.Violent));
+                    .Where(pawn => FightPlanRules.CanFightNow(pawn.Downed, pawn.InMentalState, pawn.RaceProps.Humanlike, pawn.WorkTagIsDisabled(WorkTags.Violent)));
             return fighters.OrderBy(pawn => pawn.LabelShortCap.ToString()).Take(FightPlanRules.MaxPawns).ToList();
         }
 

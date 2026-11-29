@@ -50,6 +50,17 @@ internal static partial class Program
         Test("F5_cell_parse", CheckFightCellParse);
         Test("F6_who_outranges", CheckFightOutranges);
         Test("F7_refusal_text", CheckFightRefusalText);
+        Test("F8_default_fighters", CheckDefaultFighters);
+    }
+
+    // Live check 2026-11-29: a downed colonist was offered as a default fighter.
+    private static void CheckDefaultFighters()
+    {
+        Check((bool)Fight("CanFightNow", false, false, true, false), "a standing, calm, violent-capable colonist fights");
+        Check(!(bool)Fight("CanFightNow", true, false, true, false), "a downed colonist is left out");
+        Check(!(bool)Fight("CanFightNow", false, true, true, false), "a colonist in a mental state is left out");
+        Check(!(bool)Fight("CanFightNow", false, false, false, false), "a non-humanlike pawn is left out");
+        Check(!(bool)Fight("CanFightNow", false, false, true, true), "a colonist incapable of violence is left out");
     }
 
     private static object Fight(string method, params object[] args)
