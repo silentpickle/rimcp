@@ -6,6 +6,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -51,7 +52,7 @@ namespace RiMCP.Command
                 throw new CommandException(409, label + " does not take owners now" + (building is Building_Bed ? " (a medical or prisoner bed has none)." : "."));
             }
             // An owner away from the map, such as on a caravan, can still be unassigned.
-            Pawn pawn = owners.AssignedPawnsForReading.FirstOrDefault(owner => owner.ThingID == pawnId || owner.GetUniqueLoadID() == pawnId)
+            Pawn pawn = owners.AssignedPawnsForReading.FirstOrDefault(owner => owner.HasId(pawnId))
                 ?? PawnReadService.FindPawn(context.Map, pawnId);
             if (pawn == null)
             {

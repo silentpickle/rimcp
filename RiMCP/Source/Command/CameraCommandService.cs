@@ -6,6 +6,7 @@ using RiMCP.Bridge;
 using RiMCP.Read;
 using UnityEngine;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -274,7 +275,7 @@ namespace RiMCP.Command
 
         private static Thing Visible(Map map, string id)
         {
-            return map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && (each.ThingID == id || each.GetUniqueLoadID() == id));
+            return map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && each.HasId(id));
         }
 
         // Returns the zoom size the camera goes to.

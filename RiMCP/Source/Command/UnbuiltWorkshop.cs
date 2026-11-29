@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using RimWorld;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -42,7 +43,7 @@ namespace RiMCP.Command
             }
             return map.listerThings.ThingsInGroup(ThingRequestGroup.Blueprint)
                 .Concat(map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingFrame))
-                .FirstOrDefault(thing => thing.ThingID == id || thing.GetUniqueLoadID() == id);
+                .FirstOrDefault(thing => thing.HasId(id));
         }
     }
 }

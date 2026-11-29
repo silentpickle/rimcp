@@ -5,6 +5,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Shared;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Read
 {
@@ -130,7 +131,7 @@ namespace RiMCP.Read
 
         private static bool MatchesId(Building building, string id)
         {
-            return building.ThingID == id || building.GetUniqueLoadID() == id;
+            return building.HasId(id);
         }
 
         private static bool MatchesCategory(Building building, string normalized)

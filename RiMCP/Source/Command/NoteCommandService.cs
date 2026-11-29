@@ -6,6 +6,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -122,7 +123,7 @@ namespace RiMCP.Command
             }
             foreach (string id in body.About ?? new string[0])
             {
-                Thing thing = map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && (each.ThingID == id || each.GetUniqueLoadID() == id));
+                Thing thing = map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && each.HasId(id));
                 if (thing == null)
                 {
                     throw new CommandException(404, "No thing '" + id + "' on the map shown.");

@@ -8,6 +8,7 @@ using RiMCP.Read;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -482,7 +483,7 @@ namespace RiMCP.Command
         private static bool Holds(Pawn pawn, string id)
         {
             IEnumerable<Thing> inventory = pawn.inventory == null ? Enumerable.Empty<Thing>() : pawn.inventory.innerContainer;
-            return OwnGear(pawn).Concat(inventory).Any(thing => thing.ThingID == id || thing.GetUniqueLoadID() == id);
+            return OwnGear(pawn).Concat(inventory).Any(thing => thing.HasId(id));
         }
 
         // FloatMenuOptionProvider_Equip offers equipping a persona weapon while the pawn is bonded to

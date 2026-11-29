@@ -6,6 +6,7 @@ using RimWorld;
 using RimWorld.Planet;
 using RiMCP.Read;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -76,7 +77,7 @@ namespace RiMCP.Command
 
         internal static Thing FindVisibleThing(Map map, string thingId)
         {
-            return map.listerThings.AllThings.FirstOrDefault(each => (each.ThingID == thingId || each.GetUniqueLoadID() == thingId) && each.Spawned && !each.Position.Fogged(map));
+            return map.listerThings.AllThings.FirstOrDefault(each => each.HasId(thingId) && each.Spawned && !each.Position.Fogged(map));
         }
 
         public static object Describe(LocalTargetInfo target)

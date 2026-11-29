@@ -3,6 +3,7 @@ using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Read
 {
@@ -91,7 +92,7 @@ namespace RiMCP.Read
 
         private static Pawn PlayerPawn(Map map, string id)
         {
-            Pawn pawn = map.mapPawns.AllPawnsSpawned.FirstOrDefault(candidate => (candidate.ThingID == id || candidate.GetUniqueLoadID() == id) && PawnReadService.Visible(map, candidate));
+            Pawn pawn = map.mapPawns.AllPawnsSpawned.FirstOrDefault(candidate => candidate.HasId(id) && PawnReadService.Visible(map, candidate));
             if (pawn == null)
             {
                 throw new BridgeException(404, "No pawn '" + id + "' on this map.");
@@ -139,7 +140,7 @@ namespace RiMCP.Read
         private static Thing VisibleThing(Map map, string id)
         {
             Thing thing = map.mapPawns.AllPawnsSpawned.Cast<Thing>().Concat(map.listerThings.AllThings)
-                .FirstOrDefault(candidate => candidate.Spawned && !candidate.Position.Fogged(map) && (candidate.ThingID == id || candidate.GetUniqueLoadID() == id));
+                .FirstOrDefault(candidate => candidate.Spawned && !candidate.Position.Fogged(map) && candidate.HasId(id));
             if (thing == null)
             {
                 throw new BridgeException(404, "No visible target '" + id + "' on this map.");

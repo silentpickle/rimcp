@@ -4,6 +4,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using Verse;
 using Verse.AI;
+using RiMCP.Util;
 
 namespace RiMCP.Read
 {
@@ -113,7 +114,7 @@ namespace RiMCP.Read
             var found = new List<Thing>();
             foreach (string id in ids)
             {
-                Thing thing = map.listerThings.ThingsInGroup(ThingRequestGroup.Construction).FirstOrDefault(each => each.ThingID == id || each.GetUniqueLoadID() == id);
+                Thing thing = map.listerThings.ThingsInGroup(ThingRequestGroup.Construction).FirstOrDefault(each => each.HasId(id));
                 if (thing == null)
                 {
                     throw new BridgeException(404, "No blueprint or frame '" + id + "' on this map. Omit ids to list the outstanding ones.");

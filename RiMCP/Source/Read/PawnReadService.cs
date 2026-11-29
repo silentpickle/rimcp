@@ -5,6 +5,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Shared;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Read
 {
@@ -95,7 +96,7 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            return map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => (p.ThingID == id || p.GetUniqueLoadID() == id) && Visible(map, p));
+            return map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.HasId(id) && Visible(map, p));
         }
 
         public static IEnumerable<PawnRole> PawnsForFilter(Map map, string filter)
