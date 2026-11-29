@@ -66,27 +66,35 @@ namespace RiMCP.Command
             {
                 return "Pass kind: one of " + string.Join(", ", Kinds) + ".";
             }
-            if (body.Points.HasValue && (body.Points < 1 || body.Points > MaxRaidPoints))
+            return PointsRefusal(body) ?? TraderKindRefusal(body) ?? CellRefusal(body);
+        }
+
+        private static string PointsRefusal(IncidentBody body)
+        {
+            if (!body.Points.HasValue)
+            {
+                return null;
+            }
+            if (body.Points < 1 || body.Points > MaxRaidPoints)
             {
                 return "points must be 1 to " + MaxRaidPoints + ".";
             }
-            if (body.Points.HasValue && body.Kind != Raid && body.Kind != KidnapRaid)
-            {
-                return "points applies only to raid and kidnapRaid.";
-            }
-            if (body.TraderKind != null && body.Kind != OrbitalTrader && body.Kind != TraderCaravan)
-            {
-                return "traderKind applies only to orbitalTrader and traderCaravan.";
-            }
+            return body.Kind == Raid || body.Kind == KidnapRaid ? null : "points applies only to raid and kidnapRaid.";
+        }
+
+        private static string TraderKindRefusal(IncidentBody body)
+        {
+            bool trader = body.Kind == OrbitalTrader || body.Kind == TraderCaravan;
+            return body.TraderKind == null || trader ? null : "traderKind applies only to orbitalTrader and traderCaravan.";
+        }
+
+        private static string CellRefusal(IncidentBody body)
+        {
             if (body.X.HasValue != body.Z.HasValue)
             {
                 return "Pass both x and z, or neither.";
             }
-            if (body.X.HasValue && body.Kind != Fire)
-            {
-                return "x and z apply only to fire.";
-            }
-            return null;
+            return !body.X.HasValue || body.Kind == Fire ? null : "x and z apply only to fire.";
         }
 
         private static CommandResult Run(Map map, IncidentBody body)
