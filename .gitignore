@@ -27,3 +27,6 @@ RiMCP/Tools/McpProxy/*
 *.tmp
 *.temp
 __pycache__
+
+.venv/
+secrets.env

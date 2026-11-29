@@ -1,0 +1,24 @@
+# Settings only. No secrets: those live in secrets.env.
+
+# The complexity ratchet (scripts/complexity.py). Complexity is cyclomatic (lizard); nesting counts control
+# structures inside one another. A function not in the baseline fails over hard and warns over soft or over depth;
+# a function in the baseline may stay or shrink, never grow.
+[complexity]
+soft = 15
+hard = 20
+depth = 2
+baseline = "scripts/baselines/complexity.json"
+sources = ["RiMCP/Source", "Shared", "tests/CompatibilityRegression", "McpProxy/src", "McpProxy/build.rs"]
+
+# The Roslyn analyzer ratchet (scripts/analyzers.py): warnings per file and rule may only go down.
+[analyzers]
+baseline = "scripts/baselines/analyzers.json"
+
+# Names of the secrets the project uses, never their values. These are GitHub Actions repository secrets for
+# signing the macOS helper (.github/workflows/sign-macos-proxy.yml); nothing local reads secrets.env today.
+[secrets]
+apple_certificate = "APPLE_CERTIFICATE  # base64 Developer ID Application .p12"
+apple_certificate_password = "APPLE_CERTIFICATE_PASSWORD  # password of that .p12"
+apple_id = "APPLE_ID  # notarization account"
+apple_password = "APPLE_PASSWORD  # app-specific password for notarization"
+apple_team_id = "APPLE_TEAM_ID  # notarization team"

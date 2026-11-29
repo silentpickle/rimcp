@@ -1,0 +1,866 @@
+{
+ "McpProxy/src/main.rs::append_query": [
+  [
+   7,
+   3
+  ]
+ ],
+ "McpProxy/src/main.rs::build_path": [
+  [
+   12,
+   3
+  ]
+ ],
+ "McpProxy/src/main.rs::call": [
+  [
+   21,
+   2
+  ]
+ ],
+ "McpProxy/src/main.rs::dispatch": [
+  [
+   23,
+   3
+  ]
+ ],
+ "McpProxy/src/main.rs::every_path_argument_of_its_schema_type_fills_the_path": [
+  [
+   8,
+   3
+  ]
+ ],
+ "McpProxy/src/main.rs::fake_bridge_with_access": [
+  [
+   10,
+   4
+  ]
+ ],
+ "McpProxy/src/main.rs::path_value": [
+  [
+   8,
+   3
+  ]
+ ],
+ "McpProxy/src/main.rs::serve": [
+  [
+   14,
+   3
+  ]
+ ],
+ "McpProxy/src/manifest.rs::allowed_tools": [
+  [
+   8,
+   3
+  ]
+ ],
+ "McpProxy/src/protocol.rs::visit_map": [
+  [
+   3,
+   3
+  ]
+ ],
+ "McpProxy/src/reply_budget.rs::omitted": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Dispatch": [
+  [
+   27,
+   2
+  ]
+ ],
+ "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Handle": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Bridge/BridgeServer.cs::BridgeServer::ListenLoop": [
+  [
+   4,
+   3
+  ]
+ ],
+ "RiMCP/Source/Bridge/BridgeServer.cs::BridgeServer::ProcessContext": [
+  [
+   14,
+   4
+  ]
+ ],
+ "RiMCP/Source/Bridge/MainThreadDispatcher.cs::MainThreadDispatcher::ProcessQueued": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AdvanceRun.cs::AdvanceRun::Step": [
+  [
+   10,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/AdvanceRun.cs::AdvanceRunner::CaptureFood": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AdvanceRun.cs::AdvanceRunner::Update": [
+  [
+   11,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AdvanceWork.cs::AdvanceWork::Capture": [
+  [
+   17,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AgentLog.cs::AgentLog::Collect": [
+  [
+   15,
+   7
+  ]
+ ],
+ "RiMCP/Source/Command/AgentLog.cs::AgentLog::Counted": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AgentLog.cs::AgentLog::End": [
+  [
+   24,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/AnimalCommandService.cs::AnimalCommandService::ParseTrainingAssignments": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/BuildPlacement.cs::BuildPlacement::BuildBlockers": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/BuildService.cs::BuildService::CheckPlacement": [
+  [
+   14,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/BuildService.cs::BuildService::Place": [
+  [
+   33,
+   6
+  ]
+ ],
+ "RiMCP/Source/Command/BuildingPlan.cs::BuildService::ShapeBounds": [
+  [
+   18,
+   1
+  ]
+ ],
+ "RiMCP/Source/Command/BuildingPlan.cs::BuildingPlan::Preview": [
+  [
+   40,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/BuildingPlan.cs::BuildingPlan::RoofCoverage": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/CaravanDraftService.cs::CaravanDraftService::Commit": [
+  [
+   18,
+   1
+  ]
+ ],
+ "RiMCP/Source/Command/CaravanDraftService.cs::CaravanDraftService::Prepare": [
+  [
+   20,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/CaravanDraftService.cs::Draft::BlockedBy": [
+  [
+   17,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/CaravanDraftService.cs::Draft::Describe": [
+  [
+   16,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/CommandCells.cs::CommandCells::FromRects": [
+  [
+   17,
+   5
+  ]
+ ],
+ "RiMCP/Source/Command/Confirmations.cs::Confirmations::Await": [
+  [
+   23,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AcceptQuest": [
+  [
+   27,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AnswerLetter": [
+  [
+   19,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/DesignationCommandService.cs::DesignationCommandService::Designate": [
+  [
+   34,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/DifficultySettings.cs::DifficultySettings::Build": [
+  [
+   19,
+   0
+  ]
+ ],
+ "RiMCP/Source/Command/GameActions.cs::GameActions::CodeTypes": [
+  [
+   9,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/GameSettingsCommandService.cs::GameSettingsCommandService::ReadBody": [
+  [
+   18,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/GameSettingsCommandService.cs::GameSettingsCommandService::SetSettings": [
+  [
+   25,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/GizmoService.cs::GizmoService::RepeatGizmo": [
+  [
+   23,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/GizmoService.cs::GizmoService::Use": [
+  [
+   24,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/GizmoStepper.cs::GizmoService::PlanSteps": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/GizmoStepper.cs::GizmoService::Steppers": [
+  [
+   12,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::Add": [
+  [
+   7,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::AddOption": [
+  [
+   19,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::AddOptions": [
+  [
+   29,
+   5
+  ]
+ ],
+ "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::AddThingOptions": [
+  [
+   11,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::DescribePrecept": [
+  [
+   16,
+   0
+  ]
+ ],
+ "RiMCP/Source/Command/Interactions.cs::Interactions::Observe": [
+  [
+   8,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/Operations.cs::OperationRunner::Update": [
+  [
+   13,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/OwnerCommandService.cs::OwnerCommandService::Assign": [
+  [
+   27,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PawnActionService.cs::PawnActionService::Build": [
+  [
+   18,
+   5
+  ]
+ ],
+ "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::ParseScheduleAssignments": [
+  [
+   12,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::SetPolicy": [
+  [
+   16,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::SetSchedule": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::ValidateInteractionMode": [
+  [
+   22,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PawnCommandService.cs::PawnCommandService::SetWorkPriority": [
+  [
+   19,
+   1
+  ]
+ ],
+ "RiMCP/Source/Command/PawnCriteria.cs::PawnCriteria::Unmet": [
+  [
+   27,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::Give": [
+  [
+   17,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::Issue": [
+  [
+   22,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::ResolveTarget": [
+  [
+   18,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/PlanEvaluation.cs::PlanEvaluation::PreviewPen": [
+  [
+   26,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/Press.cs::Press::Execute": [
+  [
+   6,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/ProductionCommandService.cs::ProductionCommandService::ResolveBillSettings": [
+  [
+   21,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::ApplyCast": [
+  [
+   19,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::BlockingIssues": [
+  [
+   16,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::Prepare": [
+  [
+   38,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/SaveFiles.cs::SaveHeader::Read": [
+  [
+   27,
+   5
+  ]
+ ],
+ "RiMCP/Source/Command/SaveFiles.cs::SaveVerifier::CheckFile": [
+  [
+   15,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/Selection.cs::Selection::With<T>": [
+  [
+   5,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SessionCommandService.cs::SessionCommandService::Load": [
+  [
+   15,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::ApplyEdit": [
+  [
+   44,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::EditIdeoligion": [
+  [
+   58,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::SetIdeoligion": [
+  [
+   19,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::ValidateEdit": [
+  [
+   18,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Pawns.cs::SetupCommandService::ParsePreference": [
+  [
+   16,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Pawns.cs::SetupCommandService::Rerolls": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Pawns.cs::SetupCommandService::SetStartingPawns": [
+  [
+   26,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Start.cs::SetupCommandService::Begin": [
+  [
+   12,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.Storyteller.cs::SetupCommandService::CustomDifficulty": [
+  [
+   23,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SetupCommandService.cs::SetupCommandService::Screen": [
+  [
+   18,
+   1
+  ]
+ ],
+ "RiMCP/Source/Command/SetupController.cs::SetupController::Fingerprint": [
+  [
+   24,
+   9
+  ]
+ ],
+ "RiMCP/Source/Command/SiteSearch.cs::SiteSearch::PassesCheap": [
+  [
+   17,
+   0
+  ]
+ ],
+ "RiMCP/Source/Command/SiteSearch.cs::SiteSearch::Run": [
+  [
+   23,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/SurfacePlanService.cs::SurfacePlanService::Designate": [
+  [
+   19,
+   4
+  ]
+ ],
+ "RiMCP/Source/Command/SurfacePlanService.cs::SurfacePlanService::Plan": [
+  [
+   20,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/Targets.cs::Targets::Resolve": [
+  [
+   19,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/TimeCommandService.cs::TimeCommandService::StartAdvance": [
+  [
+   22,
+   1
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::ApplyEntry": [
+  [
+   31,
+   5
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::GrowConnected": [
+  [
+   6,
+   3
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetArea": [
+  [
+   25,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetGrowingZone": [
+  [
+   19,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetStorage": [
+  [
+   21,
+   2
+  ]
+ ],
+ "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetZone": [
+  [
+   53,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/BillStatus.cs::BillStatus::Mixed": [
+  [
+   3,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/BillStatus.cs::BillStatus::SingleKind": [
+  [
+   3,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/DefReadService.cs::DefReadService::DiscoverDefTypes": [
+  [
+   8,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/DigestReadService.cs::DigestReadService::Describe": [
+  [
+   17,
+   0
+  ]
+ ],
+ "RiMCP/Source/Read/Effects/EffectCapture.cs::EffectCapture::CellRuns": [
+  [
+   3,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/Effects/EffectCapture.cs::EffectCapture::Ghost": [
+  [
+   4,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/Effects/EffectCapture.cs::EffectCapture::Layer": [
+  [
+   14,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/EventReadService.cs::EventReadService::Alerts": [
+  [
+   12,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/EventReadService.cs::EventReadService::Letters": [
+  [
+   19,
+   2
+  ]
+ ],
+ "RiMCP/Source/Read/FoodSummary.cs::FoodSample::CountedFood": [
+  [
+   4,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/GameLogReadService.cs::GameLogReadService::Snapshot": [
+  [
+   3,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/GrowingSummary.cs::GrowingSummary::Of": [
+  [
+   31,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/InfoCardReadService.cs::InfoCardReadService::GetInfo": [
+  [
+   24,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs::Snapshot::Analyze": [
+  [
+   4,
+   4
+  ]
+ ],
+ "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs::Snapshot::ArticulationRegions": [
+  [
+   10,
+   4
+  ]
+ ],
+ "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs::Snapshot::SizePatches": [
+  [
+   11,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs::Snapshot::Snapshot": [
+  [
+   26,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/MapViewReadService.cs::MapViewReadService::CellSymbol": [
+  [
+   24,
+   2
+  ]
+ ],
+ "RiMCP/Source/Read/ModReadService.cs::ModReadService::AddSettingsCategories": [
+  [
+   7,
+   4
+  ]
+ ],
+ "RiMCP/Source/Read/PawnReadService.cs::PawnReadService::SerializeHealth": [
+  [
+   35,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/PawnReadService.cs::PawnReadService::SerializePawn": [
+  [
+   25,
+   2
+  ]
+ ],
+ "RiMCP/Source/Read/PawnReadService.cs::PawnReadService::SerializePawnWork": [
+  [
+   5,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/PlantReadService.cs::PlantReadService::ListPlants": [
+  [
+   19,
+   0
+  ]
+ ],
+ "RiMCP/Source/Read/QuestWorldReadService.cs::QuestWorldReadService::AddAcceptance": [
+  [
+   10,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/ReadReplyBudget.cs::CappedReply::FitFields": [
+  [
+   3,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/ReadRevisions.cs::ReadRevisions::TrySerialize": [
+  [
+   26,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/ReadSelector.cs::ReadArea::RectangleArea": [
+  [
+   22,
+   2
+  ]
+ ],
+ "RiMCP/Source/Read/ResearchReadService.cs::ResearchReadService::ResearchBlockers": [
+  [
+   11,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/StorageSummary.cs::StorageSummary::Accepts": [
+  [
+   13,
+   4
+  ]
+ ],
+ "RiMCP/Source/Read/Survey/SurveyGeometry.cs::SurveyGeometry::Grow<T>": [
+  [
+   4,
+   3
+  ]
+ ],
+ "RiMCP/Source/Read/ThingReadService.cs::ThingReadService::FindThings": [
+  [
+   22,
+   0
+  ]
+ ],
+ "RiMCP/Source/RiMCPMod.cs::RiMCPMod::DoConnectionTab": [
+  [
+   9,
+   3
+  ]
+ ],
+ "RiMCP/Source/Settings/AccessLevels.cs::AccessTools::Normalize": [
+  [
+   5,
+   3
+  ]
+ ],
+ "RiMCP/Source/UI/AgentActivity.cs::AgentActivity::Announce": [
+  [
+   16,
+   2
+  ]
+ ],
+ "RiMCP/Source/UI/AgentActivity.cs::AgentActivity::FireFlashes": [
+  [
+   7,
+   3
+  ]
+ ],
+ "RiMCP/Source/UI/AgentOverlay.cs::AgentOverlay::Draw": [
+  [
+   6,
+   3
+  ]
+ ],
+ "RiMCP/Source/UI/AgentOverlay.cs::AgentOverlay::DrawBubble": [
+  [
+   10,
+   4
+  ]
+ ],
+ "RiMCP/Source/Util/Json.cs::Json::String": [
+  [
+   10,
+   3
+  ]
+ ],
+ "RiMCP/Source/Util/Json.cs::Json::WriteValue": [
+  [
+   20,
+   1
+  ]
+ ],
+ "Shared/ToolManifest.cs::ToolManifest::Validate": [
+  [
+   11,
+   3
+  ]
+ ],
+ "tests/CompatibilityRegression/BuildingPlanChecks.cs::Program::CheckPlanRefusals": [
+  [
+   19,
+   0
+  ]
+ ],
+ "tests/CompatibilityRegression/Program.cs::Program::CheckAgentLogEntries": [
+  [
+   19,
+   2
+  ]
+ ],
+ "tests/CompatibilityRegression/Program.cs::Program::CheckAgentLogPending": [
+  [
+   16,
+   2
+  ]
+ ],
+ "tests/CompatibilityRegression/Program.cs::Program::CheckDeferredDispatch": [
+  [
+   6,
+   3
+  ]
+ ],
+ "tests/CompatibilityRegression/Program.cs::Program::Run": [
+  [
+   27,
+   1
+  ]
+ ],
+ "tests/CompatibilityRegression/TradeChecks.cs::Program::WithFakeDeal<T>": [
+  [
+   3,
+   3
+  ]
+ ]
+}

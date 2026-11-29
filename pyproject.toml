@@ -1,0 +1,40 @@
+# Development tools for the repository's static analysis. The mod is C# and the helper is Rust; Python here is
+# only the build and replay scripts, which run with the system python3 and need nothing from this file.
+[project]
+name = "rimcp-tools"
+version = "0.0.0"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "lizard==1.26.1",
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D203",    # conflicts with D211 (no blank line before a class docstring)
+    "D213",    # conflicts with D212 (summary on the first docstring line)
+    "COM812",  # conflicts with the formatter's trailing commas
+    "ISC001",  # conflicts with the formatter's string joining
+    "T201",    # these are command-line scripts: printing is their output
+    "CPY001",  # LICENSE at the root covers every file; no per-file notices
+    "INP001",  # scripts/ and tests/ hold standalone scripts, not packages
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
