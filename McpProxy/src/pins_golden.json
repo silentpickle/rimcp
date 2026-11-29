@@ -1,0 +1,861 @@
+{
+  "call": {
+    "batch ids": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "thing: returned structured data at tick 7.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "data": {
+              "x": 1
+            },
+            "loadId": "load-1",
+            "tick": 7
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/thing/~batch?ids=a%20b%2Cc HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "blank name": {
+      "reply": {
+        "error": {
+          "code": -32602,
+          "message": "Missing tool name."
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "requests": []
+    },
+    "bridge refusal": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "The game refused.",
+              "type": "text"
+            },
+            {
+              "text": "{\"error\":\"The game refused.\"}",
+              "type": "text"
+            }
+          ],
+          "isError": true,
+          "structuredContent": {
+            "error": "The game refused."
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/refused HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "bridge reply at the ceiling": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "exact: returned structured data.",
+              "type": "text"
+            }
+          ],
+          "isError": false
+        }
+      },
+      "requests": [
+        "GET /v1/exact HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "bridge reply not UTF-8": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "RimMCP at BASE replied with text that is not UTF-8.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "requests": [
+        "GET /v1/notutf8 HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "bridge reply over the ceiling": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "The read reply exceeded its byte budget. Retry with less detail, a smaller page, a narrower query, or a larger maxBytes.",
+              "type": "text"
+            }
+          ],
+          "isError": true,
+          "structuredContent": {
+            "budget": {
+              "hint": "The read reply exceeded its byte budget. Retry with less detail, a smaller page, a narrower query, or a larger maxBytes.",
+              "maxBytes": 65536,
+              "omittedFields": [
+                "data"
+              ],
+              "scope": "bridgeReply"
+            },
+            "truncated": true
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/oversized HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "budget at its minimum, reply over it": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "The read reply exceeded its byte budget. Retry with less detail, a smaller page, a narrower query, or a larger maxBytes.",
+              "type": "text"
+            }
+          ],
+          "isError": true,
+          "structuredContent": {
+            "budget": {
+              "hint": "The read reply exceeded its byte budget. Retry with less detail, a smaller page, a narrower query, or a larger maxBytes.",
+              "maxBytes": 1024,
+              "omittedFields": [
+                "data"
+              ],
+              "scope": "reply"
+            },
+            "truncated": true
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/budget HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "budget below its minimum": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "maxBytes must be a whole number between 1024 and 32768.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "requests": []
+    },
+    "budget by default": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "budget: returned structured data at tick 9.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":9,\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "pad": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "tick": 9
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/budget HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "id and ids together": {
+      "reply": {
+        "error": {
+          "code": -32603,
+          "message": "Give a single id or an array of nonempty ids without commas."
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "requests": []
+    },
+    "missing path argument": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "Missing required argument.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "requests": []
+    },
+    "no name": {
+      "reply": {
+        "error": {
+          "code": -32602,
+          "message": "Missing tool name."
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "requests": []
+    },
+    "order with a body": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "order: returned structured data at tick 7.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "data": {
+              "x": 1
+            },
+            "loadId": "load-1",
+            "tick": 7
+          }
+        }
+      },
+      "requests": [
+        "POST /v1/order HTTP/1.1 | accept: */*; content-length: 15; content-type: application/json; charset=utf-8; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | {\"a\":1,\"c\":\"z\"}"
+      ]
+    },
+    "order without arguments": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "order: returned structured data at tick 7.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "data": {
+              "x": 1
+            },
+            "loadId": "load-1",
+            "tick": 7
+          }
+        }
+      },
+      "requests": [
+        "POST /v1/order HTTP/1.1 | accept: */*; content-length: 2; content-type: application/json; charset=utf-8; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | {}"
+      ]
+    },
+    "outside the scope": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "This tool is outside this proxy's configured scope.",
+              "type": "text"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "requests": []
+    },
+    "path id": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "thing: returned structured data at tick 7.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "data": {
+              "x": 1
+            },
+            "loadId": "load-1",
+            "tick": 7
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/thing/a%2Fb HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "read with a query": {
+      "reply": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "content": [
+            {
+              "text": "read: returned structured data at tick 7.",
+              "type": "text"
+            },
+            {
+              "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "data": {
+              "x": 1
+            },
+            "loadId": "load-1",
+            "tick": 7
+          }
+        }
+      },
+      "requests": [
+        "GET /v1/read?q=x%20y HTTP/1.1 | accept: */*; content-length: 0; user-agent: ureq/3.4.2; x-rimmcp-session: pin-session | "
+      ]
+    },
+    "unknown tool": {
+      "reply": {
+        "error": {
+          "code": -32602,
+          "message": "Unknown tool: nope"
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "requests": []
+    }
+  },
+  "caller": {
+    "reply": {
+      "id": "x",
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "order: returned structured data at tick 7.",
+            "type": "text"
+          },
+          {
+            "text": "{\"tick\":7,\"loadId\":\"load-1\",\"data\":{\"x\":1}}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "data": {
+            "x": 1
+          },
+          "loadId": "load-1",
+          "tick": 7
+        }
+      }
+    },
+    "requests": [
+      "POST /v1/order HTTP/1.1 | accept: */*; authorization: bearer pin-token; content-length: 10; content-type: application/json; charset=utf-8; user-agent: ureq/3.4.2; x-rimmcp-client: codex; x-rimmcp-role: scribe; x-rimmcp-session: pin-session | {\"a\":true}"
+    ]
+  },
+  "cancel": {
+    "reply": "silent",
+    "runningCancelled": true,
+    "unknownCancelled": false,
+    "unknownReply": "silent"
+  },
+  "clientNames": [
+    "codex",
+    null,
+    "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+  ],
+  "dispatch": {
+    "blank method": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Method must be a non-empty string."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "cancel without params": {
+      "client": null,
+      "dispatch": "silent"
+    },
+    "duplicate keys": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Request contains duplicate property names."
+          },
+          "id": null,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "id of the wrong type": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Request id must be a string, number, or null."
+          },
+          "id": null,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "initialize at an older version": {
+      "client": "codex",
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "resources": {},
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "RimMCP plays a running RimWorld game. Start with get_game_context: it says whether the game is at the main menu, in new-game setup, or playing, and which map is shown. Then get_colony_status lists what needs attention. Reads default to a short summary; ask for more with detail or include only when needed. Give each change a requestId, so a retry is safe. Read a reply's dialogs: a question the game asks waits for answer_dialog, or for the player. Use tell_player to tell the player what you are doing. Main owns play and shares evidence with passive maintenance roles. Specialists make targeted reads when needed and change the game only for an explicitly assigned action. Read rimcp://guide/getting-started for setup, role workflows, and references.",
+            "protocolVersion": "2025-03-26",
+            "serverInfo": {
+              "name": "rimcp",
+              "version": "pin"
+            }
+          }
+        }
+      }
+    },
+    "initialize at an unknown version": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "resources": {},
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "RimMCP plays a running RimWorld game. Start with get_game_context: it says whether the game is at the main menu, in new-game setup, or playing, and which map is shown. Then get_colony_status lists what needs attention. Reads default to a short summary; ask for more with detail or include only when needed. Give each change a requestId, so a retry is safe. Read a reply's dialogs: a question the game asks waits for answer_dialog, or for the player. Use tell_player to tell the player what you are doing. Main owns play and shares evidence with passive maintenance roles. Specialists make targeted reads when needed and change the game only for an explicitly assigned action. Read rimcp://guide/getting-started for setup, role workflows, and references.",
+            "protocolVersion": "2025-11-25",
+            "serverInfo": {
+              "name": "rimcp",
+              "version": "pin"
+            }
+          }
+        }
+      }
+    },
+    "initialize without params": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "resources": {},
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "instructions": "RimMCP plays a running RimWorld game. Start with get_game_context: it says whether the game is at the main menu, in new-game setup, or playing, and which map is shown. Then get_colony_status lists what needs attention. Reads default to a short summary; ask for more with detail or include only when needed. Give each change a requestId, so a retry is safe. Read a reply's dialogs: a question the game asks waits for answer_dialog, or for the player. Use tell_player to tell the player what you are doing. Main owns play and shares evidence with passive maintenance roles. Specialists make targeted reads when needed and change the game only for an explicitly assigned action. Read rimcp://guide/getting-started for setup, role workflows, and references.",
+            "protocolVersion": "2025-11-25",
+            "serverInfo": {
+              "name": "rimcp",
+              "version": "pin"
+            }
+          }
+        }
+      }
+    },
+    "initialized notification": {
+      "client": null,
+      "dispatch": "silent"
+    },
+    "initialized with an id": {
+      "client": null,
+      "dispatch": "silent"
+    },
+    "invalid json": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32700,
+            "message": "Parse error: invalid JSON."
+          },
+          "id": null,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "method not a string": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Method must be a non-empty string."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "no jsonrpc": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Request must use JSON-RPC 2.0."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "no method": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Method must be a non-empty string."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "not an object": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Request must be an object."
+          },
+          "id": null,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "old jsonrpc": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32600,
+            "message": "Request must use JSON-RPC 2.0."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "ping": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {}
+        }
+      }
+    },
+    "ping notification": {
+      "client": null,
+      "dispatch": "silent"
+    },
+    "ping with a null id": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": null,
+          "jsonrpc": "2.0",
+          "result": {}
+        }
+      }
+    },
+    "ping with a string id": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": "a",
+          "jsonrpc": "2.0",
+          "result": {}
+        }
+      }
+    },
+    "read another resource": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32002,
+            "message": "Resource not found."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "read the guide": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "contents": [
+              {
+                "mimeType": "text/markdown",
+                "text": "<guide>",
+                "uri": "rimcp://guide/getting-started"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "read without a uri": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32602,
+            "message": "Expected a resource URI string."
+          },
+          "id": 1,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "resource templates": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "resourceTemplates": []
+          }
+        }
+      }
+    },
+    "resources list": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "resources": [
+              {
+                "description": "Connection setup, role coordination, watcher-driven play, and references",
+                "mimeType": "text/markdown",
+                "name": "getting-started",
+                "title": "RimMCP getting started",
+                "uri": "rimcp://guide/getting-started"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tools call": {
+      "client": null,
+      "dispatch": {
+        "call": {
+          "id": 4,
+          "params": {
+            "arguments": {
+              "q": "x"
+            },
+            "name": "read"
+          }
+        }
+      }
+    },
+    "tools call without params": {
+      "client": null,
+      "dispatch": {
+        "call": {
+          "id": "c",
+          "params": null
+        }
+      }
+    },
+    "tools list while unreachable": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "id": 1,
+          "jsonrpc": "2.0",
+          "result": {
+            "tools": [
+              {
+                "description": "The read tool.",
+                "inputSchema": {},
+                "name": "read"
+              },
+              {
+                "description": "The budget tool.",
+                "inputSchema": {
+                  "properties": {
+                    "maxBytes": {
+                      "default": 4096,
+                      "maximum": 32768,
+                      "minimum": 1024,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                },
+                "name": "budget"
+              },
+              {
+                "description": "The thing tool.",
+                "inputSchema": {},
+                "name": "thing"
+              },
+              {
+                "description": "The order tool.",
+                "inputSchema": {},
+                "name": "order"
+              },
+              {
+                "description": "The refused tool.",
+                "inputSchema": {},
+                "name": "refused"
+              },
+              {
+                "description": "The oversized tool.",
+                "inputSchema": {},
+                "name": "oversized"
+              },
+              {
+                "description": "The exact tool.",
+                "inputSchema": {},
+                "name": "exact"
+              },
+              {
+                "description": "The notutf8 tool.",
+                "inputSchema": {},
+                "name": "notutf8"
+              },
+              {
+                "description": "The hidden tool.",
+                "inputSchema": {},
+                "name": "hidden"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "unknown method": {
+      "client": null,
+      "dispatch": {
+        "reply": {
+          "error": {
+            "code": -32601,
+            "message": "Method not found: tools/nope"
+          },
+          "id": 5,
+          "jsonrpc": "2.0"
+        }
+      }
+    },
+    "unknown method with a null id": {
+      "client": null,
+      "dispatch": "silent"
+    },
+    "unknown notification": {
+      "client": null,
+      "dispatch": "silent"
+    }
+  },
+  "transport": {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "Unable to reach RimMCP at BASE: <transport error>",
+          "type": "text"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

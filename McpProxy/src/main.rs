@@ -1,4 +1,6 @@
 mod manifest;
+#[cfg(test)]
+mod pins;
 mod play_metrics;
 mod protocol;
 mod reply_budget;
