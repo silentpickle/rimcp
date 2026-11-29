@@ -123,7 +123,7 @@ namespace RiMCP.Shared
                 case Diagnostics: return "Read loaded mods, the game log, and game options.";
                 case Time: return "Pause, set the speed, and advance time.";
                 case Administration: return "Change work priorities, assignments, policies, bills, research, and animal training.";
-                case Orders: return "Map orders: forbid, haul, cut, harvest, mine, deconstruct, and cancel; animal designations; and blueprints.";
+                case Orders: return "Map orders: forbid, haul, cut, harvest, mine, deconstruct, and cancel; animal designations; blueprints; caravans; and trade.";
                 case PawnControl: return "Draft pawns and give them direct orders: equip, wear, move, attack, rescue, and tend.";
                 case Decisions: return "Answer letters and quest offers: who joins the colony, what comes to it, and which rewards.";
                 case GameSettings: return "Change the storyteller, difficulty, and global game options.";
@@ -386,7 +386,8 @@ namespace RiMCP.Shared
                 RouteOnly("access", "GET", "/v1/access"),
                 RouteOnly("agent-log", "GET", "/v1/agent-log"),
                 Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), or solarFlare. Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId")),
-                Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. Opens no window; use commit_trade to trade.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query")
+                Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. Opens no window; use commit_trade to trade.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query"),
+                Post(ToolGroups.Orders, "commit-trade", "commit_trade", "Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). Use requestId for safe retries.", "/v1/trade", TradeCommitInput(), Mutation(false, true), Body("mapId", "traderId", "negotiatorId", "lines", "requestId"))
             };
         }
 
@@ -1570,6 +1571,22 @@ namespace RiMCP.Shared
                 Prop("traderId", Str("Trader from preview_trade's list: a ship's id (PassingShip_N) or name, a trader pawn's id, or a visited settlement's id (WorldObject_N). Omit to list traders.")),
                 Prop("negotiatorId", Str("Optional colonist id to negotiate; defaults to the best able colonist by trade price improvement.")),
                 Prop("query", Str("Optional text matched against tradeable defName and label.")));
+        }
+
+        // The most lines commit_trade takes: TradeDeals.MaxLines.
+        private const int MaxTradeLines = 50;
+
+        private static Dictionary<string, object> TradeCommitInput()
+        {
+            Dictionary<string, object> props = MapProperty();
+            props["traderId"] = Str("Trader id from preview_trade.");
+            props["negotiatorId"] = Str("Optional colonist id to negotiate; defaults to the best able colonist, as preview_trade reports.");
+            props["lines"] = J(F("type", "array"), F("minItems", 1), F("maxItems", MaxTradeLines),
+                F("items", ObjectSchema(J(
+                    F("thing", Str("A tradeable's def, or its id when several share a def, from preview_trade.")),
+                    F("count", J(F("type", "integer"), F("description", "Positive buys from the trader; negative sells to it; never 0.")))), "thing", "count")));
+            props["requestId"] = SafeRetry();
+            return ObjectSchema(props, "traderId", "lines", "expectedLoadId");
         }
     }
 }

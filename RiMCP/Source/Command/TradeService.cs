@@ -15,6 +15,8 @@ namespace RiMCP.Command
     // console or trader; they must be able to, as the game's menus require.
     internal static class TradeService
     {
+        private const string CommitTool = "commit_trade";
+
         public static BridgeResponse Preview(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
@@ -77,6 +79,68 @@ namespace RiMCP.Command
                 throw new CommandException(409, blocked);
             }
             return partner;
+        }
+
+        public static BridgeResponse Commit(BridgeRequest request, RouteMatch route)
+        {
+            TradeBody body = CommandUtil.ReadBody<TradeBody>(request);
+            if (string.IsNullOrWhiteSpace(body.TraderId))
+            {
+                throw new CommandException(400, "Pass traderId from preview_trade.");
+            }
+            string invalid = TradeDeals.Validate(body.Lines);
+            if (invalid != null)
+            {
+                throw new CommandException(400, invalid);
+            }
+            string requestId = CommandUtil.ValidateRequestId(body.RequestId);
+            CommandContext context = CommandUtil.ContextFor(body.MapId);
+            RequestKey key = RequestKey.For(CommitTool, requestId, context.Map, body.TraderId, body.NegotiatorId,
+                Json.Serialize(body.Lines.Select(line => Dto.Obj(Dto.Field("thing", line.Thing), Dto.Field("count", line.Count))).ToArray()));
+            return CommandReceipts.Once(context, key, () => Trade(context.Map, body));
+        }
+
+        private static CommandResult Trade(Map map, TradeBody body)
+        {
+            RequireGame();
+            TradePartner partner = Ready(map, body.TraderId);
+            NegotiatorOption negotiator = TradePartners.Negotiator(partner, body.NegotiatorId);
+            Dictionary<string, object> result = TradeDeals.With(partner.Trader, negotiator.Pawn, deal => Execute(deal, body.Lines));
+            partner.Caravan?.RecacheInventory();
+            result["trader"] = partner.Describe();
+            result["negotiator"] = negotiator.Describe(!string.IsNullOrWhiteSpace(body.NegotiatorId));
+            result["delivery"] = partner.Delivery;
+            AgentLog.Done("Traded with " + partner.Trader.TraderName, negotiator.Pawn);
+            return new CommandResult(true, result);
+        }
+
+        private static Dictionary<string, object> Execute(TradeDeal deal, TradeLine[] lines)
+        {
+            List<Dictionary<string, object>> traded = TradeDeals.Apply(deal, lines);
+            deal.UpdateCurrencyCount();
+            string refusal = TradeDeals.AffordRefusal(deal);
+            if (refusal != null)
+            {
+                throw new CommandException(409, refusal);
+            }
+            Dictionary<string, object> silver = TradeDeals.Funds(deal);
+            bool actuallyTraded;
+            if (!deal.TryExecute(out actuallyTraded))
+            {
+                throw new CommandException(409, "RimWorld declined the trade; the negotiator's beliefs may forbid it. Check recent game messages.");
+            }
+            return Dto.Obj(Dto.Field("traded", traded.ToArray()), Dto.Field("silver", silver), Dto.Field("actuallyTraded", actuallyTraded));
+        }
+
+        [DataContract]
+        private sealed class TradeBody
+        {
+            [DataMember(Name = "mapId")] public string MapId { get; set; }
+            [DataMember(Name = "traderId")] public string TraderId { get; set; }
+            [DataMember(Name = "negotiatorId")] public string NegotiatorId { get; set; }
+            [DataMember(Name = "lines")] public TradeLine[] Lines { get; set; }
+            [DataMember(Name = "requestId")] public string RequestId { get; set; }
+            [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
         }
     }
 }
