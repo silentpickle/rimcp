@@ -219,7 +219,9 @@ A reply cut by the byte budget carries no revision. Each page of a paged list ha
 
 Needs, mood and health change by the hour: read them at every checkpoint. Gear, backstory, traits and
 incapable work change only when something happens, so read them once per pawn and again after a new
-colonist, a fight, or new equipment.
+colonist, a fight, or new equipment. For just those, `get_pawn` or `list_pawns` with
+`fields: ["incapable", "incapableTags", "thoughts"]` returns the work types and work tags (such as
+Violent) a pawn can never do and its mood thoughts, worst first.
 
 ## Reply budgets and paging
 
@@ -337,7 +339,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    `openings`, a `Door` placement in each opening, interior partitions as lines, and `columns: true`
    once both interior sides are over 12. Up to 50 entries and 256 placements per call.
 3. Check rejections, the material budget, columns and roof support. Then submit the same call with
-   `preview: false` and a `requestId`.
+   `preview: false` and a `requestId`. A `stuff` given for a building made of no material, such
+   as a campfire, is ignored and said in `notes` (`note` in `check_placement`).
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
 5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
    Check rooms with `get_environment`: a room missing from its list is open to the outdoors.
@@ -393,13 +396,16 @@ them. `assign_owner` assigns beds, thrones and other owned buildings.
 ### Animals
 
 `designate_animal` sets hunt, tame or slaughter on one animal; wild people are tamed this way, since
-they can't be recruited. `set_animal_training` sets training flags. `get_building` reads a pen's
+they can't be recruited. A captured wild person's `get_pawn` prisoner block has `wildMan: true`
+and `tameDesignated`. `set_animal_training` sets training flags. `get_building` reads a pen's
 enclosure and nutrition.
 
 ### Research
 
 `get_research` shows the current project and what blocks it. `set_research_project` chooses one by
-defName and reports blockers such as a missing bench. Add `researchDone` to `advance_time` to stop
+defName and reports blockers such as a missing bench. A project that cannot start yet is refused
+with what it is missing: unfinished prerequisites, techprints, a research bench, a mechanitor, or
+things to study. Add `researchDone` to `advance_time` to stop
 when it finishes; the completion window then appears in `blockedBy`.
 
 ### Quests
@@ -440,7 +446,8 @@ reforming while threats remain.
 
 - `list_saves` lists saves, newest first, with whether their mods match. It works at the main menu.
 - `save_game` succeeds only once the file is verified complete. Treat `failed` or `unverified` as no
-  save. Use a new name each time unless you mean `overwrite`.
+  save. Use a new name each time unless you mean `overwrite`. A save name (`name` or `saveFirst`)
+  is at most 40 characters, the game's own limit, without `\ / : * ? " < > |`.
 - `load_game` and `leave_game` need `saveFirst` (a save name) or `discardUnsaved: true` when a colony
   is loaded. A version or mod mismatch waits for the player (`awaitingConfirmation`).
 - Commitment-mode games save to their own slot, as in game.

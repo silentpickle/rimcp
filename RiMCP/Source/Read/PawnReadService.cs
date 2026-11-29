@@ -40,7 +40,7 @@ namespace RiMCP.Read
             ReadProjection fields = ReadProjection.Parse(context.Request, ReadShape.PawnFields);
             Page<PawnRole> page = new Page<PawnRole>(source, context.Request);
             object[] pawns = page.Items
-                .Select(role => context.Request.IdsOnly ? ReadUtil.ThingId(role.Pawn) : ReadProjection.Serialize(fields, role.Pawn, () => SerializePawn(role.Pawn, role.Role, context.Request.Detail, context.Request)))
+                .Select(role => context.Request.IdsOnly ? ReadUtil.ThingId(role.Pawn) : ReadProjection.Serialize(fields, role.Pawn, () => SerializePawn(role.Pawn, role.Role, context.Request.Detail, context.Request, fields)))
                 .ToArray();
 
             Dictionary<string, object> data = Dto.Obj(
@@ -79,7 +79,7 @@ namespace RiMCP.Read
 
             // One pawn defaults to normal detail. An explicit projection can skip that work.
             ReadDetail detail = context.Request.Get("detail") == null ? ReadDetail.Normal : context.Request.Detail;
-            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, RoleForPawn(context.Map, pawn), detail, context.Request));
+            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, RoleForPawn(context.Map, pawn), detail, context.Request, fields));
         }
 
         // Pawns under fog, such as insects or sleeping mechanoids in an unopened ancient shrine, are
@@ -166,7 +166,26 @@ namespace RiMCP.Read
             return role == "colonist" || role == "slave" || role == "prisoner";
         }
 
-        public static object SerializePawn(Pawn pawn, string role, ReadDetail detail, ReadRequest request)
+        // Fields asked for by name that no detail level puts at the top of the row: the work a
+        // pawn can never do at any detail, and its mood thoughts, worst first.
+        private static void AddProjectedFields(Dictionary<string, object> dto, Pawn pawn, ReadProjection fields)
+        {
+            if (fields == null)
+            {
+                return;
+            }
+            if (fields.Includes("incapable") || fields.Includes("incapableTags"))
+            {
+                dto["incapable"] = PawnDetails.Incapable(pawn);
+                dto["incapableTags"] = PawnDetails.IncapableTags(pawn);
+            }
+            if (fields.Includes("thoughts"))
+            {
+                dto["thoughts"] = PawnDetails.SerializeMoodThoughts(pawn);
+            }
+        }
+
+        public static object SerializePawn(Pawn pawn, string role, ReadDetail detail, ReadRequest request, ReadProjection fields = null)
         {
             Dictionary<string, object> dto = SummaryDto.Pawn(pawn);
             if (request.Wants("inspectText"))
@@ -208,7 +227,9 @@ namespace RiMCP.Read
                 dto["traits"] = SerializeTraits(pawn);
                 dto["backstory"] = PawnDetails.Backstory(pawn);
                 dto["incapable"] = PawnDetails.Incapable(pawn);
+                dto["incapableTags"] = PawnDetails.IncapableTags(pawn);
             }
+            AddProjectedFields(dto, pawn, fields);
             // The assignments carry the schedule too, so it is sent once.
             bool assignments = detail == ReadDetail.Full || request.Wants("assignments");
             if (detail == ReadDetail.Full || request.Wants("work"))

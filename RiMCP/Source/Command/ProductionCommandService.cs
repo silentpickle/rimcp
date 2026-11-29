@@ -85,7 +85,8 @@ namespace RiMCP.Command
             ProductionReadService.WorkshopRecord workshop = ProductionReadService.FindWorkshop(map, workshopId);
             if (workshop == null)
             {
-                throw new CommandException(404, "Workshop not found.");
+                string unbuilt = UnbuiltWorkshop.Describe(map, workshopId);
+                throw new CommandException(unbuilt == null ? 404 : 409, unbuilt ?? "Workshop not found.");
             }
             AgentLog.About("Add a bill at " + AgentLog.Name(workshop.Workbench), workshop.Workbench);
 

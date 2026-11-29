@@ -19,12 +19,15 @@ namespace RiMCP.Command
         public readonly ThingDef Def;
         public readonly ThingDef Stuff;
         public readonly Rot4 Rotation;
+        // Said in the reply instead of refusing, such as a material given for a building made of none.
+        public readonly string Note;
         private readonly Tool tool;
 
-        private BuildPlacement(ThingDef def, ThingDef stuff, Rot4 rotation)
+        private BuildPlacement(ThingDef def, ThingDef stuff, Rot4 rotation, string note)
         {
             Def = def;
             Rotation = rotation;
+            Note = note;
             tool = new Tool(def, stuff, rotation);
             // Without a chosen material the tool picks the game's default, preferring one the
             // colony has enough of.
@@ -44,20 +47,9 @@ namespace RiMCP.Command
                 throw new CommandException(400, "'" + defName + "' in " + field + "def is not a building the player can build. Use a defName from search_defs.");
             }
 
-            ThingDef stuff = null;
-            if (!string.IsNullOrWhiteSpace(stuffName))
-            {
-                if (!def.MadeFromStuff)
-                {
-                    throw new CommandException(400, def.LabelCap + " is not made from a material; leave out " + field + "stuff.");
-                }
-                List<ThingDef> allowed = GenStuff.AllowedStuffsFor(def).ToList();
-                stuff = allowed.FirstOrDefault(candidate => string.Equals(candidate.defName, stuffName.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (stuff == null)
-                {
-                    throw new CommandException(400, def.LabelCap + " cannot be made from '" + stuffName + "'. Materials: " + string.Join(", ", allowed.Select(candidate => candidate.defName).ToArray()) + ".");
-                }
-            }
+            bool stuffGiven = !string.IsNullOrWhiteSpace(stuffName);
+            string note = stuffGiven && !def.MadeFromStuff ? IgnoredStuff(def.LabelCap, stuffName, field) : null;
+            ThingDef stuff = stuffGiven && def.MadeFromStuff ? ResolveStuff(def, stuffName) : null;
 
             Rot4 rot = def.defaultPlacingRot;
             if (!string.IsNullOrWhiteSpace(rotation))
@@ -73,7 +65,32 @@ namespace RiMCP.Command
                 }
                 rot = parsed.Value;
             }
-            return new BuildPlacement(def, stuff, rot);
+            return new BuildPlacement(def, stuff, rot, note);
+        }
+
+        private static ThingDef ResolveStuff(ThingDef def, string stuffName)
+        {
+            List<ThingDef> allowed = GenStuff.AllowedStuffsFor(def).ToList();
+            ThingDef stuff = allowed.FirstOrDefault(candidate => string.Equals(candidate.defName, stuffName.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (stuff == null)
+            {
+                throw new CommandException(400, def.LabelCap + " cannot be made from '" + stuffName + "'. Materials: " + string.Join(", ", allowed.Select(candidate => candidate.defName).ToArray()) + ".");
+            }
+            return stuff;
+        }
+
+        // A building made of no material takes none, so a given one is left out and said.
+        internal static string IgnoredStuff(string label, string stuffName, string field)
+        {
+            return label + " is not made from a material, so " + field + "stuff '" + stuffName.Trim() + "' was ignored.";
+        }
+
+        // The distinct notes of these placements, or null when there are none.
+        public static string[] Notes(IEnumerable<BuildPlacement> placements)
+        {
+            string[] notes = placements.Where(placement => placement != null && placement.Note != null)
+                .Select(placement => placement.Note).Distinct().ToArray();
+            return notes.Length == 0 ? null : notes;
         }
 
         public static Rot4? ParseRotation(string text)
