@@ -259,21 +259,12 @@ impl Proxy {
             header.set_sensitive(true);
             Some(header)
         };
-        let poll_seconds = env::var("RIMCP_ACCESS_POLL_SECONDS")
-            .ok()
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .unwrap_or(ACCESS_POLL_SECONDS);
+        let poll_seconds = access_poll_from_env()?;
         let manifest = Manifest::load()?;
         let groups = optional_env("RIMCP_TOOL_GROUPS")?;
         let names = optional_env("RIMCP_TOOLS")?;
         let allowed_tools = manifest.allowed_tools(groups.as_deref(), names.as_deref())?;
-        let role = optional_env("RIMCP_ROLE")?;
-        if role.as_deref().is_some_and(|role| !valid_role(role)) {
-            return Err(format!(
-                "RIMCP_ROLE must be 1–{MAX_ROLE_LENGTH} ASCII letters, digits, underscores, or hyphens."
-            )
-            .into());
-        }
+        let role = role_from_env()?;
         Ok(Self {
             manifest,
             allowed_tools,
@@ -739,6 +730,36 @@ fn optional_env(name: &str) -> Result<Option<String>, ProxyError> {
     }
 }
 
+/// Seconds between access checks from `RIMCP_ACCESS_POLL_SECONDS` (0 turns them off), or the default.
+fn access_poll_seconds(value: Option<String>) -> Result<u64, ProxyError> {
+    let Some(value) = value else {
+        return Ok(ACCESS_POLL_SECONDS);
+    };
+    value.trim().parse::<u64>().map_err(|_| {
+        "RIMCP_ACCESS_POLL_SECONDS must be a whole number of seconds (0 turns access checks off)."
+            .into()
+    })
+}
+
+fn access_poll_from_env() -> Result<u64, ProxyError> {
+    access_poll_seconds(optional_env("RIMCP_ACCESS_POLL_SECONDS")?)
+}
+
+fn role_from_env() -> Result<Option<String>, ProxyError> {
+    role_from(optional_env("RIMCP_ROLE")?)
+}
+
+/// `RIMCP_ROLE`, when it is set and valid.
+fn role_from(value: Option<String>) -> Result<Option<String>, ProxyError> {
+    if value.as_deref().is_some_and(|role| !valid_role(role)) {
+        return Err(format!(
+            "RIMCP_ROLE must be 1–{MAX_ROLE_LENGTH} ASCII letters, digits, underscores, or hyphens."
+        )
+        .into());
+    }
+    Ok(value)
+}
+
 fn valid_role(role: &str) -> bool {
     !role.is_empty()
         && role.len() <= MAX_ROLE_LENGTH
@@ -1173,6 +1194,23 @@ mod tests {
             .contains("client=codex role=scribe session=test"));
         *access.lock().unwrap() = None;
         assert_eq!(names(proxy.list_tools()), vec!["slow", "fast"]);
+    }
+
+    #[test]
+    fn access_poll_seconds_refuses_a_value_that_is_not_a_number() {
+        const CUSTOM_SECONDS: u64 = 12;
+        assert_eq!(access_poll_seconds(None).unwrap(), ACCESS_POLL_SECONDS);
+        assert_eq!(
+            access_poll_seconds(Some(" 12 ".into())).unwrap(),
+            CUSTOM_SECONDS
+        );
+        assert_eq!(access_poll_seconds(Some("0".into())).unwrap(), 0);
+        for typo in ["abc", "5s", "-1", ""] {
+            assert!(
+                access_poll_seconds(Some(typo.into())).is_err(),
+                "{typo:?} was accepted"
+            );
+        }
     }
 
     #[test]
