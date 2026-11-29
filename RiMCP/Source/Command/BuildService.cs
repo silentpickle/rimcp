@@ -224,6 +224,9 @@ namespace RiMCP.Command
                 Dto.Field("blockers", Blockers.ToArray(BuildPlacement.BuildBlockers(map, placed))));
             if (rooms.Length > 0)
                 data["roofSupport"] = plan.SubmittedRoofCoverage(map, rooms);
+            List<object> warnings = plan.PlacementWarnings(map);
+            if (warnings.Count > 0)
+                data["warnings"] = warnings.ToArray();
             return new CommandResult(applied > 0, data);
         }
 

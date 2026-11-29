@@ -1443,7 +1443,7 @@ Lay floors, smooth natural stone, or mix finishes in a single request using sect
 
 *Orders · changes the game, retry-safe*
 
-Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders. check_placement finds spots. Acts on the map shown in game.
+Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side or a powered building that will get no power. check_placement finds spots. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1467,7 +1467,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
-| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (such as a cooler whose cooled or exhaust cell is or will be impassable) without placing anything. |
+| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (a cooler whose cooled or exhaust cell is or will be impassable, or a powered building no conduit reaches or whose nearest conduit is on a grid with no generator or battery) without placing anything. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the original result. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

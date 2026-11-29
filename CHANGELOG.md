@@ -8,7 +8,8 @@ All notable changes to this project are documented in this file.
 
 - `place_blueprint`: a `line` takes `openings`, so a partition with doors is one entry instead of several segments.
 - `place_blueprint`: `columns: true` counts walls elsewhere in the same request, so partition lines that already hold the roof leave no redundant columns inside the rooms.
-- `place_blueprint` preview warns (`coolerSideBlocked`) when a cooler's cooled or exhaust cell is a wall, rock, unexplored, or a planned impassable building, naming the side and cell. The placement stays allowed for plug-wall retrofits.
+- `place_blueprint` preview and reply warn (`coolerSideBlocked`) when a cooler's cooled or exhaust cell is a wall, rock, unexplored, or a planned impassable building, naming the side and cell. The placement stays allowed for plug-wall retrofits.
+- `place_blueprint` preview and reply warn (`noPowerConnection`) when a powered building has no conduit within the game's 6-cell reach, or its nearest conduit is on a grid with no generator or battery. A conduit planned in the same request within reach suppresses the warning.
 
 ## [2.0.0] - 2026-11-28
 

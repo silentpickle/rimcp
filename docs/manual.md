@@ -343,8 +343,9 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
 side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
 cooler does nothing until both are clear. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
-`set_target_temperature` sets its thermostat. Coolers need power: check `get_power` shows the cooler
-on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
+`set_target_temperature` sets its thermostat. Coolers need power: `place_blueprint` warns
+(`noPowerConnection`) when no conduit is within 6 cells or the nearest one is on a grid with no
+generator or battery, and `get_power` shows the cooler on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
 outer wall during a heat wave or cold snap.
 
 ### Map orders and pawn orders

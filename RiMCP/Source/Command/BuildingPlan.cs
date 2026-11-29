@@ -234,6 +234,40 @@ namespace RiMCP.Command
                 + " is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear.";
         }
 
+        // How far the game reaches for a conduit when a powered building spawns
+        // (PowerConnectionMaker.BestTransmitterForConnector expands the cell by 6).
+        private const int PowerConnectRange = 6;
+
+        // Why a planned powered building will have no power once built, or null. A conduit planned in
+        // the same request within reach decides the connection when it is built, so it is not judged.
+        private static string PowerReachWarning(bool transmitterFound, IntVec3 transmitter, bool gridHasSource, bool plannedInRange)
+        {
+            if (plannedInRange)
+                return null;
+            if (!transmitterFound)
+                return "No conduit or powered building within " + PowerConnectRange + " cells, so it will not connect to power. Plan a conduit from the grid to it.";
+            if (gridHasSource)
+                return null;
+            return "Its nearest conduit, at " + transmitter.x + "," + transmitter.z + ", is on a grid with no generator or battery, so it will have no power.";
+        }
+
+        private static bool WithinPowerReach(IntVec3 a, IntVec3 b)
+        {
+            return Math.Abs(a.x - b.x) <= PowerConnectRange && Math.Abs(a.z - b.z) <= PowerConnectRange;
+        }
+
+        private static bool NeedsPower(ThingDef def)
+        {
+            CompProperties_Power power = def.GetCompProperties<CompProperties_Power>();
+            return power != null && !power.transmitsPower && power.PowerConsumption > 0f
+                && typeof(CompPowerTrader).IsAssignableFrom(power.compClass);
+        }
+
+        private static bool TransmitsPower(ThingDef def)
+        {
+            return def.GetCompProperties<CompProperties_Power>()?.transmitsPower == true;
+        }
+
         private sealed class BuildingPlan
         {
             private readonly BuildPlacement[] buildings;
@@ -311,6 +345,30 @@ namespace RiMCP.Command
                     foreach (string reason in BlockedCoolerSides(cooled, exhaust, cell => CoolerCellBlocked(cell, map)))
                         yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "coolerSideBlocked", reason);
                 }
+            }
+
+            public List<object> PlacementWarnings(Map map)
+            {
+                return CoolerWarnings(map).Concat(PowerWarnings(map)).ToList();
+            }
+
+            private IEnumerable<object> PowerWarnings(Map map)
+            {
+                for (int i = 0; i < buildings.Length; i++)
+                {
+                    if (!NeedsPower(buildings[i].Def) || !anchors[i].InBounds(map)) continue;
+                    string reason = PowerWarningAt(i, map);
+                    if (reason != null)
+                        yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "noPowerConnection", reason);
+                }
+            }
+
+            private string PowerWarningAt(int index, Map map)
+            {
+                bool planned = Enumerable.Range(0, buildings.Length).Any(other => other != index
+                    && TransmitsPower(buildings[other].Def) && WithinPowerReach(anchors[other], anchors[index]));
+                CompPower best = planned ? null : PowerConnectionMaker.BestTransmitterForConnector(anchors[index], map);
+                return PowerReachWarning(best != null, best?.parent.Position ?? IntVec3.Invalid, best?.transNet?.hasPowerSource == true, planned);
             }
 
             // Impassable now, or once this request or an earlier blueprint is built.
@@ -420,7 +478,7 @@ namespace RiMCP.Command
                         costs[name] = count + material.count;
                     }
                 }
-                warnings.AddRange(CoolerWarnings(map));
+                warnings.AddRange(PlacementWarnings(map));
                 int[] effectIndices = includeEffects ? Enumerable.Range(0, buildings.Length).Where(index =>
                     anchors[index].InBounds(map) && !anchors[index].Fogged(map) && EffectCapture.Supports(buildings[index].Def)).ToArray() : null;
                 return Dto.Obj(Dto.Field("ready", ready), Dto.Field("alreadySatisfied", satisfied), Dto.Field("rejectedCount", rejected.Count),
