@@ -273,59 +273,151 @@ namespace RiMCP.Bridge
 
         private static BridgeResponse Dispatch(BridgeRoute route, BridgeRequest bridgeRequest, RouteMatch match, bool preview = false)
         {
-            AccessState access = BridgeRuntime.Access;
-            if (!access.Enabled)
+            DispatchCall call = new DispatchCall(route, bridgeRequest, preview);
+            foreach (Func<DispatchCall, BridgeResponse> guard in DispatchGuards)
             {
-                return BridgeResponse.Error(403, "RimMCP is disabled in its settings.");
-            }
-            if (!access.AllowsTool(route.Spec))
-            {
-                return BridgeResponse.Error(403, access.Allows(route.Spec.Group)
-                    ? route.Spec.Name + " is turned off in RimMCP settings (access: " + AccessPresets.Label(access.Preset) + ")."
-                    : (route.Spec.Name ?? route.Template) + " is disabled: the " + ToolGroups.Label(route.Spec.Group) + " group is off in RimMCP settings (access: " + AccessPresets.Label(access.Preset) + ").");
-            }
-            if (route.Spec.Name != null)
-            {
-                BridgeRuntime.CountCall(route.Spec.Name);
-            }
-            string unknownSection = route.MethodMatches("GET") ? IncludeRefusal(route.Spec, bridgeRequest) : null;
-            if (unknownSection != null)
-            {
-                return BridgeResponse.Error(400, unknownSection);
-            }
-            if (!AnswerWhileBusy.Contains(route.Spec.HandlerId) && GameIsChanging())
-            {
-                Operation changing = OperationRunner.Active;
-                return BridgeResponse.Error(503, "RimWorld is loading, saving, or changing games" + (changing == null ? "" : " (operation " + changing.Id + ", " + changing.Tool + ")") + ", so the game cannot be read or changed right now. Check progress with get_operation, then try again.");
-            }
-            if (!route.MethodMatches("GET"))
-            {
-                if (!preview && GameContext.InMultiplayer)
+                BridgeResponse refusal = guard(call);
+                if (refusal != null)
                 {
-                    return BridgeResponse.Error(409, "RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.");
-                }
-                LoadGuardBody guard = CommandUtil.ReadBody<LoadGuardBody>(bridgeRequest);
-                // A retry of a request already recorded gets its operation back: while that
-                // operation holds the game, and after it loaded another game. The registry
-                // refuses a requestId reused with other arguments.
-                RequestRecord retried = preview ? null : OperationRunner.FindRequest(guard.RequestId);
-                if (retried != null && retried.Tool != route.Spec.Name)
-                {
-                    retried = null;
-                }
-                Operation holding = OperationRunner.ProtectingGame ? OperationRunner.Active : null;
-                if (!preview && holding != null && !ChangeWhileHeld.Contains(route.Spec.HandlerId) && (retried == null || retried.OperationId != holding.Id))
-                {
-                    return BridgeResponse.Error(409, "Operation " + holding.Id + " (" + holding.Tool + ") saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.");
-                }
-                string expected = guard.ExpectedLoadId;
-                string loaded = GameContext.LoadId;
-                if (expected != null && expected != loaded && retried == null)
-                {
-                    return BridgeResponse.Error(409, "This command expected load " + expected + ", but the loaded game is " + (loaded ?? "none") + ". Another save was loaded; read the colony again before acting.");
+                    return refusal;
                 }
             }
             return route.Handle(bridgeRequest, match);
+        }
+
+        // Run in this order; the first refusal is the reply. Access comes first, so a refused tool is
+        // not counted as called; the game's state is checked last, and for changes only.
+        private static readonly Func<DispatchCall, BridgeResponse>[] DispatchGuards =
+        {
+            RefuseWhenDisabled,
+            RefuseToolOff,
+            CountToolCall,
+            RefuseUnknownInclude,
+            RefuseWhileChangingGames,
+            RefuseInMultiplayer,
+            ReadChangeGuard,
+            RefuseWhileHeld,
+            RefuseOtherLoad,
+        };
+
+        // One request on its way through the guards. Changes also carry their load guard body and
+        // the recorded request they retry, read by ReadChangeGuard.
+        private sealed class DispatchCall
+        {
+            public readonly BridgeRoute Route;
+            public readonly BridgeRequest Request;
+            public readonly bool Preview;
+            public readonly bool IsChange;
+            public readonly AccessState Access = BridgeRuntime.Access;
+            public LoadGuardBody Guard;
+            public RequestRecord Retried;
+
+            public DispatchCall(BridgeRoute route, BridgeRequest request, bool preview)
+            {
+                Route = route;
+                Request = request;
+                Preview = preview;
+                IsChange = !route.MethodMatches("GET");
+            }
+        }
+
+        private static BridgeResponse RefuseWhenDisabled(DispatchCall call)
+        {
+            return call.Access.Enabled ? null : BridgeResponse.Error(403, "RimMCP is disabled in its settings.");
+        }
+
+        private static BridgeResponse RefuseToolOff(DispatchCall call)
+        {
+            ToolSpec spec = call.Route.Spec;
+            if (call.Access.AllowsTool(spec))
+            {
+                return null;
+            }
+            string access = " in RimMCP settings (access: " + AccessPresets.Label(call.Access.Preset) + ").";
+            return BridgeResponse.Error(403, call.Access.Allows(spec.Group)
+                ? spec.Name + " is turned off" + access
+                : (spec.Name ?? call.Route.Template) + " is disabled: the " + ToolGroups.Label(spec.Group) + " group is off" + access);
+        }
+
+        // Not a refusal: every call that passes access counts toward the agent activity shown in game.
+        private static BridgeResponse CountToolCall(DispatchCall call)
+        {
+            if (call.Route.Spec.Name != null)
+            {
+                BridgeRuntime.CountCall(call.Route.Spec.Name);
+            }
+            return null;
+        }
+
+        private static BridgeResponse RefuseUnknownInclude(DispatchCall call)
+        {
+            string unknownSection = call.IsChange ? null : IncludeRefusal(call.Route.Spec, call.Request);
+            return unknownSection == null ? null : BridgeResponse.Error(400, unknownSection);
+        }
+
+        private static BridgeResponse RefuseWhileChangingGames(DispatchCall call)
+        {
+            if (AnswerWhileBusy.Contains(call.Route.Spec.HandlerId) || !GameIsChanging())
+            {
+                return null;
+            }
+            Operation changing = OperationRunner.Active;
+            return BridgeResponse.Error(503, "RimWorld is loading, saving, or changing games" + (changing == null ? "" : " (operation " + changing.Id + ", " + changing.Tool + ")") + ", so the game cannot be read or changed right now. Check progress with get_operation, then try again.");
+        }
+
+        private static BridgeResponse RefuseInMultiplayer(DispatchCall call)
+        {
+            if (!call.IsChange || call.Preview || !GameContext.InMultiplayer)
+            {
+                return null;
+            }
+            return BridgeResponse.Error(409, "RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.");
+        }
+
+        // Not a refusal: reads a change's load guard body (a malformed body throws, as the 400 reply).
+        // A retry of a request already recorded gets its operation back: while that operation holds
+        // the game, and after it loaded another game. The registry refuses a requestId reused with
+        // other arguments.
+        private static BridgeResponse ReadChangeGuard(DispatchCall call)
+        {
+            if (!call.IsChange)
+            {
+                return null;
+            }
+            call.Guard = CommandUtil.ReadBody<LoadGuardBody>(call.Request);
+            RequestRecord retried = call.Preview ? null : OperationRunner.FindRequest(call.Guard.RequestId);
+            call.Retried = retried != null && retried.Tool == call.Route.Spec.Name ? retried : null;
+            return null;
+        }
+
+        private static BridgeResponse RefuseWhileHeld(DispatchCall call)
+        {
+            Operation holding = OperationRunner.ProtectingGame ? OperationRunner.Active : null;
+            if (!call.IsChange || call.Preview || holding == null || ChangeWhileHeld.Contains(call.Route.Spec.HandlerId))
+            {
+                return null;
+            }
+            if (call.Retried != null && call.Retried.OperationId == holding.Id)
+            {
+                return null;
+            }
+            return BridgeResponse.Error(409, "Operation " + holding.Id + " (" + holding.Tool + ") saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.");
+        }
+
+        private static BridgeResponse RefuseOtherLoad(DispatchCall call)
+        {
+            if (!call.IsChange)
+            {
+                return null;
+            }
+            // Read on every change, as before: reading LoadId is what notices a newly loaded game.
+            string loaded = GameContext.LoadId;
+            string expected = call.Guard.ExpectedLoadId;
+            if (expected == null || expected == loaded || call.Retried != null)
+            {
+                return null;
+            }
+            return BridgeResponse.Error(409, "This command expected load " + expected + ", but the loaded game is " + (loaded ?? "none") + ". Another save was loaded; read the colony again before acting.");
         }
 
         private static bool GameIsChanging()
