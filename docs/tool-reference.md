@@ -36,7 +36,7 @@ something.
 | Observe | [`get_workshop`](#get_workshop) | Get one workshop by ThingID or load id, including current bills and available recipes that can be added at that bench. |
 | Observe | [`list_zones`](#list_zones) | Stockpiles, growing zones, and allowed areas. |
 | Observe | [`get_zone`](#get_zone) | Get full details for one zone or area by id. |
-| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and enclosed rooms with role, size, unroofed cells, and temperature. |
+| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
 | Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. |
 | Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and paged projects; availableOnly lists those that can start now. |
@@ -323,7 +323,7 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 
 *Observe · read-only*
 
-Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
+Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -429,7 +429,7 @@ Get full details for one zone or area by id.
 
 *Observe · read-only*
 
-Weather, season, conditions, hazards, and enclosed rooms with role, size, unroofed cells, and temperature. Rooms open to the outdoors or under fog are not listed.
+Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1443,7 +1443,7 @@ Lay floors, smooth natural stone, or mix finishes in a single request using sect
 
 *Orders · changes the game, retry-safe*
 
-Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders. check_placement finds spots. Acts on the map shown in game.
+Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side or a powered building that will get no power. check_placement finds spots. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1456,18 +1456,18 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].shape` | string; one of `line`, `perimeter` |  | Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3. |
 | `placements[].width` | integer; 1–60 |  | Outside width extending east from x. |
 | `placements[].height` | integer; 1–60 |  | Outside height extending north from z. |
-| `placements[].openings` | array of object |  | Boundary cells to leave empty. Add a separate Door placement at an opening to fill it. |
+| `placements[].openings` | array of object |  | Cells on a perimeter or line to leave empty, such as door gaps in a partition line. Add a separate Door placement at an opening to fill it. |
 | `placements[].openings[].x` | integer; 0–1000 | yes | Absolute x. |
 | `placements[].openings[].z` | integer; 0–1000 | yes | Absolute z. |
 | `placements[].sides` | array of object; ≤ 4 items |  | Override perimeter edges. North/south overrides win at shared corners. Openings always stay open. |
 | `placements[].sides[].edge` | string; one of `north`, `south`, `east`, `west` | yes | Edge to override. |
 | `placements[].sides[].def` | string |  | Optional alternative building defName. |
 | `placements[].sides[].stuff` | string |  | Material for this edge. |
-| `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). Preview their positions first. |
+| `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). A grid tile that walls elsewhere in the same request, such as partition lines, already hold up gets no column. Preview their positions first. |
 | `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
-| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns and exceptions without placing anything. |
+| `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (a cooler whose cooled or exhaust cell is or will be impassable, or a powered building no conduit reaches or whose nearest conduit is on a grid with no generator or battery) without placing anything. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the original result. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

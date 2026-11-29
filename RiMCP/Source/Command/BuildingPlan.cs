@@ -14,52 +14,124 @@ namespace RiMCP.Command
         // Walls hold the roof up to RoofCollapseUtility's support radius (6.9 cells), so an interior
         // no deeper than this on either axis is fully supported without columns.
         private const int MaxInteriorWithoutColumns = 12;
+        // Columns stand one per tile of at most this many cells a side.
+        private const int ColumnTile = 9;
+        private const int MaxShapeOrigin = 1000;
+        private const int MaxShapeSide = 60;
+        private const int MinPerimeterSide = 3;
 
         private static PlacementBody[] Expand(PlacementBody[] entries)
         {
-            var cells = new List<PlacementBody>();
+            var expanded = new List<List<PlacementBody>>();
+            int count = 0;
             for (int index = 0; index < entries.Length; index++)
             {
-                PlacementBody entry = entries[index];
-                if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
-                    throw new CommandException(400, "placements[" + index + "] needs x and z.");
-                entry.EntryIndex = index;
-                if (entry.Shape == null)
-                {
-                    if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
-                        throw new CommandException(400, "Dimensions, openings and columns require a shape.");
-                    cells.Add(entry);
-                }
-                else
-                {
-                    try
-                    {
-                        ExpandShape(entry, cells);
-                    }
-                    catch (CommandException exception)
-                    {
-                        throw new CommandException(400, "placements[" + index + "]: " + exception.Message);
-                    }
-                }
-                if (cells.Count > MaxExpandedPlacements)
-                    throw new CommandException(400, "Split plans larger than 256 expanded placements.");
+                expanded.Add(ExpandEntry(entries[index], index));
+                count += expanded[index].Count;
+                RequireWithinExpansionLimit(count);
             }
+            AddColumns(entries, expanded);
+            var cells = expanded.SelectMany(list => list).ToList();
+            RequireWithinExpansionLimit(cells.Count);
             if (cells.Count == 0)
                 throw new CommandException(400, "The plan leaves no placements.");
             return cells.ToArray();
         }
 
-        private static void ExpandShape(PlacementBody entry, List<PlacementBody> cells)
+        private static void RequireWithinExpansionLimit(int count)
+        {
+            if (count > MaxExpandedPlacements)
+                throw new CommandException(400, "Split plans larger than 256 expanded placements.");
+        }
+
+        // Columns come last, so walls anywhere in the request (partitions given after the
+        // perimeter included) can hold the roof instead. Each perimeter's columns follow its walls.
+        private static void AddColumns(PlacementBody[] entries, List<List<PlacementBody>> expanded)
+        {
+            for (int index = 0; index < entries.Length; index++)
+            {
+                if (!entries[index].Columns) continue;
+                HashSet<IntVec3> supports = PlannedSupports(expanded, index);
+                expanded[index].AddRange(Columns(entries[index], ShapeBounds(entries[index]), supports));
+            }
+        }
+
+        // Cells of roof-holding placements from the request's other entries.
+        private static HashSet<IntVec3> PlannedSupports(List<List<PlacementBody>> expanded, int except)
+        {
+            var supports = new HashSet<IntVec3>();
+            for (int index = 0; index < expanded.Count; index++)
+            {
+                if (index == except) continue;
+                supports.UnionWith(expanded[index].Where(p => HoldsRoof(p.Def)).Select(p => new IntVec3(p.X.Value, 0, p.Z.Value)));
+            }
+            return supports;
+        }
+
+        private static readonly HashSet<string> KnownRoofHolders = new HashSet<string> { "Wall", "Column" };
+
+        private static bool HoldsRoof(string defName)
+        {
+            ThingDef def = string.IsNullOrEmpty(defName) ? null : DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+            return def?.holdsRoof ?? KnownRoofHolders.Contains(defName ?? "");
+        }
+
+        private static List<PlacementBody> ExpandEntry(PlacementBody entry, int index)
+        {
+            if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
+                throw new CommandException(400, "placements[" + index + "] needs x and z.");
+            entry.EntryIndex = index;
+            if (entry.Shape != null)
+                return ExpandShapeAt(entry, index);
+            if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
+                throw new CommandException(400, "Dimensions, openings and columns require a shape.");
+            return new List<PlacementBody> { entry };
+        }
+
+        private static List<PlacementBody> ExpandShapeAt(PlacementBody entry, int index)
+        {
+            try
+            {
+                return ExpandShape(entry);
+            }
+            catch (CommandException exception)
+            {
+                throw new CommandException(400, "placements[" + index + "]: " + exception.Message);
+            }
+        }
+
+        private static List<PlacementBody> ExpandShape(PlacementBody entry)
+        {
+            CellRect bounds = ShapeBounds(entry);
+            bool shell = entry.Shape == "perimeter";
+            HashSet<IntVec3> holes = ShapeHoles(entry, bounds);
+            Dictionary<string, SideBody> sides = ShapeSides(entry);
+            var cells = new List<PlacementBody>();
+            foreach (var cell in bounds)
+            {
+                if ((shell && !bounds.IsOnEdge(cell)) || holes.Contains(cell)) continue;
+                cells.Add(EdgePlacement(entry, cell, SideFor(cell, bounds, sides)));
+            }
+            if (entry.Columns && entry.Def != "Wall")
+                throw new CommandException(400, "Automatic columns require a Wall perimeter.");
+            return cells;
+        }
+
+        private static CellRect ShapeBounds(PlacementBody entry)
         {
             int x = entry.X.Value, z = entry.Z.Value;
             int width = entry.Width ?? 1, height = entry.Height ?? 1;
-            if (x < 0 || x > 1000 || z < 0 || z > 1000 || width < 1 || width > 60 || height < 1 || height > 60)
+            if (x < 0 || x > MaxShapeOrigin || z < 0 || z > MaxShapeOrigin || width < 1 || width > MaxShapeSide || height < 1 || height > MaxShapeSide)
                 throw new CommandException(400, "Shape origin must be 0–1000 and dimensions 1–60.");
             bool shell = entry.Shape == "perimeter";
-            if (shell ? width < 3 || height < 3 :
-                entry.Shape != "line" || (width > 1 && height > 1) || entry.Openings != null || entry.Sides != null || entry.Columns)
-                throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have openings or columns.");
-            var bounds = new CellRect(x, z, width, height);
+            if (shell ? width < MinPerimeterSide || height < MinPerimeterSide :
+                entry.Shape != "line" || (width > 1 && height > 1) || entry.Sides != null || entry.Columns)
+                throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have sides or columns.");
+            return new CellRect(x, z, width, height);
+        }
+
+        private static HashSet<IntVec3> ShapeHoles(PlacementBody entry, CellRect bounds)
+        {
             var holes = new HashSet<IntVec3>();
             foreach (var opening in entry.Openings ?? new CellRectBody[0])
             {
@@ -67,43 +139,133 @@ namespace RiMCP.Command
                     throw new CommandException(400, "Each opening needs one absolute x and z.");
                 var cell = new IntVec3(opening.X.Value, 0, opening.Z.Value);
                 if (!bounds.Contains(cell) || !bounds.IsOnEdge(cell) || !holes.Add(cell))
-                    throw new CommandException(400, "Openings must be unique cells on the perimeter.");
+                    throw new CommandException(400, "Openings must be unique cells on the perimeter or line.");
             }
+            return holes;
+        }
+
+        private static readonly string[] CompassEdges = { "north", "south", "east", "west" };
+
+        private static Dictionary<string, SideBody> ShapeSides(PlacementBody entry)
+        {
             var sides = new Dictionary<string, SideBody>();
             foreach (SideBody side in entry.Sides ?? new SideBody[0])
             {
-                if (side == null || !new[] { "north", "south", "east", "west" }.Contains(side.Edge)
+                if (side == null || !CompassEdges.Contains(side.Edge)
                     || sides.ContainsKey(side.Edge) || (string.IsNullOrWhiteSpace(side.Def) && string.IsNullOrWhiteSpace(side.Stuff)))
                     throw new CommandException(400, "Each side needs a unique compass edge and a def or stuff override.");
                 sides.Add(side.Edge, side);
             }
-            foreach (var cell in bounds)
+            return sides;
+        }
+
+        // North and south overrides win at shared corners.
+        private static SideBody SideFor(IntVec3 cell, CellRect bounds, Dictionary<string, SideBody> sides)
+        {
+            SideBody side = null;
+            if (cell.z == bounds.maxZ) sides.TryGetValue("north", out side);
+            if (cell.z == bounds.minZ) sides.TryGetValue("south", out side);
+            if (side == null && cell.x == bounds.maxX) sides.TryGetValue("east", out side);
+            if (side == null && cell.x == bounds.minX) sides.TryGetValue("west", out side);
+            return side;
+        }
+
+        private static PlacementBody EdgePlacement(PlacementBody entry, IntVec3 cell, SideBody side)
+        {
+            bool changedDef = side?.Def != null && side.Def != entry.Def;
+            return new PlacementBody { EntryIndex = entry.EntryIndex, Def = side?.Def ?? entry.Def,
+                Stuff = side?.Stuff ?? (changedDef ? null : entry.Stuff), Rotation = changedDef ? null : entry.Rotation, X = cell.x, Z = cell.z };
+        }
+
+        // A tile whose every cell is already within the support radius of planned walls needs no column.
+        private static List<PlacementBody> Columns(PlacementBody entry, CellRect bounds, HashSet<IntVec3> supports)
+        {
+            var columns = new List<PlacementBody>();
+            int width = bounds.Width - 2, height = bounds.Height - 2;
+            if (width <= MaxInteriorWithoutColumns || height <= MaxInteriorWithoutColumns)
+                return columns;
+            // Cover the entire interior independently of missing perimeter segments. Each
+            // tile is at most 9x9, with its furthest corner inside the game's support radius.
+            int nx = (width + ColumnTile - 1) / ColumnTile, nz = (height + ColumnTile - 1) / ColumnTile;
+            for (int ix = 0; ix < nx; ix++)
             {
-                if ((shell && !bounds.IsOnEdge(cell)) || holes.Contains(cell)) continue;
-                SideBody side = null;
-                if (cell.z == bounds.maxZ) sides.TryGetValue("north", out side);
-                if (cell.z == bounds.minZ) sides.TryGetValue("south", out side);
-                if (side == null && cell.x == bounds.maxX) sides.TryGetValue("east", out side);
-                if (side == null && cell.x == bounds.minX) sides.TryGetValue("west", out side);
-                bool changedDef = side?.Def != null && side.Def != entry.Def;
-                cells.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = side?.Def ?? entry.Def,
-                    Stuff = side?.Stuff ?? (changedDef ? null : entry.Stuff), Rotation = changedDef ? null : entry.Rotation, X = cell.x, Z = cell.z });
+                for (int iz = 0; iz < nz; iz++)
+                    columns.AddRange(TileColumn(entry, bounds, new IntVec3(ix, 0, iz), new IntVec3(nx, 0, nz), supports));
             }
-            if (entry.Columns)
+            return columns;
+        }
+
+        // The column at the middle of tile (ix, iz) of an nx by nz grid over the interior, or none
+        // when planned walls already hold the roof over the whole tile.
+        private static IEnumerable<PlacementBody> TileColumn(PlacementBody entry, CellRect bounds, IntVec3 tile, IntVec3 grid, HashSet<IntVec3> supports)
+        {
+            int width = bounds.Width - 2, height = bounds.Height - 2;
+            var area = CellRect.FromLimits(bounds.minX + 1 + tile.x * width / grid.x, bounds.minZ + 1 + tile.z * height / grid.z,
+                bounds.minX + (tile.x + 1) * width / grid.x, bounds.minZ + (tile.z + 1) * height / grid.z);
+            if (supports.Count > 0 && area.Cells.All(cell => WithinSupportRadius(cell, supports)))
+                yield break;
+            yield return new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
+                X = bounds.minX + 1 + (2 * tile.x + 1) * width / (2 * grid.x),
+                Z = bounds.minZ + 1 + (2 * tile.z + 1) * height / (2 * grid.z) };
+        }
+
+        private static bool WithinSupportRadius(IntVec3 cell, HashSet<IntVec3> supports)
+        {
+            for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
             {
-                if (entry.Def != "Wall")
-                    throw new CommandException(400, "Automatic columns require a Wall perimeter.");
-                if (width - 2 <= MaxInteriorWithoutColumns || height - 2 <= MaxInteriorWithoutColumns)
-                    return;
-                // Cover the entire interior independently of missing perimeter segments. Each
-                // tile is at most 9x9, with its furthest corner inside the game's support radius.
-                int nx = (width - 2 + 8) / 9, nz = (height - 2 + 8) / 9;
-                for (int ix = 0; ix < nx; ix++)
-                    for (int iz = 0; iz < nz; iz++)
-                        cells.Add(new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
-                            X = x + 1 + (2 * ix + 1) * (width - 2) / (2 * nx),
-                            Z = z + 1 + (2 * iz + 1) * (height - 2) / (2 * nz) });
+                if (supports.Contains(cell + GenRadial.RadialPattern[i])) return true;
             }
+            return false;
+        }
+
+        // A cooler does nothing while its cooled or exhaust cell is impassable (Building_Cooler.TickRare).
+        // The placement stays allowed, since a plug wall on the exhaust is a deliberate retrofit step.
+        private static List<string> BlockedCoolerSides(IntVec3 cooled, IntVec3 exhaust, Func<IntVec3, bool> blocked)
+        {
+            var sides = new List<string>();
+            if (blocked(cooled)) sides.Add(CoolerSideText("cooled", cooled));
+            if (blocked(exhaust)) sides.Add(CoolerSideText("exhaust", exhaust));
+            return sides;
+        }
+
+        private static string CoolerSideText(string side, IntVec3 cell)
+        {
+            return "The cooler's " + side + " side " + cell.x + "," + cell.z
+                + " is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear.";
+        }
+
+        // How far the game reaches for a conduit when a powered building spawns
+        // (PowerConnectionMaker.BestTransmitterForConnector expands the cell by 6).
+        private const int PowerConnectRange = 6;
+
+        // Why a planned powered building will have no power once built, or null. A conduit planned in
+        // the same request within reach decides the connection when it is built, so it is not judged.
+        private static string PowerReachWarning(bool transmitterFound, IntVec3 transmitter, bool gridHasSource, bool plannedInRange)
+        {
+            if (plannedInRange)
+                return null;
+            if (!transmitterFound)
+                return "No conduit or powered building within " + PowerConnectRange + " cells, so it will not connect to power. Plan a conduit from the grid to it.";
+            if (gridHasSource)
+                return null;
+            return "Its nearest conduit, at " + transmitter.x + "," + transmitter.z + ", is on a grid with no generator or battery, so it will have no power.";
+        }
+
+        private static bool WithinPowerReach(IntVec3 a, IntVec3 b)
+        {
+            return Math.Abs(a.x - b.x) <= PowerConnectRange && Math.Abs(a.z - b.z) <= PowerConnectRange;
+        }
+
+        private static bool NeedsPower(ThingDef def)
+        {
+            CompProperties_Power power = def.GetCompProperties<CompProperties_Power>();
+            return power != null && !power.transmitsPower && power.PowerConsumption > 0f
+                && typeof(CompPowerTrader).IsAssignableFrom(power.compClass);
+        }
+
+        private static bool TransmitsPower(ThingDef def)
+        {
+            return def.GetCompProperties<CompProperties_Power>()?.transmitsPower == true;
         }
 
         private sealed class BuildingPlan
@@ -171,6 +333,50 @@ namespace RiMCP.Command
                         Dto.Field("exhaustCell", Position(TemperatureControlRead.ExhaustCell(anchors[i], buildings[i].Rotation)))));
                 }
                 return coolers.Count == 0 ? null : coolers.ToArray();
+            }
+
+            private IEnumerable<object> CoolerWarnings(Map map)
+            {
+                for (int i = 0; i < buildings.Length; i++)
+                {
+                    if (!typeof(Building_Cooler).IsAssignableFrom(buildings[i].Def.thingClass)) continue;
+                    IntVec3 cooled = TemperatureControlRead.CooledCell(anchors[i], buildings[i].Rotation);
+                    IntVec3 exhaust = TemperatureControlRead.ExhaustCell(anchors[i], buildings[i].Rotation);
+                    foreach (string reason in BlockedCoolerSides(cooled, exhaust, cell => CoolerCellBlocked(cell, map)))
+                        yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "coolerSideBlocked", reason);
+                }
+            }
+
+            public List<object> PlacementWarnings(Map map)
+            {
+                return CoolerWarnings(map).Concat(PowerWarnings(map)).ToList();
+            }
+
+            private IEnumerable<object> PowerWarnings(Map map)
+            {
+                for (int i = 0; i < buildings.Length; i++)
+                {
+                    if (!NeedsPower(buildings[i].Def) || !anchors[i].InBounds(map)) continue;
+                    string reason = PowerWarningAt(i, map);
+                    if (reason != null)
+                        yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "noPowerConnection", reason);
+                }
+            }
+
+            private string PowerWarningAt(int index, Map map)
+            {
+                bool planned = Enumerable.Range(0, buildings.Length).Any(other => other != index
+                    && TransmitsPower(buildings[other].Def) && WithinPowerReach(anchors[other], anchors[index]));
+                CompPower best = planned ? null : PowerConnectionMaker.BestTransmitterForConnector(anchors[index], map);
+                return PowerReachWarning(best != null, best?.parent.Position ?? IntVec3.Invalid, best?.transNet?.hasPowerSource == true, planned);
+            }
+
+            // Impassable now, or once this request or an earlier blueprint is built.
+            private bool CoolerCellBlocked(IntVec3 cell, Map map)
+            {
+                if (impassable.Contains(cell) || !cell.InBounds(map) || cell.Fogged(map) || cell.Impassable(map))
+                    return true;
+                return cell.GetThingList(map).Any(t => BlocksApproach(t.def.entityDefToBuild as ThingDef));
             }
 
             // Radial coverage after construction. The game also needs a connected roof and
@@ -272,6 +478,7 @@ namespace RiMCP.Command
                         costs[name] = count + material.count;
                     }
                 }
+                warnings.AddRange(PlacementWarnings(map));
                 int[] effectIndices = includeEffects ? Enumerable.Range(0, buildings.Length).Where(index =>
                     anchors[index].InBounds(map) && !anchors[index].Fogged(map) && EffectCapture.Supports(buildings[index].Def)).ToArray() : null;
                 return Dto.Obj(Dto.Field("ready", ready), Dto.Field("alreadySatisfied", satisfied), Dto.Field("rejectedCount", rejected.Count),

@@ -47,7 +47,8 @@ namespace RiMCP.Read
                 Dto.Field("outdoorTemperatureC", outdoorTemp),
                 Dto.Field("fires", fires),
                 Dto.Field("hotRooms", hotRooms),
-                Dto.Field("freezingRooms", coldRooms));
+                Dto.Field("freezingRooms", coldRooms),
+                Dto.Field("roomsOpenToOutdoors", OpenRooms(map).Count()));
         }
 
         private static object SerializeWeather(Map map)
@@ -91,7 +92,7 @@ namespace RiMCP.Read
 
         private static object SerializeRooms(Map map, ReadRequest request)
         {
-            IEnumerable<Room> source = Rooms(map)
+            IEnumerable<Room> source = Rooms(map).Concat(OpenRooms(map))
                 .OrderByDescending(room => System.Math.Abs(room.Temperature - 21f));
             Page<Room> page = new Page<Room>(source, request);
             return Dto.Obj(
@@ -103,13 +104,51 @@ namespace RiMCP.Read
         private static object SerializeRoom(Map map, Room room)
         {
             RoomRoleDef role = room.Role;
-            return Dto.Obj(
-                Dto.Field("id", RoomId(map, room, role)),
+            bool open = room.TouchesMapEdge;
+            Dictionary<string, object> dto = Dto.Obj(
+                Dto.Field("id", open ? null : RoomId(map, room, role)),
                 Dto.Field("role", role == null ? null : role.defName),
                 Dto.Field("cellCount", room.CellCount),
                 Dto.Field("openRoofCells", room.OpenRoofCount),
                 Dto.Field("temperatureC", room.Temperature),
-                Dto.Field("usesOutdoorTemperature", room.UsesOutdoorTemperature));
+                Dto.Field("usesOutdoorTemperature", room.UsesOutdoorTemperature),
+                Dto.Field("beds", open ? (object)ColonyBeds(room) : null));
+            foreach (KeyValuePair<string, object> field in Openness(open, room.CellCount, room.OpenRoofCount))
+            {
+                dto[field.Key] = field.Value;
+            }
+            return dto;
+        }
+
+        // Whether a room is open to the outdoors and how much of it has a roof. An open room has no
+        // id: it is part of the map's outdoors, so it cannot serve as an area.
+        private static Dictionary<string, object> Openness(bool openToOutdoors, int cellCount, int openRoofCells)
+        {
+            return Dto.Obj(
+                Dto.Field("openToOutdoors", openToOutdoors),
+                Dto.Field("roofed", openRoofCells == 0),
+                Dto.Field("roofedCells", openToOutdoors ? (object)(cellCount - openRoofCells) : null));
+        }
+
+        // A room reaching the map edge is listed only when colony beds are in it: a bedroom or
+        // barracks whose wall came down merges into the outdoors, and its sleepers get outdoor air.
+        private static bool ListedWhenOpen(bool doorway, bool fogged, bool touchesMapEdge, int colonyBeds)
+        {
+            return !doorway && !fogged && touchesMapEdge && colonyBeds > 0;
+        }
+
+        private static IEnumerable<Room> OpenRooms(Map map)
+        {
+            if (map == null || map.regionGrid == null)
+            {
+                return Enumerable.Empty<Room>();
+            }
+            return map.regionGrid.AllRooms.Where(room => room != null && ListedWhenOpen(room.IsDoorway, room.Fogged, room.TouchesMapEdge, ColonyBeds(room)));
+        }
+
+        private static int ColonyBeds(Room room)
+        {
+            return room.TouchesMapEdge ? room.ContainedBeds.Count(bed => bed.Faction == Faction.OfPlayer) : 0;
         }
 
         private static string RoomId(Map map, Room room, RoomRoleDef role)
@@ -142,8 +181,8 @@ namespace RiMCP.Read
         }
 
         // Rooms closed off from the map edge. The game also counts each doorway, and the outdoors,
-        // as a room; leaving them out keeps the list to real rooms, so a room that is not closed in
-        // simply does not appear. A room still under fog, such as an unopened ancient shrine, is
+        // as a room; leaving them out keeps the list to real rooms. OpenRooms adds back the outdoors
+        // where colony beds stand, so a room opened to the outdoors is reported, not dropped. A room still under fog, such as an unopened ancient shrine, is
         // left out too, as the player cannot see it.
         private static IEnumerable<Room> Rooms(Map map)
         {

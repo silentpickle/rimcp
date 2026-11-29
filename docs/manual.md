@@ -336,19 +336,22 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 
 1. Find a spot: `check_placement` on a cell or rectangle, or the `buildSite` map layer.
 2. Preview one large `place_blueprint` call: a perimeter (`shape` with `width` and `height`), its
-   `openings`, a `Door` placement in each opening, interior partitions as lines, and `columns: true`
-   once both interior sides are over 12. Up to 50 entries and 256 placements per call.
+   `openings`, a `Door` placement in each opening, interior partitions as lines (a line takes
+   `openings` for its doors too), and `columns: true` once both interior sides are over 12. Up to 50 entries and 256 placements per call.
 3. Check rejections, the material budget, columns and roof support. Then submit the same call with
    `preview: false` and a `requestId`. A `stuff` given for a building made of no material, such
    as a campfire, is ignored and said in `notes` (`note` in `check_placement`).
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
 5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
-   Check rooms with `get_environment`: a room missing from its list is open to the outdoors.
+   Check rooms with `get_environment`: a room with beds that has been opened to the outdoors shows
+   `openToOutdoors: true` (it has merged with the outdoors, so it has no id).
 
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
-side. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
-`set_target_temperature` sets its thermostat. Coolers need power: check `get_power` shows the cooler
-on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
+side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
+cooler does nothing until both are clear. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
+`set_target_temperature` sets its thermostat. Coolers need power: `place_blueprint` warns
+(`noPowerConnection`) when no conduit is within 6 cells or the nearest one is on a grid with no
+generator or battery, and `get_power` shows the cooler on the generator's grid, since a conduit that only touches diagonally doesn't connect. Never open an
 outer wall during a heat wave or cold snap.
 
 ### Map orders and pawn orders
