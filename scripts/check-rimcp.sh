@@ -37,8 +37,11 @@ run_harness() {
     mono "$exe" "$managed" RiMCP/Assemblies/RiMCP.dll >"$log" 2>&1 || status=$?
     cat -- "$log"
     if [[ "$status" == 0 ]] || accept_mono_unity_failures "$log" "$status"; then
+        # Temporary: pins Program.Run's checks while they move into named methods.
+        status=0
+        python3 tests/CompatibilityRegression/registration_pin.py "$log" || status=$?
         rm -f -- "$log"
-        return 0
+        return "$status"
     fi
     rm -f -- "$log"
     return "$status"

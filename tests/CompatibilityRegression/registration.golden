@@ -1,0 +1,204 @@
+PASS research listing at main menu retains definitions without colony progress
+PASS research definition lookup at main menu
+PASS research definition search at main menu
+PASS quest listing at main menu is empty
+PASS events need a loaded game
+PASS History pages by message id and by tick, reports repeats once, starts over after a load, and flags recorded losses after the cursor
+PASS the History watch, on the game's own archive, sees culled entries go and flags arrivals culled between looks
+PASS dialog answers name the page they read, and the player answering, closing, cancel, and revoked access end the interaction
+PASS a count dialog takes a value within its range, and other dialogs take none
+PASS a player's answer that leaves the dialog open ends the agent's part, and changed options make a new page
+PASS dialog answers follow the press rules and keep their receipts after the dialog is forgotten
+PASS an answer to options that shrank since they were read is refused before its option's code is looked up
+PASS a press that fails cancels the targeting it started and settles its dialog, and none runs while the player targets
+PASS the agent log keeps one entry per change with its outcome: refusals, failures, partial batches, replays, and busy calls
+PASS agent log entries waiting on an operation, an advance, or a dialog finish in place when it ends
+PASS dialog answers through the router are logged once with their client, and a failing listener never fails the call
+PASS notes are limited to one every 10 seconds and 3 letters per in-game day per loaded game, and are logged apart from actions
+PASS letter revisions belong to one loaded game
+PASS every right-click menu provider and button type in the game is classified
+FAIL U1_action_origins: TypeInitializationException: The type initializer for 'Verse.Command' threw an exception.
+FAIL U2_audited_origins: TypeInitializationException: The type initializer for 'Verse.Command' threw an exception.
+FAIL U3_composed_audit: TypeInitializationException: The type initializer for 'Verse.Command' threw an exception.
+PASS ideology enumeration without a world is empty
+PASS world listing at main menu is empty
+PASS research write at main menu rejects with 409
+PASS numeric cursor survives JSON and selects the next page
+PASS def subclass kinds search their ancestor's database
+PASS dispatcher spreads a burst across frames within its time budget
+PASS a request timed out while queued never runs, and one already started returns its reply
+PASS receipts and ended dialogs of another game are dropped, so it is not kept in memory
+PASS an include section a tool does not list is refused with the ones it has
+PASS W1B_watch_priority
+PASS W1B_watch_limit
+PASS W2_advance_summary
+PASS D1_naming_accept
+PASS D1_naming_refusal
+PASS D1_naming_edit
+PASS D2_stop_history
+PASS D3_schedule_blocks
+PASS T1_break_levels
+PASS T2_harm_stages
+PASS T3_danger_stops
+PASS T4_danger_order
+PASS T5_apparel_wear
+PASS T6_cause_text
+PASS R0_rows_golden
+PASS R0_rows_quiet
+PASS R6_home_fires
+PASS R1_medicine_days
+PASS R9_prison_food
+PASS R2_unarmed_fighter
+PASS R3_repeat_subdue
+PASS R5_kidnap_risk
+PASS R4_power_faults
+PASS R7_work_mismatch
+PASS R7_skill_suggestions
+PASS R8_bill_skill
+PASS R0_probe_digest
+PASS P1_zoom_levels
+PASS P1_zoom_edges
+PASS P2_player_hold
+PASS P2_move_tolerance
+PASS P3_focus_arguments
+PASS P3_pan_duration
+PASS P3_map_edge
+PASS J1_json_values
+PASS G1_dispatch_guards
+PASS C1_choice_stops
+PASS C1_plain_letter
+PASS C2_threat_choice
+PASS C3_default_on
+PASS C4_letter_alias
+PASS C5_letters_counted
+PASS R1_rescue_wins
+PASS R1_race_edges
+PASS R2_not_bleeding
+PASS R3_no_path
+PASS V1_header_golden
+PASS K1_body_golden
+PASS K2_preference_changes
+PASS B1_save_limit
+PASS B2_research_prerequisites
+PASS B3_unbuilt_workshop
+PASS B4_pawn_fields
+PASS B5_ignored_stuff
+PASS B6_wild_prisoner
+PASS B7_trait_names
+PASS B0_plan_golden
+PASS B0_column_edges
+PASS B0_plan_refusals
+PASS B0_expansion_limit
+PASS Q1_cursor_round
+PASS Q1_cursor_refusals
+PASS Q1_cursor_numbers
+PASS Q2_revision_flow
+PASS Q2_revision_refusals
+PASS Q2_revision_budget
+PASS Y1_def_kinds
+PASS B3_line_openings
+PASS B4_partition_columns
+PASS B4_split_hall
+PASS B1_cooler_sides
+PASS H2_power_reach
+PASS H2_powered_kinds
+PASS C9_blocked_builders
+PASS B2_open_rooms
+PASS E1_dev_gate
+PASS E1_setting_hides
+PASS E1_incident_arguments
+PASS E1_wanderer_join
+PASS A1_skipped_calls
+PASS A2_refusal_entries
+PASS A3_success_entries
+PASS A4_waiting_entries
+PASS TR1_tradeable_rows
+PASS TR1_session_closed
+PASS TR2_negotiator_choice
+PASS TR2_unknown_trader
+PASS TR3_line_arguments
+PASS TR3_line_refusals
+PASS TR4_colony_silver
+PASS TR4_trader_silver
+PASS TR5_commit_refusals
+PASS TR6_refusals_point
+PASS F1_range_edges
+PASS F1_minimum_edges
+PASS F2_reason_order
+PASS F3_hit_chance
+PASS F3_size_posture
+PASS F4_hit_percent
+PASS F5_list_caps
+PASS F5_cell_parse
+PASS F6_who_outranges
+PASS F7_refusal_text
+PASS F7_refusal_join
+PASS F8_default_fighters
+PASS N1_listener_exit
+PASS advance runs complete at the target and end on outside changes
+PASS advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected
+PASS advance stop conditions fire on changes during the run, not on the starting state
+PASS advance stops when stored food drops low during the run, not when it starts low
+PASS advance retries are recognised across recent runs and need matching arguments
+PASS get_advance answers for the requested run, and a deferred reply stays bound to it
+PASS a waiting request returns when its run ends, with that run's result
+PASS an observation failure ends the run and pauses, while an outside pause is left alone
+PASS get_advance only defaults to a run from the loaded game
+PASS load ids change with every loaded game and guard commands
+PASS every tool has an access group, and the groups match the plan
+PASS presets choose groups, and settings saved before presets migrate
+PASS operations run one at a time, a step per frame, and stop at a safe step when cancelled or revoked
+PASS operation retries return the original operation or an expired answer, for the last 1,000 requests
+PASS replacing a loaded colony needs a save or a discard, and commitment mode keeps the game's rules
+PASS a save file passes only when written by the save, complete, and plain XML with its header
+PASS the save log watch counts errors on the saving thread and sees its marker
+PASS save headers give version, mods, and commitment mode, and mods match as the game checks
+PASS while the game changes only operation status answers, and cancelling follows the target's group
+PASS starting sites are filtered on the tile's own facts, longest growing period first
+PASS settlement distances bound the nearest counted settlement, and a maximum needs one
+PASS custom difficulty settings read and write as the panel's controls show them
+PASS setup commands need an open setup and its current revision
+PASS only unattended setup lets agents answer the game, and only the question asked
+PASS ideoligion names follow the dialogs' rules, and precepts sort into the screen's sections
+PASS disabled groups are refused, and the access endpoint stays reachable
+PASS single tools turn on or off as exceptions to their group, and settle back into presets
+PASS a stop asked for during an operation's last native step is reported, not lost
+PASS the master switch stops every operation, and stopping one follows its own tool
+PASS while the game is held for a replacement, changes wait, and retries pass the load guard
+PASS turning off Time ends and pauses a running advance
+PASS cell rectangles are bounded, clipped to the map, and de-duplicated
+PASS rejected cells are all counted but listed only up to a cap
+PASS a retry returns the first result whatever its outcome, without running again, and refuses a reused id
+PASS list query fields split on commas, and unknown defNames are refused
+PASS storage accepts lists the top-level categories it takes fully, partly, or not at all
+PASS storage accepts names the building's own refusals and the ranges it takes
+PASS growing zones read the game's own growth, rest, and light for each plant
+PASS map layers leave out their rows when they mark nothing
+PASS W1C_scaled_tiles
+PASS W1C_exact_counts
+PASS S1_tile_edges
+PASS S1_tile_priority
+PASS S1_region_connectivity
+PASS S2_path_heading
+PASS S3_cluster_radius
+PASS order_pawn and designate offer exactly the kinds they handle, and queue reaches the handler
+PASS orders that cannot be queued are refused before anything changes
+PASS placement rotations parse by name, and blockers keep kind first and drop empty fields
+PASS food trends need six hours of samples and use the last three days
+PASS bill states follow ShouldDoNow without changing the bill
+PASS storage edits keep special filters and report any change to the accepted items
+PASS storage entries change a special filter only when named, and say which still refuse what they allow
+PASS a single-kind ingredient needs one kind with enough, and a mixed one adds kinds up
+PASS advance reports the most severe stop when several happen in one frame
+PASS bill repeatCount appears in summary and full detail
+PASS bill settings reject values the bill dialog cannot produce
+PASS pawn work reads leave uninitialized work settings untouched
+PASS permanent game conditions report no duration
+PASS medical care parsing accepts enum names only
+PASS colony research still reports real finished and progress values
+PASS L1_wall_accounting
+PASS L2_page_cursor
+PASS L2_oversized_row
+PASS L2_byte_boundary
+PASS L2_digest_blocking
+PASS L4_read_revisions
