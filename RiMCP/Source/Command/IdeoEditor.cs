@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using RimWorld;
 using RiMCP.Read;
 using Verse;
+using RiMCP.Util;
 
 namespace RiMCP.Command
 {
@@ -774,14 +775,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(501, "This game version's " + type.Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
             }
-            try
-            {
-                return method.Invoke(target, args);
-            }
-            catch (TargetInvocationException ex)
-            {
-                throw ex.InnerException ?? ex;
-            }
+            return Reflect.Call(method, target, args);
         }
     }
 }

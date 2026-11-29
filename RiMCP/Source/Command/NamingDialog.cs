@@ -4,6 +4,7 @@ using System.Reflection;
 using RimWorld;
 using RiMCP.Read;
 using Verse;
+using RiMCP.Util;
 using static RiMCP.Util.GameText;
 
 namespace RiMCP.Command
@@ -134,11 +135,11 @@ namespace RiMCP.Command
                 throw new CommandException(409, refusal);
             }
             string first = Current(dialog);
-            Call(Named, dialog, first);
+            Reflect.Call(Named, dialog, first);
             if (UsesSecond(dialog))
             {
                 string second = CurrentSecond(dialog);
-                Call(NamedSecond, dialog, second);
+                Reflect.Call(NamedSecond, dialog, second);
                 host.Notify(Translated(host, GainedNameMessageKey, dialog, first, second));
             }
             else
@@ -177,7 +178,7 @@ namespace RiMCP.Command
 
         private static bool Valid(MethodInfo check, Dialog_GiveName dialog, string name)
         {
-            return (bool)Call(check, dialog, name);
+            return (bool)Reflect.Call(check, dialog, name);
         }
 
         // As the OK button does, names are trimmed before they are checked and given.
@@ -200,18 +201,6 @@ namespace RiMCP.Command
         {
             string[] roles;
             return Roles.TryGetValue(dialog.GetType().Name, out roles) ? roles : GenericRoles;
-        }
-
-        private static object Call(MethodInfo method, object target, params object[] args)
-        {
-            try
-            {
-                return method.Invoke(target, args);
-            }
-            catch (TargetInvocationException ex)
-            {
-                throw ex.InnerException ?? ex;
-            }
         }
 
         private static Host GameHost(Dialog_GiveName dialog)

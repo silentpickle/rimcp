@@ -5,6 +5,7 @@ using System.Reflection;
 using RiMCP.Read;
 using UnityEngine;
 using Verse;
+using RiMCP.Util;
 using static RiMCP.Util.GameText;
 
 namespace RiMCP.Command
@@ -149,7 +150,7 @@ namespace RiMCP.Command
                     .ToList(),
                 NotReady = option => InteractiveAt != null && Time.realtimeSinceStartup < (float)InteractiveAt.GetValue(dialog) ? "The dialog is not taking answers yet; try again in a moment." : null,
                 CanCancel = () => dialog.closeOnCancel,
-                Choose = option => Invoke(Activate, node().options[option.Index]),
+                Choose = option => Reflect.Call(Activate, node().options[option.Index]),
                 Cancel = () => dialog.Close(),
                 Covered = () => Covers(dialog),
                 Callback = option =>
@@ -275,18 +276,6 @@ namespace RiMCP.Command
             List<Window> windows = Find.WindowStack.Windows.ToList();
             int index = windows.IndexOf(window);
             return index >= 0 && windows.Skip(index + 1).Any(above => above.absorbInputAroundWindow);
-        }
-
-        private static void Invoke(MethodInfo method, object target)
-        {
-            try
-            {
-                method.Invoke(target, null);
-            }
-            catch (TargetInvocationException ex)
-            {
-                throw ex.InnerException ?? ex;
-            }
         }
     }
 
