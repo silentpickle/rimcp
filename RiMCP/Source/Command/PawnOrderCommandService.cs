@@ -244,7 +244,22 @@ namespace RiMCP.Command
         {
             string label = option.Label.StripTags();
             string shot = order.Name == "attack" ? FightShots.Explain(pawn, target.Thing) : null;
-            return shot == null ? label : label + " " + shot;
+            return WithShot(label, shot);
+        }
+
+        private static readonly char[] SentenceEnds = { '.', '!', '?', ':' };
+
+        // The game's label ("Fire at X: Cannot hit target") ends without a full stop, so the
+        // shot's explanation follows as its own sentence.
+        internal static string WithShot(string label, string shot)
+        {
+            if (shot == null)
+            {
+                return label;
+            }
+            string trimmed = label.TrimEnd();
+            bool ended = trimmed.Length > 0 && SentenceEnds.Contains(trimmed[trimmed.Length - 1]);
+            return trimmed + (ended ? " " : ". ") + shot;
         }
 
         // preview_fight's shot row for a refused attack, or null for anything else.

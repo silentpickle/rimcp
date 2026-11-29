@@ -50,6 +50,7 @@ internal static partial class Program
         Test("F5_cell_parse", CheckFightCellParse);
         Test("F6_who_outranges", CheckFightOutranges);
         Test("F7_refusal_text", CheckFightRefusalText);
+        Test("F7_refusal_join", CheckFightRefusalJoin);
         Test("F8_default_fighters", CheckDefaultFighters);
     }
 
@@ -168,6 +169,28 @@ internal static partial class Program
             (string)Fight("Outranges", AlmostLong, LongRange)
         });
         Check(text == "you|they|even", "ranges compare to a tenth of a cell: " + text);
+    }
+
+    // The game's label has no full stop, so the shot's explanation follows as its own sentence.
+    private static void CheckFightRefusalJoin()
+    {
+        Func<string, string, string> join = (label, shot) => (string)Invoke("RiMCP.Command.PawnOrderCommandService", "WithShot", label, shot);
+        string wall = "No line of sight: Marble wall (58%) at (109, 112) blocks the line.";
+        string actual = string.Join("\n", new[]
+        {
+            join("Fire at Seabia: Cannot hit target", wall),
+            join("Cannot hit target.", wall),
+            join("Fire at Seabia: ", wall),
+            join("Fire at Seabia: Cannot hit target", null)
+        });
+        string expected = string.Join("\n", new[]
+        {
+            "Fire at Seabia: Cannot hit target. " + wall,
+            "Cannot hit target. " + wall,
+            "Fire at Seabia: " + wall,
+            "Fire at Seabia: Cannot hit target"
+        });
+        Check(actual == expected, "the explanation reads as its own sentence:\n" + actual);
     }
 
     private static void CheckFightRefusalText()
