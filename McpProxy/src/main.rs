@@ -426,109 +426,42 @@ impl Proxy {
         })
     }
 
-    #[expect(
-        clippy::too_many_lines,
-        reason = "baseline: dispatch is to be split one function per method, behind a pinning test"
-    )]
     fn dispatch(&self, raw: &[u8]) -> Dispatch {
         let fields = match protocol::parse(raw) {
             Ok(fields) => fields,
             Err(error) => return Dispatch::Reply(error),
         };
-        let id = fields.get("id").unwrap_or(&Value::Null);
-        if !id.is_null() && !id.is_string() && !id.is_number() {
-            return Dispatch::Reply(failure(
-                &Value::Null,
-                INVALID_REQUEST,
-                "Request id must be a string, number, or null.",
-            ));
-        }
-        if fields.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
-            return Dispatch::Reply(failure(
-                id,
-                INVALID_REQUEST,
-                "Request must use JSON-RPC 2.0.",
-            ));
-        }
-        let method = fields
-            .get("method")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        if method.trim().is_empty() {
-            return Dispatch::Reply(failure(
-                id,
-                INVALID_REQUEST,
-                "Method must be a non-empty string.",
-            ));
-        }
+        let (id, method) = match validate_envelope(&fields) {
+            Ok(envelope) => envelope,
+            Err(error) => return Dispatch::Reply(error),
+        };
         if !fields.contains_key("id") {
-            if method == "notifications/cancelled" {
-                if let Some(request) = fields
-                    .get("params")
-                    .and_then(|params| params.get("requestId"))
-                {
-                    self.cancel(request);
-                }
-            }
+            self.handle_notification(&fields, method);
             return Dispatch::Silent;
         }
+        self.route_request(id, method, &fields)
+    }
+
+    /// A request without an id gets no reply; only a cancellation does anything.
+    fn handle_notification(&self, fields: &Map<String, Value>, method: &str) {
+        if method != "notifications/cancelled" {
+            return;
+        }
+        if let Some(request) = param(fields, "requestId") {
+            self.cancel(request);
+        }
+    }
+
+    fn route_request(&self, id: &Value, method: &str, fields: &Map<String, Value>) -> Dispatch {
         match method {
             "ping" => Dispatch::Reply(result(id, json!({}))),
-            "initialize" => {
-                let name = fields
-                    .get("params")
-                    .and_then(|params| params.get("clientInfo"))
-                    .and_then(|info| info.get("name"))
-                    .and_then(Value::as_str)
-                    .map(header_text)
-                    .filter(|name| !name.is_empty());
-                if let Ok(mut client) = self.client.lock() {
-                    *client = name;
-                }
-                let asked = fields
-                    .get("params")
-                    .and_then(|params| params.get("protocolVersion"))
-                    .and_then(Value::as_str);
-                let version = PROTOCOL_VERSIONS
-                    .iter()
-                    .find(|version| Some(**version) == asked)
-                    .unwrap_or(&PROTOCOL_VERSIONS[0]);
-                Dispatch::Reply(result(
-                    id,
-                    json!({
-                        "protocolVersion": version, "capabilities": {"tools": {"listChanged": true}, "resources": {}},
-                        "serverInfo": {"name": "rimcp", "version": self.manifest.version},
-                        "instructions": self.instructions()
-                    }),
-                ))
-            }
+            "initialize" => Dispatch::Reply(self.initialize(id, fields)),
             "notifications/initialized" => Dispatch::Silent,
-            "resources/list" => Dispatch::Reply(result(
-                id,
-                json!({"resources": [{
-                    "uri": GUIDE_URI, "name": "getting-started", "title": "RimMCP getting started",
-                    "description": "Connection setup, role coordination, watcher-driven play, and references",
-                    "mimeType": GUIDE_MIME
-                }]}),
-            )),
+            "resources/list" => Dispatch::Reply(resources_list(id)),
             "resources/templates/list" => {
                 Dispatch::Reply(result(id, json!({"resourceTemplates": []})))
             }
-            "resources/read" => {
-                let reply = match fields
-                    .get("params")
-                    .and_then(|params| params.get("uri"))
-                    .and_then(Value::as_str)
-                {
-                    Some(GUIDE_URI) => result(
-                        id,
-                        json!({"contents": [{"uri": GUIDE_URI, "mimeType": GUIDE_MIME, "text": GUIDE}]}),
-                    ),
-                    Some(_) => failure(id, RESOURCE_NOT_FOUND, "Resource not found."),
-                    None => failure(id, INVALID_PARAMS, "Expected a resource URI string."),
-                };
-                Dispatch::Reply(reply)
-            }
+            "resources/read" => Dispatch::Reply(read_resource(id, fields)),
             "tools/list" => Dispatch::Reply(result(id, self.list_tools())),
             "tools/call" => Dispatch::Call(
                 id.clone(),
@@ -541,6 +474,27 @@ impl Proxy {
             )),
             _ => Dispatch::Silent,
         }
+    }
+
+    /// Keeps the client's name for the agent log and answers with the protocol version to use.
+    fn initialize(&self, id: &Value, fields: &Map<String, Value>) -> Value {
+        let name = param(fields, "clientInfo")
+            .and_then(|info| info.get("name"))
+            .and_then(Value::as_str)
+            .map(header_text)
+            .filter(|name| !name.is_empty());
+        if let Ok(mut client) = self.client.lock() {
+            *client = name;
+        }
+        let asked = param(fields, "protocolVersion").and_then(Value::as_str);
+        result(
+            id,
+            json!({
+                "protocolVersion": negotiate_version(asked), "capabilities": {"tools": {"listChanged": true}, "resources": {}},
+                "serverInfo": {"name": "rimcp", "version": self.manifest.version},
+                "instructions": self.instructions()
+            }),
+        )
     }
 
     fn instructions(&self) -> String {
@@ -563,23 +517,10 @@ impl Proxy {
     }
 
     fn call(&self, id: &Value, params: &Value) -> Value {
-        let name = params
-            .get("name")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        if name.trim().is_empty() {
-            return failure(id, INVALID_PARAMS, "Missing tool name.");
-        }
-        let Some(tool) = self.manifest.tools.iter().find(|tool| tool.name == name) else {
-            return failure(id, INVALID_PARAMS, &format!("Unknown tool: {name}"));
+        let (tool, args) = match self.resolve_tool(id, params) {
+            Ok(found) => found,
+            Err(reply) => return reply,
         };
-        if !self.in_scope(tool) {
-            return result(
-                id,
-                tool_error("This tool is outside this proxy's configured scope."),
-            );
-        }
-        let args = params.get("arguments").unwrap_or(&Value::Null);
         let max_bytes = match reply_budget::requested(tool, args) {
             Ok(bytes) => bytes,
             Err(message) => return result(id, tool_error(&message)),
@@ -589,24 +530,58 @@ impl Proxy {
             Ok(None) => return result(id, tool_error("Missing required argument.")),
             Err(error) => return failure(id, INTERNAL_ERROR, error),
         };
-        let mut body = Map::new();
-        for key in &tool.body_keys {
-            if let Some(value) = args.get(key).filter(|value| !value.is_null()) {
-                body.insert(key.into(), value.clone());
-            }
+        let (request, data) = self.build_request(tool, args, &path);
+        let received = self.send(request, data);
+        let read_only = matches!(tool.method, manifest::Method::Get);
+        self.reply_to_call(id, &tool.name, read_only, max_bytes, received)
+    }
+
+    /// The tool a call names, with its arguments, or the reply refusing it.
+    fn resolve_tool<'a>(&self, id: &Value, params: &'a Value) -> Result<(&Tool, &'a Value), Value> {
+        let name = params
+            .get("name")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        if name.trim().is_empty() {
+            return Err(failure(id, INVALID_PARAMS, "Missing tool name."));
         }
-        let has_body = !tool.body_keys.is_empty();
-        let data = if has_body {
-            Value::Object(body).to_string().into_bytes()
-        } else {
-            Vec::new()
+        let Some(tool) = self.manifest.tools.iter().find(|tool| tool.name == name) else {
+            return Err(failure(
+                id,
+                INVALID_PARAMS,
+                &format!("Unknown tool: {name}"),
+            ));
         };
+        if !self.in_scope(tool) {
+            return Err(result(
+                id,
+                tool_error("This tool is outside this proxy's configured scope."),
+            ));
+        }
+        Ok((tool, params.get("arguments").unwrap_or(&Value::Null)))
+    }
+
+    /// The bridge request for a tool call, and its body.
+    fn build_request(
+        &self,
+        tool: &Tool,
+        args: &Value,
+        path: &str,
+    ) -> (ureq::http::request::Builder, Vec<u8>) {
         let mut request = ureq::http::Request::builder()
             .method(tool.method.as_str())
             .uri(format!("{}/{}", self.base_url.trim_end_matches('/'), path));
-        if has_body {
+        if !tool.body_keys.is_empty() {
             request = request.header("Content-Type", "application/json; charset=utf-8");
         }
+        (self.with_caller(request), request_body(tool, args))
+    }
+
+    /// Adds the token, and who is calling, so the game's agent log can say who acted.
+    fn with_caller(
+        &self,
+        mut request: ureq::http::request::Builder,
+    ) -> ureq::http::request::Builder {
         if let Some(token) = &self.authorization {
             request = request.header("Authorization", token);
         }
@@ -616,27 +591,31 @@ impl Proxy {
         if let Some(role) = &self.role {
             request = request.header("X-RimMCP-Role", role.as_str());
         }
-        request = request.header("X-RimMCP-Session", self.session.as_str());
-        let received = (|| -> Result<BridgeReply, ProxyError> {
-            let mut response = self.agent.run(request.body(data)?)?;
-            let success = response.status().is_success();
-            let mut bytes = Vec::new();
-            response
-                .body_mut()
-                .as_reader()
-                .take(MAX_BRIDGE_REPLY_BYTES + 1)
-                .read_to_end(&mut bytes)?;
-            if bytes.len() as u64 > MAX_BRIDGE_REPLY_BYTES {
-                return Ok(BridgeReply::TooLarge(success));
-            }
-            Ok(
-                String::from_utf8(bytes).map_or(BridgeReply::NotText, |text| {
-                    BridgeReply::Text(success, text)
-                }),
-            )
-        })();
-        let read_only = matches!(tool.method, manifest::Method::Get);
-        self.reply_to_call(id, name, read_only, max_bytes, received)
+        request.header("X-RimMCP-Session", self.session.as_str())
+    }
+
+    /// Sends a tool call and reads the bridge's reply, up to the byte ceiling.
+    fn send(
+        &self,
+        request: ureq::http::request::Builder,
+        data: Vec<u8>,
+    ) -> Result<BridgeReply, ProxyError> {
+        let mut response = self.agent.run(request.body(data)?)?;
+        let success = response.status().is_success();
+        let mut bytes = Vec::new();
+        response
+            .body_mut()
+            .as_reader()
+            .take(MAX_BRIDGE_REPLY_BYTES + 1)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_BRIDGE_REPLY_BYTES {
+            return Ok(BridgeReply::TooLarge(success));
+        }
+        Ok(
+            String::from_utf8(bytes).map_or(BridgeReply::NotText, |text| {
+                BridgeReply::Text(success, text)
+            }),
+        )
     }
 
     /// The tools/call result for what the bridge sent back, or why nothing usable came.
@@ -722,6 +701,87 @@ impl Proxy {
     fn record_reply(&self, structured: &Value, bytes: u64) -> Option<play_metrics::Sample> {
         self.play_metrics.lock().ok()?.record(structured, bytes)
     }
+}
+
+/// The id and method, once the envelope is JSON-RPC 2.0 with a usable id and a method name.
+fn validate_envelope(fields: &Map<String, Value>) -> Result<(&Value, &str), Value> {
+    let id = fields.get("id").unwrap_or(&Value::Null);
+    if !id.is_null() && !id.is_string() && !id.is_number() {
+        return Err(failure(
+            &Value::Null,
+            INVALID_REQUEST,
+            "Request id must be a string, number, or null.",
+        ));
+    }
+    if fields.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
+        return Err(failure(
+            id,
+            INVALID_REQUEST,
+            "Request must use JSON-RPC 2.0.",
+        ));
+    }
+    let method = fields
+        .get("method")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if method.trim().is_empty() {
+        return Err(failure(
+            id,
+            INVALID_REQUEST,
+            "Method must be a non-empty string.",
+        ));
+    }
+    Ok((id, method))
+}
+
+/// One field of a request's params.
+fn param<'a>(fields: &'a Map<String, Value>, key: &str) -> Option<&'a Value> {
+    fields.get("params").and_then(|params| params.get(key))
+}
+
+/// The version the client asked for when this helper speaks it, else the newest.
+fn negotiate_version(asked: Option<&str>) -> &'static str {
+    PROTOCOL_VERSIONS
+        .iter()
+        .find(|version| Some(**version) == asked)
+        .unwrap_or(&PROTOCOL_VERSIONS[0])
+}
+
+fn resources_list(id: &Value) -> Value {
+    result(
+        id,
+        json!({"resources": [{
+            "uri": GUIDE_URI, "name": "getting-started", "title": "RimMCP getting started",
+            "description": "Connection setup, role coordination, watcher-driven play, and references",
+            "mimeType": GUIDE_MIME
+        }]}),
+    )
+}
+
+fn read_resource(id: &Value, fields: &Map<String, Value>) -> Value {
+    match param(fields, "uri").and_then(Value::as_str) {
+        Some(GUIDE_URI) => result(
+            id,
+            json!({"contents": [{"uri": GUIDE_URI, "mimeType": GUIDE_MIME, "text": GUIDE}]}),
+        ),
+        Some(_) => failure(id, RESOURCE_NOT_FOUND, "Resource not found."),
+        None => failure(id, INVALID_PARAMS, "Expected a resource URI string."),
+    }
+}
+
+/// A tool call's JSON body from its body arguments, leaving out nulls; empty for a tool without
+/// a body.
+fn request_body(tool: &Tool, args: &Value) -> Vec<u8> {
+    if tool.body_keys.is_empty() {
+        return Vec::new();
+    }
+    let mut body = Map::new();
+    for key in &tool.body_keys {
+        if let Some(value) = args.get(key).filter(|value| !value.is_null()) {
+            body.insert(key.into(), value.clone());
+        }
+    }
+    Value::Object(body).to_string().into_bytes()
 }
 
 fn optional_env(name: &str) -> Result<Option<String>, ProxyError> {
