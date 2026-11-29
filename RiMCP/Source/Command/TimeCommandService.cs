@@ -15,7 +15,6 @@ namespace RiMCP.Command
         // 25 ticks: short enough to follow a fight.
         private const float MinHours = 0.01f;
         private const float MaxHours = 24f;
-        private const int MaxRequestIdLength = 100;
         // Under the proxy's 100-second HTTP timeout.
         private const double MaxWaitSeconds = 90;
 
@@ -78,10 +77,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(400, "Choose a stop condition or set hours as a time limit.");
             }
-            if (body.RequestId != null && (body.RequestId.Trim().Length == 0 || body.RequestId.Length > MaxRequestIdLength))
-            {
-                throw new CommandException(400, "Field 'requestId' must be 1 to " + MaxRequestIdLength + " characters.");
-            }
+            CommandUtil.ValidateRequestId(body.RequestId);
             RequireTickManager();
             // A dialog an agent's call opened holds the game paused until it is answered; a retry of
             // an earlier run still returns it.

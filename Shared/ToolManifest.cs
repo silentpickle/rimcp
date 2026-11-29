@@ -159,6 +159,12 @@ namespace RiMCP.Shared
         public static readonly string[] GizmoFields = Common.Concat(new[] { "thing", "revision", "gizmos", "steppers" }).ToArray();
     }
 
+    // A change's optional requestId, for safe retries.
+    internal static class RequestIdShape
+    {
+        public const int MaxLength = 100;
+    }
+
     internal static class GizmoShape
     {
         public const int MaxTimes = 20;
@@ -415,7 +421,7 @@ namespace RiMCP.Shared
 
         private static Dictionary<string, object> RequestIdProperty()
         {
-            return J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries."));
+            return J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
         }
 
         private static Dictionary<string, object> ExpectedRevision()
@@ -673,7 +679,7 @@ namespace RiMCP.Shared
 
         private static Dictionary<string, object> SafeRetry()
         {
-            return J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat returns the first result without acting again." + RetryWindow));
+            return J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries: a repeat returns the first result without acting again." + RetryWindow));
         }
 
         private static Dictionary<string, object> TellPlayerInput()
@@ -832,7 +838,7 @@ namespace RiMCP.Shared
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["name"] = Str("Save name: the file name without .rws, as list_saves shows it.");
             props["overwrite"] = Bool("Replace an existing save with this name.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries."));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
             props["waitSeconds"] = OperationWaitSeconds();
             return ObjectSchema(props, "name");
         }
@@ -847,7 +853,7 @@ namespace RiMCP.Shared
             props["saveFirst"] = Str("Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded.");
             props["discardUnsaved"] = Bool("Drop any unsaved changes to the loaded colony. Give this or saveFirst when a colony is loaded.");
             props["overwrite"] = Bool("Let saveFirst replace an existing save with that name.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries."));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
             props["waitSeconds"] = OperationWaitSeconds();
             return load ? ObjectSchema(props, "name") : ObjectSchema(props);
         }
@@ -1047,7 +1053,7 @@ namespace RiMCP.Shared
             props["remove"] = CellRects("Cells to remove from the zone.");
             props["delete"] = Bool("Delete the whole zone given by zoneId.");
             props["label"] = Str("New name for the zone.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries when creating or deleting: a repeat returns the first result." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries when creating or deleting: a repeat returns the first result." + RetryWindow));
             return ObjectSchema(props);
         }
 
@@ -1127,7 +1133,7 @@ namespace RiMCP.Shared
             props["verdicts"] = Bool("Include each expanded cell verdict and its zero-based input entry index.");
             props["effects"] = Bool("Capture overlays for the first four supported placements in a preview. Requires Harmony.");
             props["preview"] = Bool("Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (a cooler whose cooled or exhaust cell is or will be impassable, or a powered building no conduit reaches or whose nearest conduit is on a grid with no generator or battery) without placing anything.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat returns the original result." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries: a repeat returns the original result." + RetryWindow));
             return ObjectSchema(props, "placements");
         }
 
@@ -1139,7 +1145,7 @@ namespace RiMCP.Shared
             props["add"] = CellRects("Cells to add to the area.");
             props["remove"] = CellRects("Cells to remove from the area.");
             props["delete"] = Bool("Delete the allowed area given by areaId.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries when creating or deleting: a repeat returns the first result." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries when creating or deleting: a repeat returns the first result." + RetryWindow));
             return ObjectSchema(props);
         }
 
@@ -1152,7 +1158,7 @@ namespace RiMCP.Shared
             props["x"] = Int("Cell x for move.", 0, 1000);
             props["z"] = Int("Cell z for move.", 0, 1000);
             props["queue"] = Bool("For equip and wear: wait behind the pawn's current job and earlier orders instead of replacing them, like shift-click. An idle pawn starts at once.");
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat returns the original result, whatever its outcome, without giving the order again, so it never overrides an order given in between." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries: a repeat returns the original result, whatever its outcome, without giving the order again, so it never overrides an order given in between." + RetryWindow));
             return ObjectSchema(props, "pawnId", "order");
         }
 
@@ -1206,7 +1212,7 @@ namespace RiMCP.Shared
                     F("blueprintIds", J(F("type", "array"), F("minItems", 1), F("maxItems", 256), F("items", Str("Blueprint or frame ThingID.")))),
                     F("rect", ObjectSchema(J(F("x", Int("West edge.", 0, 1000)), F("z", Int("South edge.", 0, 1000)),
                         F("width", Int("Width in cells.", 1, 60)), F("height", Int("Height in cells.", 1, 60))), "x", "z"))))),
-                F("requestId", J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat with the same id returns the existing run."))),
+                F("requestId", J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries: a repeat with the same id returns the existing run."))),
                 F("waitSeconds", WaitSeconds())));
             return schema;
         }
@@ -1289,7 +1295,7 @@ namespace RiMCP.Shared
             props["id"] = Str("Bill id returned by list_production or get_workshop.");
             props["mode"] = EnumString("Whether to update fields on the bill or delete it.", "update", "delete");
             AddBillSettingProperties(props);
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries of a delete: a repeat returns the first result." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries of a delete: a repeat returns the first result." + RetryWindow));
             return ObjectSchema(props, "id", "mode");
         }
 
@@ -1299,7 +1305,7 @@ namespace RiMCP.Shared
             props["workshopId"] = Str("Workshop ThingID or load id from list_workshops.");
             props["recipeDefName"] = Str("RecipeDef defName from list_workshops include=[\"recipes\"] or get_workshop.");
             AddBillSettingProperties(props);
-            props["requestId"] = J(F("type", "string"), F("maxLength", 100), F("description", "Optional id for safe retries: a repeat returns the bill it added instead of adding another." + RetryWindow));
+            props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries: a repeat returns the bill it added instead of adding another." + RetryWindow));
             return ObjectSchema(props, "workshopId", "recipeDefName");
         }
 

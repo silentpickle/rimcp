@@ -5,6 +5,7 @@ using System.Text;
 using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using RiMCP.Shared;
 using RiMCP.Util;
 using Verse;
 
@@ -98,9 +99,9 @@ namespace RiMCP.Command
 
         public static string ValidateRequestId(string requestId)
         {
-            if (requestId != null && (requestId.Trim().Length == 0 || requestId.Length > 100))
+            if (requestId != null && (requestId.Trim().Length == 0 || requestId.Length > RequestIdShape.MaxLength))
             {
-                throw new CommandException(400, "Field 'requestId' must be 1 to 100 characters.");
+                throw new CommandException(400, "Field 'requestId' must be 1 to " + RequestIdShape.MaxLength + " characters.");
             }
             return requestId;
         }
