@@ -190,7 +190,12 @@ namespace RiMCP.Command
             Focus focus = Resolve(body);
             CameraView? previous = CameraWatch.Current();
             float size = Move(focus, body);
-            return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, Reply(focus, body.Motion, size, previous));
+            Dictionary<string, object> reply = Reply(focus, body.Motion, size, previous);
+            if (body.Inspect != null)
+            {
+                reply["inspect"] = CameraInspect.Show(focus.Thing, body.Inspect);
+            }
+            return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, reply);
         }
 
         internal static void Validate(FocusCameraBody body)
@@ -212,6 +217,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(400, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
             }
+            CameraInspect.Validate(body.Inspect, body.TargetId);
             if (body.Seconds.HasValue && (body.Seconds.Value < 0f || body.Seconds.Value > MaxPanSeconds))
             {
                 throw new CommandException(400, "Field 'seconds' must be from 0 to " + MaxPanSeconds + ".");
@@ -384,6 +390,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "seconds")]
             public float? Seconds { get; set; }
+
+            [DataMember(Name = "inspect")]
+            public string Inspect { get; set; }
         }
     }
 }

@@ -1912,7 +1912,7 @@ Access group `presentation`. Move the camera to show viewers what agents are doi
 
 *Presentation · changes the game, retry-safe*
 
-Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. Not shown in the agent log.
+Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. inspect selects the target pawn and opens one of its inspect tabs (needs, health, gear, social, character), as clicking it does; inspect none closes the pane. Not shown in the agent log.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1923,4 +1923,5 @@ Move the game's camera to a thing (targetId: a pawn, building or item) or a cell
 | `zoom` | string; one of `closest`, `close`, `middle`, `far`, `furthest` |  | The game's zoom level; omit to keep the current zoom. |
 | `motion` | string; one of `pan`, `cut` |  | pan (default) moves smoothly; cut jumps at once. |
 | `seconds` | number; 0–5 |  | Pan duration in seconds for a move of 70 cells or more; shorter moves are quicker, as in game. Default 1. |
+| `inspect` | string; one of `needs`, `health`, `gear`, `social`, `character`, `none` |  | With a pawn targetId: select it and open this inspect tab for viewers. none clears the selection and closes the pane. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
