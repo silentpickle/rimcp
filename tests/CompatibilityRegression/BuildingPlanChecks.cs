@@ -193,10 +193,16 @@ internal static partial class Program
     private const int WideHallWidth = 24;
     private const int PartitionX = 17;
     private const int HallInteriorTop = PinOriginZ + InteriorThirteenSide - 2;
+    // The live check's hall: interior 18 by 14, split by one partition into rooms 9 and 8 wide.
+    private const int SplitHallWidth = 20;
+    private const int SplitHallHeight = 16;
+    private const int SplitHallPartitionX = PinOriginX + SplitHallWidth / 2;
+    private const int SplitHallDoorZ = PinOriginZ + SplitHallHeight / 2;
 
     private static void RegisterPartitionColumnChecks()
     {
         Test("B4_partition_columns", CheckPartitionColumns);
+        Test("B4_split_hall", CheckSplitHallColumns);
     }
 
     private static object HallWithColumns(int width)
@@ -216,15 +222,28 @@ internal static partial class Program
         return string.Join(" ", Expanded(entries).Select(PlacementText).Where(text => text.Contains(":Column/")).ToArray());
     }
 
+    // Each room a partition closes off is held by the partition and the hall's own walls together,
+    // so neither room needs a column even though the partition alone reaches neither outer wall.
+    private static void CheckSplitHallColumns()
+    {
+        object hall = Entry("Wall", PinOriginX, PinOriginZ, "Shape", "perimeter", "Width", (int?)SplitHallWidth, "Height", (int?)SplitHallHeight,
+            "Stuff", "WoodLog", "Columns", true);
+        object partition = Entry("Wall", SplitHallPartitionX, PinOriginZ + 1, "Shape", "line", "Height", (int?)(SplitHallHeight - 2), "Stuff", "WoodLog",
+            "Openings", Openings(SplitHallPartitionX, SplitHallDoorZ));
+        CheckGolden(ColumnText(hall, partition), "", "a partition splitting the hall into two narrow rooms");
+        CheckGolden(ColumnText(hall), "0:Column/WoodLog/-@15,24 0:Column/WoodLog/-@15,31 0:Column/WoodLog/-@24,24 0:Column/WoodLog/-@24,31",
+            "the same hall without the partition");
+    }
+
     private static void CheckPartitionColumns()
     {
         CheckGolden(ColumnText(HallWithColumns(InteriorThirteenSide), Partition("Wall")), "",
             "a partition through the middle holds the whole roof");
         CheckGolden(ColumnText(HallWithColumns(WideHallWidth), Partition("Wall")),
-            "0:Column/BlocksGranite/-@22,24 0:Column/BlocksGranite/-@22,30 0:Column/BlocksGranite/-@29,24 0:Column/BlocksGranite/-@29,30",
-            "only tiles beyond the partition's reach keep columns");
+            "0:Column/BlocksGranite/-@22,30 0:Column/BlocksGranite/-@29,30",
+            "only tiles beyond the reach of the partition and the hall's walls keep columns");
         CheckGolden(ColumnText(Partition("Wall"), HallWithColumns(WideHallWidth)),
-            "1:Column/BlocksGranite/-@22,24 1:Column/BlocksGranite/-@22,30 1:Column/BlocksGranite/-@29,24 1:Column/BlocksGranite/-@29,30",
+            "1:Column/BlocksGranite/-@22,30 1:Column/BlocksGranite/-@29,30",
             "a partition given before the perimeter counts too");
         CheckGolden(ColumnText(HallWithColumns(InteriorThirteenSide), Partition("Fence")),
             "0:Column/BlocksGranite/-@14,24 0:Column/BlocksGranite/-@14,30 0:Column/BlocksGranite/-@20,24 0:Column/BlocksGranite/-@20,30",

@@ -56,16 +56,20 @@ namespace RiMCP.Command
             }
         }
 
-        // Cells of roof-holding placements from the request's other entries.
+        // Cells of roof-holding placements from the request's other entries and, when there are
+        // any, the perimeter's own walls: a room a partition closes off is held by both. With no
+        // other roof holders the grid stays independent of the perimeter, as before.
         private static HashSet<IntVec3> PlannedSupports(List<List<PlacementBody>> expanded, int except)
         {
-            var supports = new HashSet<IntVec3>();
-            for (int index = 0; index < expanded.Count; index++)
-            {
-                if (index == except) continue;
-                supports.UnionWith(expanded[index].Where(p => HoldsRoof(p.Def)).Select(p => new IntVec3(p.X.Value, 0, p.Z.Value)));
-            }
+            HashSet<IntVec3> supports = RoofHolderCells(expanded.Where((list, index) => index != except).SelectMany(list => list));
+            if (supports.Count > 0)
+                supports.UnionWith(RoofHolderCells(expanded[except]));
             return supports;
+        }
+
+        private static HashSet<IntVec3> RoofHolderCells(IEnumerable<PlacementBody> placements)
+        {
+            return new HashSet<IntVec3>(placements.Where(p => HoldsRoof(p.Def)).Select(p => new IntVec3(p.X.Value, 0, p.Z.Value)));
         }
 
         private static readonly HashSet<string> KnownRoofHolders = new HashSet<string> { "Wall", "Column" };
