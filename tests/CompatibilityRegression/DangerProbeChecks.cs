@@ -15,6 +15,14 @@ internal static partial class Program
     private const float JustBelowHalf = 0.49f;
     private const float Half = 0.5f;
     private const float Hurt = 0.3f;
+    private const int SkillFloor = 6;
+    private const int SkillCeiling = 20;
+    private const int LowSkill = 3;
+    private const float Skilled = 8f;
+    private const float FarBetter = 12f;
+    private const float NearlyFarBetter = 11.9f;
+    // The game's English text for Frame.FailConstruction's message.
+    private const string ConstructionTemplate = "{WORKER_labelShort} failed while constructing a {0}. Some resources have been wasted.";
 
     private static void RegisterDangerProbeChecks()
     {
@@ -24,6 +32,9 @@ internal static partial class Program
         Test("R3_repeat_subdue", CheckRepeatSubdue);
         Test("R5_kidnap_risk", CheckKidnapRisk);
         Test("R4_power_faults", CheckPowerFaults);
+        Test("R7_work_mismatch", CheckWorkMismatch);
+        Test("R7_skill_suggestions", CheckSkillSuggestions);
+        Test("R8_bill_skill", CheckBillSkillFloor);
     }
 
     private static List<Dictionary<string, object>> ProbeRows(string type, params object[] fields)
@@ -151,5 +162,52 @@ internal static partial class Program
         string summary = string.Join(" ", rows.Select(RowSummary));
         Check(summary == "powerLoss|major|1 fuelOut|major|1 offGrid|minor|1", "one row for each kind of fault: " + summary);
         Check(Json.Serialize(rows[0]["examples"]) == "[{\"id\":\"Cooler7\",\"def\":\"Cooler\"}]", "examples name the building: " + Json.Serialize(rows[0]["examples"]));
+    }
+
+    private static void CheckWorkMismatch()
+    {
+        Func<object[], bool> matches = args => (bool)Invoke("RiMCP.Read.MessageTemplates", "Matches", args);
+        Check(matches(new object[] { "Bo failed while constructing a wall. Some resources have been wasted.", ConstructionTemplate }), "a construction failure matches its template");
+        Check(!matches(new object[] { "Bo constructed a wall.", ConstructionTemplate }), "another message does not");
+        Check(!matches(new object[] { "Some resources have been wasted. Bo failed while constructing a wall.", ConstructionTemplate }), "the parts must come in order");
+        string named = (string)Invoke("RiMCP.Read.MessageTemplates", "NamedIn", "Annabel failed while constructing a wall.", new[] { "Ann", "Annabel", "Bo" });
+        Check(named == "Annabel", "the longest name in the text is the worker: " + named);
+        Func<string, string, string[], bool> mismatch = (failer, best, doers) => (bool)Invoke("RiMCP.Read.WorkFailureProbe", "Mismatch", failer, best, doers);
+        Check(mismatch("Bo", "Ada", new string[0]), "a failure by someone other than the best is a mismatch");
+        Check(!mismatch("Ada", "Ada", new string[0]), "the best failing is bad luck, not a mismatch");
+        Check(mismatch(null, "Ada", new[] { "Ada", "Bo" }), "a poisoned meal with another cook working is a mismatch");
+        Check(!mismatch(null, "Ada", new[] { "Ada" }), "only the best cooking is no mismatch");
+        Check(!mismatch("Bo", null, new string[0]), "nobody capable means nobody better");
+        object probe = NewRead("WorkFailureProbe");
+        object failure = NewRead("WorkFailure", "Failure", "constructionFailed", "WorkType", "Construction", "Pawn", PinPawn("Bo", PinSecondPawnNumber), "Best", PinPawn("Ada", PinPawnNumber));
+        ((System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe)).Add(failure);
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"workMismatch\",\"severity\":\"minor\""), "the mismatch row: " + rows);
+        Check(rows.Contains("[{\"failure\":\"constructionFailed\",\"workType\":\"Construction\",\"pawnId\":\"PinHuman8\",\"pawn\":\"Bo\",\"bestSkilledId\":\"PinHuman7\",\"bestSkilled\":\"Ada\"}]"), "the example names the pawn, the work and the best: " + rows);
+    }
+
+    private static void CheckSkillSuggestions()
+    {
+        Func<object[], object> reason = args => Invoke("RiMCP.Read.WorkSkill", "SuggestionReason", args);
+        Check((string)reason(new object[] { false, 0, 0f, Skilled }) == "uncovered", "uncovered work goes to the best");
+        Check((string)reason(new object[] { false, 1, Skilled, FarBetter }) == "betterSkilled", "four levels better is worth a suggestion");
+        Check(reason(new object[] { false, 1, Skilled, NearlyFarBetter }) == null, "under four levels better is not");
+        Check(reason(new object[] { true, 1, FarBetter, FarBetter }) == null, "the best already doing it needs nothing");
+    }
+
+    private static void CheckBillSkillFloor()
+    {
+        var range = new IntRange(SkillFloor, SkillCeiling);
+        Func<int[], bool> excludes = levels => (bool)Invoke("RiMCP.Read.BillSkillProbe", "ExcludesAll", range, levels.ToList());
+        Check(excludes(new[] { LowSkill, SkillFloor - 1 }), "every worker below the floor is left out");
+        Check(!excludes(new[] { LowSkill, SkillFloor }), "one worker at the floor can do it");
+        Check(!excludes(new int[0]), "no workers is the noWorker blocker, not this row");
+        object probe = NewRead("BillSkillProbe");
+        object bill = NewRead("BillSkillProbe+SkillFloorBill", "Label", "Make simple meal", "WorkType", "Cooking", "Skill", "Cooking", "Range", range,
+            "Workers", new List<Pawn> { PinPawn("Bo", PinSecondPawnNumber) }, "Levels", new List<int> { LowSkill });
+        ((System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe)).Add(bill);
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"billSkillFloor\",\"severity\":\"minor\""), "the bill skill row: " + rows);
+        Check(rows.Contains("{\"label\":\"Make simple meal\",\"workType\":\"Cooking\",\"skill\":\"Cooking\",\"skillRange\":{\"min\":6,\"max\":20},\"workers\":[{\"name\":\"Bo\",\"level\":3}]}"), "the example names the range and each worker's level: " + rows);
     }
 }

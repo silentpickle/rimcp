@@ -46,6 +46,8 @@ namespace RiMCP.Read
             () => new SubdueProbe(),
             () => new KidnapProbe(),
             () => new PowerProbe(),
+            () => new WorkFailureProbe(),
+            () => new BillSkillProbe(),
         };
 
         public static DangerSnapshot Of(Map map, IEnumerable<Pawn> core, FoodSummary food)
