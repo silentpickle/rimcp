@@ -33,12 +33,22 @@ namespace RiMCP.Read
         public List<WorkGap> Work = new List<WorkGap>();
         private readonly List<AtRisk> breakRisk = new List<AtRisk>();
         private readonly List<Harmed> harmed = new List<Harmed>();
+        // The dangers each probe found, read once with the rest of the snapshot.
+        public readonly List<DangerProbe> Probes = new List<DangerProbe>();
         private Map map;
+
+        // Every probe a map is read with, in the order their rows are listed.
+        private static readonly System.Func<DangerProbe>[] ProbeKinds =
+        {
+            () => new MedicineProbe(),
+            () => new PrisonFoodProbe(),
+        };
 
         public static DangerSnapshot Of(Map map, IEnumerable<Pawn> core, FoodSummary food)
         {
             var snapshot = new DangerSnapshot { map = map, Food = food };
-            foreach (Pawn pawn in core)
+            List<Pawn> pawns = core.ToList();
+            foreach (Pawn pawn in pawns)
             {
                 snapshot.AddPawn(pawn);
             }
@@ -51,7 +61,18 @@ namespace RiMCP.Read
             snapshot.Threats = ThreatReadService.CountThreats(map);
             snapshot.LowFood = ColonyDangers.LowFood(map, food != null ? food.Stored.Total : FoodSample.Take(map).Total);
             snapshot.Work = map.IsPlayerHome ? WorkGaps.Uncovered(map, food) : snapshot.Work;
+            snapshot.ReadProbes(map, pawns, food);
             return snapshot;
+        }
+
+        private void ReadProbes(Map map, IList<Pawn> core, FoodSummary food)
+        {
+            foreach (System.Func<DangerProbe> kind in ProbeKinds)
+            {
+                DangerProbe probe = kind();
+                probe.Read(map, core, food);
+                Probes.Add(probe);
+            }
         }
 
         private void AddPawn(Pawn pawn)
@@ -120,6 +141,10 @@ namespace RiMCP.Read
             foreach (RowMaker make in RowMakers)
             {
                 make(this, rows);
+            }
+            foreach (DangerProbe probe in Probes)
+            {
+                probe.AddRows(rows);
             }
             return Sorted(rows);
         }
@@ -252,7 +277,7 @@ namespace RiMCP.Read
                 Dto.Field("examples", examples?.ToArray()));
         }
 
-        private static object PawnExample(Pawn pawn, params Dto.JsonField[] fields)
+        internal static object PawnExample(Pawn pawn, params Dto.JsonField[] fields)
         {
             Dictionary<string, object> example = Dto.Obj(Dto.Field("id", ReadUtil.ThingId(pawn)), Dto.Field("name", ReadUtil.PawnName(pawn)));
             foreach (Dto.JsonField field in fields.Where(field => field.Value != null))

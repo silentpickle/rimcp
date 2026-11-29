@@ -8,7 +8,8 @@ using Verse;
 namespace RiMCP.Read
 {
     // A home map's food in nutrition: the food the game counts for the Low food alert (fresh,
-    // explored, human-edible food in storage), split into meals and raw food, with how long it
+    // explored, human-edible food in storage) less food in prison cells, which colonists will not
+    // eat (InPrison holds it), split into meals and raw food, with how long it
     // lasts at the colonists' and prisoners' current rate of eating, how much of it will rot soon at the current
     // temperature, and how it has changed lately.
     internal sealed class FoodSummary
@@ -17,6 +18,10 @@ namespace RiMCP.Read
         public const float LowPerColonist = 4f;
 
         public FoodSample Stored;
+        public FoodSample InPrison;
+        // Stored medicine and the free colonists it is for, for the days it lasts.
+        public int Medicine;
+        public int Colonists;
         public readonly FoodSample LooseAllowed = new FoodSample();
         public readonly FoodSample LooseForbidden = new FoodSample();
         public readonly List<string> ForbiddenIds = new List<string>();
@@ -38,6 +43,9 @@ namespace RiMCP.Read
             FoodSummary food = new FoodSummary
             {
                 Stored = new FoodSample { Tick = Find.TickManager.TicksGame },
+                InPrison = FoodSample.TakeInPrison(map),
+                Medicine = ResourceReadService.MedicineCount(map),
+                Colonists = map.mapPawns.FreeColonistsSpawnedCount,
                 EatenPerDay = eaters.Sum(need => need.FoodFallPerTickAssumingCategory(HungerCategory.Fed, true)) * GenDate.TicksPerDay,
                 DrainNowPerDay = eaters.Sum(need => need.FoodFallPerTick) * GenDate.TicksPerDay
             };
@@ -68,7 +76,7 @@ namespace RiMCP.Read
                     continue;
                 }
                 Thing thing = held.GetInnerIfMinified();
-                if (stored.Contains(thing) || !FoodSample.FreshHumanFood(thing))
+                if (stored.Contains(thing) || !FoodSample.FreshHumanFood(thing) || PrisonCellFood.OnlyForPrisoners(thing))
                 {
                     continue;
                 }
@@ -80,6 +88,12 @@ namespace RiMCP.Read
                 }
             }
             return food;
+        }
+
+        public object MedicineDays()
+        {
+            float? days = MedicineSupply.Days(Medicine, Colonists);
+            return days == null ? null : (object)Math.Round(days.Value, 1);
         }
 
         // More will rot within a day than the colonists eat in a day, so some is sure to go to waste.
@@ -103,6 +117,9 @@ namespace RiMCP.Read
                 Dto.Field("eatenPerDay", Math.Round(EatenPerDay, 1)),
                 Dto.Field("drainNowPerDay", Math.Round(DrainNowPerDay, 1)),
                 Dto.Field("daysLeft", EatenPerDay <= 0f ? null : (object)Math.Round(Stored.Total / EatenPerDay, 1)),
+                Dto.Field("prisonCellNutrition", InPrison == null || InPrison.Total <= 0f ? null : (object)Math.Round(InPrison.Total, 1)),
+                Dto.Field("medicine", Medicine),
+                Dto.Field("medicineDays", MedicineDays()),
                 Dto.Field("rotsWithin", Dto.Obj(
                     Dto.Field("day", Math.Round(RotsWithinDay, 1)),
                     Dto.Field("threeDays", Math.Round(RotsWithinThreeDays, 1)))),
@@ -127,8 +144,18 @@ namespace RiMCP.Read
         // agrees with the food's other figures.
         public static FoodSample Take(Map map)
         {
+            return Of(StoredFood(map));
+        }
+
+        public static FoodSample TakeInPrison(Map map)
+        {
+            return Of(StoredFoodInPrison(map));
+        }
+
+        private static FoodSample Of(IEnumerable<Thing> things)
+        {
             FoodSample sample = new FoodSample { Tick = Find.TickManager.TicksGame };
-            foreach (Thing thing in StoredFood(map))
+            foreach (Thing thing in things)
             {
                 sample.Add(thing);
             }
@@ -160,8 +187,19 @@ namespace RiMCP.Read
                 thing.def.ingestible.HumanEdible && !thing.IsNotFresh();
         }
 
-        // The things ResourceCounter.UpdateResourceCounts counts as human-edible food.
+        // The things ResourceCounter.UpdateResourceCounts counts as human-edible food, less those in
+        // prison cells, which colonists will not eat.
         public static IEnumerable<Thing> StoredFood(Map map)
+        {
+            return CountedFood(map).Where(thing => !PrisonCellFood.OnlyForPrisoners(thing));
+        }
+
+        public static IEnumerable<Thing> StoredFoodInPrison(Map map)
+        {
+            return CountedFood(map).Where(PrisonCellFood.OnlyForPrisoners);
+        }
+
+        private static IEnumerable<Thing> CountedFood(Map map)
         {
             foreach (SlotGroup group in map.haulDestinationManager.AllGroupsListForReading)
             {

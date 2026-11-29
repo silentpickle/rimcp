@@ -58,7 +58,8 @@ namespace RiMCP.Read
                     Dto.Field("raw", Math.Round(food.Stored.Raw, 1)),
                     Dto.Field("looseAllowed", Math.Round(food.LooseAllowed.Total, 1)),
                     Dto.Field("looseForbidden", Math.Round(food.LooseForbidden.Total, 1)),
-                    Dto.Field("daysLeft", food.EatenPerDay > 0f ? (double?)Math.Round(food.Stored.Total / food.EatenPerDay, 1) : null))),
+                    Dto.Field("daysLeft", food.EatenPerDay > 0f ? (double?)Math.Round(food.Stored.Total / food.EatenPerDay, 1) : null),
+                    Dto.Field("medicineDays", food.MedicineDays()))),
                 Dto.Field("movers", movers?.DescribeDigest(3)),
                 Dto.Field("recentLetters", Find.LetterStack?.LettersListForReading.AsEnumerable().Reverse().Take(2).Select(letter => Dto.Obj(
                     Dto.Field("id", letter.GetUniqueLoadID()),
