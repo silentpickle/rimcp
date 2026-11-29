@@ -173,6 +173,9 @@ internal static partial class Program
         RegisterLineOpeningChecks();
         RegisterPartitionColumnChecks();
         RegisterConstructionChecks();
+        RegisterTestIncidentChecks();
+        RegisterTradePreviewChecks();
+        RegisterTradeCommitChecks();
         Test("advance runs complete at the target and end on outside changes", () =>
         {
             object game = new object();
@@ -256,7 +259,7 @@ internal static partial class Program
         {
             IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
             Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
-            var expected = new Dictionary<string, int> { { "observe", 50 }, { "diagnostics", 5 }, { "time", 2 }, { "administration", 16 }, { "orders", 8 }, { "pawnControl", 6 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
+            var expected = new Dictionary<string, int> { { "observe", 51 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 6 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
             int count;
             Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
                 "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));
@@ -1099,7 +1102,7 @@ internal static partial class Program
         object mine = forOption.Invoke(null, new object[] { strip, option(fromHere), null });
         Check(modOf(mine) != null && unsupported(mine) == null, "an option running a mod's code is mod content, even from a game provider");
         object game = forOption.Invoke(null, new object[] { trade, option(fromGame), null });
-        Check(modOf(game) == null && unsupported(game) != null, "trading is the game's own and refused: " + unsupported(game));
+        Check(modOf(game) == null && unsupported(game) != null && unsupported(game).Contains("preview_trade"), "trading is the game's own and refused, pointing at preview_trade: " + unsupported(game));
         object button = forButton.Invoke(null, new object[] { new Command_Action { action = fromHere } });
         Check(modOf(button) != null, "a button running a mod's code is mod content");
         object designator = forButton.Invoke(null, new object[] { FormatterServices.GetUninitializedObject(typeof(Designator_Cancel)) });

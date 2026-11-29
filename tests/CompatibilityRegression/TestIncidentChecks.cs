@@ -1,0 +1,90 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+
+// spawn_test_incident: the dev-mode and setting gate, hiding the tool while the setting is off, and
+// argument checks before the game is touched.
+internal static partial class Program
+{
+    private const string SpawnTool = "spawn_test_incident";
+    private const int Forbidden = 403;
+    private const int TooManyRaidPoints = 10001;
+
+    private static void RegisterTestIncidentChecks()
+    {
+        Test("E1_dev_gate", CheckTestIncidentGate);
+        Test("E1_setting_hides", CheckTestIncidentHidden);
+        Test("E1_incident_arguments", CheckTestIncidentArguments);
+    }
+
+    private static void CheckTestIncidentGate()
+    {
+        Func<bool, bool, string> refusal = (dev, allowed) => (string)Invoke("RiMCP.Settings.TestTools", "Refusal", dev, allowed);
+        Check(refusal(true, true) == null, "dev mode and the setting allow it");
+        Check(refusal(true, false).Contains("Test incidents"), "the setting off names the setting: " + refusal(true, false));
+        Check(refusal(false, true).Contains("development mode"), "dev mode off names dev mode: " + refusal(false, true));
+        Check(refusal(false, false).Contains("Test incidents"), "with both off the setting is named first");
+        // No settings are configured in the harness, so the setting reads as off.
+        ExpectCommandError(Forbidden, () => Invoke("RiMCP.Command.TestIncidentService", "Spawn",
+            Request("/v1/debug/incident", "POST", "{\"kind\":\"raid\"}"), Route()));
+    }
+
+    private static void CheckTestIncidentHidden()
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        Type settingsType = mod.GetType("RiMCP.Settings.RiMCPSettings", true);
+        object settings = Activator.CreateInstance(settingsType);
+        settingsType.GetMethod("EnsureAccess", Members).Invoke(settings, null);
+        settingsType.GetMethod("SetPreset", Members).Invoke(settings, new object[] { "full" });
+        Func<string[]> off = () => (string[])settingsType.GetProperty("AccessToolsOff", Members).GetValue(settings, null);
+        Check(off().Contains(SpawnTool), "a new install keeps the test tool off");
+        MethodInfo apply = mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetMethod("ApplyAccess", Static, null, new[] { typeof(string), typeof(IEnumerable<string>), typeof(IEnumerable<string>), typeof(IEnumerable<string>) }, null);
+        try
+        {
+            apply.Invoke(null, new object[] { "full", AllGroups(), new string[0], off() });
+            Check(!AdvertisedTools().Contains(SpawnTool), "the access list leaves the test tool out while its setting is off");
+            Check(AdvertisedTools().Contains("get_game_log"), "the rest of Diagnostics stays on");
+            settingsType.GetField("AllowTestIncidents").SetValue(settings, true);
+            Check(!off().Contains(SpawnTool), "the setting on stops turning it off");
+            apply.Invoke(null, new object[] { "full", AllGroups(), new string[0], off() });
+            Check(AdvertisedTools().Contains(SpawnTool), "with the setting on the tool is advertised");
+        }
+        finally
+        {
+            SetAccess("full", AllGroups());
+        }
+    }
+
+    private static IList AdvertisedTools()
+    {
+        object access = mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetProperty("Access", Static).GetValue(null);
+        object response = Invoke("RiMCP.Read.ToolReadService", "GetAccess", access);
+        var body = Json.Deserialize<Dictionary<string, object>>((string)response.GetType().GetField("Body").GetValue(response));
+        return (IList)body["tools"];
+    }
+
+    private static void CheckTestIncidentArguments()
+    {
+        Type bodyType = mod.GetType("RiMCP.Command.TestIncidentService+IncidentBody", true);
+        MethodInfo read = mod.GetType("RiMCP.Command.CommandUtil", true).GetMethod("ReadBody", Static).MakeGenericMethod(bodyType);
+        Func<string, string> validate = json =>
+        {
+            object body = read.Invoke(null, new[] { Request("/v1/debug/incident", "POST", json) });
+            return (string)Invoke("RiMCP.Command.TestIncidentService", "Validate", body);
+        };
+        Check(validate("{\"kind\":\"raid\"}") == null, "a plain raid is valid");
+        Check(validate("{\"kind\":\"raid\",\"points\":10000}") == null, "the most raid points is valid");
+        Check(validate("{\"kind\":\"raid\",\"points\":" + TooManyRaidPoints + "}") != null, "one point more is refused");
+        Check(validate("{\"kind\":\"raid\",\"points\":0}") != null, "no points is refused");
+        Check(validate("{\"kind\":\"meteor\"}").Contains("orbitalTrader"), "an unknown kind lists the kinds");
+        Check(validate("{}") != null, "a missing kind is refused");
+        Check(validate("{\"kind\":\"fire\",\"x\":3}") != null, "x without z is refused");
+        Check(validate("{\"kind\":\"fire\",\"x\":3,\"z\":4}") == null, "a fire at a cell is valid");
+        Check(validate("{\"kind\":\"raid\",\"x\":3,\"z\":4}") != null, "a cell applies only to fire");
+        Check(validate("{\"kind\":\"solarFlare\",\"traderKind\":\"Orbital_BulkGoods\"}") != null, "traderKind applies only to traders");
+        Check(validate("{\"kind\":\"orbitalTrader\",\"traderKind\":\"Orbital_BulkGoods\"}") == null, "an orbital trader may name its kind");
+        Check(validate("{\"kind\":\"fire\",\"points\":50}") != null, "points apply only to raids");
+    }
+}

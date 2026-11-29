@@ -207,4 +207,34 @@ namespace RiMCP.Settings
             return Enabled ? new AccessState(Preset, groups, toolsOn, toolsOff, Revision + 1, false) : this;
         }
     }
+
+    // Tools that make test fixtures, such as spawn_test_incident. They stay off, unadvertised and
+    // refused, until the player turns on Test incidents in the Safety tab, and then they also need
+    // the game's development mode.
+    internal static class TestTools
+    {
+        public const string SpawnTestIncident = "spawn_test_incident";
+        public const string SettingLabel = "Test incidents";
+
+        public static readonly string[] Names = { SpawnTestIncident };
+
+        public static IEnumerable<string> Off(bool allowed)
+        {
+            return allowed ? new string[0] : Names;
+        }
+
+        // Why a test tool cannot run now, or null when it can.
+        public static string Refusal(bool devMode, bool allowed)
+        {
+            if (!allowed)
+            {
+                return SpawnTestIncident + " is off: turn on " + SettingLabel + " in RimMCP's Safety settings.";
+            }
+            if (!devMode)
+            {
+                return SpawnTestIncident + " needs the game's development mode (Options, Gameplay, Development mode).";
+            }
+            return null;
+        }
+    }
 }

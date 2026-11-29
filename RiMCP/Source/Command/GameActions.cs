@@ -82,7 +82,7 @@ namespace RiMCP.Command
             { "FloatMenuOptionProvider_Romance", null },
             { "FloatMenuOptionProvider_StartRitual", IdeologyRitualWindow },
             { "FloatMenuOptionProvider_Strip", null },
-            { "FloatMenuOptionProvider_Trade", "Trading opens the trade window when the pawn reaches the trader; agents cannot trade yet." },
+            { "FloatMenuOptionProvider_Trade", TradeWindow },
             { "FloatMenuOptionProvider_TransferEntity", "It asks for a holding platform, which RimMCP cannot check first yet." },
             { "FloatMenuOptionProvider_Wear", null },
             { "FloatMenuOptionProvider_WorkGivers", null },
@@ -94,7 +94,7 @@ namespace RiMCP.Command
         private static readonly Dictionary<string, Func<Thing, string>> Origins = new Dictionary<string, Func<Thing, string>>
         {
             { "Building_CommsConsole", thing => CommsConsole },
-            { "Faction", thing => CommsConsole },
+            { "Faction", thing => FactionCall },
             { "PassingShip", thing => CommsConsole },
             { "TradeShip", thing => CommsConsole },
             { "Building_StylingStation", thing => "The styling station opens its window when the pawn reaches it; agents cannot use it yet." },
@@ -109,7 +109,9 @@ namespace RiMCP.Command
             { "CompPushable", thing => AsksTarget }
         };
 
-        private const string CommsConsole = "The comms console opens its conversation when the pawn reaches it; agents cannot use it yet.";
+        private const string CommsConsole = "The comms console opens its conversation when the pawn reaches it. Trade with a ship in orbit with preview_trade and commit_trade instead.";
+        private const string FactionCall = "Calling a faction opens its conversation when the pawn reaches the console, which agents cannot use yet. Trade with a ship in orbit with preview_trade and commit_trade.";
+        private const string TradeWindow = "Trading opens the trade window when the pawn reaches the trader. Trade with preview_trade and commit_trade instead.";
 
         public static readonly Dictionary<string, string> ButtonTypes = new Dictionary<string, string>
         {

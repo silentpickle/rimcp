@@ -19,7 +19,7 @@ tools fit together. The [tool reference](tool-reference.md) lists every tool and
   [building](#build), [orders](#map-orders-and-pawn-orders), [menus and buttons](#right-click-menus-and-buttons),
   [production](#production), [zones](#zones-storage-and-crops), [animals](#animals),
   [research](#research), [quests](#quests), [rituals](#ideology-rituals), [caravans](#caravans),
-  [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
+  [trading](#trading), [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
   [camera](#camera)
 - [Several agents at once](#several-agents-at-once)
 - [Troubleshooting](#troubleshooting)
@@ -59,8 +59,11 @@ The settings' other tabs:
 - **Activity** chooses which agent changes show in game (off, decisions and notes, or every change),
   turns the agent cursor off, and counts calls per tool.
 - **Safety** holds **Unattended game setup** (off by default; lets agents answer setup questions and
-  start a colony without asking you) and **Mods' menu options and buttons** (on by default; lets
-  agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance).
+  start a colony without asking you), **Mods' menu options and buttons** (on by default; lets
+  agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance),
+  and **Test incidents** (off by default; lets agents fire test raids, traders, fires and solar
+  flares with `spawn_test_incident`, and only while the game's development mode is on. While it is
+  off the tool is hidden from agents).
 
 ## Access: what agents may do
 
@@ -77,10 +80,10 @@ off. Agents see only the tools that are on, and their tool list updates when you
 | Group | ID | What it allows |
 | --- | --- | --- |
 | Observe | `observe` | Read the colony, pawns, map, defs, and time status. Also answering dialogs a permitted call opened. |
-| Diagnostics | `diagnostics` | Read loaded mods, the game log, and game options; export reference data. |
+| Diagnostics | `diagnostics` | Read loaded mods, the game log, and game options; export reference data; with **Test incidents** on, fire test incidents. |
 | Time | `time` | Pause, set the speed, and advance time. |
 | Administration | `administration` | Work priorities, assignments, policies, bills, zones, storage, areas, owners, building toggles and thermostats, research, animal training, starting rituals. |
-| Orders | `orders` | Forbid, haul, cut, harvest, mine, deconstruct, cancel; animal designations; blueprints, floors, roofs; caravan departure and routes. |
+| Orders | `orders` | Forbid, haul, cut, harvest, mine, deconstruct, cancel; animal designations; blueprints, floors, roofs; caravan departure and routes; trading. |
 | Pawn control | `pawnControl` | Draft pawns and give direct orders; right-click options; pressing buttons and steppers. |
 | Decisions | `decisions` | Answer letters and quest offers; tell the player things. |
 | Game settings | `gameSettings` | Storyteller, difficulty, and global game options. |
@@ -380,7 +383,8 @@ outer wall during a heat wave or cold snap.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
   `set_building_toggles` sets one toggle by label, such as a power switch, on up to 50 buildings.
   `set_stepper` moves a +/- control to a target value.
-- Flows agents can't finish, such as trading, are refused before anything runs. Mods' options run as
+- Flows agents can't finish, such as the trade window, are refused before anything runs; trade with
+  [`preview_trade` and `commit_trade`](#trading) instead. Mods' options run as
   your click would; they need **Mods' menu options and buttons** on.
 
 ### Production
@@ -445,6 +449,30 @@ dismisses or restores one.
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
 
+### Trading
+
+Trading uses the game's own trade deal without opening the trade window: the same tradeables,
+prices and silver as the window shows.
+
+1. `preview_trade` without `traderId` lists who the colony can trade with: ships in orbit over the
+   map (`PassingShip_N`), trader pawns on the map (their pawn id), and settlements a colony caravan
+   is visiting (`WorldObject_N`). `blockedBy` says what stops each: a ship needs a powered comms
+   console and a powered orbital trade beacon.
+2. `preview_trade` with a `traderId` gives the negotiator, each side's silver, and the tradeables
+   (page with `limit` and `cursor`, filter with `query`): `id`, `def`, `colonyCount`, `traderCount`,
+   `buyPrice` and `sellPrice` each, and `willTrade`. The negotiator is the best able colonist by
+   trade price improvement, or `negotiatorId`, checked as the game's menus check: social not
+   disabled, able to talk and reach a powered console for a ship, able to reach a trader pawn.
+3. `commit_trade` with the `traderId`, `lines` of `thing` (a `def`, or an `id` when several rows
+   share a def) and `count` (positive buys, negative sells), `expectedLoadId` and a `requestId`.
+   Each line is checked as the window would; the whole deal is refused unless both sides can pay.
+   The reply lists what changed hands, silver before and after, and where goods land.
+
+The negotiator does not walk to the console or trader; the trade happens at once. Goods bought from
+a ship arrive by drop pod near the trade beacons, and goods sold must be beside a powered beacon. A
+trader pawn's goods are placed beside it; a caravan's go into its inventory. Traders that take royal
+favor, and gifts, are not supported.
+
 ### Saves, loads and leaving
 
 - `list_saves` lists saves, newest first, with whether their mods match. It works at the main menu.
@@ -473,6 +501,10 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
   stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
 - `export_reference` writes the building catalog, research tree and setup lists as JSON under the
   game's save-data folder.
+- `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar
+  flare now, for setting up a test on a disposable save. It needs **Test incidents** on the Safety
+  tab and the game's development mode, and answers the new letter ids and, for a ship, its
+  `traderId`.
 - `list_mods`, `get_mod` and `get_game_log` help when something misbehaves. `get_game_settings` and
   `set_game_settings` read and change storyteller, difficulty and options.
 - For the exact rule behind a behaviour, read the game's source with RimSage. See
