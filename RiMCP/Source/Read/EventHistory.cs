@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -53,6 +54,11 @@ namespace RiMCP.Read
     internal sealed class HistoryCursor
     {
         private const string Version = "2";
+        // Version, load id, then the five numbers; any further parts are ids.
+        private const int HeaderParts = 7;
+        private const int FirstNumberPart = 2;
+        // Base64 comes in blocks of four characters; Encode drops the '=' that pads the last one.
+        private const int Base64Block = 4;
 
         public string LoadId;
         public int IssueTick;
@@ -87,34 +93,60 @@ namespace RiMCP.Read
 
         public static HistoryCursor Decode(string text)
         {
+            string[] parts = Parts(text);
+            if (parts == null || parts.Length < HeaderParts || parts[0] != Version)
+            {
+                throw Refused();
+            }
+            int[] numbers = new int[HeaderParts - FirstNumberPart];
+            for (int i = 0; i < numbers.Length; i++)
+            {
+                // As int.Parse reads them: the current culture, with a sign and surrounding space allowed.
+                if (!int.TryParse(parts[FirstNumberPart + i], NumberStyles.Integer, NumberFormatInfo.CurrentInfo, out numbers[i]))
+                {
+                    throw Refused();
+                }
+            }
+            HistoryCursor cursor = new HistoryCursor
+            {
+                LoadId = parts[1],
+                IssueTick = numbers[0],
+                Frame = numbers[1],
+                Look = numbers[2],
+                MessageId = numbers[3],
+                Tick = numbers[4]
+            };
+            for (int i = HeaderParts; i < parts.Length; i++)
+            {
+                cursor.Ids.Add(parts[i]);
+            }
+            return cursor;
+        }
+
+        // The cursor's newline-separated parts, or null when the text is not one Encode could make.
+        private static string[] Parts(string text)
+        {
+            if (text == null)
+            {
+                return null;
+            }
+            string base64 = text.Trim().Replace('-', '+').Replace('_', '/');
+            base64 += new string('=', (Base64Block - base64.Length % Base64Block) % Base64Block);
+            byte[] bytes;
             try
             {
-                string base64 = text.Trim().Replace('-', '+').Replace('_', '/');
-                base64 += new string('=', (4 - base64.Length % 4) % 4);
-                string[] parts = Encoding.UTF8.GetString(Convert.FromBase64String(base64)).Split('\n');
-                if (parts.Length < 7 || parts[0] != Version)
-                {
-                    throw new FormatException();
-                }
-                HistoryCursor cursor = new HistoryCursor
-                {
-                    LoadId = parts[1],
-                    IssueTick = int.Parse(parts[2]),
-                    Frame = int.Parse(parts[3]),
-                    Look = int.Parse(parts[4]),
-                    MessageId = int.Parse(parts[5]),
-                    Tick = int.Parse(parts[6])
-                };
-                for (int i = 7; i < parts.Length; i++)
-                {
-                    cursor.Ids.Add(parts[i]);
-                }
-                return cursor;
+                bytes = Convert.FromBase64String(base64);
             }
-            catch (Exception)
+            catch (FormatException)
             {
-                throw new BridgeException(400, "Field 'since' must be history.cursor from an earlier get_events call.");
+                return null;
             }
+            return Encoding.UTF8.GetString(bytes).Split('\n');
+        }
+
+        private static BridgeException Refused()
+        {
+            return new BridgeException(400, "Field 'since' must be history.cursor from an earlier get_events call.");
         }
     }
 
