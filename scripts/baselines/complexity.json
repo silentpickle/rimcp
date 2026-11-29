@@ -797,12 +797,6 @@
    3
   ]
  ],
- "tests/CompatibilityRegression/Program.cs::Program::Run": [
-  [
-   27,
-   1
-  ]
- ],
  "tests/CompatibilityRegression/TradeChecks.cs::Program::WithFakeDeal<T>": [
   [
    3,

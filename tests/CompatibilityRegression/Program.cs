@@ -64,38 +64,11 @@ internal static partial class Program
         foreach (string suffix in new[] { "Alpha", "Beta", "Gamma" })
             DefDatabase<WorkTypeDef>.Add(new WorkTypeDef { defName = "RegressionWork" + suffix, label = "Regression work " + suffix });
 
-        Test("research listing at main menu retains definitions without colony progress", () =>
-        {
-            Dictionary<string, object> data = Data(Call("ResearchReadService", "GetResearch", "/v1/research?detail=full"));
-            var rows = Rows(data["projects"]);
-            Check(rows.Count == 3, "expected three seeded research definitions");
-            foreach (Dictionary<string, object> row in rows) CheckResearchMetadata(row);
-            Check(!data.ContainsKey("current"), "no selected colony project exists");
-            Check(!data.ContainsKey("blockers"), "blockers describe a colony, so there are none at the main menu");
-            ExpectBridgeError(409, () => Invoke("RiMCP.Read.ResearchReadService", "GetResearch", Request("/v1/research?availableOnly=true"), Route(null, null)));
-        });
-        Test("research definition lookup at main menu", () =>
-        {
-            var data = Data(Call("DefReadService", "GetDef", "/v1/defs/RegressionAlpha?kind=research", "defName", alpha.defName));
-            CheckResearchMetadata((Dictionary<string, object>)data["research"]);
-        });
-        Test("research definition search at main menu", () =>
-        {
-            var data = Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=ResearchProject&query=Regression&limit=10"));
-            var rows = Rows(data["defs"]);
-            Check(rows.Count == 3, "research search must include every seeded match");
-            foreach (Dictionary<string, object> row in rows) CheckResearchMetadata((Dictionary<string, object>)row["research"]);
-        });
-        Test("quest listing at main menu is empty", () =>
-        {
-            Check(Rows(Data(Call("QuestWorldReadService", "ListQuests", "/v1/quests"))["quests"]).Count == 0, "quests must be empty");
-            Check(Rows(Data(Call("QuestWorldReadService", "ListQuests", "/v1/quests?tab=available"))["quests"]).Count == 0, "a tab of no quests must be empty");
-            ExpectBridgeError(400, () => Invoke("RiMCP.Read.QuestWorldReadService", "ListQuests", Request("/v1/quests?tab=finished"), Route()));
-        });
-        Test("events need a loaded game", () =>
-        {
-            ExpectBridgeError(409, () => Invoke("RiMCP.Read.EventReadService", "GetEvents", Request("/v1/events"), Route()));
-        });
+        Test("research listing at main menu retains definitions without colony progress", CheckResearchListingAtMainMenuRetains);
+        Test("research definition lookup at main menu", () => CheckResearchDefinitionLookupAtMainMenu(alpha));
+        Test("research definition search at main menu", CheckResearchDefinitionSearchAtMainMenu);
+        Test("quest listing at main menu is empty", CheckQuestListingAtMainMenuIs);
+        Test("events need a loaded game", CheckEventsNeedALoadedGame);
         Test("History pages by message id and by tick, reports repeats once, starts over after a load, and flags recorded losses after the cursor", CheckHistoryPaging);
         Test("the History watch, on the game's own archive, sees culled entries go and flags arrivals culled between looks", CheckHistoryWatch);
         Test("dialog answers name the page they read, and the player answering, closing, cancel, and revoked access end the interaction", CheckInteractionPages);
@@ -118,49 +91,11 @@ internal static partial class Program
         // Game buttons and options are refused by the code they compose: ritual ability parts, a sealable, a bed's
         // owner code, and a comms call.
         Test("U3_composed_audit", CheckComposedAudit);
-        Test("ideology enumeration without a world is empty", () =>
-        {
-            // This is the exact enumerable used by both ideology endpoints.
-            // Calling it directly avoids ModsConfig's native-engine startup.
-            var ideos = (IEnumerable)Invoke("RiMCP.Read.IdeoligionReadService", "Ideos");
-            Check(!ideos.Cast<object>().Any(), "ideologies must be empty");
-        });
-        Test("world listing at main menu is empty", () =>
-        {
-            var data = Data(Call("QuestWorldReadService", "ListWorld", "/v1/world"));
-            Check(!data.ContainsKey("playerFaction"), "no player faction exists");
-            Check(Rows(data["factions"]).Count == 0, "factions must be empty");
-            Check(Rows(data["worldObjects"]).Count == 0, "world objects must be empty");
-        });
-        Test("research write at main menu rejects with 409", () =>
-        {
-            ExpectCommandError(409, () => Invoke("RiMCP.Command.ResearchCommandService", "SetCurrent",
-                Request("/v1/research/current", "PUT", "{\"projectDefName\":\"RegressionAlpha\"}"), Route()));
-        });
-        Test("numeric cursor survives JSON and selects the next page", () =>
-        {
-            const string path = "/v1/defs?kind=workType&query=RegressionWork&limit=1";
-            var first = Call("DefReadService", "SearchDefs", path);
-            Check(first["nextCursor"] is int, "nextCursor must be a JSON number, not a string");
-            Check((bool)first["truncated"], "first page must be truncated");
-            int cursor = (int)first["nextCursor"];
-            var second = Call("DefReadService", "SearchDefs", path + "&cursor=" + cursor);
-            var firstRow = (Dictionary<string, object>)Rows(Data(first)["defs"])[0];
-            var secondRow = (Dictionary<string, object>)Rows(Data(second)["defs"])[0];
-            Check((string)firstRow["defName"] == "RegressionWorkAlpha" && (string)secondRow["defName"] == "RegressionWorkBeta", "cursor skipped or repeated a definition");
-            var last = Call("DefReadService", "SearchDefs", path + "&cursor=" + (int)second["nextCursor"]);
-            Check(!(bool)last["truncated"] && !last.ContainsKey("nextCursor"), "last page must finish pagination");
-        });
-        Test("def subclass kinds search their ancestor's database", () =>
-        {
-            // Subclass defs live in DefDatabase<WorkTypeDef>; DefDatabase<ProbeWorkTypeDef> stays empty.
-            // Adding after earlier searches also checks that cached def indexes pick up new defs.
-            DefDatabase<WorkTypeDef>.Add(new ProbeWorkTypeDef { defName = "SubclassProbe", label = "Subclass probe" });
-            var rows = Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=probeWorkType&limit=10"))["defs"]);
-            Check(rows.Count == 1 && (string)((Dictionary<string, object>)rows[0])["defName"] == "SubclassProbe", "subclass kind must find its defs");
-            Check(Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=workType&query=SubclassProbe"))["defs"]).Count == 1, "parent kind must include subclass defs");
-            Data(Call("DefReadService", "GetDef", "/v1/defs/SubclassProbe?kind=probeWorkType", "defName", "SubclassProbe"));
-        });
+        Test("ideology enumeration without a world is empty", CheckIdeologyEnumerationWithoutAWorldIs);
+        Test("world listing at main menu is empty", CheckWorldListingAtMainMenuIs);
+        Test("research write at main menu rejects with 409", CheckResearchWriteAtMainMenuRejects);
+        Test("numeric cursor survives JSON and selects the next page", CheckNumericCursorSurvivesJSONAndSelects);
+        Test("def subclass kinds search their ancestor's database", CheckDefSubclassKindsSearchTheirAncestor);
         Test("dispatcher spreads a burst across frames within its time budget", CheckDispatcherBudget);
         Test("a request timed out while queued never runs, and one already started returns its reply", CheckDispatcherTimeouts);
         Test("receipts and ended dialogs of another game are dropped, so it is not kept in memory", CheckOtherGamesForgotten);
@@ -187,94 +122,17 @@ internal static partial class Program
         RegisterTradeCommitChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
-        Test("advance runs complete at the target and end on outside changes", () =>
-        {
-            object game = new object();
-            object done = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(done, Observation(game, 150, TimeSpeed.Superfast));
-            Check(Field<string>(done, "Status") == "running", "a run must keep going before its target");
-            Step(done, Observation(game, 200, TimeSpeed.Superfast));
-            Check(Field<string>(done, "Status") == "completed" && Field<int>(done, "EndTick") == 200, "a run must complete at its target tick");
-
-            object paused = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(paused, Observation(game, 150, TimeSpeed.Paused));
-            Check(Field<string>(paused, "Status") == "interrupted" && Field<string>(paused, "EndReason") == "paused", "an outside pause must interrupt the run");
-
-            object reloaded = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(reloaded, Observation(new object(), 150, TimeSpeed.Superfast));
-            Check(Field<string>(reloaded, "EndReason") == "gameUnloaded", "loading another game must interrupt the run");
-        });
-        Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", () =>
-        {
-            object game = new object();
-            object blocked = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(blocked, Blocking(Observation(game, 150, TimeSpeed.Superfast), "Dialog_NodeTree"));
-            Check(Field<string>(blocked, "Status") == "interrupted" && Field<string>(blocked, "EndReason") == "dialog" && Field<int>(blocked, "EndTick") == 150, "a forced pause must end the run with endReason dialog");
-            Check((bool)blocked.GetType().GetProperty("PausesGameAtEnd").GetValue(blocked, null), "a run ended by a window must pause, so closing the window does not run on unwatched");
-
-            object reached = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(reached, Blocking(Observation(game, 200, TimeSpeed.Superfast), "Dialog_NodeTree"));
-            Check(Field<string>(reached, "Status") == "completed", "reaching the target in the same frame still completes");
-
-            object clear = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(clear, Observation(game, 150, TimeSpeed.Superfast));
-            Check(Field<string>(clear, "Status") == "running", "no blocking window keeps the run going");
-        });
-        Test("advance stop conditions fire on changes during the run, not on the starting state", () =>
-        {
-            object game = new object();
-            object start = Observation(game, 100, TimeSpeed.Superfast, null,
-                new[] { Colonist("A", bleeding: true), Colonist("B") }, new[] { Letter(1, "Old raid", true) });
-            object run = AdvanceRun(game, start, null);
-            Step(run, Observation(game, 110, TimeSpeed.Superfast, null,
-                new[] { Colonist("A", bleeding: true), Colonist("B") }, new[] { Letter(1, "Old raid", true), Letter(2, "Trader", false) }));
-            Check(Field<string>(run, "Status") == "running", "existing injuries, old letters, and unrequested conditions must not stop the run");
-            Check(Events(run).Single() == "letter", "unrequested conditions must still be recorded");
-            Step(run, Observation(game, 120, TimeSpeed.Superfast, null,
-                new[] { Colonist("A", bleeding: true), Colonist("B", injuries: 1) }, new[] { Letter(1, "Old raid", true), Letter(2, "Trader", false) }));
-            object stoppedBy = Field<object>(run, "StoppedBy");
-            Check(Field<string>(run, "Status") == "stopped" && Field<string>(stoppedBy, "Kind") == "injured" && Field<string>(stoppedBy, "PawnId") == "B", "a new injury must stop the run");
-        });
-        Test("advance stops when stored food drops low during the run, not when it starts low", () =>
-        {
-            object game = new object();
-            object lowAtStart = AdvanceRun(game, LowFood(Observation(game, 100, TimeSpeed.Superfast), "low"), null);
-            Step(lowAtStart, LowFood(Observation(game, 110, TimeSpeed.Superfast), "low"));
-            Check(Field<string>(lowAtStart, "Status") == "running", "food that was already low must not stop the run");
-
-            object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
-            Step(run, LowFood(Observation(game, 110, TimeSpeed.Superfast), "stored food is low"));
-            object stoppedBy = Field<object>(run, "StoppedBy");
-            Check(Field<string>(run, "Status") == "stopped" && Field<string>(stoppedBy, "Kind") == "lowFood" && Field<string>(stoppedBy, "Detail") == "stored food is low", "food dropping low must stop the run by default");
-        });
+        Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
+        Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
+        Test("advance stop conditions fire on changes during the run, not on the starting state", CheckAdvanceStopConditionsFireOnChanges);
+        Test("advance stops when stored food drops low during the run, not when it starts low", CheckAdvanceStopsWhenStoredFoodDrops);
         Test("advance retries are recognised across recent runs and need matching arguments", CheckAdvanceReceipts);
         Test("get_advance answers for the requested run, and a deferred reply stays bound to it", CheckAdvanceWaitBinding);
         Test("a waiting request returns when its run ends, with that run's result", CheckDeferredDispatch);
         Test("an observation failure ends the run and pauses, while an outside pause is left alone", CheckObserverFailure);
-        Test("get_advance only defaults to a run from the loaded game", () =>
-        {
-            FieldInfo latest = mod.GetType("RiMCP.Command.AdvanceRunner", true).GetField("latest", Static);
-            object game = new object();
-            latest.SetValue(null, AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast)));
-            try
-            {
-                Check(!Data(Call("TimeCommandService", "GetAdvance", "/v1/time/advance", null, null, "RiMCP.Command.")).ContainsKey("run"), "a run from another save must not be reported as current");
-            }
-            finally
-            {
-                latest.SetValue(null, null);
-            }
-        });
+        Test("get_advance only defaults to a run from the loaded game", CheckGetAdvanceOnlyDefaultsToA);
         Test("load ids change with every loaded game and guard commands", CheckLoadGuard);
-        Test("every tool has an access group, and the groups match the plan", () =>
-        {
-            IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
-            Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
-            var expected = new Dictionary<string, int> { { "observe", 52 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 6 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
-            int count;
-            Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
-                "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));
-        });
+        Test("every tool has an access group, and the groups match the plan", CheckEveryToolHasAnAccessGroup);
         Test("presets choose groups, and settings saved before presets migrate", CheckAccessPresets);
         Test("operations run one at a time, a step per frame, and stop at a safe step when cancelled or revoked", CheckOperationRunner);
         Test("operation retries return the original operation or an expired answer, for the last 1,000 requests", CheckOperationRetries);
@@ -296,40 +154,12 @@ internal static partial class Program
         Test("while the game is held for a replacement, changes wait, and retries pass the load guard", CheckHeldGameAndRetries);
         Test("turning off Time ends and pauses a running advance", CheckTimeRevocation);
         Test("cell rectangles are bounded, clipped to the map, and de-duplicated", CheckCellRects);
-        Test("rejected cells are all counted but listed only up to a cap", () =>
-        {
-            object outcomes = Activator.CreateInstance(mod.GetType("RiMCP.Command.CellOutcomes", true), true);
-            MethodInfo reject = outcomes.GetType().GetMethod("Reject");
-            for (int i = 0; i < 250; i++) reject.Invoke(outcomes, new object[] { new IntVec3(i, 0, 0), "blocked" });
-            var dto = (Dictionary<string, object>)outcomes.GetType().GetMethod("ToDto").Invoke(outcomes, null);
-            Check((int)dto["rejectedCount"] == 250 && ((object[])dto["rejected"]).Length == 200 && (bool)dto["rejectedListTruncated"], "every rejection must be counted and the list capped");
-        });
+        Test("rejected cells are all counted but listed only up to a cap", CheckRejectedCellsAreAllCountedBut);
         Test("a retry returns the first result whatever its outcome, without running again, and refuses a reused id", CheckReceipts);
-        Test("list query fields split on commas, and unknown defNames are refused", () =>
-        {
-            DefDatabase<ThingCategoryDef>.Add(Category("RegressionChunks"));
-            MethodInfo fromUri = mod.GetType("RiMCP.Read.ReadRequest", true).GetMethod("FromUri", Static);
-            Func<string, object> request = query => fromUri.Invoke(null, new object[] { new Uri("http://127.0.0.1/v1/things?" + query) });
-            object known = request("excludeCategory=RegressionChunks,%20RegressionChunks&layers=");
-            string[] items = (string[])known.GetType().GetMethod("List").Invoke(known, new object[] { "excludeCategory" });
-            Check(items.Length == 2 && items.All(item => item == "RegressionChunks"), "list items must be split and trimmed");
-            Check(((string[])known.GetType().GetMethod("List").Invoke(known, new object[] { "layers" })).Length == 0, "an empty list field has no items");
-            MethodInfo defList = known.GetType().GetMethod("DefList").MakeGenericMethod(typeof(ThingCategoryDef));
-            Check(((IList)defList.Invoke(known, new object[] { "excludeCategory" })).Count == 2, "known categories must resolve");
-            object unknown = request("excludeCategory=RegressionChunks,NoSuchCategory");
-            ExpectBridgeError(400, () => defList.Invoke(unknown, new object[] { "excludeCategory" }));
-        });
+        Test("list query fields split on commas, and unknown defNames are refused", CheckListQueryFieldsSplitOnCommas);
         Test("storage accepts lists the top-level categories it takes fully, partly, or not at all", CheckStorageAccepts);
         Test("storage accepts names the building's own refusals and the ranges it takes", CheckStorageLimits);
-        Test("growing zones read the game's own growth, rest, and light for each plant", () =>
-        {
-            Type growing = mod.GetType("RiMCP.Read.GrowingSummary", true);
-            foreach (string name in new[] { "Resting", "HasEnoughLight", "GrowthPerTick" })
-            {
-                Delegate getter = (Delegate)growing.GetField(name, Static).GetValue(null);
-                Check(getter.Method.DeclaringType == typeof(Plant), name + " must read the game's Plant member, not the fallback");
-            }
-        });
+        Test("growing zones read the game's own growth, rest, and light for each plant", CheckGrowingZonesReadTheGameS);
         Test("map layers leave out their rows when they mark nothing", CheckMapLayers);
         Test("W1C_scaled_tiles", CheckScaledMapTiles);
         Test("W1C_exact_counts", CheckMapSymbolCounts);
@@ -338,101 +168,21 @@ internal static partial class Program
         Test("S1_region_connectivity", CheckSurveyRegions);
         Test("S2_path_heading", CheckSurveyHeading);
         Test("S3_cluster_radius", CheckSurveyClusters);
-        Test("order_pawn and designate offer exactly the kinds they handle, and queue reaches the handler", () =>
-        {
-            CheckOfferedKinds("order_pawn", "order", "RiMCP.Command.PawnOrderCommandService", "Orders");
-            CheckOfferedKinds("designate", "kind", "RiMCP.Command.DesignationCommandService", "Kinds");
-            object spec = Tool("order_pawn");
-            Check(ToolProperties(spec).ContainsKey("queue") && Field<string[]>(spec, "BodyKeys").Contains("queue"), "queue must be in the schema and sent in the body");
-            Check(new[] { "x", "z" }.All(Field<string[]>(spec, "BodyKeys").Contains), "move's cell must be sent in the body");
-        });
-        Test("orders that cannot be queued are refused before anything changes", () =>
-        {
-            foreach (string order in new[] { "move", "attack", "rescue", "tend" })
-            {
-                ExpectCommandError(400, () => Invoke("RiMCP.Command.PawnOrderCommandService", "OrderPawn",
-                    Request("/v1/pawns/Human1/orders", "POST", "{\"order\":\"" + order + "\",\"queue\":true,\"x\":1,\"z\":1,\"targetId\":\"Human2\"}"), Route("pawnId", "Human1")));
-            }
-        });
-        Test("placement rotations parse by name, and blockers keep kind first and drop empty fields", () =>
-        {
-            Type placement = mod.GetType("RiMCP.Command.BuildPlacement", true);
-            MethodInfo parse = placement.GetMethod("ParseRotation", Static);
-            Check((Rot4?)parse.Invoke(null, new object[] { " East " }) == Rot4.East, "rotation names are trimmed and case-insensitive");
-            Check(parse.Invoke(null, new object[] { "up" }) == null, "an unknown rotation must not parse");
-            Check((string)placement.GetMethod("RotationName", Static).Invoke(null, new object[] { Rot4.West }) == "west", "rotations are named as the tools take them");
-
-            Type dto = mod.GetType("RiMCP.Read.Dto", true);
-            MethodInfo field = dto.GetMethod("Field", Static);
-            Array fields = Array.CreateInstance(field.ReturnType, 2);
-            fields.SetValue(field.Invoke(null, new object[] { "defName", "Steel" }), 0);
-            fields.SetValue(field.Invoke(null, new object[] { "forbidden", null }), 1);
-            var blocker = (Dictionary<string, object>)mod.GetType("RiMCP.Read.Blockers", true).GetMethod("Of", Static).Invoke(null, new object[] { "missingMaterial", "Needs steel.", fields });
-            Check(blocker.Keys.SequenceEqual(new[] { "kind", "defName", "message" }), "blocker fields: " + string.Join(", ", blocker.Keys));
-        });
+        Test("order_pawn and designate offer exactly the kinds they handle, and queue reaches the handler", CheckOrderPawnAndDesignateOfferExactly);
+        Test("orders that cannot be queued are refused before anything changes", CheckOrdersThatCannotBeQueuedAre);
+        Test("placement rotations parse by name, and blockers keep kind first and drop empty fields", CheckPlacementRotationsParseByNameAnd);
         Test("food trends need six hours of samples and use the last three days", CheckFoodTrend);
         Test("bill states follow ShouldDoNow without changing the bill", CheckBillStates);
         Test("storage edits keep special filters and report any change to the accepted items", CheckStorageEdits);
         Test("storage entries change a special filter only when named, and say which still refuse what they allow", CheckSpecialFilterEntries);
         Test("a single-kind ingredient needs one kind with enough, and a mixed one adds kinds up", CheckIngredientKinds);
-        Test("advance reports the most severe stop when several happen in one frame", () =>
-        {
-            // The game pauses itself for threat letters, and the target can be reached in the same frame.
-            object game = new object();
-            object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast, null, new[] { Colonist("A") }, new object[0]), null);
-            Step(run, Observation(game, 300, TimeSpeed.Paused, "Raider", new[] { Colonist("A", downed: true) }, new[] { Letter(7, "Raid", true) }));
-            Check(Field<string>(run, "Status") == "stopped" && Field<string>(Field<object>(run, "StoppedBy"), "Kind") == "downed", "the downed colonist must be reported as the cause");
-            Check(Events(run).SequenceEqual(new[] { "downed", "hostiles", "threatLetter" }), "every change must be recorded in severity order: " + string.Join(", ", Events(run)));
-        });
+        Test("advance reports the most severe stop when several happen in one frame", CheckAdvanceReportsTheMostSevereStop);
         Test("bill repeatCount appears in summary and full detail", CheckBillRepeatCount);
         Test("bill settings reject values the bill dialog cannot produce", CheckBillSettingsValidation);
-        Test("pawn work reads leave uninitialized work settings untouched", () =>
-        {
-            // Visitors and raiders have a tracker without priorities. Reading priorities
-            // from it logs an error and initializes it, mutating the save.
-            var pawn = new Pawn();
-            pawn.workSettings = new Pawn_WorkSettings(pawn);
-            Check(Invoke("RiMCP.Read.PawnReadService", "SerializePawnWork", pawn) == null, "get_pawn must omit work for pawns that never work");
-            Check(((object[])Invoke("RiMCP.Read.WorkReadService", "CompactWork", pawn)).Length == 0, "list_work must omit work for pawns that never work");
-            Check(!pawn.workSettings.EverWork, "reads must not initialize work settings");
-        });
-        Test("permanent game conditions report no duration", () =>
-        {
-            // GameCondition.Duration and TicksLeft log an error for permanent conditions.
-            var condition = new GameCondition { def = new GameConditionDef { defName = "RegressionPermanent", label = "regression permanent" }, Permanent = true };
-            var row = (Dictionary<string, object>)Invoke("RiMCP.Read.EnvironmentReadService", "SerializeGameCondition", condition, "world");
-            Check((bool)row["permanent"] && (string)row["scope"] == "world", "permanent world condition must be labelled");
-            Check(!row.ContainsKey("durationTicks") && !row.ContainsKey("ticksLeft"), "permanent conditions have no duration");
-        });
-        Test("medical care parsing accepts enum names only", () =>
-        {
-            MethodInfo parse = mod.GetType("RiMCP.Command.PawnAssignmentCommandService", true).GetMethod("ParseEnum", Static).MakeGenericMethod(typeof(MedicalCareCategory));
-            Func<string, object> call = value => parse.Invoke(null, new object[] { value, "care", "Medical care" });
-            Check((MedicalCareCategory)call("best") == MedicalCareCategory.Best, "names must parse case-insensitively");
-            // Enum.TryParse would turn these into other, valid categories.
-            foreach (string value in new[] { "3", "NoMeds,HerbalOrWorse" })
-                ExpectCommandError(400, () => call(value));
-        });
-        Test("colony research still reports real finished and progress values", () =>
-        {
-            // Bypass the Game constructor, which boots native engine systems;
-            // use the real manager and its actual progress dictionary.
-            Game game = (Game)FormatterServices.GetUninitializedObject(typeof(Game));
-            game.researchManager = new ResearchManager();
-            var progress = (Dictionary<ResearchProjectDef, float>)typeof(ResearchManager)
-                .GetField("progress", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game.researchManager);
-            progress[alpha] = 40f;
-            Current.Game = game;
-            try
-            {
-                var row = (Dictionary<string, object>)Invoke("RiMCP.Read.ResearchReadService", "SerializeProject", alpha, Detail("Summary"));
-                Check((float)row["progress"] == 40f && !(bool)row["finished"], "partial progress must remain available");
-                progress[alpha] = 100f;
-                row = (Dictionary<string, object>)Invoke("RiMCP.Read.ResearchReadService", "SerializeProject", alpha, Detail("Full"));
-                Check((float)row["progress"] == 100f && (bool)row["finished"], "completed research must remain finished");
-            }
-            finally { Current.Game = null; }
-        });
+        Test("pawn work reads leave uninitialized work settings untouched", CheckPawnWorkReadsLeaveUninitializedWork);
+        Test("permanent game conditions report no duration", CheckPermanentGameConditionsReportNoDuration);
+        Test("medical care parsing accepts enum names only", CheckMedicalCareParsingAcceptsEnumNames);
+        Test("colony research still reports real finished and progress values", () => CheckColonyResearchStillReportsRealFinished(alpha));
         Test("L1_wall_accounting", CheckPlayTime);
         Test("L2_page_cursor", CheckPageReplyBudget);
         Test("L2_oversized_row", CheckNestedReplyBudget);
@@ -442,6 +192,310 @@ internal static partial class Program
         Test("L4_read_revisions", CheckReadRevisions);
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
+    }
+
+    private static void CheckResearchListingAtMainMenuRetains()
+    {
+        Dictionary<string, object> data = Data(Call("ResearchReadService", "GetResearch", "/v1/research?detail=full"));
+        var rows = Rows(data["projects"]);
+        Check(rows.Count == 3, "expected three seeded research definitions");
+        foreach (Dictionary<string, object> row in rows) CheckResearchMetadata(row);
+        Check(!data.ContainsKey("current"), "no selected colony project exists");
+        Check(!data.ContainsKey("blockers"), "blockers describe a colony, so there are none at the main menu");
+        ExpectBridgeError(409, () => Invoke("RiMCP.Read.ResearchReadService", "GetResearch", Request("/v1/research?availableOnly=true"), Route(null, null)));
+    }
+
+    private static void CheckResearchDefinitionLookupAtMainMenu(ResearchProjectDef alpha)
+    {
+        var data = Data(Call("DefReadService", "GetDef", "/v1/defs/RegressionAlpha?kind=research", "defName", alpha.defName));
+        CheckResearchMetadata((Dictionary<string, object>)data["research"]);
+    }
+
+    private static void CheckResearchDefinitionSearchAtMainMenu()
+    {
+        var data = Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=ResearchProject&query=Regression&limit=10"));
+        var rows = Rows(data["defs"]);
+        Check(rows.Count == 3, "research search must include every seeded match");
+        foreach (Dictionary<string, object> row in rows) CheckResearchMetadata((Dictionary<string, object>)row["research"]);
+    }
+
+    private static void CheckQuestListingAtMainMenuIs()
+    {
+        Check(Rows(Data(Call("QuestWorldReadService", "ListQuests", "/v1/quests"))["quests"]).Count == 0, "quests must be empty");
+        Check(Rows(Data(Call("QuestWorldReadService", "ListQuests", "/v1/quests?tab=available"))["quests"]).Count == 0, "a tab of no quests must be empty");
+        ExpectBridgeError(400, () => Invoke("RiMCP.Read.QuestWorldReadService", "ListQuests", Request("/v1/quests?tab=finished"), Route()));
+    }
+
+    private static void CheckEventsNeedALoadedGame()
+    {
+        ExpectBridgeError(409, () => Invoke("RiMCP.Read.EventReadService", "GetEvents", Request("/v1/events"), Route()));
+    }
+
+    private static void CheckIdeologyEnumerationWithoutAWorldIs()
+    {
+        // This is the exact enumerable used by both ideology endpoints.
+        // Calling it directly avoids ModsConfig's native-engine startup.
+        var ideos = (IEnumerable)Invoke("RiMCP.Read.IdeoligionReadService", "Ideos");
+        Check(!ideos.Cast<object>().Any(), "ideologies must be empty");
+    }
+
+    private static void CheckWorldListingAtMainMenuIs()
+    {
+        var data = Data(Call("QuestWorldReadService", "ListWorld", "/v1/world"));
+        Check(!data.ContainsKey("playerFaction"), "no player faction exists");
+        Check(Rows(data["factions"]).Count == 0, "factions must be empty");
+        Check(Rows(data["worldObjects"]).Count == 0, "world objects must be empty");
+    }
+
+    private static void CheckResearchWriteAtMainMenuRejects()
+    {
+        ExpectCommandError(409, () => Invoke("RiMCP.Command.ResearchCommandService", "SetCurrent",
+            Request("/v1/research/current", "PUT", "{\"projectDefName\":\"RegressionAlpha\"}"), Route()));
+    }
+
+    private static void CheckNumericCursorSurvivesJSONAndSelects()
+    {
+        const string path = "/v1/defs?kind=workType&query=RegressionWork&limit=1";
+        var first = Call("DefReadService", "SearchDefs", path);
+        Check(first["nextCursor"] is int, "nextCursor must be a JSON number, not a string");
+        Check((bool)first["truncated"], "first page must be truncated");
+        int cursor = (int)first["nextCursor"];
+        var second = Call("DefReadService", "SearchDefs", path + "&cursor=" + cursor);
+        var firstRow = (Dictionary<string, object>)Rows(Data(first)["defs"])[0];
+        var secondRow = (Dictionary<string, object>)Rows(Data(second)["defs"])[0];
+        Check((string)firstRow["defName"] == "RegressionWorkAlpha" && (string)secondRow["defName"] == "RegressionWorkBeta", "cursor skipped or repeated a definition");
+        var last = Call("DefReadService", "SearchDefs", path + "&cursor=" + (int)second["nextCursor"]);
+        Check(!(bool)last["truncated"] && !last.ContainsKey("nextCursor"), "last page must finish pagination");
+    }
+
+    private static void CheckDefSubclassKindsSearchTheirAncestor()
+    {
+        // Subclass defs live in DefDatabase<WorkTypeDef>; DefDatabase<ProbeWorkTypeDef> stays empty.
+        // Adding after earlier searches also checks that cached def indexes pick up new defs.
+        DefDatabase<WorkTypeDef>.Add(new ProbeWorkTypeDef { defName = "SubclassProbe", label = "Subclass probe" });
+        var rows = Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=probeWorkType&limit=10"))["defs"]);
+        Check(rows.Count == 1 && (string)((Dictionary<string, object>)rows[0])["defName"] == "SubclassProbe", "subclass kind must find its defs");
+        Check(Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=workType&query=SubclassProbe"))["defs"]).Count == 1, "parent kind must include subclass defs");
+        Data(Call("DefReadService", "GetDef", "/v1/defs/SubclassProbe?kind=probeWorkType", "defName", "SubclassProbe"));
+    }
+
+    private static void CheckAdvanceRunsCompleteAtTheTarget()
+    {
+        object game = new object();
+        object done = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(done, Observation(game, 150, TimeSpeed.Superfast));
+        Check(Field<string>(done, "Status") == "running", "a run must keep going before its target");
+        Step(done, Observation(game, 200, TimeSpeed.Superfast));
+        Check(Field<string>(done, "Status") == "completed" && Field<int>(done, "EndTick") == 200, "a run must complete at its target tick");
+
+        object paused = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(paused, Observation(game, 150, TimeSpeed.Paused));
+        Check(Field<string>(paused, "Status") == "interrupted" && Field<string>(paused, "EndReason") == "paused", "an outside pause must interrupt the run");
+
+        object reloaded = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(reloaded, Observation(new object(), 150, TimeSpeed.Superfast));
+        Check(Field<string>(reloaded, "EndReason") == "gameUnloaded", "loading another game must interrupt the run");
+    }
+
+    private static void CheckAdvanceDialogBlocksAWindowThat()
+    {
+        object game = new object();
+        object blocked = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(blocked, Blocking(Observation(game, 150, TimeSpeed.Superfast), "Dialog_NodeTree"));
+        Check(Field<string>(blocked, "Status") == "interrupted" && Field<string>(blocked, "EndReason") == "dialog" && Field<int>(blocked, "EndTick") == 150, "a forced pause must end the run with endReason dialog");
+        Check((bool)blocked.GetType().GetProperty("PausesGameAtEnd").GetValue(blocked, null), "a run ended by a window must pause, so closing the window does not run on unwatched");
+
+        object reached = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(reached, Blocking(Observation(game, 200, TimeSpeed.Superfast), "Dialog_NodeTree"));
+        Check(Field<string>(reached, "Status") == "completed", "reaching the target in the same frame still completes");
+
+        object clear = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(clear, Observation(game, 150, TimeSpeed.Superfast));
+        Check(Field<string>(clear, "Status") == "running", "no blocking window keeps the run going");
+    }
+
+    private static void CheckAdvanceStopConditionsFireOnChanges()
+    {
+        object game = new object();
+        object start = Observation(game, 100, TimeSpeed.Superfast, null,
+            new[] { Colonist("A", bleeding: true), Colonist("B") }, new[] { Letter(1, "Old raid", true) });
+        object run = AdvanceRun(game, start, null);
+        Step(run, Observation(game, 110, TimeSpeed.Superfast, null,
+            new[] { Colonist("A", bleeding: true), Colonist("B") }, new[] { Letter(1, "Old raid", true), Letter(2, "Trader", false) }));
+        Check(Field<string>(run, "Status") == "running", "existing injuries, old letters, and unrequested conditions must not stop the run");
+        Check(Events(run).Single() == "letter", "unrequested conditions must still be recorded");
+        Step(run, Observation(game, 120, TimeSpeed.Superfast, null,
+            new[] { Colonist("A", bleeding: true), Colonist("B", injuries: 1) }, new[] { Letter(1, "Old raid", true), Letter(2, "Trader", false) }));
+        object stoppedBy = Field<object>(run, "StoppedBy");
+        Check(Field<string>(run, "Status") == "stopped" && Field<string>(stoppedBy, "Kind") == "injured" && Field<string>(stoppedBy, "PawnId") == "B", "a new injury must stop the run");
+    }
+
+    private static void CheckAdvanceStopsWhenStoredFoodDrops()
+    {
+        object game = new object();
+        object lowAtStart = AdvanceRun(game, LowFood(Observation(game, 100, TimeSpeed.Superfast), "low"), null);
+        Step(lowAtStart, LowFood(Observation(game, 110, TimeSpeed.Superfast), "low"));
+        Check(Field<string>(lowAtStart, "Status") == "running", "food that was already low must not stop the run");
+
+        object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
+        Step(run, LowFood(Observation(game, 110, TimeSpeed.Superfast), "stored food is low"));
+        object stoppedBy = Field<object>(run, "StoppedBy");
+        Check(Field<string>(run, "Status") == "stopped" && Field<string>(stoppedBy, "Kind") == "lowFood" && Field<string>(stoppedBy, "Detail") == "stored food is low", "food dropping low must stop the run by default");
+    }
+
+    private static void CheckGetAdvanceOnlyDefaultsToA()
+    {
+        FieldInfo latest = mod.GetType("RiMCP.Command.AdvanceRunner", true).GetField("latest", Static);
+        object game = new object();
+        latest.SetValue(null, AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast)));
+        try
+        {
+            Check(!Data(Call("TimeCommandService", "GetAdvance", "/v1/time/advance", null, null, "RiMCP.Command.")).ContainsKey("run"), "a run from another save must not be reported as current");
+        }
+        finally
+        {
+            latest.SetValue(null, null);
+        }
+    }
+
+    private static void CheckEveryToolHasAnAccessGroup()
+    {
+        IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
+        Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
+        var expected = new Dictionary<string, int> { { "observe", 52 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 6 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
+        int count;
+        Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
+            "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));
+    }
+
+    private static void CheckRejectedCellsAreAllCountedBut()
+    {
+        object outcomes = Activator.CreateInstance(mod.GetType("RiMCP.Command.CellOutcomes", true), true);
+        MethodInfo reject = outcomes.GetType().GetMethod("Reject");
+        for (int i = 0; i < 250; i++) reject.Invoke(outcomes, new object[] { new IntVec3(i, 0, 0), "blocked" });
+        var dto = (Dictionary<string, object>)outcomes.GetType().GetMethod("ToDto").Invoke(outcomes, null);
+        Check((int)dto["rejectedCount"] == 250 && ((object[])dto["rejected"]).Length == 200 && (bool)dto["rejectedListTruncated"], "every rejection must be counted and the list capped");
+    }
+
+    private static void CheckListQueryFieldsSplitOnCommas()
+    {
+        DefDatabase<ThingCategoryDef>.Add(Category("RegressionChunks"));
+        MethodInfo fromUri = mod.GetType("RiMCP.Read.ReadRequest", true).GetMethod("FromUri", Static);
+        Func<string, object> request = query => fromUri.Invoke(null, new object[] { new Uri("http://127.0.0.1/v1/things?" + query) });
+        object known = request("excludeCategory=RegressionChunks,%20RegressionChunks&layers=");
+        string[] items = (string[])known.GetType().GetMethod("List").Invoke(known, new object[] { "excludeCategory" });
+        Check(items.Length == 2 && items.All(item => item == "RegressionChunks"), "list items must be split and trimmed");
+        Check(((string[])known.GetType().GetMethod("List").Invoke(known, new object[] { "layers" })).Length == 0, "an empty list field has no items");
+        MethodInfo defList = known.GetType().GetMethod("DefList").MakeGenericMethod(typeof(ThingCategoryDef));
+        Check(((IList)defList.Invoke(known, new object[] { "excludeCategory" })).Count == 2, "known categories must resolve");
+        object unknown = request("excludeCategory=RegressionChunks,NoSuchCategory");
+        ExpectBridgeError(400, () => defList.Invoke(unknown, new object[] { "excludeCategory" }));
+    }
+
+    private static void CheckGrowingZonesReadTheGameS()
+    {
+        Type growing = mod.GetType("RiMCP.Read.GrowingSummary", true);
+        foreach (string name in new[] { "Resting", "HasEnoughLight", "GrowthPerTick" })
+        {
+            Delegate getter = (Delegate)growing.GetField(name, Static).GetValue(null);
+            Check(getter.Method.DeclaringType == typeof(Plant), name + " must read the game's Plant member, not the fallback");
+        }
+    }
+
+    private static void CheckOrderPawnAndDesignateOfferExactly()
+    {
+        CheckOfferedKinds("order_pawn", "order", "RiMCP.Command.PawnOrderCommandService", "Orders");
+        CheckOfferedKinds("designate", "kind", "RiMCP.Command.DesignationCommandService", "Kinds");
+        object spec = Tool("order_pawn");
+        Check(ToolProperties(spec).ContainsKey("queue") && Field<string[]>(spec, "BodyKeys").Contains("queue"), "queue must be in the schema and sent in the body");
+        Check(new[] { "x", "z" }.All(Field<string[]>(spec, "BodyKeys").Contains), "move's cell must be sent in the body");
+    }
+
+    private static void CheckOrdersThatCannotBeQueuedAre()
+    {
+        foreach (string order in new[] { "move", "attack", "rescue", "tend" })
+        {
+            ExpectCommandError(400, () => Invoke("RiMCP.Command.PawnOrderCommandService", "OrderPawn",
+                Request("/v1/pawns/Human1/orders", "POST", "{\"order\":\"" + order + "\",\"queue\":true,\"x\":1,\"z\":1,\"targetId\":\"Human2\"}"), Route("pawnId", "Human1")));
+        }
+    }
+
+    private static void CheckPlacementRotationsParseByNameAnd()
+    {
+        Type placement = mod.GetType("RiMCP.Command.BuildPlacement", true);
+        MethodInfo parse = placement.GetMethod("ParseRotation", Static);
+        Check((Rot4?)parse.Invoke(null, new object[] { " East " }) == Rot4.East, "rotation names are trimmed and case-insensitive");
+        Check(parse.Invoke(null, new object[] { "up" }) == null, "an unknown rotation must not parse");
+        Check((string)placement.GetMethod("RotationName", Static).Invoke(null, new object[] { Rot4.West }) == "west", "rotations are named as the tools take them");
+
+        Type dto = mod.GetType("RiMCP.Read.Dto", true);
+        MethodInfo field = dto.GetMethod("Field", Static);
+        Array fields = Array.CreateInstance(field.ReturnType, 2);
+        fields.SetValue(field.Invoke(null, new object[] { "defName", "Steel" }), 0);
+        fields.SetValue(field.Invoke(null, new object[] { "forbidden", null }), 1);
+        var blocker = (Dictionary<string, object>)mod.GetType("RiMCP.Read.Blockers", true).GetMethod("Of", Static).Invoke(null, new object[] { "missingMaterial", "Needs steel.", fields });
+        Check(blocker.Keys.SequenceEqual(new[] { "kind", "defName", "message" }), "blocker fields: " + string.Join(", ", blocker.Keys));
+    }
+
+    private static void CheckAdvanceReportsTheMostSevereStop()
+    {
+        // The game pauses itself for threat letters, and the target can be reached in the same frame.
+        object game = new object();
+        object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast, null, new[] { Colonist("A") }, new object[0]), null);
+        Step(run, Observation(game, 300, TimeSpeed.Paused, "Raider", new[] { Colonist("A", downed: true) }, new[] { Letter(7, "Raid", true) }));
+        Check(Field<string>(run, "Status") == "stopped" && Field<string>(Field<object>(run, "StoppedBy"), "Kind") == "downed", "the downed colonist must be reported as the cause");
+        Check(Events(run).SequenceEqual(new[] { "downed", "hostiles", "threatLetter" }), "every change must be recorded in severity order: " + string.Join(", ", Events(run)));
+    }
+
+    private static void CheckPawnWorkReadsLeaveUninitializedWork()
+    {
+        // Visitors and raiders have a tracker without priorities. Reading priorities
+        // from it logs an error and initializes it, mutating the save.
+        var pawn = new Pawn();
+        pawn.workSettings = new Pawn_WorkSettings(pawn);
+        Check(Invoke("RiMCP.Read.PawnReadService", "SerializePawnWork", pawn) == null, "get_pawn must omit work for pawns that never work");
+        Check(((object[])Invoke("RiMCP.Read.WorkReadService", "CompactWork", pawn)).Length == 0, "list_work must omit work for pawns that never work");
+        Check(!pawn.workSettings.EverWork, "reads must not initialize work settings");
+    }
+
+    private static void CheckPermanentGameConditionsReportNoDuration()
+    {
+        // GameCondition.Duration and TicksLeft log an error for permanent conditions.
+        var condition = new GameCondition { def = new GameConditionDef { defName = "RegressionPermanent", label = "regression permanent" }, Permanent = true };
+        var row = (Dictionary<string, object>)Invoke("RiMCP.Read.EnvironmentReadService", "SerializeGameCondition", condition, "world");
+        Check((bool)row["permanent"] && (string)row["scope"] == "world", "permanent world condition must be labelled");
+        Check(!row.ContainsKey("durationTicks") && !row.ContainsKey("ticksLeft"), "permanent conditions have no duration");
+    }
+
+    private static void CheckMedicalCareParsingAcceptsEnumNames()
+    {
+        MethodInfo parse = mod.GetType("RiMCP.Command.PawnAssignmentCommandService", true).GetMethod("ParseEnum", Static).MakeGenericMethod(typeof(MedicalCareCategory));
+        Func<string, object> call = value => parse.Invoke(null, new object[] { value, "care", "Medical care" });
+        Check((MedicalCareCategory)call("best") == MedicalCareCategory.Best, "names must parse case-insensitively");
+        // Enum.TryParse would turn these into other, valid categories.
+        foreach (string value in new[] { "3", "NoMeds,HerbalOrWorse" })
+            ExpectCommandError(400, () => call(value));
+    }
+
+    private static void CheckColonyResearchStillReportsRealFinished(ResearchProjectDef alpha)
+    {
+        // Bypass the Game constructor, which boots native engine systems;
+        // use the real manager and its actual progress dictionary.
+        Game game = (Game)FormatterServices.GetUninitializedObject(typeof(Game));
+        game.researchManager = new ResearchManager();
+        var progress = (Dictionary<ResearchProjectDef, float>)typeof(ResearchManager)
+            .GetField("progress", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(game.researchManager);
+        progress[alpha] = 40f;
+        Current.Game = game;
+        try
+        {
+            var row = (Dictionary<string, object>)Invoke("RiMCP.Read.ResearchReadService", "SerializeProject", alpha, Detail("Summary"));
+            Check((float)row["progress"] == 40f && !(bool)row["finished"], "partial progress must remain available");
+            progress[alpha] = 100f;
+            row = (Dictionary<string, object>)Invoke("RiMCP.Read.ResearchReadService", "SerializeProject", alpha, Detail("Full"));
+            Check((float)row["progress"] == 100f && (bool)row["finished"], "completed research must remain finished");
+        }
+        finally { Current.Game = null; }
     }
 
     private static void CheckPlayTime()
