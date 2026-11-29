@@ -106,56 +106,45 @@ namespace RiMCP.Command
                 Dto.Field("current", GameSettingsReadService.Snapshot())));
         }
 
+        // Each option the body names is set when it differs from the game's; true when any changed.
         private static bool ApplyPreferences(SettingsBody body)
         {
             bool changed = false;
-            if (body.RunInBackground.HasValue && Prefs.RunInBackground != body.RunInBackground.Value)
-            {
-                Prefs.RunInBackground = body.RunInBackground.Value;
-                changed = true;
-            }
-            if (body.PauseOnLoad.HasValue && Prefs.PauseOnLoad != body.PauseOnLoad.Value)
-            {
-                Prefs.PauseOnLoad = body.PauseOnLoad.Value;
-                changed = true;
-            }
-            if (body.AutomaticPauseMode.HasValue && Prefs.AutomaticPauseMode != body.AutomaticPauseMode.Value)
-            {
-                Prefs.AutomaticPauseMode = body.AutomaticPauseMode.Value;
-                changed = true;
-            }
-            if (body.AutosaveIntervalDays.HasValue && Prefs.AutosaveIntervalDays != body.AutosaveIntervalDays.Value)
-            {
-                Prefs.AutosaveIntervalDays = body.AutosaveIntervalDays.Value;
-                changed = true;
-            }
-            if (body.VolumeMaster.HasValue && Prefs.VolumeMaster != body.VolumeMaster.Value)
-            {
-                Prefs.VolumeMaster = body.VolumeMaster.Value;
-                changed = true;
-            }
-            if (body.VolumeMusic.HasValue && Prefs.VolumeMusic != body.VolumeMusic.Value)
-            {
-                Prefs.VolumeMusic = body.VolumeMusic.Value;
-                changed = true;
-            }
+            changed |= ApplyChange(body.RunInBackground, () => Prefs.RunInBackground, value => Prefs.RunInBackground = value);
+            changed |= ApplyChange(body.PauseOnLoad, () => Prefs.PauseOnLoad, value => Prefs.PauseOnLoad = value);
+            changed |= ApplyChange(body.AutomaticPauseMode, () => Prefs.AutomaticPauseMode, value => Prefs.AutomaticPauseMode = value);
+            changed |= ApplyChange(body.AutosaveIntervalDays, () => Prefs.AutosaveIntervalDays, value => Prefs.AutosaveIntervalDays = value);
+            changed |= ApplyChange(body.VolumeMaster, () => Prefs.VolumeMaster, value => Prefs.VolumeMaster = value);
+            changed |= ApplyChange(body.VolumeMusic, () => Prefs.VolumeMusic, value => Prefs.VolumeMusic = value);
             return changed;
         }
 
+        private static bool ApplyChange<T>(T? wanted, Func<T> current, Action<T> set) where T : struct
+        {
+            if (!wanted.HasValue || EqualityComparer<T>.Default.Equals(current(), wanted.Value))
+            {
+                return false;
+            }
+            set(wanted.Value);
+            return true;
+        }
+
+        // How each setting is read into the body, by its JSON name.
+        private static readonly Dictionary<string, Action<XElement, SettingsBody>> FieldReaders = new Dictionary<string, Action<XElement, SettingsBody>>(StringComparer.Ordinal)
+        {
+            { "storytellerDefName", (field, body) => body.StorytellerDefName = ReadString(field) },
+            { "difficultyDefName", (field, body) => body.DifficultyDefName = ReadString(field) },
+            { "runInBackground", (field, body) => body.RunInBackground = ReadBool(field) },
+            { "pauseOnLoad", (field, body) => body.PauseOnLoad = ReadBool(field) },
+            { "automaticPauseMode", (field, body) => body.AutomaticPauseMode = ReadPauseMode(field) },
+            { "autosaveIntervalDays", (field, body) => body.AutosaveIntervalDays = ReadAutosaveInterval(field) },
+            { "volumeMaster", (field, body) => body.VolumeMaster = ReadVolume(field) },
+            { "volumeMusic", (field, body) => body.VolumeMusic = ReadVolume(field) },
+        };
+
         private static SettingsBody ReadBody(BridgeRequest request)
         {
-            XElement root;
-            try
-            {
-                using (XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(Encoding.UTF8.GetBytes(request.Body ?? ""), XmlDictionaryReaderQuotas.Max))
-                {
-                    root = XElement.Load(reader);
-                }
-            }
-            catch (Exception ex) when (ex is XmlException || ex is ArgumentException || ex is InvalidOperationException)
-            {
-                throw new CommandException(400, "Invalid JSON body.");
-            }
+            XElement root = ParseJson(request.Body);
             if ((string)root.Attribute("type") != "object" || !root.HasElements)
             {
                 throw new CommandException(400, "Provide an object containing at least one supported setting.");
@@ -170,35 +159,50 @@ namespace RiMCP.Command
                 {
                     throw new CommandException(400, "Duplicate setting '" + name + "'.");
                 }
-                switch (name)
+                Action<XElement, SettingsBody> read;
+                if (!FieldReaders.TryGetValue(name, out read))
                 {
-                    case "storytellerDefName": body.StorytellerDefName = ReadString(field); break;
-                    case "difficultyDefName": body.DifficultyDefName = ReadString(field); break;
-                    case "runInBackground": body.RunInBackground = ReadBool(field); break;
-                    case "pauseOnLoad": body.PauseOnLoad = ReadBool(field); break;
-                    case "automaticPauseMode":
-                        string mode = ReadString(field);
-                        string canonicalMode = Enum.GetNames(typeof(AutomaticPauseMode)).FirstOrDefault(value => string.Equals(value, mode, StringComparison.OrdinalIgnoreCase));
-                        if (canonicalMode == null)
-                        {
-                            throw new CommandException(400, "automaticPauseMode must be Never, MajorThreat, AnyThreat, or AnyLetter.");
-                        }
-                        body.AutomaticPauseMode = (AutomaticPauseMode)Enum.Parse(typeof(AutomaticPauseMode), canonicalMode);
-                        break;
-                    case "autosaveIntervalDays":
-                        double interval = ReadNumber(field);
-                        if (!GameSettingsReadService.AutosaveIntervals.Any(value => value == interval))
-                        {
-                            throw new CommandException(400, "autosaveIntervalDays must be 0.5, 1, 3, 7, or 14.");
-                        }
-                        body.AutosaveIntervalDays = (float)interval;
-                        break;
-                    case "volumeMaster": body.VolumeMaster = ReadVolume(field); break;
-                    case "volumeMusic": body.VolumeMusic = ReadVolume(field); break;
-                    default: throw new CommandException(400, "Unknown setting '" + name + "'.");
+                    throw new CommandException(400, "Unknown setting '" + name + "'.");
                 }
+                read(field, body);
             }
             return body;
+        }
+
+        private static XElement ParseJson(string json)
+        {
+            try
+            {
+                using (XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(Encoding.UTF8.GetBytes(json ?? ""), XmlDictionaryReaderQuotas.Max))
+                {
+                    return XElement.Load(reader);
+                }
+            }
+            catch (Exception ex) when (ex is XmlException || ex is ArgumentException || ex is InvalidOperationException)
+            {
+                throw new CommandException(400, "Invalid JSON body.");
+            }
+        }
+
+        private static AutomaticPauseMode ReadPauseMode(XElement field)
+        {
+            string mode = ReadString(field);
+            string canonicalMode = Enum.GetNames(typeof(AutomaticPauseMode)).FirstOrDefault(value => string.Equals(value, mode, StringComparison.OrdinalIgnoreCase));
+            if (canonicalMode == null)
+            {
+                throw new CommandException(400, "automaticPauseMode must be Never, MajorThreat, AnyThreat, or AnyLetter.");
+            }
+            return (AutomaticPauseMode)Enum.Parse(typeof(AutomaticPauseMode), canonicalMode);
+        }
+
+        private static float ReadAutosaveInterval(XElement field)
+        {
+            double interval = ReadNumber(field);
+            if (!GameSettingsReadService.AutosaveIntervals.Any(value => value == interval))
+            {
+                throw new CommandException(400, "autosaveIntervalDays must be 0.5, 1, 3, 7, or 14.");
+            }
+            return (float)interval;
         }
 
         private static string ReadString(XElement field)
