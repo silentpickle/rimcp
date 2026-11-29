@@ -17,7 +17,10 @@ internal static partial class Program
     {
         Test("B1_save_name_limit", CheckSaveNameLimit);
         Test("B2_research_prerequisites", CheckResearchPrerequisites);
+        Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
     }
+
+    private const float FrameProgress = 0.354f;
 
     private const float ResearchCost = 100f;
     private const float PartialProgress = 40f;
@@ -86,6 +89,17 @@ internal static partial class Program
             Check(reason.Invoke(null, new object[] { target }) == null, "finished prerequisites give no reason");
         }
         finally { Current.Game = null; }
+    }
+
+    // A blueprint or frame named as a workshop says it is not built yet, with a frame's progress.
+    // Offline this drives the message; finding the blueprint needs a map.
+    private static void CheckUnbuiltWorkshop()
+    {
+        MethodInfo message = mod.GetType("RiMCP.Command.UnbuiltWorkshop", true).GetMethod("Message", Static);
+        string blueprint = (string)message.Invoke(null, new object[] { "Electric stove", "Blueprint_Install123", null });
+        Check(blueprint == "Electric stove (Blueprint_Install123) is still a blueprint; construction has not started. It takes bills once it is built; get_construction shows what it waits for.", "a blueprint says construction has not started: " + blueprint);
+        string frame = (string)message.Invoke(null, new object[] { "Electric stove", "Frame_ElectricStove7", FrameProgress });
+        Check(frame.StartsWith("Electric stove (Frame_ElectricStove7) is still a frame, 35% built.", StringComparison.Ordinal), "a frame says how far it is built: " + frame);
     }
 
     // A project outside the def database, so other checks never list it.
