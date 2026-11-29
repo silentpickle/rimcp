@@ -940,7 +940,7 @@ Preview trading with a ship in orbit (needs a powered comms console and orbital 
 
 ## Diagnostics
 
-Access group `diagnostics`. Read loaded mods, the game log, and game options.
+Access group `diagnostics`. Read loaded mods, the game log, and game options; export reference data; with Test incidents on, fire test incidents.
 
 ### `list_mods`
 

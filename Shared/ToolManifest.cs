@@ -120,7 +120,7 @@ namespace RiMCP.Shared
             switch (group)
             {
                 case Observe: return "Read the colony, pawns, map, defs, and time status.";
-                case Diagnostics: return "Read loaded mods, the game log, and game options.";
+                case Diagnostics: return "Read loaded mods, the game log, and game options; export reference data; with Test incidents on, fire test incidents.";
                 case Time: return "Pause, set the speed, and advance time.";
                 case Administration: return "Change work priorities, assignments, policies, bills, research, and animal training.";
                 case Orders: return "Map orders: forbid, haul, cut, harvest, mine, deconstruct, and cancel; animal designations; blueprints; caravans; and trade.";
