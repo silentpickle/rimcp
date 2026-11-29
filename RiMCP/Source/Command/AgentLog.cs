@@ -96,6 +96,10 @@ namespace RiMCP.Command
     {
         public const int MaxEntries = 200;
         public const int MaxCells = 20;
+        // The router's statuses: a busy game, and where refusals and failures start.
+        private const int BusyStatus = 503;
+        private const int FirstRefusalStatus = 400;
+        private const int FirstFailureStatus = 500;
         private static readonly List<AgentEntry> entries = new List<AgentEntry>();
         private static readonly Dictionary<string, AgentEntry> waiting = new Dictionary<string, AgentEntry>();
         // Work that finished before the call that started it was recorded.
@@ -152,57 +156,90 @@ namespace RiMCP.Command
         {
             Call ended = call;
             call = null;
-            Guard(() =>
+            Guard(() => Record(ended, status, error, changed));
+        }
+
+        private static void Record(Call ended, int status, string error, bool? changed)
+        {
+            if (ended == null || ended.Replayed || status == BusyStatus)
             {
-                if (ended == null || ended.Replayed || status == 503)
+                return;
+            }
+            AgentEntry entry = status >= FirstRefusalStatus ? RefusedEntry(ended, status, error) : DoneEntry(ended, changed);
+            Add(entry);
+            FinishEarly(entry);
+        }
+
+        private static AgentEntry NewEntry(Call ended)
+        {
+            return Stamp(new AgentEntry { Tool = ended.Tool, Client = ended.Client, Decision = ended.Decision });
+        }
+
+        // A refusal (4xx) or a failure (5xx): what was asked, and why it did not happen.
+        private static AgentEntry RefusedEntry(Call ended, int status, string error)
+        {
+            AgentEntry entry = NewEntry(ended);
+            bool failed = status >= FirstFailureStatus;
+            entry.Outcome = failed ? Outcomes.Failed : Outcomes.Refused;
+            entry.Line = ended.About ?? ended.Line ?? Label(ended.Tool);
+            entry.Detail = failed ? error + " It may have partly run." : error;
+            entry.Targets = ended.Targets ?? ended.AboutTargets ?? new List<AgentTarget>();
+            return entry;
+        }
+
+        // A call that answered: what the command reported, waiting on any work it started.
+        private static AgentEntry DoneEntry(Call ended, bool? changed)
+        {
+            AgentEntry entry = NewEntry(ended);
+            entry.Note = ended.Note;
+            entry.Attention = ended.Attention;
+            entry.Text = ended.Text;
+            entry.Outcome = ended.Outcome ?? (changed == false ? Outcomes.NoChange : Outcomes.Done);
+            entry.Line = ended.Line ?? FinishedLine(ended, entry.Outcome) ?? ended.About ?? Label(ended.Tool);
+            entry.Detail = ended.Detail;
+            entry.Targets = ended.Targets ?? ended.AboutTargets ?? new List<AgentTarget>();
+            entry.DoneLine = ended.DoneLine;
+            LinkWaiting(entry, ended.Keys);
+            return entry;
+        }
+
+        // The done line, when the call is done and waits for nothing more.
+        private static string FinishedLine(Call ended, string outcome)
+        {
+            return ended.Keys.Count == 0 && outcome == Outcomes.Done ? ended.DoneLine : null;
+        }
+
+        // Makes the entry wait on each key; a refused entry waits for nothing.
+        private static void LinkWaiting(AgentEntry entry, List<string> keys)
+        {
+            if (entry.Outcome == Outcomes.Refused)
+            {
+                return;
+            }
+            foreach (string key in keys)
+            {
+                entry.WaitingOn.Add(key);
+                waiting[key] = entry;
+            }
+            if (entry.WaitingOn.Count > 0)
+            {
+                entry.Outcome = Outcomes.Pending;
+            }
+        }
+
+        // Finishes the entry for work that ended before the call that started it was recorded.
+        private static void FinishEarly(AgentEntry entry)
+        {
+            foreach (string key in entry.WaitingOn.ToList())
+            {
+                Completion done;
+                if (!early.TryGetValue(key, out done))
                 {
-                    return;
+                    continue;
                 }
-                AgentEntry entry = Stamp(new AgentEntry { Tool = ended.Tool, Client = ended.Client, Decision = ended.Decision });
-                if (status < 400)
-                {
-                    entry.Note = ended.Note;
-                    entry.Attention = ended.Attention;
-                    entry.Text = ended.Text;
-                }
-                if (status >= 400)
-                {
-                    entry.Outcome = status >= 500 ? Outcomes.Failed : Outcomes.Refused;
-                    entry.Line = ended.About ?? ended.Line ?? Label(ended.Tool);
-                    entry.Detail = status >= 500 ? error + " It may have partly run." : error;
-                    entry.Targets = ended.Targets ?? ended.AboutTargets ?? new List<AgentTarget>();
-                }
-                else
-                {
-                    entry.Outcome = ended.Outcome ?? (changed == false ? Outcomes.NoChange : Outcomes.Done);
-                    entry.Line = ended.Line ?? (ended.Keys.Count == 0 && entry.Outcome == Outcomes.Done ? ended.DoneLine : null) ?? ended.About ?? Label(ended.Tool);
-                    entry.Detail = ended.Detail;
-                    entry.Targets = ended.Targets ?? ended.AboutTargets ?? new List<AgentTarget>();
-                    entry.DoneLine = ended.DoneLine;
-                    if (entry.Outcome != Outcomes.Refused)
-                    {
-                        foreach (string key in ended.Keys)
-                        {
-                            entry.WaitingOn.Add(key);
-                            waiting[key] = entry;
-                        }
-                    }
-                    if (entry.WaitingOn.Count > 0)
-                    {
-                        entry.Outcome = Outcomes.Pending;
-                    }
-                }
-                Add(entry);
-                foreach (string key in entry.WaitingOn.ToList())
-                {
-                    Completion done;
-                    if (early.TryGetValue(key, out done))
-                    {
-                        early.Remove(key);
-                        Finish(key, done.Outcome, done.Line, done.Detail);
-                    }
-                }
-            });
+                early.Remove(key);
+                Finish(key, done.Outcome, done.Line, done.Detail);
+            }
         }
 
         // What the call is about, for its entry if it is refused or waits without saying more.
@@ -614,6 +651,8 @@ namespace RiMCP.Command
             }
         }
 
+        // A deliberate catch-all sink: logging must never fail a call, so an error here is
+        // swallowed after one warning.
         private static void Guard(Action action)
         {
             try
