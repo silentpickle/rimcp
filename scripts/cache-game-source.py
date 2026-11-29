@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Keep locally decompiled assemblies separate by game build and mod package."""
+
 import argparse
 import hashlib
 import json
@@ -40,8 +41,14 @@ def main():
     tool_version = subprocess.check_output([tool, "--version"], text=True).strip()
     references = args.reference_dir.resolve(strict=True) if args.reference_dir else assembly.parent
     digest = sha256(assembly)
-    identity = {"gameBuild": args.game_build, "packageId": args.package, "dll": assembly.name,
-                "sha256": digest, "ilspycmd": tool_version, "referenceDirectory": str(references)}
+    identity = {
+        "gameBuild": args.game_build,
+        "packageId": args.package,
+        "dll": assembly.name,
+        "sha256": digest,
+        "ilspycmd": tool_version,
+        "referenceDirectory": str(references),
+    }
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:16]
     parent = args.cache.expanduser().resolve() / args.game_build / args.package
     destination = parent / f"{assembly.name}-{key}"
@@ -49,7 +56,9 @@ def main():
         parent.mkdir(parents=True, exist_ok=True)
         staging = Path(tempfile.mkdtemp(prefix=".decompile-", dir=parent))
         try:
-            subprocess.run([tool, "-p", "-r", str(references), "-o", str(staging / "source"), str(assembly)], check=True)
+            subprocess.run(
+                [tool, "-p", "-r", str(references), "-o", str(staging / "source"), str(assembly)], check=True
+            )
             (staging / "manifest.json").write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
             try:
                 os.rename(staging, destination)

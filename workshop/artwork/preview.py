@@ -5,6 +5,7 @@ colony drawn as the text map an agent reads (get_map_view), lit up inside its co
 
 The map is generated from fixed seeds, so the output is the same every run.
 """
+
 import math
 import sys
 from xml.sax.saxutils import escape
@@ -18,8 +19,18 @@ MINT = "#9fe2bf"
 MONO = "Consolas, 'Cascadia Mono', Menlo, monospace"
 COLS, ROWS, CW, CH, X0, Y0 = 97, 30, 13.2, 24, 8, 22
 
-COLOR = {".": "#4a5a60", "^": "#8a949b", "~": "#6aa6d6", ":": "#c9a45c", "t": "#76b866",
-         "#": "#c4b08c", "=": "#d8d2c4", "A": MINT, "B": MINT, "C": MINT}
+COLOR = {
+    ".": "#4a5a60",
+    "^": "#8a949b",
+    "~": "#6aa6d6",
+    ":": "#c9a45c",
+    "t": "#76b866",
+    "#": "#c4b08c",
+    "=": "#d8d2c4",
+    "A": MINT,
+    "B": MINT,
+    "C": MINT,
+}
 
 
 def rnd(x, y, s):
@@ -89,8 +100,8 @@ def cleared(px, py):
 
 
 def mix(a, b, t):
-    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
-    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join("%02x" % round(x + (y - x) * t) for x, y in zip(ca, cb))
 
 
@@ -109,8 +120,9 @@ def text_rows(m):
             opacity = round(dim + (bright - dim) * seen, 2)
             weight = ' font-weight="bold"' if ch in "ABC" else ""
             fill = mix(COLOR[ch], "#8aa3ab", seen) if ch == "." else COLOR[ch]
-            spans.append('<tspan x="%.1f" fill="%s" fill-opacity="%s"%s>%s</tspan>'
-                         % (px, fill, opacity, weight, escape(ch)))
+            spans.append(
+                '<tspan x="%.1f" fill="%s" fill-opacity="%s"%s>%s</tspan>' % (px, fill, opacity, weight, escape(ch))
+            )
         out.append('<text y="%d">%s</text>' % (py, "".join(spans)))
     return "\n".join(out)
 
@@ -118,22 +130,47 @@ def text_rows(m):
 def robot(cx, cy, k):
     def r(x, y, w, h, rx, fill):
         return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"/>' % (
-            cx + (x - 200) * k, cy + (y - 371) * k, w * k, h * k, rx * k, fill)
+            cx + (x - 200) * k,
+            cy + (y - 371) * k,
+            w * k,
+            h * k,
+            rx * k,
+            fill,
+        )
+
     parts = [
         r(195, 260, 10, 40, 5, CREAM),
         '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (cx, cy + (255 - 371) * k, 12 * k, MINT),
-        r(90, 344, 21, 50, 8, CREAM), r(289, 344, 21, 50, 8, CREAM),
-        r(108, 292, 184, 158, 27, CREAM), r(118, 302, 164, 138, 17, BG),
-        r(149, 341, 25, 27, 5, MINT), r(226, 341, 25, 27, 5, MINT),
+        r(90, 344, 21, 50, 8, CREAM),
+        r(289, 344, 21, 50, 8, CREAM),
+        r(108, 292, 184, 158, 27, CREAM),
+        r(118, 302, 164, 138, 17, BG),
+        r(149, 341, 25, 27, 5, MINT),
+        r(226, 341, 25, 27, 5, MINT),
         r(167, 405, 66, 10, 5, CREAM),
     ]
     return "\n".join(parts)
 
 
 def brackets(x0, y0, x1, y1, size=14):
-    d = ("M%d %dV%dH%d M%d %dH%dV%d M%d %dV%dH%d M%d %dH%dV%d" % (
-        x0, y0 + size, y0, x0 + size, x1 - size, y0, x1, y0 + size,
-        x1, y1 - size, y1, x1 - size, x0 + size, y1, x0, y1 - size))
+    d = "M%d %dV%dH%d M%d %dH%dV%d M%d %dV%dH%d M%d %dH%dV%d" % (
+        x0,
+        y0 + size,
+        y0,
+        x0 + size,
+        x1 - size,
+        y0,
+        x1,
+        y0 + size,
+        x1,
+        y1 - size,
+        y1,
+        x1 - size,
+        x0 + size,
+        y1,
+        x0,
+        y1 - size,
+    )
     return '<path d="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-opacity="0.9"/>' % (d, MINT)
 
 

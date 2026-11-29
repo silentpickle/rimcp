@@ -5,6 +5,7 @@ capture writes one JSON file of the danger reads; compare reads them again and p
 Use the same paused save for both. The bridge address and token come from the RIMCP_URL and
 RIMCP_TOKEN environment variables, or from a Claude config's mcpServers entry with --claude-config.
 """
+
 import argparse
 import json
 import os
@@ -39,7 +40,10 @@ class Proxy:
     def __init__(self, binary, env):
         self.process = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
         self.next_id = 0
-        self.call("initialize", {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "danger-golden", "version": "1"}})
+        self.call(
+            "initialize",
+            {"protocolVersion": PROTOCOL, "capabilities": {}, "clientInfo": {"name": "danger-golden", "version": "1"}},
+        )
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
     def send(self, message):

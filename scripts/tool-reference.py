@@ -45,8 +45,18 @@ def export_manifest():
     """Run the C# exporter, which validates the manifest, and return its JSON."""
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "manifest.json"
-        command = ["dotnet", "run", "--project", str(EXPORTER), "--configuration", "Release",
-                   "--no-launch-profile", "--", str(ABOUT), str(output)]
+        command = [
+            "dotnet",
+            "run",
+            "--project",
+            str(EXPORTER),
+            "--configuration",
+            "Release",
+            "--no-launch-profile",
+            "--",
+            str(ABOUT),
+            str(output),
+        ]
         subprocess.run(command, check=True, cwd=REPO, stdout=subprocess.DEVNULL)
         return json.loads(output.read_text(encoding="utf-8"))
 

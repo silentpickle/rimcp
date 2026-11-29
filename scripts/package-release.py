@@ -73,9 +73,7 @@ def main():
     with archive.open("rb") as data:
         for chunk in iter(lambda: data.read(1024 * 1024), b""):
             digest.update(chunk)
-    archive.with_suffix(".zip.sha256").write_text(
-        f"{digest.hexdigest()}  {archive.name}\n", encoding="ascii"
-    )
+    archive.with_suffix(".zip.sha256").write_text(f"{digest.hexdigest()}  {archive.name}\n", encoding="ascii")
     print(f"Workshop folder: {staging}")
     print(f"Release archive: {archive}")
     print(f"SHA256: {digest.hexdigest()}")

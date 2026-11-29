@@ -36,7 +36,9 @@ def ensure_target(target, command_options):
     details = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, **command_options).stdout
     host = next((line.split(":", 1)[1].strip() for line in details.splitlines() if line.startswith("host:")), "")
     if host != target:
-        raise ValueError(f"Rust here builds for {host or 'an unknown host'}, not {target}. Install rustup to add that target.")
+        raise ValueError(
+            f"Rust here builds for {host or 'an unknown host'}, not {target}. Install rustup to add that target."
+        )
 
 
 def dependency_notices(metadata, rust_version):
@@ -50,7 +52,9 @@ def dependency_notices(metadata, rust_version):
         if not package["source"] or package["id"] not in resolved:
             continue
         directory = Path(package["manifest_path"]).parent
-        parts.append(f'{package["name"]} {package["version"]}\n{package["license"] or ""}\n{package["repository"] or ""}')
+        parts.append(
+            f"{package['name']} {package['version']}\n{package['license'] or ''}\n{package['repository'] or ''}"
+        )
         files = set()
         for child in directory.iterdir():
             if child.name.lower().startswith(("license", "copying", "notice")):
@@ -61,7 +65,7 @@ def dependency_notices(metadata, rust_version):
         if package.get("license_file"):
             files.add(directory / package["license_file"])
         for path in sorted(files):
-            parts.append(f'{path.relative_to(directory)}\n{path.read_text(encoding="utf-8")}')
+            parts.append(f"{path.relative_to(directory)}\n{path.read_text(encoding='utf-8')}")
     return "\n\n".join(parts) + "\n"
 
 
@@ -85,11 +89,28 @@ def main():
     ensure_target(target, command_options)
     cargo = ["cargo", "build", "--locked", "--release", "--manifest-path", "McpProxy/Cargo.toml", "--target", target]
     subprocess.run(cargo, **command_options)
-    metadata = json.loads(subprocess.run(
-        ["cargo", "metadata", "--locked", "--manifest-path", "McpProxy/Cargo.toml", "--format-version", "1", "--filter-platform", target],
-        capture_output=True, text=True, encoding="utf-8", **command_options,
-    ).stdout)
-    rust_version = subprocess.run(["rustc", "--version"], capture_output=True, text=True, **command_options).stdout.split()[1]
+    metadata = json.loads(
+        subprocess.run(
+            [
+                "cargo",
+                "metadata",
+                "--locked",
+                "--manifest-path",
+                "McpProxy/Cargo.toml",
+                "--format-version",
+                "1",
+                "--filter-platform",
+                target,
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            **command_options,
+        ).stdout
+    )
+    rust_version = subprocess.run(
+        ["rustc", "--version"], capture_output=True, text=True, **command_options
+    ).stdout.split()[1]
     notices = dependency_notices(metadata, rust_version)
     output = (args.output_root or root / "RiMCP/Tools/McpProxy").resolve() / rid
     output.mkdir(parents=True, exist_ok=True)
