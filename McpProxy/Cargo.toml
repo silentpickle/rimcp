@@ -11,6 +11,11 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["arbitrary_precision"] }
 ureq = { version = "=3.4.2", default-features = false, features = ["rustls"] }
 
+# Every pedantic lint, at warning level, so CI's -D warnings fails on them. A site that keeps one says why with
+# #[expect(..., reason = ...)]; the expect itself fails once the code no longer needs it.
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
 [profile.release]
 opt-level = "z"
 lto = true

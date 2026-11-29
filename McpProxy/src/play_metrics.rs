@@ -40,8 +40,7 @@ impl PlayMetrics {
         load.reply_bytes = load.reply_bytes.saturating_add(bytes);
         load.calls = load.calls.saturating_add(1);
         let ticks = load.last_tick - load.first_tick;
-        let rate = (ticks > 0)
-            .then(|| (load.reply_bytes as f64 * TICKS_PER_HOUR / ticks as f64).round() as u64);
+        let rate = (ticks > 0).then(|| hourly_rate(load.reply_bytes, ticks));
         let sample = Sample {
             calls: load.calls,
             reply_bytes: load.reply_bytes,
@@ -97,7 +96,23 @@ fn add_sample(metrics: Option<&mut Value>, sample: Option<Sample>, role: Option<
     sample.rate.is_some() || role.is_some()
 }
 
+/// Bytes per game hour, rounded: an estimate for the activity log, not an exact count.
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a rounded, non-negative estimate; byte and tick counts stay far below 2^52"
+)]
+fn hourly_rate(bytes: u64, ticks: u64) -> u64 {
+    (bytes as f64 * TICKS_PER_HOUR / ticks as f64).round() as u64
+}
+
 #[cfg(test)]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "TICKS_PER_HOUR is a whole, positive number of ticks"
+)]
 mod tests {
     use super::*;
 

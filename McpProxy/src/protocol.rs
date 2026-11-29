@@ -51,6 +51,10 @@ pub fn failure(id: &Value, code: i32, message: &str) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
 }
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "baseline: every caller builds the value for this reply and gives it up here"
+)]
 pub fn result(id: &Value, value: Value) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "result": value})
 }

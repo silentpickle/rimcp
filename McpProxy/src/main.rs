@@ -46,6 +46,10 @@ struct Proxy {
     access_poll: Option<Duration>,
     // The access version the client last listed tools at: None before its first list, Some(None)
     // when RimMCP could not be reached then.
+    #[expect(
+        clippy::option_option,
+        reason = "baseline: replace with an enum of never listed, unreachable and listed at a version"
+    )]
     listed: Mutex<Option<Option<String>>>,
     // The access version the client was last told about, so each change is announced once.
     notified: Mutex<Option<String>>,
@@ -81,6 +85,10 @@ fn run() -> Result<(), ProxyError> {
 
 /// Reads requests in order but runs tool calls on worker threads, so a slow call does not hold up
 /// pings or other calls. Responses carry their request ids and may arrive in any order.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "baseline: serve could borrow the proxy and hand clones to its workers"
+)]
 fn serve<W: Write + Send + 'static>(
     proxy: Arc<Proxy>,
     mut input: impl BufRead,
@@ -259,8 +267,8 @@ impl Proxy {
         })
     }
 
-    /// The tools that are on in RimMCP now, and the access version they belong to (its instance
-    /// and revision). None when RimMCP cannot be reached or does not say.
+    /// The tools that are on in `RimMCP` now, and the access version they belong to (its instance
+    /// and revision). None when `RimMCP` cannot be reached or does not say.
     fn fetch_access(&self) -> Option<(String, HashSet<String>)> {
         let mut request = ureq::http::Request::builder()
             .method("GET")
@@ -391,10 +399,9 @@ impl Proxy {
 
     /// Ends tracking for a call and reports whether its response should be sent.
     fn finish(&self, id: &Value) -> bool {
-        self.in_flight
-            .lock()
-            .map(|mut in_flight| in_flight.remove(&id.to_string()) != Some(true))
-            .unwrap_or(true)
+        self.in_flight.lock().map_or(true, |mut in_flight| {
+            in_flight.remove(&id.to_string()) != Some(true)
+        })
     }
 
     fn dispatch(&self, raw: &[u8]) -> Dispatch {
@@ -858,6 +865,14 @@ fn summarize(name: &str, value: &Value, success: bool) -> String {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "test sizes are small constants that fit in usize on every target"
+)]
+#[expect(
+    clippy::format_push_string,
+    reason = "baseline: the fake bridge builds its caller label with format!"
+)]
 mod tests {
     use super::*;
 
@@ -891,7 +906,7 @@ mod tests {
             Value::Null,
             json!("health-check"),
             json!(42),
-            json!(9007199254740993u64),
+            json!(9_007_199_254_740_993_u64),
         ] {
             let request = json!({"jsonrpc": "2.0", "id": id, "method": "ping"});
             assert_eq!(
