@@ -773,12 +773,6 @@
    3
   ]
  ],
- "tests/CompatibilityRegression/AgentLogEndChecks.cs::Program::CheckEndCases": [
-  [
-   4,
-   3
-  ]
- ],
  "tests/CompatibilityRegression/BuildingPlanChecks.cs::Program::CheckPlanRefusals": [
   [
    19,

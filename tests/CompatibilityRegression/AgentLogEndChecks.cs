@@ -80,6 +80,24 @@ internal static partial class Program
         });
     }
 
+    // What is wrong with one case's entries: a different entry than today's, or a failure the log swallowed.
+    private static List<string> EndCaseProblems(EndCase each, FieldInfo warned)
+    {
+        each.Drive();
+        List<object> entries = LogEntries();
+        string actual = entries.Count == 0 ? "none" : string.Join(" || ", entries.Select(FullEntry).ToArray());
+        var problems = new List<string>();
+        if (actual != each.Expected)
+        {
+            problems.Add(each.Name + ": expected <" + each.Expected + "> got <" + actual + ">");
+        }
+        if ((bool)warned.GetValue(null))
+        {
+            problems.Add(each.Name + ": the agent log failed inside and skipped its work");
+        }
+        return problems;
+    }
+
     private static void CheckEndCases(IEnumerable<EndCase> cases)
     {
         // The log swallows its own failures and warns once; a case must not need that.
@@ -92,17 +110,7 @@ internal static partial class Program
             warned.SetValue(null, false);
             try
             {
-                each.Drive();
-                List<object> entries = LogEntries();
-                string actual = entries.Count == 0 ? "none" : string.Join(" || ", entries.Select(FullEntry).ToArray());
-                if (actual != each.Expected)
-                {
-                    wrong.Add(each.Name + ": expected <" + each.Expected + "> got <" + actual + ">");
-                }
-                if ((bool)warned.GetValue(null))
-                {
-                    wrong.Add(each.Name + ": the agent log failed inside and skipped its work");
-                }
+                wrong.AddRange(EndCaseProblems(each, warned));
             }
             finally
             {
