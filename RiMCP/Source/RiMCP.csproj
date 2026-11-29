@@ -38,6 +38,13 @@
       Text="RimWorldManagedPath must also contain the 1.6 UnityEngine.CoreModule.dll and UnityEngine.IMGUIModule.dll from the same installation: $(RimWorldManagedPath)" />
   </Target>
 
+  <!-- Static analysis, on only when RiMCPAnalyze=true (scripts/analyzers.py): every .NET analyzer rule at warning
+       level. Existing warnings are counted in scripts/baselines/analyzers.json and may only go down. -->
+  <PropertyGroup Condition="'$(RiMCPAnalyze)' == 'true'">
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Include="../../Shared/ToolManifest.cs" Link="Shared/ToolManifest.cs" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />

@@ -5,6 +5,13 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
   </PropertyGroup>
+  <!-- Static analysis, on only when RiMCPAnalyze=true (scripts/analyzers.py): every .NET analyzer rule at warning
+       level. Existing warnings are counted in scripts/baselines/analyzers.json and may only go down. -->
+  <PropertyGroup Condition="'$(RiMCPAnalyze)' == 'true'">
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="Assembly-CSharp">

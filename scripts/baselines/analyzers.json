@@ -1,0 +1,448 @@
+{
+ "RiMCP/Source/Bridge/BridgeException.cs": {
+  "CA1032": 1,
+  "CA1064": 1
+ },
+ "RiMCP/Source/Bridge/BridgeRoute.cs": {
+  "CA1825": 1
+ },
+ "RiMCP/Source/Bridge/BridgeRouter.cs": {
+  "CA1031": 2,
+  "CA1825": 2
+ },
+ "RiMCP/Source/Bridge/BridgeRuntime.cs": {
+  "CA1031": 1,
+  "CA1825": 2
+ },
+ "RiMCP/Source/Bridge/BridgeServer.cs": {
+  "CA1001": 1,
+  "CA1031": 5,
+  "CA1032": 1,
+  "CA1064": 1
+ },
+ "RiMCP/Source/Bridge/GameContext.cs": {
+  "CA1305": 2
+ },
+ "RiMCP/Source/Bridge/MainThreadDispatcher.cs": {
+  "CA1001": 1,
+  "CA1031": 1
+ },
+ "RiMCP/Source/Command/AdvanceRun.cs": {
+  "CA1001": 1,
+  "CA1031": 2,
+  "CA1305": 1
+ },
+ "RiMCP/Source/Command/AdvanceWork.cs": {
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/AgentLog.cs": {
+  "CA1031": 1,
+  "CA1305": 3
+ },
+ "RiMCP/Source/Command/AnimalCommandService.cs": {
+  "CA1308": 1,
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/BuildPlacement.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Command/BuildService.cs": {
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/BuildingPlan.cs": {
+  "CA1825": 2,
+  "CA1859": 3,
+  "CA2263": 2
+ },
+ "RiMCP/Source/Command/CameraCommandService.cs": {
+  "CA1305": 3
+ },
+ "RiMCP/Source/Command/CaravanDraftService.cs": {
+  "CA1308": 1,
+  "CA1812": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/CommandCells.cs": {
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/CommandCommon.cs": {
+  "CA1032": 1,
+  "CA1305": 1
+ },
+ "RiMCP/Source/Command/GizmoBatch.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/GizmoService.cs": {
+  "CA1305": 2,
+  "CA1859": 3
+ },
+ "RiMCP/Source/Command/GizmoStepper.cs": {
+  "CA1031": 3,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/IdeoEditor.cs": {
+  "CA1305": 2,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/Interactions.cs": {
+  "CA1305": 2
+ },
+ "RiMCP/Source/Command/NamingDialog.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/NoteCommandService.cs": {
+  "CA1825": 1
+ },
+ "RiMCP/Source/Command/Operations.cs": {
+  "CA1001": 1,
+  "CA1031": 2,
+  "CA1032": 1,
+  "CA1064": 1
+ },
+ "RiMCP/Source/Command/PawnActionService.cs": {
+  "CA1031": 1,
+  "CA1305": 2
+ },
+ "RiMCP/Source/Command/PawnAssignmentCommandService.cs": {
+  "CA1305": 2,
+  "CA1308": 2,
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/PawnCommandService.cs": {
+  "CA1305": 1
+ },
+ "RiMCP/Source/Command/PawnCriteria.cs": {
+  "CA1308": 2
+ },
+ "RiMCP/Source/Command/PawnOrderBatch.cs": {
+  "CA1305": 2,
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/PawnOrderCommandService.cs": {
+  "CA1308": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/ProductionCommandService.cs": {
+  "CA1308": 1,
+  "CA1508": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/RitualCommandService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/SaveFiles.cs": {
+  "CA1031": 1,
+  "CA1305": 1,
+  "CA1840": 2,
+  "CA1859": 2
+ },
+ "RiMCP/Source/Command/SessionCommandService.cs": {
+  "CA1031": 1
+ },
+ "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs": {
+  "CA1308": 1,
+  "CA1812": 2,
+  "CA1825": 1,
+  "CA1859": 3
+ },
+ "RiMCP/Source/Command/SetupCommandService.Pawns.cs": {
+  "CA1305": 1,
+  "CA1812": 4,
+  "CA1825": 9,
+  "CA1859": 2,
+  "CA1861": 1
+ },
+ "RiMCP/Source/Command/SetupCommandService.Storyteller.cs": {
+  "CA1308": 1,
+  "CA1812": 2,
+  "CA1825": 1
+ },
+ "RiMCP/Source/Command/SetupCommandService.World.cs": {
+  "CA1305": 1
+ },
+ "RiMCP/Source/Command/SetupCommandService.cs": {
+  "CA1031": 1,
+  "CA1508": 1,
+  "CA1825": 1,
+  "CA1859": 3,
+  "CA1861": 1
+ },
+ "RiMCP/Source/Command/SetupController.cs": {
+  "CA1305": 5,
+  "CA2263": 1
+ },
+ "RiMCP/Source/Command/SiteSearch.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Command/Targets.cs": {
+  "CA1825": 2
+ },
+ "RiMCP/Source/Command/TimeCommandService.cs": {
+  "CA1305": 1
+ },
+ "RiMCP/Source/Command/TradeDeals.cs": {
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/WorkPriorityBatch.cs": {
+  "CA1812": 1
+ },
+ "RiMCP/Source/Command/ZoneCommandService.cs": {
+  "CA1305": 1,
+  "CA1825": 2,
+  "CA1859": 2,
+  "CA1861": 1
+ },
+ "RiMCP/Source/Read/BuildIdentity.cs": {
+  "CA1308": 1
+ },
+ "RiMCP/Source/Read/BuildingReadService.cs": {
+  "CA1308": 1,
+  "CA1825": 2,
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/CaravanService.cs": {
+  "CA1305": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/ColonyDangers.cs": {
+  "CA1308": 1
+ },
+ "RiMCP/Source/Read/DefReadService.cs": {
+  "CA1031": 1,
+  "CA1508": 1,
+  "CA1825": 6,
+  "CA1859": 3
+ },
+ "RiMCP/Source/Read/DigestReadService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/Effects/EffectCapture.cs": {
+  "CA1031": 1
+ },
+ "RiMCP/Source/Read/EnvironmentReadService.cs": {
+  "CA1859": 6
+ },
+ "RiMCP/Source/Read/EventHistory.cs": {
+  "CA1305": 10
+ },
+ "RiMCP/Source/Read/EventReadService.cs": {
+  "CA1031": 1,
+  "CA1305": 2,
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/FightPlanService.cs": {
+  "CA1859": 3
+ },
+ "RiMCP/Source/Read/FoodSummary.cs": {
+  "CA1031": 1,
+  "CA1305": 1
+ },
+ "RiMCP/Source/Read/GameLogReadService.cs": {
+  "CA1308": 2
+ },
+ "RiMCP/Source/Read/GameReadService.cs": {
+  "CA1031": 2,
+  "CA1825": 1,
+  "CA1851": 2,
+  "CA1859": 6
+ },
+ "RiMCP/Source/Read/IdeoligionReadService.cs": {
+  "CA1305": 1,
+  "CA1825": 3,
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/InfoCardReadService.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs": {
+  "CA1001": 1,
+  "CA1031": 1,
+  "CA1308": 1
+ },
+ "RiMCP/Source/Read/LetterChoices.cs": {
+  "CA1031": 1,
+  "CA1305": 1,
+  "CA1310": 1
+ },
+ "RiMCP/Source/Read/MapViewReadService.cs": {
+  "CA1031": 1,
+  "CA1308": 1
+ },
+ "RiMCP/Source/Read/ModReadService.cs": {
+  "CA1031": 1,
+  "CA1308": 1,
+  "CA1825": 1
+ },
+ "RiMCP/Source/Read/PawnDetails.cs": {
+  "CA1305": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/PawnReadService.cs": {
+  "CA1031": 3,
+  "CA1305": 3,
+  "CA1308": 2,
+  "CA1825": 10,
+  "CA1859": 2,
+  "CA1861": 1
+ },
+ "RiMCP/Source/Read/PlantReadService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/PowerReadService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/ProductionReadService.cs": {
+  "CA1031": 4,
+  "CA1825": 2,
+  "CA1859": 4
+ },
+ "RiMCP/Source/Read/QuestWorldReadService.cs": {
+  "CA1031": 1,
+  "CA1305": 1,
+  "CA1310": 1,
+  "CA1825": 2,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/ReadCommon.cs": {
+  "CA1305": 2
+ },
+ "RiMCP/Source/Read/ReadProjection.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/ReadRevisions.cs": {
+  "CA1308": 2
+ },
+ "RiMCP/Source/Read/ResearchReadService.cs": {
+  "CA1825": 2
+ },
+ "RiMCP/Source/Read/ResourceReadService.cs": {
+  "CA1825": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/StorageSummary.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/Survey/Movers.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/Survey/SurveyRegions.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/TemperatureControlRead.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/ThingReadService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/Read/ThreatReadService.cs": {
+  "CA1825": 1,
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/WorkReadService.cs": {
+  "CA1031": 1,
+  "CA1825": 1,
+  "CA1859": 3
+ },
+ "RiMCP/Source/Read/WorkSweep.cs": {
+  "CA1859": 2
+ },
+ "RiMCP/Source/Read/ZoneReadService.cs": {
+  "CA1859": 1
+ },
+ "RiMCP/Source/RiMCPMod.cs": {
+  "CA1062": 1,
+  "CA1305": 1,
+  "CA2211": 1
+ },
+ "RiMCP/Source/RiMCPUnityDriver.cs": {
+  "CA1812": 1,
+  "CA1822": 3
+ },
+ "RiMCP/Source/Settings/AccessLevels.cs": {
+  "CA1825": 4
+ },
+ "RiMCP/Source/Settings/RiMCPSettings.cs": {
+  "CA1002": 3,
+  "CA1051": 13,
+  "CA1825": 2
+ },
+ "RiMCP/Source/UI/AgentActivity.cs": {
+  "CA1305": 2
+ },
+ "RiMCP/Source/UI/AgentOverlay.cs": {
+  "CA1031": 2,
+  "CA1305": 2
+ },
+ "RiMCP/Source/UI/MainButtonWorker_RiMCP.cs": {
+  "CA1707": 1,
+  "CA1859": 1
+ },
+ "RiMCP/Source/UI/Window_AgentLog.cs": {
+  "CA1707": 1
+ },
+ "RiMCP/Source/Util/Fingerprint.cs": {
+  "CA1305": 1
+ },
+ "RiMCP/Source/Util/Json.cs": {
+  "CA1032": 1,
+  "CA1064": 1,
+  "CA1305": 1
+ },
+ "Shared/ToolManifest.cs": {
+  "CA1825": 11,
+  "CA1861": 12
+ },
+ "tests/CompatibilityRegression/AdvanceChoiceChecks.cs": {
+  "CA1825": 2,
+  "CA1861": 2
+ },
+ "tests/CompatibilityRegression/AdvanceWatcherChecks.cs": {
+  "CA1861": 2
+ },
+ "tests/CompatibilityRegression/DangerProbeChecks.cs": {
+  "CA1825": 4,
+  "CA1861": 3
+ },
+ "tests/CompatibilityRegression/DangerRowChecks.cs": {
+  "CA1825": 1
+ },
+ "tests/CompatibilityRegression/ErrorClarityChecks.cs": {
+  "CA1305": 1,
+  "CA1861": 2,
+  "CA2201": 1
+ },
+ "tests/CompatibilityRegression/FightPlanChecks.cs": {
+  "CA1861": 2
+ },
+ "tests/CompatibilityRegression/HarnessFollowUpChecks.cs": {
+  "CA1812": 1,
+  "CA1861": 1
+ },
+ "tests/CompatibilityRegression/MapProjectionChecks.cs": {
+  "CA1861": 1
+ },
+ "tests/CompatibilityRegression/Program.cs": {
+  "CA1031": 3,
+  "CA1050": 2,
+  "CA1305": 7,
+  "CA1310": 2,
+  "CA1508": 2,
+  "CA1515": 2,
+  "CA1820": 1,
+  "CA1825": 11,
+  "CA1840": 1,
+  "CA1854": 1,
+  "CA1861": 49,
+  "CA2201": 2,
+  "CA2263": 2,
+  "CA2322": 20
+ },
+ "tests/CompatibilityRegression/TestIncidentChecks.cs": {
+  "CA1825": 2,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/TradeChecks.cs": {
+  "CA1825": 1,
+  "CA1861": 1
+ }
+}
