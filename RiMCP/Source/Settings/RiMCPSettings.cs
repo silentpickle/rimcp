@@ -30,6 +30,9 @@ namespace RiMCP.Settings
         public int AgentMessages = 1;
         // The agent cursor and the flash where agents act.
         public bool ShowWhereAgentsAct = true;
+        // spawn_test_incident fires raids, traders and fires for testing. Off by default, and the
+        // tool also needs the game's development mode.
+        public bool AllowTestIncidents;
         // Only read, to migrate settings saved before access presets.
         private bool legacyAllowChanges = true;
 
@@ -51,6 +54,7 @@ namespace RiMCP.Settings
             Scribe_Values.Look(ref AllowModActions, "allowModActions", true);
             Scribe_Values.Look(ref AgentMessages, "agentMessages", 1);
             Scribe_Values.Look(ref ShowWhereAgentsAct, "showWhereAgentsAct", true);
+            Scribe_Values.Look(ref AllowTestIncidents, "allowTestIncidents", false);
         }
 
         internal string[] EnabledGroups
@@ -72,6 +76,13 @@ namespace RiMCP.Settings
         internal string[] EnabledToolsOff
         {
             get { return AccessPreset == AccessPresets.Custom ? ToolsOff.ToArray() : new string[0]; }
+        }
+
+        // The tools turned off for agents: the player's exceptions, and the test tools while their
+        // setting is off, so those are neither advertised nor callable.
+        internal string[] AccessToolsOff
+        {
+            get { return EnabledToolsOff.Concat(TestTools.Off(AllowTestIncidents)).Distinct().ToArray(); }
         }
 
         internal bool IsToolOn(ToolSpec spec)

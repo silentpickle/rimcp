@@ -121,7 +121,8 @@ namespace RiMCP.Bridge
             { "answer-confirmation", SetupCommandService.AnswerConfirmation },
             { "tools", ToolReadService.GetTools },
             { "access", (request, route) => ToolReadService.GetAccess(BridgeRuntime.Access) },
-            { "agent-log", AgentLogReadService.GetLog }
+            { "agent-log", AgentLogReadService.GetLog },
+            { "spawn-test-incident", TestIncidentService.Spawn }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these

@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
+using RimWorld;
+using RiMCP.Bridge;
+using RiMCP.Read;
+using RiMCP.Settings;
+using Verse;
+
+namespace RiMCP.Command
+{
+    // spawn_test_incident: fires an incident with the game's own worker, forced, on one map, so a
+    // test can make the trader, raid or fire it needs. Development mode and the Test incidents
+    // setting gate it.
+    internal static class TestIncidentService
+    {
+        public const string OrbitalTrader = "orbitalTrader";
+        public const string TraderCaravan = "traderCaravan";
+        public const string Raid = "raid";
+        public const string KidnapRaid = "kidnapRaid";
+        public const string Fire = "fire";
+        public const string SolarFlare = "solarFlare";
+        public const int MaxRaidPoints = 10000;
+        public const float StartingFireSize = 0.5f;
+        // Cells tried at random in the home area before a fire with no cell gives up.
+        public const int FireCellTries = 50;
+
+        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare };
+
+        private static readonly Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>> Firers =
+            new Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>>
+            {
+                { OrbitalTrader, FireOrbitalTrader },
+                { TraderCaravan, FireTraderCaravan },
+                { Raid, FireRaid },
+                { KidnapRaid, FireKidnapRaid },
+                { Fire, StartFire },
+                { SolarFlare, FireSolarFlare }
+            };
+
+        public static BridgeResponse Spawn(BridgeRequest request, RouteMatch route)
+        {
+            string refusal = TestTools.Refusal(Prefs.DevMode, BridgeRuntime.TestIncidentsAllowed);
+            if (refusal != null)
+            {
+                throw new CommandException(403, refusal);
+            }
+            IncidentBody body = CommandUtil.ReadBody<IncidentBody>(request);
+            string invalid = Validate(body);
+            if (invalid != null)
+            {
+                throw new CommandException(400, invalid);
+            }
+            CommandContext context = CommandUtil.ContextFor(body.MapId);
+            CommandUtil.RequireMap(context);
+            string requestId = CommandUtil.ValidateRequestId(body.RequestId);
+            RequestKey key = RequestKey.For(TestTools.SpawnTestIncident, requestId, context.Map, body.Kind, body.TraderKind, body.Points, body.X, body.Z);
+            return CommandReceipts.Once(context, key, () => Run(context.Map, body));
+        }
+
+        // Why the request cannot be fired as asked, or null. Checked before the game is touched.
+        public static string Validate(IncidentBody body)
+        {
+            if (body == null || string.IsNullOrWhiteSpace(body.Kind) || !Kinds.Contains(body.Kind))
+            {
+                return "Pass kind: one of " + string.Join(", ", Kinds) + ".";
+            }
+            if (body.Points.HasValue && (body.Points < 1 || body.Points > MaxRaidPoints))
+            {
+                return "points must be 1 to " + MaxRaidPoints + ".";
+            }
+            if (body.Points.HasValue && body.Kind != Raid && body.Kind != KidnapRaid)
+            {
+                return "points applies only to raid and kidnapRaid.";
+            }
+            if (body.TraderKind != null && body.Kind != OrbitalTrader && body.Kind != TraderCaravan)
+            {
+                return "traderKind applies only to orbitalTrader and traderCaravan.";
+            }
+            if (body.X.HasValue != body.Z.HasValue)
+            {
+                return "Pass both x and z, or neither.";
+            }
+            if (body.X.HasValue && body.Kind != Fire)
+            {
+                return "x and z apply only to fire.";
+            }
+            return null;
+        }
+
+        private static CommandResult Run(Map map, IncidentBody body)
+        {
+            HashSet<int> lettersBefore = LetterIds();
+            Dictionary<string, object> fired = Firers[body.Kind](map, body);
+            fired["kind"] = body.Kind;
+            fired["letterIds"] = LetterIds().Where(id => !lettersBefore.Contains(id)).OrderBy(id => id).ToArray();
+            bool changed = (bool)fired["fired"];
+            if (changed)
+            {
+                AgentLog.Done("Fired a test incident: " + body.Kind);
+            }
+            return new CommandResult(changed, fired);
+        }
+
+        private static HashSet<int> LetterIds()
+        {
+            return new HashSet<int>(Find.LetterStack.LettersListForReading.Select(letter => letter.ID));
+        }
+
+        private static Dictionary<string, object> FireOrbitalTrader(Map map, IncidentBody body)
+        {
+            IncidentParms parms = Parms(IncidentDefOf.OrbitalTraderArrival, map);
+            parms.traderKind = OptionalTraderKind(body.TraderKind, true);
+            HashSet<string> shipsBefore = ShipIds(map);
+            Dictionary<string, object> result = Execute(IncidentDefOf.OrbitalTraderArrival, parms);
+            TradeShip ship = map.passingShipManager.passingShips.OfType<TradeShip>().FirstOrDefault(each => !shipsBefore.Contains(each.GetUniqueLoadID()));
+            result["traderId"] = ship?.GetUniqueLoadID();
+            result["traderName"] = ship?.name;
+            result["traderKind"] = ship?.def.defName;
+            return result;
+        }
+
+        private static HashSet<string> ShipIds(Map map)
+        {
+            return new HashSet<string>(map.passingShipManager.passingShips.Select(ship => ship.GetUniqueLoadID()));
+        }
+
+        private static Dictionary<string, object> FireTraderCaravan(Map map, IncidentBody body)
+        {
+            IncidentParms parms = Parms(IncidentDefOf.TraderCaravanArrival, map);
+            parms.traderKind = OptionalTraderKind(body.TraderKind, false);
+            return Execute(IncidentDefOf.TraderCaravanArrival, parms);
+        }
+
+        private static Dictionary<string, object> FireRaid(Map map, IncidentBody body)
+        {
+            IncidentParms parms = RaidParms(map, body);
+            Dictionary<string, object> result = Execute(IncidentDefOf.RaidEnemy, parms);
+            result["points"] = parms.points;
+            return result;
+        }
+
+        // Raiders kidnap a colonist they down when the raid allows it, so this is a raid by a
+        // humanlike enemy faction with kidnapping on; whether anyone is taken depends on the fight.
+        private static Dictionary<string, object> FireKidnapRaid(Map map, IncidentBody body)
+        {
+            IncidentParms parms = RaidParms(map, body);
+            parms.canKidnap = true;
+            parms.faction = Find.FactionManager.AllFactions
+                .Where(faction => faction.def.humanlikeFaction && !faction.temporary && faction.HostileTo(Faction.OfPlayer))
+                .RandomElementWithFallback();
+            if (parms.faction == null)
+            {
+                throw new CommandException(409, "No humanlike faction is hostile to the colony, so no raid can kidnap.");
+            }
+            Dictionary<string, object> result = Execute(IncidentDefOf.RaidEnemy, parms);
+            result["points"] = parms.points;
+            result["faction"] = parms.faction.Name;
+            result["note"] = "A raid by a humanlike enemy that may kidnap a colonist it downs; the game has no separate kidnap incident.";
+            return result;
+        }
+
+        private static IncidentParms RaidParms(Map map, IncidentBody body)
+        {
+            IncidentParms parms = Parms(IncidentDefOf.RaidEnemy, map);
+            if (body.Points.HasValue)
+            {
+                parms.points = body.Points.Value;
+            }
+            return parms;
+        }
+
+        private static Dictionary<string, object> FireSolarFlare(Map map, IncidentBody body)
+        {
+            return Execute(IncidentDefOf.SolarFlare, Parms(IncidentDefOf.SolarFlare, map));
+        }
+
+        // Fires have no incident of their own, so this starts one as the game's fire code does.
+        private static Dictionary<string, object> StartFire(Map map, IncidentBody body)
+        {
+            IntVec3 cell = body.X.HasValue ? new IntVec3(body.X.Value, 0, body.Z.Value) : HomeFireCell(map);
+            if (!cell.IsValid || !cell.InBounds(map))
+            {
+                throw new CommandException(409, body.X.HasValue ? "That cell is outside the map." : "No cell in the home area can catch fire.");
+            }
+            bool started = FireUtility.TryStartFireIn(cell, map, StartingFireSize, null);
+            return Dto.Obj(Dto.Field("fired", started), Dto.Field("incident", null), Dto.Field("cell", ReadUtil.Cell(cell)),
+                Dto.Field("declined", started ? null : "Nothing at that cell can burn."));
+        }
+
+        private static IntVec3 HomeFireCell(Map map)
+        {
+            List<IntVec3> home = map.areaManager.Home.ActiveCells.ToList();
+            for (int attempt = 0; attempt < FireCellTries && home.Count > 0; attempt++)
+            {
+                IntVec3 cell = home.RandomElement();
+                if (FireUtility.ChanceToStartFireIn(cell, map) > 0f)
+                {
+                    return cell;
+                }
+            }
+            return IntVec3.Invalid;
+        }
+
+        private static IncidentParms Parms(IncidentDef def, Map map)
+        {
+            IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, map);
+            parms.target = map;
+            parms.forced = true;
+            return parms;
+        }
+
+        private static Dictionary<string, object> Execute(IncidentDef def, IncidentParms parms)
+        {
+            bool fired = def.Worker.TryExecute(parms);
+            return Dto.Obj(Dto.Field("fired", fired), Dto.Field("incident", def.defName),
+                Dto.Field("declined", fired ? null : "The game's " + def.defName + " worker declined to fire now."));
+        }
+
+        private static TraderKindDef OptionalTraderKind(string defName, bool orbital)
+        {
+            if (defName == null)
+            {
+                return null;
+            }
+            TraderKindDef kind = DefDatabase<TraderKindDef>.GetNamedSilentFail(defName);
+            if (kind == null || kind.orbital != orbital)
+            {
+                throw new CommandException(404, "No " + (orbital ? "orbital" : "caravan") + " TraderKindDef '" + defName + "'. Find one with search_defs kind=TraderKind.");
+            }
+            return kind;
+        }
+
+        [DataContract]
+        internal sealed class IncidentBody
+        {
+            [DataMember(Name = "mapId")] public string MapId { get; set; }
+            [DataMember(Name = "kind")] public string Kind { get; set; }
+            [DataMember(Name = "traderKind")] public string TraderKind { get; set; }
+            [DataMember(Name = "points")] public int? Points { get; set; }
+            [DataMember(Name = "x")] public int? X { get; set; }
+            [DataMember(Name = "z")] public int? Z { get; set; }
+            [DataMember(Name = "requestId")] public string RequestId { get; set; }
+        }
+    }
+}

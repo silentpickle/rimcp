@@ -492,6 +492,11 @@ namespace RiMCP
             listing.Label("Off: agents use only the game's own options and buttons, each checked before it runs.");
             GUI.color = Color.white;
             listing.Gap();
+            listing.CheckboxLabeled(TestTools.SettingLabel, ref Settings.AllowTestIncidents, "Lets agents fire raids, traders, fires and solar flares with spawn_test_incident, to set up tests. It also needs the game's development mode. Use it only on a disposable save.");
+            GUI.color = Color.gray;
+            listing.Label("Off: spawn_test_incident is hidden from agents and refused.");
+            GUI.color = Color.white;
+            listing.Gap();
             listing.CheckboxLabeled("RimMCP button in game", ref Settings.ShowQuickControl, "The button on the bottom bar that shows whether agents are on and working, and pauses them or changes the access level in a click.");
             GUI.color = Color.gray;
             listing.Label("Shows whether agents are on and working; click it to pause them or change the access level.");

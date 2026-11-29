@@ -384,7 +384,8 @@ namespace RiMCP.Shared
                 PostAnyGame(ToolGroups.GameSetup, "answer-confirmation", "answer_confirmation", "Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction. Only with unattended setup on; otherwise the player answers in game. Refused once the question is stale.", "/v1/operations/{operationId}/answer", AnswerInput(), Mutation(false, false), Body("confirmationId", "accept")),
                 RouteOnly("tools", "GET", "/v1/tools"),
                 RouteOnly("access", "GET", "/v1/access"),
-                RouteOnly("agent-log", "GET", "/v1/agent-log")
+                RouteOnly("agent-log", "GET", "/v1/agent-log"),
+                Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), or solarFlare. Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId"))
             };
         }
 
@@ -1544,6 +1545,22 @@ namespace RiMCP.Shared
                 json[field.Key] = field.Value;
             }
             return json;
+        }
+
+        // The largest raid spawn_test_incident fires: TestIncidentService.MaxRaidPoints.
+        private const int MaxTestRaidPoints = 10000;
+        private const int MaxCellCoordinate = 1000;
+
+        private static Dictionary<string, object> SpawnTestIncidentInput()
+        {
+            Dictionary<string, object> props = MapProperty();
+            props["kind"] = EnumString("Incident to fire.", "orbitalTrader", "traderCaravan", "raid", "kidnapRaid", "fire", "solarFlare");
+            props["traderKind"] = Str("Optional TraderKindDef defName for orbitalTrader (an orbital kind) or traderCaravan; the game picks one when omitted.");
+            props["points"] = Int("Optional raid points for raid or kidnapRaid; defaults to the storyteller's points now.", 1, MaxTestRaidPoints);
+            props["x"] = Int("Fire cell x; give with z.", 0, MaxCellCoordinate);
+            props["z"] = Int("Fire cell z; give with x.", 0, MaxCellCoordinate);
+            props["requestId"] = SafeRetry();
+            return ObjectSchema(props, "kind");
         }
     }
 }

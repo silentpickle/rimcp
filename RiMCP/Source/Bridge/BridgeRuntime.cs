@@ -32,6 +32,11 @@ namespace RiMCP.Bridge
             get { return settings != null && settings.UnattendedSetup; }
         }
 
+        public static bool TestIncidentsAllowed
+        {
+            get { return settings != null && settings.AllowTestIncidents; }
+        }
+
         public static bool ModActionsAllowed
         {
             get { return settings == null || settings.AllowModActions; }
@@ -144,7 +149,7 @@ namespace RiMCP.Bridge
                 return;
             }
 
-            ApplyAccess(settings.AccessPreset, settings.EnabledGroups, settings.EnabledToolsOn, settings.EnabledToolsOff);
+            ApplyAccess(settings.AccessPreset, settings.EnabledGroups, settings.EnabledToolsOn, settings.AccessToolsOff);
             if (server != null && server.IsRunning && server.Port == settings.Port)
             {
                 server.UpdateToken(settings.Token);
