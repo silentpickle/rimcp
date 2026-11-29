@@ -42,7 +42,8 @@ $env:NUGET_PACKAGES = Join-Path $PWD '.nuget/packages'
 dotnet restore tests/CompatibilityRegression/CompatibilityRegression.csproj --source $env:NUGET_PACKAGES "-p:RimWorldManagedPath=$managed"
 ```
 
-The ninety-eight checks cover:
+The checks in `Program.cs`, `AdvanceWatcherChecks.cs`, `MapProjectionChecks.cs`,
+`MapSurveyChecks.cs` and `SurveyFeatureChecks.cs` cover:
 
 - Survey group clustering at the distance boundary and heading relative to the colony.
 - Survey tile routing and edge clipping, overview priority, and connected
@@ -215,6 +216,32 @@ The ninety-eight checks cover:
   lengths and characters, and precept defs sorted into the custom ideoligion screen's
   sections by class.
 
+Each newer area has its own `*Checks.cs` file, registered from `Run` in `Program.cs` (the danger rows
+and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<word>`:
+
+- `AdvanceChoiceChecks.cs`: advance stopping on choice letters, threat choices, the default
+  stop conditions and letter counting.
+- `BuildingPlanChecks.cs`: room and building plan expansion against a golden, column edges,
+  refused plans and the expansion limit, partitions and line openings.
+- `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
+  duration and the map edge.
+- `ConstructionChecks.cs`: cooler sides, power reach and powered kinds, blocked builders and
+  open rooms.
+- `DangerChecks.cs`, `DangerRowChecks.cs` and `DangerProbeChecks.cs`: mental break and harm
+  levels, danger stops and order, the danger rows against a golden, and the probes (medicine
+  days, prison food, fighters, kidnap risk, power faults, work and skill mismatches).
+- `ErrorClarityChecks.cs`: refusals that say what to change (save names, research
+  prerequisites, unbuilt workshops, pawn fields, ignored stuff, wild prisoners, trait names).
+- `FightPlanChecks.cs`: fight preview ranges, reasons, hit chances, list caps, cell parsing,
+  outranging, refusal text and the default fighters.
+- `HarnessFollowUpChecks.cs`: the naming dialog, stop history and schedule blocks.
+- `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
+- `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
+  their arguments, and a wanderer joining.
+- `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
+  negotiator choice, trade lines and their refusals, colony and trader silver, and commit
+  refusals.
+
 The ideology check calls the real private `Ideos()` enumerable shared by both
 ideology endpoints. Full endpoint invocation would initialize `ModsConfig` and
 native game systems, so expansion activation and endpoint integration remain
@@ -224,7 +251,6 @@ dictionary. It does not emulate research calculations.
 
 Exit code 0 means all checks passed; 1 means a regression failed; 2 means setup
 failed. To verify the tests detect regressions, run the same executable with a
-saved pre-fix mod DLL as its second argument. The unmodified 0.5.5 DLL fails nine
-checks and retains the passing colony-research control. The unmodified 0.5.6 DLL
-fails the four checks added after it; the 0.5.6 fixes build fails the two
-checks added with the performance pass.
+saved pre-fix mod DLL as its second argument: the checks for each fix should fail
+against the DLL built before it, and the controls (such as colony research) should
+still pass.
