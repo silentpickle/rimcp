@@ -89,6 +89,66 @@ namespace RiMCP.Read
             return components;
         }
 
+        // A powered building that will not work: a cooler or heater the player left on with no
+        // power (powerLoss), a fueled generator left on with no fuel (fuelOut), or one not wired
+        // to any grid (offGrid).
+        internal sealed class PowerFault
+        {
+            public Building Building;
+            public string Code;
+        }
+
+        public const string PowerLoss = "powerLoss";
+        public const string FuelOut = "fuelOut";
+        public const string OffGridCode = "offGrid";
+
+        public static bool LostPower(bool tempControl, bool powerOn, bool switchedOn)
+        {
+            return tempControl && !powerOn && switchedOn;
+        }
+
+        public static bool OutOfFuel(bool powerPlant, bool hasFuel, bool switchedOn)
+        {
+            return powerPlant && !hasFuel && switchedOn;
+        }
+
+        internal static List<PowerFault> Faults(Map map)
+        {
+            var faults = new List<PowerFault>();
+            if (map?.listerBuildings == null)
+            {
+                return faults;
+            }
+            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+            {
+                CompPowerTrader power = building.TryGetComp<CompPowerTrader>();
+                if (power != null)
+                {
+                    faults.AddRange(FaultsOf(building, power).Select(code => new PowerFault { Building = building, Code = code }));
+                }
+            }
+            return faults;
+        }
+
+        private static IEnumerable<string> FaultsOf(Building building, CompPowerTrader power)
+        {
+            CompFlickable flick = building.TryGetComp<CompFlickable>();
+            bool switchedOn = flick == null || flick.SwitchIsOn;
+            if (power.PowerNet == null)
+            {
+                yield return OffGridCode;
+            }
+            else if (LostPower(building.TryGetComp<CompTempControl>() != null, power.PowerOn, switchedOn))
+            {
+                yield return PowerLoss;
+            }
+            CompRefuelable fuel = building.TryGetComp<CompRefuelable>();
+            if (fuel != null && OutOfFuel(power is CompPowerPlant, fuel.HasFuel, switchedOn))
+            {
+                yield return FuelOut;
+            }
+        }
+
         // CurrentEnergyGainRate is in Wd per tick; report watts to match building powerOutput.
         private static float NetPowerWatts(PowerNet net)
         {

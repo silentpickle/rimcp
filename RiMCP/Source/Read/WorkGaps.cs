@@ -56,10 +56,10 @@ namespace RiMCP.Read
 
         private static int HomeFires(Map map, FoodSummary food)
         {
-            return ThreatReadService.Fires(map).Count(fire => map.areaManager.Home[fire.Position]);
+            return ThreatReadService.HomeFires(map).Count();
         }
 
-        private static int NeedTending(Map map, FoodSummary food)
+        internal static int NeedTending(Map map, FoodSummary food)
         {
             return map.mapPawns.AllPawnsSpawned.Count(pawn =>
                 (pawn.Faction == Faction.OfPlayer || pawn.IsPrisonerOfColony) && HealthAIUtility.ShouldBeTendedNowByPlayer(pawn));

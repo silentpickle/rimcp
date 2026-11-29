@@ -33,12 +33,28 @@ namespace RiMCP.Read
         public List<WorkGap> Work = new List<WorkGap>();
         private readonly List<AtRisk> breakRisk = new List<AtRisk>();
         private readonly List<Harmed> harmed = new List<Harmed>();
+        // The dangers each probe found, read once with the rest of the snapshot.
+        public readonly List<DangerProbe> Probes = new List<DangerProbe>();
         private Map map;
+
+        // Every probe a map is read with, in the order their rows are listed.
+        private static readonly System.Func<DangerProbe>[] ProbeKinds =
+        {
+            () => new MedicineProbe(),
+            () => new PrisonFoodProbe(),
+            () => new UnarmedProbe(),
+            () => new SubdueProbe(),
+            () => new KidnapProbe(),
+            () => new PowerProbe(),
+            () => new WorkFailureProbe(),
+            () => new BillSkillProbe(),
+        };
 
         public static DangerSnapshot Of(Map map, IEnumerable<Pawn> core, FoodSummary food)
         {
             var snapshot = new DangerSnapshot { map = map, Food = food };
-            foreach (Pawn pawn in core)
+            List<Pawn> pawns = core.ToList();
+            foreach (Pawn pawn in pawns)
             {
                 snapshot.AddPawn(pawn);
             }
@@ -51,7 +67,18 @@ namespace RiMCP.Read
             snapshot.Threats = ThreatReadService.CountThreats(map);
             snapshot.LowFood = ColonyDangers.LowFood(map, food != null ? food.Stored.Total : FoodSample.Take(map).Total);
             snapshot.Work = map.IsPlayerHome ? WorkGaps.Uncovered(map, food) : snapshot.Work;
+            snapshot.ReadProbes(map, pawns, food);
             return snapshot;
+        }
+
+        private void ReadProbes(Map map, IList<Pawn> core, FoodSummary food)
+        {
+            foreach (System.Func<DangerProbe> kind in ProbeKinds)
+            {
+                DangerProbe probe = kind();
+                probe.Read(map, core, food);
+                Probes.Add(probe);
+            }
         }
 
         private void AddPawn(Pawn pawn)
@@ -108,6 +135,18 @@ namespace RiMCP.Read
                 Dto.Field("exposed", Nonzero(Exposed)));
         }
 
+        // The probes' rows in brief, worst first, for the digest: code, severity and count only.
+        public object[] ProbeSummary()
+        {
+            var rows = new List<Dictionary<string, object>>();
+            foreach (DangerProbe probe in Probes)
+            {
+                probe.AddRows(rows);
+            }
+            return rows.Count == 0 ? null : Sorted(rows).Select(row => (object)Dto.Obj(
+                Dto.Field("code", row["code"]), Dto.Field("severity", row["severity"]), Dto.Field("count", row["count"]))).ToArray();
+        }
+
         public string[] WorkGapNames()
         {
             return Work.Count == 0 ? null : Work.Select(gap => gap.WorkType).ToArray();
@@ -117,12 +156,32 @@ namespace RiMCP.Read
         public List<Dictionary<string, object>> Rows()
         {
             var rows = new List<Dictionary<string, object>>();
-            AddPawnRows(rows);
-            AddThreatRows(rows);
-            AddFoodRows(rows);
-            AddWorkRow(rows);
+            foreach (RowMaker make in RowMakers)
+            {
+                make(this, rows);
+            }
+            foreach (DangerProbe probe in Probes)
+            {
+                probe.AddRows(rows);
+            }
             return Sorted(rows);
         }
+
+        private delegate void RowMaker(DangerSnapshot snapshot, List<Dictionary<string, object>> rows);
+
+        // One function per row, in the order rows of one severity are listed.
+        private static readonly RowMaker[] RowMakers =
+        {
+            (snapshot, rows) => snapshot.AddDownedRow(rows),
+            (snapshot, rows) => snapshot.AddBreakRiskRow(rows),
+            (snapshot, rows) => snapshot.AddHarmRow(rows),
+            (snapshot, rows) => snapshot.AddExposedRow(rows),
+            (snapshot, rows) => snapshot.AddHungryRow(rows),
+            (snapshot, rows) => snapshot.AddThreatRows(rows),
+            (snapshot, rows) => snapshot.AddLowFoodRow(rows),
+            (snapshot, rows) => snapshot.AddRottingRow(rows),
+            (snapshot, rows) => snapshot.AddWorkRow(rows)
+        };
 
         public static List<Dictionary<string, object>> Sorted(IEnumerable<Dictionary<string, object>> rows)
         {
@@ -134,25 +193,43 @@ namespace RiMCP.Read
             return severity == null ? (int)DangerLevel.None : (int)(DangerLevel)System.Enum.Parse(typeof(DangerLevel), severity, true);
         }
 
-        private void AddPawnRows(List<Dictionary<string, object>> rows)
+        private void AddDownedRow(List<Dictionary<string, object>> rows)
         {
             Add(rows, Downed, "medical", "downedCorePawns", DangerLevel.Major, "Downed core pawns need attention.", "list_pawns?filter=core&include=health");
-            if (breakRisk.Count > 0)
+        }
+
+        private void AddBreakRiskRow(List<Dictionary<string, object>> rows)
+        {
+            if (breakRisk.Count == 0)
             {
-                rows.Add(Row("mood", "breakRisk", breakRisk[0].Level, "Core pawns are near a mental break by the game's own thresholds for each pawn.",
-                    breakRisk.Count, "list_pawns?filter=core&include=needs",
-                    breakRisk.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
-                        Dto.Field("breakRisk", ColonyDangers.LevelName(entry.Level)),
-                        Dto.Field("causes", PawnDetails.TopPenalties(entry.Pawn, MaxCauses))))));
+                return;
             }
-            if (harmed.Count > 0)
+            rows.Add(Row("mood", "breakRisk", breakRisk[0].Level, "Core pawns are near a mental break by the game's own thresholds for each pawn.",
+                breakRisk.Count, "list_pawns?filter=core&include=needs",
+                breakRisk.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
+                    Dto.Field("breakRisk", ColonyDangers.LevelName(entry.Level)),
+                    Dto.Field("causes", PawnDetails.TopPenalties(entry.Pawn, MaxCauses))))));
+        }
+
+        private void AddHarmRow(List<Dictionary<string, object>> rows)
+        {
+            if (harmed.Count == 0)
             {
-                rows.Add(Row("temperature", "temperatureHarm", harmed[0].Harm.Level, "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
-                    harmed.Count, "get_environment",
-                    harmed.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
-                        Dto.Field("hediff", entry.Harm.Kind), Dto.Field("stage", entry.Harm.Stage), Dto.Field("severity", System.Math.Round(entry.Harm.Severity, 2))))));
+                return;
             }
+            rows.Add(Row("temperature", "temperatureHarm", harmed[0].Harm.Level, "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
+                harmed.Count, "get_environment",
+                harmed.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
+                    Dto.Field("hediff", entry.Harm.Kind), Dto.Field("stage", entry.Harm.Stage), Dto.Field("severity", System.Math.Round(entry.Harm.Severity, 2))))));
+        }
+
+        private void AddExposedRow(List<Dictionary<string, object>> rows)
+        {
             Add(rows, Exposed, "temperature", "unsafeTemperature", DangerLevel.Minor, "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.", "get_environment");
+        }
+
+        private void AddHungryRow(List<Dictionary<string, object>> rows)
+        {
             Add(rows, UrgentlyHungry, "resources", "hungryPawns", DangerLevel.Major, "Core pawns are urgently hungry or starving.", "list_pawns?filter=core&include=needs");
         }
 
@@ -164,21 +241,27 @@ namespace RiMCP.Read
             }
             Add(rows, Threats.Hostiles, "threat", "hostilesPresent", DangerLevel.Major, "Hostile pawns are on the map.", "list_threats");
             Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", DangerLevel.Major, "Manhunters, or predators hunting the colony's people or animals.", "list_threats");
-            Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning.", "list_threats");
+            Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning in the home area.", "list_threats");
         }
 
-        private void AddFoodRows(List<Dictionary<string, object>> rows)
+        private void AddLowFoodRow(List<Dictionary<string, object>> rows)
         {
-            if (LowFood)
+            if (!LowFood)
             {
-                rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is below the game's Low food threshold of 4 per colonist.",
-                    (int)ResourceReadService.StoredHumanNutrition(map), "list_resources", null));
+                return;
             }
-            if (Food != null && Food.Wasting)
+            rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is below the game's Low food threshold of 4 per colonist.",
+                (int)ResourceReadService.StoredHumanNutrition(map), "list_resources", null));
+        }
+
+        private void AddRottingRow(List<Dictionary<string, object>> rows)
+        {
+            if (Food == null || !Food.Wasting)
             {
-                rows.Add(Row("resources", "foodRotting", DangerLevel.Minor, "More stored food will rot within a day than the colonists eat in a day; cook it, or keep it cold.",
-                    (int)Food.RotsWithinDay, "list_resources", null));
+                return;
             }
+            rows.Add(Row("resources", "foodRotting", DangerLevel.Minor, "More stored food will rot within a day than the colonists eat in a day; cook it, or keep it cold.",
+                (int)Food.RotsWithinDay, "list_resources", null));
         }
 
         private void AddWorkRow(List<Dictionary<string, object>> rows)
@@ -212,7 +295,7 @@ namespace RiMCP.Read
                 Dto.Field("examples", examples?.ToArray()));
         }
 
-        private static object PawnExample(Pawn pawn, params Dto.JsonField[] fields)
+        internal static object PawnExample(Pawn pawn, params Dto.JsonField[] fields)
         {
             Dictionary<string, object> example = Dto.Obj(Dto.Field("id", ReadUtil.ThingId(pawn)), Dto.Field("name", ReadUtil.PawnName(pawn)));
             foreach (Dto.JsonField field in fields.Where(field => field.Value != null))

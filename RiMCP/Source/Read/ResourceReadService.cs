@@ -41,6 +41,18 @@ namespace RiMCP.Read
                 Dto.Field("medicine", medicine));
         }
 
+        // Medicine the player can see on the map, as the resources summary counts it.
+        public static int MedicineCount(Map map)
+        {
+            if (map == null || map.listerThings == null)
+            {
+                return 0;
+            }
+            return map.listerThings.ThingsInGroup(ThingRequestGroup.Medicine)
+                .Where(thing => thing.Spawned && !thing.Position.Fogged(map))
+                .Sum(thing => Math.Max(1, thing.stackCount));
+        }
+
         // The food the game counts for the Low food alert: fresh, unfogged, human-edible food in
         // storage. Summing every ingestible on the map would include corpses, hay, and food lying
         // outside storage.

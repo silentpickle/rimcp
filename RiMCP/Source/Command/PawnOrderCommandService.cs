@@ -207,6 +207,7 @@ namespace RiMCP.Command
                 Dto.Field("rescueBed", BedSummary(rescueBed)),
                 Dto.Field("currentJob", PawnReadService.SerializeCurrentJob(pawn)),
                 Dto.Field("queuedJobs", PawnReadService.SerializeQueuedJobs(pawn)));
+            AddSubdueWarning(data, order, pawn, target);
             if (outcome == "awaitingInput")
             {
                 FollowUps.Report(data, "order_pawn", "Order " + ordered, opened, selected: pawn);
@@ -220,6 +221,20 @@ namespace RiMCP.Command
                 }
             }
             return new CommandResult(outcome == "jobIssued", data);
+        }
+
+        // An attack on someone already hurt or downed earlier: another downing can kill them.
+        private static void AddSubdueWarning(Dictionary<string, object> data, PawnOrder order, Pawn pawn, LocalTargetInfo target)
+        {
+            if (order.Name != "attack")
+            {
+                return;
+            }
+            string warning = SubdueProbe.Warning(pawn, target.Thing as Pawn);
+            if (warning != null)
+            {
+                data["warning"] = Dto.Obj(Dto.Field("code", "repeatSubdue"), Dto.Field("text", warning));
+            }
         }
 
         private static object BedSummary(Building_Bed bed)

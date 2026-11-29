@@ -136,10 +136,7 @@ namespace RiMCP.Read
         // join the player's faction with no host faction, which is all that list asks.
         private static void AddWorkerBlocker(List<object> blockers, Bill bill, Building workbench, Map map)
         {
-            WorkTypeDef work = DefDatabase<WorkGiverDef>.AllDefsListForReading
-                .Where(giver => giver.fixedBillGiverDefs != null && giver.fixedBillGiverDefs.Contains(workbench.def) && typeof(WorkGiver_DoBill).IsAssignableFrom(giver.giverClass))
-                .Select(giver => giver.workType)
-                .FirstOrDefault(type => type != null);
+            WorkTypeDef work = WorkTypeFor(workbench);
             if (work == null)
             {
                 return;
@@ -158,6 +155,15 @@ namespace RiMCP.Read
                 Dto.Field("skill", skill == null ? null : skill.defName),
                 Dto.Field("skillRange", skill == null ? null : Dto.Obj(Dto.Field("min", bill.allowedSkillRange.min), Dto.Field("max", bill.allowedSkillRange.max))),
                 Dto.Field("onlyPawnId", bill.PawnRestriction == null ? null : ReadUtil.ThingId(bill.PawnRestriction))));
+        }
+
+        // The work type of the bill work giver that serves this workbench, or null.
+        public static WorkTypeDef WorkTypeFor(Building workbench)
+        {
+            return DefDatabase<WorkGiverDef>.AllDefsListForReading
+                .Where(giver => giver.fixedBillGiverDefs != null && giver.fixedBillGiverDefs.Contains(workbench.def) && typeof(WorkGiver_DoBill).IsAssignableFrom(giver.giverClass))
+                .Select(giver => giver.workType)
+                .FirstOrDefault(type => type != null);
         }
 
         private static List<IngredientNeed> Needs(Bill bill, Building workbench, BillInputs inputs, bool detailed)
