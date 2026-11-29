@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stage a clean Workshop folder and ZIP from existing release builds."""
+"""Stage a clean Workshop folder and ZIP from existing release builds."""  # noqa: EXE001
 
-import argparse
+import argparse  # noqa: I001
 from datetime import datetime
 import hashlib
 from pathlib import Path
@@ -12,16 +12,16 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 
-def main():
+def main():  # noqa: ANN201, D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, help="new directory for release files")
     parser.add_argument("--proxy-root", type=Path, help="directory containing the four published helpers")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    version = ET.parse(root / "RiMCP/About/About.xml").findtext("modVersion", "").strip()
+    version = ET.parse(root / "RiMCP/About/About.xml").findtext("modVersion", "").strip()  # noqa: S314
     proxy_root = (args.proxy_root or root / "RiMCP/Tools/McpProxy").resolve()
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", version):
-        raise ValueError("About.xml must contain a valid modVersion")
+        raise ValueError("About.xml must contain a valid modVersion")  # noqa: EM101, TRY003
 
     files = {
         "RiMCP/About/About.xml": "About/About.xml",
@@ -45,12 +45,12 @@ def main():
 
     for source in files:
         if not (root / source).is_file():
-            raise FileNotFoundError(f"Missing release file: {source}. Build the mod and publish all proxies first.")
+            raise FileNotFoundError(f"Missing release file: {source}. Build the mod and publish all proxies first.")  # noqa: EM102, TRY003
 
     output = args.output_dir or root / ".dotnet-home/releases" / f"v{version}"
     output = output.resolve()
     if output.exists():
-        raise FileExistsError(f"Output already exists: {output}. Use --output-dir with a new directory.")
+        raise FileExistsError(f"Output already exists: {output}. Use --output-dir with a new directory.")  # noqa: EM102, TRY003
     output.mkdir(parents=True)
     staging = output / "RiMCP"
     archive = output / f"RimMCP-Campaign-Fork-v{version}.zip"
@@ -61,7 +61,7 @@ def main():
             shutil.copyfile(root / source, destination)
             mode = 0o755 if destination.name in ("rimcp-proxy", "RiMCP.McpProxy") else 0o644
             destination.chmod(mode)
-            modified = datetime.fromtimestamp((root / source).stat().st_mtime).timetuple()[:6]
+            modified = datetime.fromtimestamp((root / source).stat().st_mtime).timetuple()[:6]  # noqa: DTZ006
             entry = zipfile.ZipInfo(f"RiMCP/{relative}", modified)
             entry.create_system = 3
             entry.external_attr = (stat.S_IFREG | mode) << 16
@@ -83,4 +83,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, ET.ParseError) as error:
-        raise SystemExit(f"Packaging failed: {error}")
+        raise SystemExit(f"Packaging failed: {error}")  # noqa: B904, EM102, TRY003

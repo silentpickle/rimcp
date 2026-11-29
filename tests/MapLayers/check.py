@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Compare legacy map grids on the paused room-planner save."""
+"""Compare legacy map grids on the paused room-planner save."""  # noqa: EXE001
 
 import importlib.util
 from pathlib import Path
 
 HERE = Path(__file__).parent
 BASELINE = importlib.util.spec_from_file_location("rimcp_live_baseline", HERE.parent / "Selectors" / "check.py")
-assert BASELINE is not None and BASELINE.loader is not None
+assert BASELINE is not None and BASELINE.loader is not None  # noqa: PT018, S101
 runner = importlib.util.module_from_spec(BASELINE)
 BASELINE.loader.exec_module(runner)
 runner.__doc__ = __doc__

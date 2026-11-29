@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the four legacy selector endpoints on the paused room-planner save."""
+"""Compare the four legacy selector endpoints on the paused room-planner save."""  # noqa: EXE001
 
 import argparse
 import hashlib
@@ -88,7 +88,7 @@ CASES = {
 }
 
 
-def snapshot(process):
+def snapshot(process):  # noqa: ANN001, ANN201
     """Hash the full result minus the load ID and game tick."""
     results = {}
     for request_id, (case, (tool, args)) in enumerate(CASES.items(), start=1):
@@ -112,12 +112,12 @@ def snapshot(process):
     return results
 
 
-def main():
+def main():  # noqa: ANN201, D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("proxy", help="Path to the compiled RimMCP stdio proxy")
     parser.add_argument("--capture", action="store_true", help="Record the current replies as the baseline")
     args = parser.parse_args()
-    with subprocess.Popen([args.proxy], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
+    with subprocess.Popen([args.proxy], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:  # noqa: S603
         actual = snapshot(process)
         process.stdin.close()
     if args.capture:
@@ -126,9 +126,9 @@ def main():
     expected = json.loads(FIXTURE.read_text())
     for case, (digest, body) in actual.items():
         if digest != expected.get(case):
-            raise SystemExit(f"{case} changed: {json.dumps(body, ensure_ascii=False)}")
+            raise SystemExit(f"{case} changed: {json.dumps(body, ensure_ascii=False)}")  # noqa: EM102, TRY003
     if expected.keys() != actual.keys():
-        raise SystemExit("The fixture and case list differ")
+        raise SystemExit("The fixture and case list differ")  # noqa: EM101, TRY003
     print(f"{len(actual)} selector replies matched")
 
 

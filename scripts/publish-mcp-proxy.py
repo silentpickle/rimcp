@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build and stage the native MCP helper for the current platform."""
+"""Build and stage the native MCP helper for the current platform."""  # noqa: EXE001
 
-import argparse
+import argparse  # noqa: I001
 import json
 import os
 from pathlib import Path
@@ -19,29 +19,29 @@ TARGETS = {
 }
 
 
-def native_rid():
+def native_rid():  # noqa: ANN201, D103
     system = {"Windows": "win", "Linux": "linux", "Darwin": "osx"}.get(platform.system())
     architecture = {"AMD64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine())
     rid = f"{system}-{architecture}"
     if rid not in TARGETS:
-        raise ValueError(f"Unsupported build platform: {platform.system()} {platform.machine()}")
+        raise ValueError(f"Unsupported build platform: {platform.system()} {platform.machine()}")  # noqa: EM102, TRY003
     return rid
 
 
-def ensure_target(target, command_options):
+def ensure_target(target, command_options):  # noqa: ANN001, ANN201
     """Install the Rust target with rustup, or accept a toolchain that already builds for it natively."""
     if shutil.which("rustup") is not None:
-        subprocess.run(["rustup", "target", "add", target], **command_options)
+        subprocess.run(["rustup", "target", "add", target], **command_options)  # noqa: PLW1510, S603, S607
         return
-    details = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, **command_options).stdout
+    details = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, **command_options).stdout  # noqa: PLW1510, S607
     host = next((line.split(":", 1)[1].strip() for line in details.splitlines() if line.startswith("host:")), "")
     if host != target:
-        raise ValueError(
-            f"Rust here builds for {host or 'an unknown host'}, not {target}. Install rustup to add that target."
+        raise ValueError(  # noqa: TRY003
+            f"Rust here builds for {host or 'an unknown host'}, not {target}. Install rustup to add that target."  # noqa: EM102
         )
 
 
-def dependency_notices(metadata, rust_version):
+def dependency_notices(metadata, rust_version):  # noqa: ANN001, ANN201, D103
     parts = [f"Rust {rust_version} standard library (MIT OR Apache-2.0)"]
     for name in ("LICENSE-MIT", "LICENSE-APACHE"):
         url = f"https://raw.githubusercontent.com/rust-lang/rust/{rust_version}/{name}"
@@ -65,11 +65,11 @@ def dependency_notices(metadata, rust_version):
         if package.get("license_file"):
             files.add(directory / package["license_file"])
         for path in sorted(files):
-            parts.append(f"{path.relative_to(directory)}\n{path.read_text(encoding='utf-8')}")
+            parts.append(f"{path.relative_to(directory)}\n{path.read_text(encoding='utf-8')}")  # noqa: PERF401
     return "\n\n".join(parts) + "\n"
 
 
-def main():
+def main():  # noqa: ANN201, D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rid", choices=TARGETS, help="defaults to the current platform")
     parser.add_argument("--output-root", type=Path, help="defaults to RiMCP/Tools/McpProxy")
@@ -77,9 +77,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     rid = args.rid or native_rid()
     if rid != native_rid():
-        raise ValueError(f"Build {rid} on a matching native host.")
+        raise ValueError(f"Build {rid} on a matching native host.")  # noqa: EM102, TRY003
     if rid == "linux-x64" and shutil.which("musl-gcc") is None:
-        raise ValueError("Install musl-tools (musl-gcc) to build the standalone Linux helper.")
+        raise ValueError("Install musl-tools (musl-gcc) to build the standalone Linux helper.")  # noqa: EM101, TRY003
 
     target = TARGETS[rid]
     environment = dict(os.environ)
@@ -88,10 +88,10 @@ def main():
     command_options = {"cwd": root, "env": environment, "check": True}
     ensure_target(target, command_options)
     cargo = ["cargo", "build", "--locked", "--release", "--manifest-path", "McpProxy/Cargo.toml", "--target", target]
-    subprocess.run(cargo, **command_options)
+    subprocess.run(cargo, **command_options)  # noqa: PLW1510, S603
     metadata = json.loads(
-        subprocess.run(
-            [
+        subprocess.run(  # noqa: PLW1510, S603
+            [  # noqa: S607
                 "cargo",
                 "metadata",
                 "--locked",
@@ -108,8 +108,11 @@ def main():
             **command_options,
         ).stdout
     )
-    rust_version = subprocess.run(
-        ["rustc", "--version"], capture_output=True, text=True, **command_options
+    rust_version = subprocess.run(  # noqa: PLW1510
+        ["rustc", "--version"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        **command_options,
     ).stdout.split()[1]
     notices = dependency_notices(metadata, rust_version)
     output = (args.output_root or root / "RiMCP/Tools/McpProxy").resolve() / rid
@@ -128,4 +131,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        raise SystemExit(f"Publishing failed: {error}")
+        raise SystemExit(f"Publishing failed: {error}")  # noqa: B904, EM102, TRY003

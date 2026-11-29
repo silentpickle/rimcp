@@ -4,7 +4,7 @@ colony drawn as the text map an agent reads (get_map_view), lit up inside its co
     python workshop/artwork/preview.py workshop/artwork/preview.svg
 
 The map is generated from fixed seeds, so the output is the same every run.
-"""
+"""  # noqa: D205
 
 import math
 import sys
@@ -33,12 +33,12 @@ COLOR = {
 }
 
 
-def rnd(x, y, s):
+def rnd(x, y, s):  # noqa: ANN001, ANN201, D103
     v = math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453
     return v - math.floor(v)
 
 
-def noise(x, y, s):
+def noise(x, y, s):  # noqa: ANN001, ANN201, D103
     xi, yi = math.floor(x), math.floor(y)
     xf, yf = x - xi, y - yi
     u, v = xf * xf * (3 - 2 * xf), yf * yf * (3 - 2 * yf)
@@ -46,19 +46,19 @@ def noise(x, y, s):
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 
 
-def colony():
+def colony():  # noqa: ANN201, D103
     m = []
     for y in range(ROWS):
         row = []
         for x in range(COLS):
             ch = "."
-            if noise(x / 9, y / 6, 1) > 0.69:
+            if noise(x / 9, y / 6, 1) > 0.69:  # noqa: PLR2004
                 ch = "^"
-            elif noise(x / 10, y / 5, 2) > 0.72 and x > 40:
+            elif noise(x / 10, y / 5, 2) > 0.72 and x > 40:  # noqa: PLR2004
                 ch = "~"
-            elif noise(x / 7, y / 5, 3) > 0.68:
+            elif noise(x / 7, y / 5, 3) > 0.68:  # noqa: PLR2004
                 ch = ":"
-            elif rnd(x, y, 4) < 0.06:
+            elif rnd(x, y, 4) < 0.06:  # noqa: PLR2004
                 ch = "t"
             row.append(ch)
         m.append(row)
@@ -66,7 +66,7 @@ def colony():
     for y in range(12, 17):
         for x in range(62, 72):
             edge = y in (12, 16) or x in (62, 71)
-            m[y][x] = "#" if edge and not (y == 16 and x == 66) else "."
+            m[y][x] = "#" if edge and not (y == 16 and x == 66) else "."  # noqa: PLR2004
     for y in range(19, 22):
         for x in range(74, 81):
             m[y][x] = "="
@@ -79,7 +79,7 @@ SLOPE = 0.42
 FEATHER = 0.07
 
 
-def lit(px, py):
+def lit(px, py):  # noqa: ANN001, ANN201
     """How brightly the agent sees a point: 1 inside the cone, fading at its edge."""
     dx = px - EYE[0]
     if dx <= 0:
@@ -95,17 +95,17 @@ def lit(px, py):
 CLEAR = [(60, 180, 440, 480), (60, 560, 760, 700)]
 
 
-def cleared(px, py):
+def cleared(px, py):  # noqa: ANN001, ANN201, D103
     return any(x0 < px < x1 and y0 - 14 < py < y1 for x0, y0, x1, y1 in CLEAR)
 
 
-def mix(a, b, t):
+def mix(a, b, t):  # noqa: ANN001, ANN201, D103
     ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
     cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join("%02x" % round(x + (y - x) * t) for x, y in zip(ca, cb))
+    return "#" + "".join("%02x" % round(x + (y - x) * t) for x, y in zip(ca, cb))  # noqa: B905, UP031
 
 
-def text_rows(m):
+def text_rows(m):  # noqa: ANN001, ANN201, D103
     out = []
     for y, row in enumerate(m):
         py = Y0 + y * CH
@@ -121,15 +121,15 @@ def text_rows(m):
             weight = ' font-weight="bold"' if ch in "ABC" else ""
             fill = mix(COLOR[ch], "#8aa3ab", seen) if ch == "." else COLOR[ch]
             spans.append(
-                '<tspan x="%.1f" fill="%s" fill-opacity="%s"%s>%s</tspan>' % (px, fill, opacity, weight, escape(ch))
+                '<tspan x="%.1f" fill="%s" fill-opacity="%s"%s>%s</tspan>' % (px, fill, opacity, weight, escape(ch))  # noqa: UP031
             )
-        out.append('<text y="%d">%s</text>' % (py, "".join(spans)))
+        out.append('<text y="%d">%s</text>' % (py, "".join(spans)))  # noqa: UP031
     return "\n".join(out)
 
 
-def robot(cx, cy, k):
-    def r(x, y, w, h, rx, fill):
-        return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"/>' % (
+def robot(cx, cy, k):  # noqa: ANN001, ANN201, D103
+    def r(x, y, w, h, rx, fill):  # noqa: ANN001, ANN202, PLR0913, PLR0917
+        return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"/>' % (  # noqa: UP031
             cx + (x - 200) * k,
             cy + (y - 371) * k,
             w * k,
@@ -140,7 +140,7 @@ def robot(cx, cy, k):
 
     parts = [
         r(195, 260, 10, 40, 5, CREAM),
-        '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (cx, cy + (255 - 371) * k, 12 * k, MINT),
+        '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (cx, cy + (255 - 371) * k, 12 * k, MINT),  # noqa: UP031
         r(90, 344, 21, 50, 8, CREAM),
         r(289, 344, 21, 50, 8, CREAM),
         r(108, 292, 184, 158, 27, CREAM),
@@ -152,8 +152,8 @@ def robot(cx, cy, k):
     return "\n".join(parts)
 
 
-def brackets(x0, y0, x1, y1, size=14):
-    d = "M%d %dV%dH%d M%d %dH%dV%d M%d %dV%dH%d M%d %dH%dV%d" % (
+def brackets(x0, y0, x1, y1, size=14):  # noqa: ANN001, ANN201, D103
+    d = "M%d %dV%dH%d M%d %dH%dV%d M%d %dV%dH%d M%d %dH%dV%d" % (  # noqa: UP031
         x0,
         y0 + size,
         y0,
@@ -171,7 +171,7 @@ def brackets(x0, y0, x1, y1, size=14):
         x0,
         y1 - size,
     )
-    return '<path d="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-opacity="0.9"/>' % (d, MINT)
+    return '<path d="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-opacity="0.9"/>' % (d, MINT)  # noqa: UP031
 
 
 m = colony()
@@ -200,7 +200,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <text x="80" y="636" font-family="{MONO}" font-size="84" font-weight="bold" fill="{CREAM}">RimMCP</text>
 <text x="84" y="682" font-family="{MONO}" font-size="28" fill="{MINT}">Agentic intelligence for the Rim</text>
 </svg>
-'''
-with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+'''  # noqa: E501, Q001
+with open(OUT, "w", encoding="utf-8", newline="\n") as f:  # noqa: PTH123
     f.write(svg)
 print("wrote", OUT, len(svg), "bytes")

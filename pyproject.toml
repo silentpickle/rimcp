@@ -38,3 +38,17 @@ max-complexity = 15
 [tool.mypy]
 strict = true
 python_version = "3.11"
+# tests/ and workshop/ join files once one of their scripts leaves the baseline below (mypy refuses a folder it
+# would check nothing in).
+files = ["scripts"]
+# Baseline: scripts written before strict typing. Annotate one, then delete its line; the list only shrinks.
+exclude = [
+    '^scripts/cache-game-source\.py$',
+    '^scripts/package-release\.py$',
+    '^scripts/publish-mcp-proxy\.py$',
+    '^scripts/tool-reference\.py$',
+    '^tests/Dangers/golden\.py$',
+    '^tests/MapLayers/check\.py$',
+    '^tests/Selectors/check\.py$',
+    '^workshop/artwork/preview\.py$',
+]

@@ -41,7 +41,7 @@ something.
 """
 
 
-def export_manifest():
+def export_manifest():  # noqa: ANN201
     """Run the C# exporter, which validates the manifest, and return its JSON."""
     with tempfile.TemporaryDirectory() as folder:
         output = Path(folder) / "manifest.json"
@@ -57,21 +57,21 @@ def export_manifest():
             str(ABOUT),
             str(output),
         ]
-        subprocess.run(command, check=True, cwd=REPO, stdout=subprocess.DEVNULL)
+        subprocess.run(command, check=True, cwd=REPO, stdout=subprocess.DEVNULL)  # noqa: S603
         return json.loads(output.read_text(encoding="utf-8"))
 
 
-def cell(text):
+def cell(text):  # noqa: ANN001, ANN201
     """Make text safe inside one Markdown table cell."""
     return " ".join(str(text).split()).replace("|", "\\|")
 
 
-def anchor(name):
+def anchor(name):  # noqa: ANN001, ANN201
     """GitHub's heading anchor for a tool heading such as `advance_time`."""
     return name.lower()
 
 
-def enum_text(values):
+def enum_text(values):  # noqa: ANN001, ANN201, D103
     shown = values[:MAX_INLINE_ENUM]
     text = ", ".join(f"`{value}`" for value in shown)
     hidden = len(values) - len(shown)
@@ -80,7 +80,7 @@ def enum_text(values):
     return text
 
 
-def range_text(schema, low_key, high_key):
+def range_text(schema, low_key, high_key):  # noqa: ANN001, ANN201, D103
     low = schema.get(low_key)
     high = schema.get(high_key)
     if low is None and high is None:
@@ -89,15 +89,15 @@ def range_text(schema, low_key, high_key):
         return f"≥ {low}"
     if low is None:
         return f"≤ {high}"
-    return f"{low}–{high}"
+    return f"{low}–{high}"  # noqa: RUF001
 
 
-def item_count_text(schema):
+def item_count_text(schema):  # noqa: ANN001, ANN201, D103
     count = range_text(schema, "minItems", "maxItems")
     return f"{count} items" if count else ""
 
 
-def type_text(schema):
+def type_text(schema):  # noqa: ANN001, ANN201
     """One short phrase for a schema's type, enum values and limits."""
     kind = schema.get("type", "any")
     if kind == "array":
@@ -115,8 +115,8 @@ def type_text(schema):
     return "; ".join(part for part in parts if part)
 
 
-def nested_properties(schema):
-    """The properties of an object, or of the objects in an array."""
+def nested_properties(schema):  # noqa: ANN001, ANN201
+    """The properties of an object, or of the objects in an array."""  # noqa: D401
     if schema.get("type") == "object":
         return schema.get("properties", {}), set(schema.get("required", []))
     items = schema.get("items", {})
@@ -125,11 +125,11 @@ def nested_properties(schema):
     return {}, set()
 
 
-def child_prefix(name, schema):
+def child_prefix(name, schema):  # noqa: ANN001, ANN201, D103
     return f"{name}[]." if schema.get("type") == "array" else f"{name}."
 
 
-def property_rows(properties, required, prefix, depth):
+def property_rows(properties, required, prefix, depth):  # noqa: ANN001, ANN201
     """Table rows for these properties, with nested objects flattened below their parent."""
     rows = []
     for name, schema in properties.items():
@@ -144,8 +144,8 @@ def property_rows(properties, required, prefix, depth):
     return rows
 
 
-def alternatives_text(schema):
-    """A note for schemas whose top level accepts one of several argument sets."""
+def alternatives_text(schema):  # noqa: ANN001, ANN201
+    """A note for schemas whose top level accepts one of several argument sets."""  # noqa: D401
     options = schema.get("oneOf") or schema.get("anyOf") or []
     sets = [", ".join(f"`{key}`" for key in option.get("required", [])) for option in options]
     sets = [entry for entry in sets if entry]
@@ -154,7 +154,7 @@ def alternatives_text(schema):
     return "Pass one of these argument sets: " + "; or ".join(sets) + ".\n\n"
 
 
-def hints_text(annotations):
+def hints_text(annotations):  # noqa: ANN001, ANN201, D103
     hints = ["read-only" if annotations.get("readOnlyHint") else "changes the game"]
     if annotations.get("idempotentHint"):
         hints.append("retry-safe")
@@ -163,7 +163,7 @@ def hints_text(annotations):
     return ", ".join(hints)
 
 
-def parameters_text(schema):
+def parameters_text(schema):  # noqa: ANN001, ANN201, D103
     rows = property_rows(schema.get("properties", {}), set(schema.get("required", [])), "", 0)
     if not rows:
         return "No parameters besides `maxBytes`.\n"
@@ -171,7 +171,7 @@ def parameters_text(schema):
     return "\n".join(head + rows) + "\n"
 
 
-def tool_section(tool, label):
+def tool_section(tool, label):  # noqa: ANN001, ANN201, D103
     schema = tool["inputSchema"]
     lines = [
         f"### `{tool['name']}`\n",
@@ -182,16 +182,16 @@ def tool_section(tool, label):
     return "\n".join(lines)
 
 
-def first_sentence(text):
+def first_sentence(text):  # noqa: ANN001, ANN201, D103
     end = text.find(". ")
     return text if end < 0 else text[: end + 1]
 
 
-def tools_in(manifest, group_id):
+def tools_in(manifest, group_id):  # noqa: ANN001, ANN201, D103
     return [tool for tool in manifest["tools"] if tool["exposeAsMcp"] and tool["group"] == group_id]
 
 
-def index_text(manifest):
+def index_text(manifest):  # noqa: ANN001, ANN201, D103
     lines = ["## Index\n", "| Group | Tool | What it does |", "| --- | --- | --- |"]
     for group in manifest["groups"]:
         for tool in tools_in(manifest, group["id"]):
@@ -200,7 +200,7 @@ def index_text(manifest):
     return "\n".join(lines) + "\n"
 
 
-def group_text(manifest, group):
+def group_text(manifest, group):  # noqa: ANN001, ANN201, D103
     tools = tools_in(manifest, group["id"])
     if not tools:
         return ""
@@ -208,14 +208,14 @@ def group_text(manifest, group):
     return "\n".join([head] + [tool_section(tool, group["label"]) for tool in tools])
 
 
-def render(manifest):
+def render(manifest):  # noqa: ANN001, ANN201, D103
     count = sum(1 for tool in manifest["tools"] if tool["exposeAsMcp"])
     parts = [HEADER.format(version=manifest["version"], count=count), index_text(manifest)]
     parts.extend(group_text(manifest, group) for group in manifest["groups"])
     return "\n".join(part for part in parts if part)
 
 
-def main():
+def main():  # noqa: ANN201, D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if the reference is out of date")
     args = parser.parse_args()
