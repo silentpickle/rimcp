@@ -59,11 +59,6 @@ namespace RiMCP.Read
             }
         }
 
-        public static object SummarizeThreats(Map map)
-        {
-            return map == null ? null : CountThreats(map).ToDto();
-        }
-
         internal static ThreatCounts CountThreats(Map map)
         {
             var counts = new ThreatCounts();

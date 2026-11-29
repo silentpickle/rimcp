@@ -142,14 +142,6 @@ namespace RiMCP.Command
             }
         }
 
-        public static void RequireAnimal(Pawn pawn)
-        {
-            if (pawn == null || !pawn.IsAnimal)
-            {
-                throw new CommandException(409, "Pawn is not an animal.");
-            }
-        }
-
         // As the game's Hunt and Tame designators accept: animals and wild people.
         public static void RequireAnimalOrWildPerson(Pawn pawn)
         {

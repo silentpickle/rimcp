@@ -294,7 +294,7 @@
  "RiMCP/Source/Read/ProductionReadService.cs": {
   "CA1031": 4,
   "CA1825": 2,
-  "CA1859": 4
+  "CA1859": 3
  },
  "RiMCP/Source/Read/QuestWorldReadService.cs": {
   "CA1031": 1,

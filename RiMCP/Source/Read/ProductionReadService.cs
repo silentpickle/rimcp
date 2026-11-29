@@ -253,7 +253,7 @@ namespace RiMCP.Read
             return recipe == null || recipe.ingredients == null
                 ? new object[0]
                 : recipe.ingredients.Select(ingredient => Dto.Obj(
-                    Dto.Field("count", IngredientCountValue(ingredient)),
+                    Dto.Field("count", ingredient.GetBaseCount()),
                     Dto.Field("filterSummary", ingredient.filter == null ? null : ingredient.filter.Summary))).ToArray();
         }
 
@@ -279,11 +279,6 @@ namespace RiMCP.Read
             {
                 return null;
             }
-        }
-
-        private static object IngredientCountValue(IngredientCount ingredient)
-        {
-            return ingredient.GetBaseCount();
         }
 
         internal sealed class WorkshopRecord

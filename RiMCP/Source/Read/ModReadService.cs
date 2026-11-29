@@ -175,11 +175,6 @@ namespace RiMCP.Read
             return string.IsNullOrWhiteSpace(query) || (value ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static bool SameId(string left, string right)
-        {
-            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
-        }
-
         private sealed class ModSnapshot
         {
             public readonly ModContentPack[] Loaded = LoadedModManager.RunningModsListForReading.Where(mod => mod != null).ToArray();
