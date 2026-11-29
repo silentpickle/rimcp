@@ -131,7 +131,7 @@ namespace RiMCP.Read
             Thing blocking = GenConstruct.FirstBlockingThing(site, null);
             string verdict = Verdict(site, worker, builders, blocking, needs);
             Frame frame = site as Frame;
-            return Dto.Obj(
+            Dictionary<string, object> dto = Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(site)),
                 Dto.Field("def", BuiltDef(site)?.defName),
                 Dto.Field("stage", frame != null ? "frame" : "blueprint"),
@@ -146,8 +146,26 @@ namespace RiMCP.Read
                 Dto.Field("blockedBy", blocking == null ? null : Dto.Obj(
                     Dto.Field("id", ReadUtil.ThingId(blocking)),
                     Dto.Field("def", blocking.def.defName))),
-                Dto.Field("builders", builders.Able),
                 Dto.Field("refusals", builders.Reasons.Count == 0 || builders.Able > 0 || blocking != null ? null : builders.Reasons.ToArray()));
+            foreach (KeyValuePair<string, object> field in BuilderCounts(builders.Able, builders.Constructors, blocking != null))
+            {
+                dto[field.Key] = field.Value;
+            }
+            return dto;
+        }
+
+        // While something is in the way, the game refuses every builder, so "builders: 0" beside
+        // blockedBy would read as nobody being able to build. A blocked site counts colonists with
+        // Construction on instead, and says why none can start yet.
+        private static Dictionary<string, object> BuilderCounts(int able, int constructors, bool blocked)
+        {
+            if (!blocked)
+            {
+                return Dto.Obj(Dto.Field("builders", able));
+            }
+            return Dto.Obj(
+                Dto.Field("constructors", constructors),
+                Dto.Field("buildersNote", "No one can start until blockedBy is cleared; constructors counts colonists with Construction on."));
         }
 
         // One word an agent can act on, most specific first.

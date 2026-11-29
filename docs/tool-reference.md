@@ -323,7 +323,7 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 
 *Observe · read-only*
 
-Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
+Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

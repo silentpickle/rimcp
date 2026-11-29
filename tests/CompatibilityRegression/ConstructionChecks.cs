@@ -21,6 +21,27 @@ internal static partial class Program
         Test("B1_cooler_sides", CheckCoolerSides);
         Test("H2_power_reach", CheckPowerReach);
         Test("H2_powered_kinds", CheckPoweredKinds);
+        Test("C9_blocked_builders", CheckBlockedBuilders);
+    }
+
+    private const int AbleBuilders = 2;
+    private const int Constructors = 3;
+
+    private static Dictionary<string, object> BuilderCounts(int able, int constructors, bool blocked)
+    {
+        return (Dictionary<string, object>)Invoke("RiMCP.Read.ConstructionReadService", "BuilderCounts", able, constructors, blocked);
+    }
+
+    private static void CheckBlockedBuilders()
+    {
+        Dictionary<string, object> open = BuilderCounts(AbleBuilders, Constructors, false);
+        Check(open.Count == 1 && (int)open["builders"] == AbleBuilders, "an unblocked site counts the builders able to start now");
+        Dictionary<string, object> none = BuilderCounts(0, Constructors, false);
+        Check((int)none["builders"] == 0, "an unblocked site with nobody able still says 0");
+        Dictionary<string, object> blocked = BuilderCounts(0, Constructors, true);
+        Check(!blocked.ContainsKey("builders"), "a blocked site omits builders, which the blocker forces to 0");
+        Check((int)blocked["constructors"] == Constructors && ((string)blocked["buildersNote"]).Contains("blockedBy"),
+            "a blocked site counts colonists with Construction on and says why none can start");
     }
 
     private static string PowerWarning(bool found, bool hasSource, bool planned)
