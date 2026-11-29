@@ -391,7 +391,8 @@ them. `assign_owner` assigns beds, thrones and other owned buildings.
 ### Animals
 
 `designate_animal` sets hunt, tame or slaughter on one animal; wild people are tamed this way, since
-they can't be recruited. `set_animal_training` sets training flags. `get_building` reads a pen's
+they can't be recruited. A captured wild person's `get_pawn` prisoner block has `wildMan: true`
+and `tameDesignated`. `set_animal_training` sets training flags. `get_building` reads a pen's
 enclosure and nutrition.
 
 ### Research

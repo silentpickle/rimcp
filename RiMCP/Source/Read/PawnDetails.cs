@@ -107,10 +107,20 @@ namespace RiMCP.Read
             {
                 return null;
             }
+            // Wild people are tamed with designate_animal, not recruited.
+            bool wild = WildManUtility.IsWildMan(pawn);
             return Dto.Obj(
+                Dto.Field("wildMan", wild ? (object)true : null),
+                Dto.Field("tameDesignated", wild ? (object)TameDesignated(pawn) : null),
                 Dto.Field("interactionMode", pawn.guest.ExclusiveInteractionMode?.defName),
                 Dto.Field("resistance", pawn.guest.resistance < 0f ? (double?)null : Math.Round(pawn.guest.resistance, MoodDigits)),
                 Dto.Field("will", pawn.guest.will < 0f ? (double?)null : Math.Round(pawn.guest.will, MoodDigits)));
+        }
+
+        private static bool TameDesignated(Pawn pawn)
+        {
+            Map map = pawn.MapHeld;
+            return map != null && map.designationManager.DesignationOn(pawn, DesignationDefOf.Tame) != null;
         }
 
         // Where the pawn's body and clothes keep it free of heatstroke and hypothermia (safe), and

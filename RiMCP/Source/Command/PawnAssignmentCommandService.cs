@@ -514,7 +514,7 @@ namespace RiMCP.Command
             }
             if (!interactionMode.allowOnWildMan && WildManUtility.IsWildMan(pawn))
             {
-                throw new CommandException(409, "Interaction mode is not available for wild people.");
+                throw new CommandException(409, WildManRefusal(interactionMode, DefDatabase<PrisonerInteractionModeDef>.AllDefs));
             }
             if (interactionMode.hideIfNotRecruitable && !pawn.guest.Recruitable)
             {
@@ -543,6 +543,19 @@ namespace RiMCP.Command
                     throw new CommandException(409, "Interaction mode is not available until gray flesh has appeared.");
                 }
             }
+        }
+
+        // Wild people are tamed like animals, not recruited, as in game; says how, and which
+        // prisoner modes they do take.
+        internal static string WildManRefusal(PrisonerInteractionModeDef mode, IEnumerable<PrisonerInteractionModeDef> modes)
+        {
+            string[] allowed = modes
+                .Where(candidate => candidate.allowOnWildMan && !candidate.isNonExclusiveInteraction)
+                .OrderBy(candidate => candidate.listOrder)
+                .Select(candidate => candidate.defName)
+                .ToArray();
+            string others = allowed.Length == 0 ? "" : " Prisoner modes wild people take: " + string.Join(", ", allowed) + ".";
+            return mode.defName + " is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell." + others;
         }
 
         private static bool ColonyHasAnyBloodfeeder(Map map)

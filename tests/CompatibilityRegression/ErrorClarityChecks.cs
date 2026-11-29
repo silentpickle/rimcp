@@ -20,7 +20,14 @@ internal static partial class Program
         Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
         Test("B4_pawn_fields", CheckPawnFields);
         Test("B5_ignored_stuff", CheckIgnoredStuff);
+        Test("B6_wild_prisoner", CheckWildPrisonerRefusal);
     }
+
+    private const int MaintainOrder = 0;
+    private const int RecruitOrder = 10;
+    private const int ReleaseOrder = 35;
+    private const int ExecuteOrder = 40;
+    private const int BloodfeedOrder = 50;
 
     private const float FrameProgress = 0.354f;
 
@@ -146,6 +153,27 @@ internal static partial class Program
         Array none = Array.CreateInstance(placement, 1);
         none.SetValue(noted(null), 0);
         Check(notes.Invoke(null, new object[] { none }) == null, "no notes leaves the field out");
+    }
+
+    // Recruiting a wild person is refused with the way forward: tame with designate_animal, and
+    // the exclusive modes wild people take, in the game's list order. The tameDesignated field
+    // reads a map's designations, so it is not driven offline.
+    private static void CheckWildPrisonerRefusal()
+    {
+        var recruit = new PrisonerInteractionModeDef { defName = "AttemptRecruit", listOrder = RecruitOrder, allowOnWildMan = false };
+        var modes = new List<PrisonerInteractionModeDef>
+        {
+            new PrisonerInteractionModeDef { defName = "Execution", listOrder = ExecuteOrder },
+            recruit,
+            new PrisonerInteractionModeDef { defName = "Bloodfeed", listOrder = BloodfeedOrder, isNonExclusiveInteraction = true },
+            new PrisonerInteractionModeDef { defName = "Release", listOrder = ReleaseOrder },
+            new PrisonerInteractionModeDef { defName = "MaintainOnly", listOrder = MaintainOrder },
+        };
+        MethodInfo refusal = mod.GetType("RiMCP.Command.PawnAssignmentCommandService", true).GetMethod("WildManRefusal", Static);
+        string message = (string)refusal.Invoke(null, new object[] { recruit, modes });
+        Check(message.StartsWith("AttemptRecruit is not available for wild people", StringComparison.Ordinal), "the refusal names the mode: " + message);
+        Check(message.Contains("designate_animal with action tame"), "the refusal says how to tame: " + message);
+        Check(message.EndsWith("Prisoner modes wild people take: MaintainOnly, Release, Execution.", StringComparison.Ordinal), "the modes wild people take, in list order: " + message);
     }
 
     // A project outside the def database, so other checks never list it.
