@@ -39,7 +39,7 @@ namespace RiMCP.Command
                 List<IntVec3> cells = CommandCells.FromRects(spec.Rects, context.Map, "rects", out int outside);
                 total += cells.Count + outside;
                 if (total > CommandCells.MaxCells)
-                    throw new CommandException(400, "Split plans larger than 3600 cells.");
+                    throw new CommandException(400, "Split plans larger than " + CommandCells.MaxCells + " cells.");
                 if (cells.Any(c => !taken.Add(c)))
                     throw new CommandException(400, "Floor sections overlap. Choose one finish per cell.");
                 var section = new Section(mode, spec, cells, outside);
