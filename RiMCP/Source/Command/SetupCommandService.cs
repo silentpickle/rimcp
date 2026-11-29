@@ -19,6 +19,9 @@ namespace RiMCP.Command
     // file (Storyteller, World, Ideoligion, Pawns, Start).
     internal static partial class SetupCommandService
     {
+        // An unknown defName's refusal lists this many valid ones, then says how many more.
+        internal const int MaxListedDefNames = 40;
+
         public static BridgeResponse ListScenarios(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
@@ -394,11 +397,21 @@ namespace RiMCP.Command
                 T def = name == null ? null : DefDatabase<T>.GetNamedSilentFail(name.Trim());
                 if (def == null)
                 {
-                    throw new CommandException(400, "Field '" + field + "' has an unknown " + typeof(T).Name + ": " + name + ".");
+                    throw new CommandException(400, UnknownDef(field, typeof(T).Name, name, DefDatabase<T>.AllDefs.Select(known => known.defName)));
                 }
                 found.Add(def);
             }
             return found;
+        }
+
+        // An unknown defName, with the valid ones in alphabetical order, at most MaxListedDefNames.
+        internal static string UnknownDef(string field, string kind, string name, IEnumerable<string> valid)
+        {
+            List<string> names = valid.OrderBy(defName => defName, StringComparer.OrdinalIgnoreCase).ToList();
+            string listed = string.Join(", ", names.Take(MaxListedDefNames).ToArray());
+            int more = names.Count - MaxListedDefNames;
+            string rest = more > 0 ? ", and " + more + " more" : "";
+            return "Field '" + field + "' has an unknown " + kind + ": " + name + ". Valid defNames: " + listed + rest + ".";
         }
 
         private static object ParseEnum<T>(string value, string field, object fallback = null) where T : struct

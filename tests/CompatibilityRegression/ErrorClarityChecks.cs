@@ -11,7 +11,6 @@ internal static partial class Program
 {
     // GenText.IsValidFilename: the game refuses save names longer than this.
     private const int GameSaveNameLimit = 40;
-    private const int SaveNameStatus = 400;
 
     private static void RegisterErrorClarityChecks()
     {
@@ -21,6 +20,7 @@ internal static partial class Program
         Test("B4_pawn_fields", CheckPawnFields);
         Test("B5_ignored_stuff", CheckIgnoredStuff);
         Test("B6_wild_prisoner", CheckWildPrisonerRefusal);
+        Test("B7_trait_names", CheckUnknownTraitNames);
     }
 
     private const int MaintainOrder = 0;
@@ -64,9 +64,9 @@ internal static partial class Program
         string atLimit = new string('a', GameSaveNameLimit);
         Check(GenText.IsValidFilename(atLimit) && !GenText.IsValidFilename(atLimit + "a"), "the game's own limit is " + GameSaveNameLimit);
         Check((string)validate.Invoke(null, new object[] { atLimit, "saveFirst" }) == atLimit, "a name at the limit must be kept");
-        string message = CommandRefusal(SaveNameStatus, () => validate.Invoke(null, new object[] { atLimit + "a", "saveFirst" }));
+        string message = CommandRefusal(BadRequest, () => validate.Invoke(null, new object[] { atLimit + "a", "saveFirst" }));
         Check(message.Contains("saveFirst") && message.Contains("at most " + GameSaveNameLimit + " characters"), "the refusal must name the field and the real limit: " + message);
-        string bad = CommandRefusal(SaveNameStatus, () => validate.Invoke(null, new object[] { "a:b", "name" }));
+        string bad = CommandRefusal(BadRequest, () => validate.Invoke(null, new object[] { "a:b", "name" }));
         Check(bad.Contains("leave out"), "a bad character is refused for what it is: " + bad);
     }
 
@@ -174,6 +174,32 @@ internal static partial class Program
         Check(message.StartsWith("AttemptRecruit is not available for wild people", StringComparison.Ordinal), "the refusal names the mode: " + message);
         Check(message.Contains("designate_animal with action tame"), "the refusal says how to tame: " + message);
         Check(message.EndsWith("Prisoner modes wild people take: MaintainOnly, Release, Execution.", StringComparison.Ordinal), "the modes wild people take, in list order: " + message);
+    }
+
+    // An unknown trait lists the valid defNames alphabetically, all of them at the cap and the
+    // cap plus how many more beyond it; DefList refuses through the same message.
+    private static void CheckUnknownTraitNames()
+    {
+        Type setup = mod.GetType("RiMCP.Command.SetupCommandService", true);
+        int cap = (int)setup.GetField("MaxListedDefNames", Static).GetValue(null);
+        MethodInfo unknown = setup.GetMethod("UnknownDef", Static);
+        Func<int, string> refuse = count => (string)unknown.Invoke(null, new object[] { "excludeTraits", "TraitDef", "Brave", TraitNames(count) });
+        string few = (string)unknown.Invoke(null, new object[] { "excludeTraits", "TraitDef", "Brave", new[] { "Tough", "Abrasive", "Kind" } });
+        Check(few == "Field 'excludeTraits' has an unknown TraitDef: Brave. Valid defNames: Abrasive, Kind, Tough.", "valid names in order: " + few);
+        Check(!refuse(cap).Contains("more"), "a list at the cap is given whole");
+        Check(refuse(cap + 1).EndsWith(", and 1 more.", StringComparison.Ordinal), "one over the cap says one more: " + refuse(cap + 1));
+        DefDatabase<TraitDef>.Add(new TraitDef { defName = "RegressionTrait" });
+        MethodInfo list = setup.GetMethod("DefList", Static).MakeGenericMethod(typeof(TraitDef));
+        string refused = CommandRefusal(BadRequest, () => list.Invoke(null, new object[] { new[] { "NoSuchTrait" }, "excludeTraits" }));
+        Check(refused.Contains("unknown TraitDef: NoSuchTrait") && refused.Contains("RegressionTrait"), "the refusal lists the game's traits: " + refused);
+    }
+
+    private static string[] TraitNames(int count)
+    {
+        var names = new string[count];
+        for (int i = 0; i < count; i++)
+            names[i] = "Trait" + i.ToString("D3");
+        return names;
     }
 
     // A project outside the def database, so other checks never list it.
