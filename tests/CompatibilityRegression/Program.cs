@@ -1095,7 +1095,7 @@ internal static partial class Program
         object mine = forOption.Invoke(null, new object[] { strip, option(fromHere), null });
         Check(modOf(mine) != null && unsupported(mine) == null, "an option running a mod's code is mod content, even from a game provider");
         object game = forOption.Invoke(null, new object[] { trade, option(fromGame), null });
-        Check(modOf(game) == null && unsupported(game) != null, "trading is the game's own and refused: " + unsupported(game));
+        Check(modOf(game) == null && unsupported(game) != null && unsupported(game).Contains("preview_trade"), "trading is the game's own and refused, pointing at preview_trade: " + unsupported(game));
         object button = forButton.Invoke(null, new object[] { new Command_Action { action = fromHere } });
         Check(modOf(button) != null, "a button running a mod's code is mod content");
         object designator = forButton.Invoke(null, new object[] { FormatterServices.GetUninitializedObject(typeof(Designator_Cancel)) });

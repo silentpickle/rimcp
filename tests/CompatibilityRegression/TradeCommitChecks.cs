@@ -26,6 +26,19 @@ internal static partial class Program
         Test("TR4_colony_silver", CheckColonySilver);
         Test("TR4_trader_silver", CheckTraderSilver);
         Test("TR5_commit_refusals", CheckCommitRefusals);
+        Test("TR6_refusals_point", CheckTradeRefusalsPoint);
+    }
+
+    // The right-click and comms refusals point at the trade tools; the world map stays refused.
+    private static void CheckTradeRefusalsPoint()
+    {
+        Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type, null);
+        Func<string, string> button = type => (string)Invoke("RiMCP.Command.GameActions", "ButtonOriginReason", type);
+        foreach (string type in new[] { "Building_CommsConsole", "PassingShip", "TradeShip", "Faction" })
+        {
+            Check(option(type) != null && option(type).Contains("preview_trade"), type + " is refused and points at preview_trade: " + option(type));
+        }
+        Check(button("Settlement") != null && !button("Settlement").Contains("preview_trade"), "a settlement's world-map buttons stay refused as world targets");
     }
 
     private static Array Lines(params object[] thingAndCount)
