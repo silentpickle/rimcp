@@ -182,6 +182,7 @@ internal static partial class Program
         RegisterTradePreviewChecks();
         RegisterTradeCommitChecks();
         RegisterFightPlanChecks();
+        RegisterBridgeServerChecks();
         Test("advance runs complete at the target and end on outside changes", () =>
         {
             object game = new object();

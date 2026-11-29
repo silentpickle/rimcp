@@ -16,7 +16,7 @@
  },
  "RiMCP/Source/Bridge/BridgeServer.cs": {
   "CA1001": 1,
-  "CA1031": 5,
+  "CA1031": 4,
   "CA1032": 1,
   "CA1064": 1
  },

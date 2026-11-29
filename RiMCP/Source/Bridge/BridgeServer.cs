@@ -97,23 +97,52 @@ namespace RiMCP.Bridge
             log.Add("Bridge stopped");
         }
 
+        // Runs until Stop, or until the listener fails under it; then the bridge reports stopped, so
+        // applying settings starts a new one, instead of retrying a dead listener forever.
         private void ListenLoop()
         {
             while (!stopping)
             {
-                try
+                HttpListenerContext context = NextContext();
+                if (context == null)
                 {
-                    HttpListenerContext context = listener.GetContext();
-                    ThreadPool.QueueUserWorkItem(_ => HandleContext(context));
+                    break;
                 }
-                catch
-                {
-                    if (!stopping)
-                    {
-                        log.Add("Bridge listener error");
-                    }
-                }
+                ThreadPool.QueueUserWorkItem(_ => HandleContext(context));
             }
+        }
+
+        // The next request, or null once the listener is closed or stopped. GetContext throws only
+        // then: a single broken connection fails on its own request or response instead. Mono keeps
+        // IsListening true after Close, so the exception is the signal.
+        private HttpListenerContext NextContext()
+        {
+            try
+            {
+                return listener.GetContext();
+            }
+            catch (HttpListenerException ex)
+            {
+                return ListenerEnded(ex);
+            }
+            catch (ObjectDisposedException ex)
+            {
+                return ListenerEnded(ex);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return ListenerEnded(ex);
+            }
+        }
+
+        private HttpListenerContext ListenerEnded(Exception ex)
+        {
+            if (!stopping)
+            {
+                IsRunning = false;
+                log.Add("Bridge listener stopped (" + ex.GetType().Name + ": " + ex.Message + "); it starts again when RimMCP's settings are applied");
+            }
+            return null;
         }
 
         private void HandleContext(HttpListenerContext context)
