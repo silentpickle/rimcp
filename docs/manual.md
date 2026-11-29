@@ -435,7 +435,8 @@ reforming while threats remain.
 
 - `list_saves` lists saves, newest first, with whether their mods match. It works at the main menu.
 - `save_game` succeeds only once the file is verified complete. Treat `failed` or `unverified` as no
-  save. Use a new name each time unless you mean `overwrite`.
+  save. Use a new name each time unless you mean `overwrite`. A save name (`name` or `saveFirst`)
+  is at most 40 characters, the game's own limit, without `\ / : * ? " < > |`.
 - `load_game` and `leave_game` need `saveFirst` (a save name) or `discardUnsaved: true` when a colony
   is loaded. A version or mod mismatch waits for the player (`awaitingConfirmation`).
 - Commitment-mode games save to their own slot, as in game.

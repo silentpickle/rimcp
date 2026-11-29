@@ -166,6 +166,7 @@ internal static partial class Program
         RegisterHarnessFollowUpChecks();
         RegisterDangerChecks();
         RegisterCameraChecks();
+        RegisterErrorClarityChecks();
         Test("advance runs complete at the target and end on outside changes", () =>
         {
             object game = new object();

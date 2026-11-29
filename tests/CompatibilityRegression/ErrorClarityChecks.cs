@@ -1,0 +1,53 @@
+using System;
+using System.Reflection;
+using Verse;
+
+// Refusals that say how to go on: the game's real save-name limit, research prerequisites, unbuilt
+// workshops, pawn fields, ignored materials, wild prisoners and unknown trait names.
+internal static partial class Program
+{
+    // GenText.IsValidFilename: the game refuses save names longer than this.
+    private const int GameSaveNameLimit = 40;
+    private const int SaveNameStatus = 400;
+
+    private static void RegisterErrorClarityChecks()
+    {
+        Test("B1_save_name_limit", CheckSaveNameLimit);
+    }
+
+    // The message of the CommandException the action throws, or a failed check if none.
+    private static string CommandRefusal(int status, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception e) when (Unwrap(e).GetType().Name == "CommandException")
+        {
+            Exception inner = Unwrap(e);
+            int code = (int)inner.GetType().GetField("StatusCode").GetValue(inner);
+            Check(code == status, "expected status " + status + ", got " + code + ": " + inner.Message);
+            return inner.Message;
+        }
+        throw new Exception("expected a refusal with status " + status);
+    }
+
+    private static Exception Unwrap(Exception e)
+    {
+        return e is TargetInvocationException && e.InnerException != null ? e.InnerException : e;
+    }
+
+    // A name at the game's limit is kept; one character more is refused, naming the real limit.
+    private static void CheckSaveNameLimit()
+    {
+        Type session = mod.GetType("RiMCP.Command.SessionCommandService", true);
+        MethodInfo validate = session.GetMethod("ValidateSaveName", Static);
+        string atLimit = new string('a', GameSaveNameLimit);
+        Check(GenText.IsValidFilename(atLimit) && !GenText.IsValidFilename(atLimit + "a"), "the game's own limit is " + GameSaveNameLimit);
+        Check((string)validate.Invoke(null, new object[] { atLimit, "saveFirst" }) == atLimit, "a name at the limit must be kept");
+        string message = CommandRefusal(SaveNameStatus, () => validate.Invoke(null, new object[] { atLimit + "a", "saveFirst" }));
+        Check(message.Contains("saveFirst") && message.Contains("at most " + GameSaveNameLimit + " characters"), "the refusal must name the field and the real limit: " + message);
+        string bad = CommandRefusal(SaveNameStatus, () => validate.Invoke(null, new object[] { "a:b", "name" }));
+        Check(bad.Contains("leave out"), "a bad character is refused for what it is: " + bad);
+    }
+}
