@@ -137,56 +137,18 @@ namespace RiMCP.Util
             return builder.ToString();
         }
 
+        // Whole-number types written as invariant digits. Boxed enums are not these types.
+        private static readonly HashSet<Type> IntegralTypes = new HashSet<Type>
+        {
+            typeof(int), typeof(long), typeof(short), typeof(byte),
+            typeof(uint), typeof(ulong), typeof(ushort), typeof(sbyte),
+            typeof(decimal),
+        };
+
         private static void WriteValue(StringBuilder builder, object value)
         {
-            if (value == null)
+            if (TryWritePrimitive(builder, value))
             {
-                builder.Append("null");
-                return;
-            }
-
-            string text = value as string;
-            if (text != null)
-            {
-                builder.Append(String(text));
-                return;
-            }
-
-            if (value is bool)
-            {
-                builder.Append((bool)value ? "true" : "false");
-                return;
-            }
-
-            if (value is char)
-            {
-                builder.Append(String(((char)value).ToString()));
-                return;
-            }
-
-            if (value is float)
-            {
-                builder.Append(Number((float)value));
-                return;
-            }
-
-            if (value is double)
-            {
-                builder.Append(Number((double)value));
-                return;
-            }
-
-            if (value is int || value is long || value is short || value is byte ||
-                value is uint || value is ulong || value is ushort || value is sbyte ||
-                value is decimal)
-            {
-                builder.Append(System.Convert.ToString(value, CultureInfo.InvariantCulture));
-                return;
-            }
-
-            if (value is System.Enum)
-            {
-                builder.Append(String(value.ToString()));
                 return;
             }
 
@@ -205,6 +167,53 @@ namespace RiMCP.Util
             }
 
             throw new JsonSerializationException("Unsupported JSON value type: " + value.GetType().FullName);
+        }
+
+        // Writes null, text, a boolean, a number or an enum's name; false leaves containers and
+        // other types to the caller.
+        private static bool TryWritePrimitive(StringBuilder builder, object value)
+        {
+            string written = PrimitiveText(value);
+            if (written == null)
+            {
+                return false;
+            }
+            builder.Append(written);
+            return true;
+        }
+
+        private static string PrimitiveText(object value)
+        {
+            if (value == null)
+            {
+                return "null";
+            }
+            string text = value as string;
+            if (text != null)
+            {
+                return String(text);
+            }
+            if (value is bool)
+            {
+                return Bool((bool)value);
+            }
+            if (value is char)
+            {
+                return String(((char)value).ToString());
+            }
+            if (value is float)
+            {
+                return Number((float)value);
+            }
+            if (value is double)
+            {
+                return Number((double)value);
+            }
+            if (IntegralTypes.Contains(value.GetType()))
+            {
+                return System.Convert.ToString(value, CultureInfo.InvariantCulture);
+            }
+            return value is System.Enum ? String(value.ToString()) : null;
         }
 
         private static void WriteDictionary(StringBuilder builder, IDictionary dictionary)
