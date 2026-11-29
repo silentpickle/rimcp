@@ -32,6 +32,8 @@ internal static partial class Program
     private static readonly string[] PinRows = { "a", "b", "c" };
     private static readonly string[] PinChangedRows = { "c", "new a", "d" };
     private static readonly string[] PinChangedIds = { "C", "A", "D" };
+    private static readonly string[] PinReorderedRows = { "c", "a" };
+    private static readonly string[] PinReorderedIds = { "C", "A" };
     private static readonly string[] PinOneRow = { "a" };
     private static readonly string[] PinOneId = { "A" };
 
@@ -187,6 +189,7 @@ internal static partial class Program
         { "first", "a3e6c418eebaf0d3b445fc63db03e9de" },
         { "same", "051cfd98bd8175b57a76f20a7c47310d" },
         { "changed", "f3c733641e78d908fa060578f4766f05" },
+        { "reorderOnly", "8f06cdebc74eccadc41fcf1e227ac061" },
         { "unknown", "87e6074a51bbcbd5c7d78c46a044ec2a" },
         { "otherTool", "9b3f2b2f57672f585d7008b85cc05dc4" },
         { "otherMap", "8a86ccf184684bccb4614f2255c145b5" },
@@ -264,6 +267,8 @@ internal static partial class Program
         Golden(RevisionGolden, "same", same);
         string changed = Revise(load, "since=" + token + "&fields=name", "pawns", PawnPage(PinChangedRows, "s2"), "pawns", PinChangedIds);
         Golden(RevisionGolden, "changed", changed);
+        // Rows only moved or dropped, none changed: still a list delta.
+        Golden(RevisionGolden, "reorderOnly", Revise(load, "since=" + token + "&fields=name", "pawns", PawnPage(PinReorderedRows, "s"), "pawns", PinReorderedIds));
         Golden(RevisionGolden, "unknown", Revise(load, "since=nope&fields=name", "pawns", PawnPage(PinOneRow, "s"), "pawns", PinOneId));
         Golden(RevisionGolden, "otherTool", Revise(load, "since=" + token + "&fields=name", "list_things", PawnPage(PinRows, "s"), "pawns", ids));
         Golden(RevisionGolden, "otherMap", Revise(load, "since=" + token + "&fields=name", "pawns", PawnPage(PinRows, "s"), "pawns", ids, "3"));
@@ -325,8 +330,10 @@ internal static partial class Program
         string fits = Revise(load, "since=" + token + "&maxBytes=" + fullBytes, "pawns", PawnPage(reversedRows), "pawns", reversed);
         Check(fits != null && Encoding.UTF8.GetByteCount(fits) == fullBytes, "a full reply of exactly maxBytes fits: " + (fits == null ? "null" : Encoding.UTF8.GetByteCount(fits).ToString(CultureInfo.InvariantCulture)));
         Check(!Says(fits, "delta") && Says(fits, "reset"), "an oversized delta falls back to a full reset reply");
-        string under = Revise(load, "since=" + token + "&maxBytes=" + (fullBytes - 1), "pawns", PawnPage(reversedRows), "pawns", reversed);
+        var underEnvelope = new Dictionary<string, object>();
+        string under = Revise(load, "since=" + token + "&maxBytes=" + (fullBytes - 1), "pawns", PawnPage(reversedRows), "pawns", reversed, "2", underEnvelope);
         Check(under == null, "a full reply one byte over maxBytes is no revision");
+        Check(underEnvelope.ContainsKey("reset") && (bool)underEnvelope["reset"], "the caller's envelope is still marked reset when no revision fits");
         string deltaFits = Revise(load, "since=" + token + "&maxBytes=" + deltaBytes, "pawns", PawnPage(reversedRows), "pawns", reversed);
         Check(deltaFits != null && Says(deltaFits, "delta"), "a delta of exactly maxBytes fits");
     }
