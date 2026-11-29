@@ -137,6 +137,32 @@ namespace RiMCP.Read
             return map.listerThings.ThingsOfDef(ThingDefOf.Fire).Where(fire => !fire.Position.Fogged(map));
         }
 
+        internal sealed class Kidnap
+        {
+            public Pawn Carrier;
+            public Pawn Carried;
+        }
+
+        public static bool IsKidnap(bool carrierHostile, bool carriedIsColony)
+        {
+            return carrierHostile && carriedIsColony;
+        }
+
+        // Visible hostile pawns carrying one of the colony's people or animals off.
+        internal static List<Kidnap> Kidnaps(Map map)
+        {
+            var found = new List<Kidnap>();
+            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned.Where(pawn => pawn.carryTracker != null && PawnReadService.Visible(map, pawn)))
+            {
+                Pawn carried = pawn.carryTracker.CarriedThing as Pawn;
+                if (carried != null && IsKidnap(pawn.HostileTo(Faction.OfPlayer), carried.Faction == Faction.OfPlayer))
+                {
+                    found.Add(new Kidnap { Carrier = pawn, Carried = carried });
+                }
+            }
+            return found;
+        }
+
         // The visible fires the game treats as a danger: Alert_FireInHomeArea and the firefighting
         // work givers look only at fires in the home area.
         internal static IEnumerable<Thing> HomeFires(Map map)

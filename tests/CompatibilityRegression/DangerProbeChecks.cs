@@ -12,11 +12,17 @@ internal static partial class Program
     private const int TenMedicine = 10;
     private const float SomeFood = 5f;
     private const float AFood = 1f;
+    private const float JustBelowHalf = 0.49f;
+    private const float Half = 0.5f;
+    private const float Hurt = 0.3f;
 
     private static void RegisterDangerProbeChecks()
     {
         Test("R1_medicine_days", CheckMedicineDays);
         Test("R9_prison_food", CheckPrisonFood);
+        Test("R2_unarmed_fighter", CheckUnarmedFighter);
+        Test("R3_repeat_subdue", CheckRepeatSubdue);
+        Test("R5_kidnap_risk", CheckKidnapRisk);
     }
 
     private static List<Dictionary<string, object>> ProbeRows(string type, params object[] fields)
@@ -60,5 +66,62 @@ internal static partial class Program
         Check(Decide("PrisonCellFood", "Level", 0f, 0f) == "None", "no food at all is the low food row's danger");
         List<Dictionary<string, object>> rows = ProbeRows("PrisonFoodProbe", "ColonistFood", 0f, "PrisonFood", SomeFood);
         Check(rows.Count == 1 && RowSummary(rows[0]) == "foodOnlyInPrison|major|5", "the prison food row: " + Json.Serialize(rows));
+    }
+
+    private static object ProbeWith(string type, string nested, params object[][] entries)
+    {
+        object probe = NewRead(type);
+        foreach (object[] fields in entries)
+        {
+            AddPrivate(probe, "Found", nested, fields);
+        }
+        return probe;
+    }
+
+    private static string RowsOf(object probe)
+    {
+        var rows = new List<Dictionary<string, object>>();
+        probe.GetType().GetMethod("AddRows").Invoke(probe, new object[] { rows });
+        return Json.Serialize(rows);
+    }
+
+    private static void CheckUnarmedFighter()
+    {
+        Check(Decide("UnarmedProbe", "LevelOf", false, true, true, false) == "Major", "drafted with no weapon is major");
+        Check(Decide("UnarmedProbe", "LevelOf", false, true, false, true) == "Minor", "a hunter with no weapon is minor");
+        Check(Decide("UnarmedProbe", "LevelOf", true, true, true, true) == "None", "armed is fine");
+        Check(Decide("UnarmedProbe", "LevelOf", false, false, true, true) == "None", "a pawn who cannot fight is not a fighter");
+        Check(Decide("UnarmedProbe", "LevelOf", false, true, false, false) == "None", "unarmed and not hunting or drafted is fine");
+        object probe = ProbeWith("UnarmedProbe", "Unarmed",
+            new object[] { "Pawn", PinPawn("Bo", PinSecondPawnNumber), "Level", Level("Minor"), "Why", "hunter" },
+            new object[] { "Pawn", PinPawn("Ada", PinPawnNumber), "Level", Level("Major"), "Why", "drafted" });
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"unarmedFighter\",\"severity\":\"major\"") && rows.Contains("\"count\":2"), "the unarmed row is as bad as its worst pawn: " + rows);
+        Check(rows.Contains("[{\"id\":\"PinHuman7\",\"name\":\"Ada\",\"why\":\"drafted\"},{\"id\":\"PinHuman8\",\"name\":\"Bo\",\"why\":\"hunter\"}]"), "examples name each pawn, worst first: " + rows);
+        Check(RowsOf(NewRead("UnarmedProbe")) == "[]", "nobody unarmed, no row");
+    }
+
+    private static void CheckRepeatSubdue()
+    {
+        Check(Decide("SubdueProbe", "LevelOf", JustBelowHalf, false) == "Minor", "below half health is minor");
+        Check(Decide("SubdueProbe", "LevelOf", Half, false) == "None", "at half health it is fine");
+        Check(Decide("SubdueProbe", "LevelOf", 1f, true) == "Major", "downed earlier is major whatever its health");
+        object probe = ProbeWith("SubdueProbe", "Target",
+            new object[] { "Attacker", PinPawn("Ada", PinPawnNumber), "Pawn", PinPawn("Raider", PinSecondPawnNumber), "Health", Hurt, "DownedBefore", true, "Level", Level("Major") });
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"repeatSubdue\",\"severity\":\"major\""), "the subdue row: " + rows);
+        Check(rows.Contains("{\"id\":\"PinHuman8\",\"name\":\"Raider\",\"attacker\":\"Ada\",\"health\":0.3,\"downedBefore\":true}"), "the example names target and attacker: " + rows);
+    }
+
+    private static void CheckKidnapRisk()
+    {
+        Check((bool)Invoke("RiMCP.Read.ThreatReadService", "IsKidnap", true, true), "a hostile carrying a colony pawn is a kidnap");
+        Check(!(bool)Invoke("RiMCP.Read.ThreatReadService", "IsKidnap", false, true), "a friend carrying a colonist is a rescue");
+        Check(!(bool)Invoke("RiMCP.Read.ThreatReadService", "IsKidnap", true, false), "a raider carrying its own is no kidnap");
+        object probe = NewRead("KidnapProbe");
+        object kidnap = NewRead("ThreatReadService+Kidnap", "Carrier", PinPawn("Raider", PinSecondPawnNumber), "Carried", PinPawn("Ada", PinPawnNumber));
+        ((System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe)).Add(kidnap);
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"kidnapRisk\",\"severity\":\"major\"") && rows.Contains("\"name\":\"Ada\",\"carrierId\":\"PinHuman8\",\"carrier\":\"Raider\""), "the kidnap row: " + rows);
     }
 }
