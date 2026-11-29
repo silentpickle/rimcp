@@ -221,7 +221,7 @@ namespace RiMCP.Command
             List<MemeDef> memes = body.Memes == null ? null : MemesNamed(body.Memes);
             CultureDef culture = body.Culture == null ? null : DefNamed<CultureDef>(body.Culture, "culture");
             List<StyleCategoryDef> styles = body.Styles == null ? null : body.Styles.Select(name => IdeoEditor.Styles().FirstOrDefault(style => string.Equals(style.defName, (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) ?? Refuse<StyleCategoryDef>("Field 'styles' has an unknown or fixed-only StyleCategoryDef: " + name + ".")).ToList();
-            if (styles != null && (styles.Count == 0 || styles.Count > 3 || styles.Distinct().Count() != styles.Count))
+            if (styles != null && (styles.Count == 0 || styles.Count > IdeoligionEditShape.MaxStyles || styles.Distinct().Count() != styles.Count))
             {
                 throw new CommandException(400, "Field 'styles' takes one to three different styles, the most dominant first.");
             }
@@ -238,9 +238,9 @@ namespace RiMCP.Command
                 throw new CommandException(400, "Field 'randomize' must be all or precepts.");
             }
             List<PreceptEdit> edits = (body.Precepts ?? new PreceptEdit[0]).ToList();
-            if (edits.Count > 40 || edits.Any(edit => edit == null))
+            if (edits.Count > IdeoligionEditShape.MaxPreceptEdits || edits.Any(edit => edit == null))
             {
-                throw new CommandException(400, "Field 'precepts' takes up to 40 edits.");
+                throw new CommandException(400, "Field 'precepts' takes up to " + IdeoligionEditShape.MaxPreceptEdits + " edits.");
             }
             foreach (PreceptEdit edit in edits)
             {

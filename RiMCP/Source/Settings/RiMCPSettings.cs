@@ -19,7 +19,9 @@ namespace RiMCP.Settings
         public List<string> ToolsOff = new List<string>();
         // The RimMCP button on the play screen's bottom bar.
         public bool ShowQuickControl = true;
-        public int Port = 39571;
+        // McpProxy/src/main.rs's default bridge URL uses the same port.
+        public const int DefaultPort = 39571;
+        public int Port = DefaultPort;
         public string Token;
         // Agents answer the game's questions during new-game setup and start the colony without the
         // player's approval. Off by default: the player approves and answers on screen.
@@ -48,7 +50,7 @@ namespace RiMCP.Settings
             {
                 Scribe_Values.Look(ref legacyAllowChanges, "allowColonyChanges", true);
             }
-            Scribe_Values.Look(ref Port, "port", 39571);
+            Scribe_Values.Look(ref Port, "port", DefaultPort);
             Scribe_Values.Look(ref Token, "token");
             Scribe_Values.Look(ref UnattendedSetup, "unattendedSetup", false);
             Scribe_Values.Look(ref AllowModActions, "allowModActions", true);

@@ -159,6 +159,13 @@ namespace RiMCP.Shared
         public static readonly string[] GizmoFields = Common.Concat(new[] { "thing", "revision", "gizmos", "steppers" }).ToArray();
     }
 
+    // What one edit_setup_ideoligion call may change, as the ideoligion screen allows.
+    internal static class IdeoligionEditShape
+    {
+        public const int MaxStyles = 3;
+        public const int MaxPreceptEdits = 40;
+    }
+
     // A change's optional requestId, for safe retries.
     internal static class RequestIdShape
     {
@@ -574,7 +581,7 @@ namespace RiMCP.Shared
             props["styles"] = StrArray("Up to three StyleCategoryDef names, the most dominant first, as get_setup lists them.");
             props["precepts"] = J(
                 F("type", "array"),
-                F("maxItems", 40),
+                F("maxItems", IdeoligionEditShape.MaxPreceptEdits),
                 F("description", "Precept edits, in order. Each does one thing."),
                 F("items", J(
                     F("type", "object"),
