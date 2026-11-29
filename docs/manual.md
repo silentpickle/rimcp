@@ -160,7 +160,7 @@ the same `requestId`: the bridge returns the first result without acting again. 
 - **Preview first.** `place_blueprint`, `place_floor`, `build_roof` and `smooth_walls` take
   `preview: true` and report what would happen (footprint, costs, rejected cells, roof support)
   without placing anything. Add `verdicts: true` for per-cell verdicts. Submit the same arguments
-  with `preview: false`. `check_placement`, `preview_rescue`, `preview_ritual`,
+  with `preview: false`. `check_placement`, `preview_rescue`, `preview_fight`, `preview_ritual`,
   `preview_caravan_draft`, `preview_caravan_route` and `preview_scenario` are read-only previews.
 - **Revisions guard menus and screens.** `list_pawn_actions`, `list_gizmos`, `get_events` (letters),
   `get_setup` and `preview_caravan_draft` return a `revision`. The command that follows takes it
@@ -372,6 +372,14 @@ outer wall during a heat wave or cold snap.
   gives the patient's time to bleed out and the rescuer's walk to the patient and on to the bed;
   `rescueBeatsBleedOut: false` means send a doctor to tend in place first. The walk leaves out
   tending time.
+- Before a fight, `preview_fight` plans where to stand. For each colonist (default: the drafted
+  ones) it gives the weapon's `range`, `minRange` and `warmupSec`, and `outrangedBy`, the targets
+  whose weapon reaches farther. Under `from`, the pawn's own cell and each candidate cell (`cells`,
+  as `"x:z"`, up to 6) list one shot per target: `hitPercent` with cover, or the `reason` it can't
+  be taken (`outOfRange`, `tooClose`, `noLineOfSight` with `blockedBy`, `apparelBlocks`,
+  `noWeapon`, `incapable`). From a candidate cell the hit chance leaves out darkness and smoke.
+- A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
+  that blocks the line, and a `shot` row like `preview_fight`'s.
 
 ### Right-click menus and buttons
 

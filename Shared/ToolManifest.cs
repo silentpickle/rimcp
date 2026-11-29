@@ -186,6 +186,15 @@ namespace RiMCP.Shared
         public const int MaxSurveyGroups = 12;
     }
 
+    // preview_fight's caps, shared by the manifest's schema and the bridge's checks.
+    internal static class FightPlanShape
+    {
+        public const int MaxPawns = 6;
+        public const int MaxCells = 6;
+        public const int MaxTargets = 12;
+        public const int DefaultTargets = 6;
+    }
+
     internal static class ReplyLimits
     {
         public const string Argument = "maxBytes";
@@ -383,6 +392,7 @@ namespace RiMCP.Shared
                 PostAnyGame(ToolGroups.GameSetup, "set-starting-pawns", "set_starting_pawns", "Arrange, reroll, and rename starting colonists (an operation; see get_operation), in order: order (as dragging does; the first startingCount start), preferences (age and xenotype with Biotech, rerolling the slot), rerolls (Randomize until a colonist meets its criteria or maxAttempts runs out), then names. Slots refer to the new order. The result says what matched and what is missing, with the roster. Stops if anyone else changes the setup." + OperationRetries, "/v1/setup/pawns", PawnsSetupInput(), Mutation(false, true), Body("order", "preferences", "rerolls", "names", "expectedRevision", "requestId"), "waitSeconds"),
                 PostAnyGame(ToolGroups.GameSetup, "start-game", "start_game", "Start the colony from the last setup screen (an operation; see get_operation); the result has the new loadId. The player approves this exact setup in game first (awaitingConfirmation) unless unattended setup is on, and a change while asking withdraws it. The game also asks if no colonist can do a required job." + OperationRetries, "/v1/setup/start", RevisionInput(true), Mutation(false, false), Body("expectedRevision", "requestId"), "waitSeconds"),
                 PostAnyGame(ToolGroups.GameSetup, "answer-confirmation", "answer_confirmation", "Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction. Only with unattended setup on; otherwise the player answers in game. Refused once the question is stale.", "/v1/operations/{operationId}/answer", AnswerInput(), Mutation(false, false), Body("confirmationId", "accept")),
+                Get(ToolGroups.Observe, "preview-fight", "preview_fight", "Plan a fight on the shown map. For each colonist (pawnIds; default the drafted ones, else every core colonist able to fight): weapon with range, minRange, warmupSec, cooldownSec and melee, and outrangedBy (targets whose weapon reaches farther). from lists the pawn's own cell (here: true) and each candidate cell, with canHit and one shot per target: distance and hitPercent (the game's estimate with cover; from a candidate cell, without darkness and smoke), or reason: outOfRange, tooClose (inside minRange), noLineOfSight (blockedBy names the first wall or thing on the straight line, with x and z; leaning around it was tried too), apparelBlocks (a shield belt), noWeapon (unarmed and not adjacent) or incapable. hitPercent is for ranged shots only. targets (default the visible hostiles still standing, nearest first) gives each one's position, weapon and range, and outranges (colonists it outreaches). Changes nothing.", "/v1/fight/preview", FightInput(), "pawnIds", "cells", "targetIds"),
                 RouteOnly("tools", "GET", "/v1/tools"),
                 RouteOnly("access", "GET", "/v1/access"),
                 RouteOnly("agent-log", "GET", "/v1/agent-log"),
@@ -416,6 +426,19 @@ namespace RiMCP.Shared
         private static Dictionary<string, object> StrArray(string description)
         {
             return J(F("type", "array"), F("items", J(F("type", "string"))), F("maxItems", 50), F("description", description));
+        }
+
+        private static Dictionary<string, object> FightInput()
+        {
+            return Input(MapId(), Cursor(),
+                Prop("pawnIds", StringItems("Colonist ThingID or load id. Defaults to the drafted colonists, else every core colonist able to fight.", FightPlanShape.MaxPawns)),
+                Prop("cells", StringItems("Candidate cell as x:z, such as 120:85, to check besides where each pawn stands.", FightPlanShape.MaxCells)),
+                Prop("targetIds", StringItems("Target ThingID or load id. Defaults to the " + FightPlanShape.DefaultTargets + " nearest visible hostiles still standing.", FightPlanShape.MaxTargets)));
+        }
+
+        private static Dictionary<string, object> StringItems(string itemDescription, int maxItems)
+        {
+            return J(F("type", "array"), F("items", J(F("type", "string"), F("description", itemDescription))), F("maxItems", maxItems));
         }
 
         private static Dictionary<string, object> RevisionInput(bool operation = false)

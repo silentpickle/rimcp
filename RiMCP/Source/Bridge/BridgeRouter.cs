@@ -124,7 +124,8 @@ namespace RiMCP.Bridge
             { "agent-log", AgentLogReadService.GetLog },
             { "spawn-test-incident", TestIncidentService.Spawn },
             { "preview-trade", TradeService.Preview },
-            { "commit-trade", TradeService.Commit }
+            { "commit-trade", TradeService.Commit },
+            { "preview-fight", FightPlanService.PreviewFight }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these

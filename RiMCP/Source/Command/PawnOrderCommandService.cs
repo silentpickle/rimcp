@@ -205,6 +205,7 @@ namespace RiMCP.Command
                 Dto.Field("reason", reason),
                 Dto.Field("destination", order.Target == TargetKind.Cell && current != null && current.def == JobDefOf.Goto ? Dto.Obj(Dto.Field("x", current.targetA.Cell.x), Dto.Field("z", current.targetA.Cell.z)) : null),
                 Dto.Field("rescueBed", BedSummary(rescueBed)),
+                Dto.Field("shot", RefusedShot(order, pawn, target, outcome)),
                 Dto.Field("currentJob", PawnReadService.SerializeCurrentJob(pawn)),
                 Dto.Field("queuedJobs", PawnReadService.SerializeQueuedJobs(pawn)));
             AddSubdueWarning(data, order, pawn, target);
@@ -235,6 +236,26 @@ namespace RiMCP.Command
             {
                 data["warning"] = Dto.Obj(Dto.Field("code", "repeatSubdue"), Dto.Field("text", warning));
             }
+        }
+
+        // A refused attack says what stops the shot from where the pawn stands, as preview_fight
+        // would: out of range, too close, or the wall that blocks the line, after the game's label.
+        private static string DisabledReason(PawnOrder order, Pawn pawn, LocalTargetInfo target, FloatMenuOption option)
+        {
+            string label = option.Label.StripTags();
+            string shot = order.Name == "attack" ? FightShots.Explain(pawn, target.Thing) : null;
+            return shot == null ? label : label + " " + shot;
+        }
+
+        // preview_fight's shot row for a refused attack, or null for anything else.
+        private static object RefusedShot(PawnOrder order, Pawn pawn, LocalTargetInfo target, string outcome)
+        {
+            if (order.Name != "attack" || outcome != "rejected" || !target.HasThing || !pawn.Spawned || !target.Thing.Spawned || pawn.Map != target.Thing.Map)
+            {
+                return null;
+            }
+            FightShots.Shot shot = FightShots.Assess(pawn, pawn.Position, target.Thing);
+            return shot.Reason == null ? null : FightShots.Row(shot);
         }
 
         private static object BedSummary(Building_Bed bed)
@@ -336,7 +357,7 @@ namespace RiMCP.Command
             }
             if (option.Disabled)
             {
-                reason = option.Label.StripTags();
+                reason = DisabledReason(order, pawn, target, option);
                 return "rejected";
             }
             reason = order.Refusal(pawn, target.Thing);
