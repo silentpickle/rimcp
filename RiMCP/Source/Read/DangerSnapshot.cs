@@ -198,7 +198,7 @@ namespace RiMCP.Read
             }
             Add(rows, Threats.Hostiles, "threat", "hostilesPresent", DangerLevel.Major, "Hostile pawns are on the map.", "list_threats");
             Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", DangerLevel.Major, "Manhunters, or predators hunting the colony's people or animals.", "list_threats");
-            Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning.", "list_threats");
+            Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning in the home area.", "list_threats");
         }
 
         private void AddLowFoodRow(List<Dictionary<string, object>> rows)

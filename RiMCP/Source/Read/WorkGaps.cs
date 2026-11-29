@@ -56,7 +56,7 @@ namespace RiMCP.Read
 
         private static int HomeFires(Map map, FoodSummary food)
         {
-            return ThreatReadService.Fires(map).Count(fire => map.areaManager.Home[fire.Position]);
+            return ThreatReadService.HomeFires(map).Count();
         }
 
         private static int NeedTending(Map map, FoodSummary food)

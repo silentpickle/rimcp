@@ -16,7 +16,7 @@ namespace RiMCP.Read
                 .Where(pawn => ColonyDangers.IsThreatPawn(pawn) && PawnReadService.Visible(context.Map, pawn))
                 .OrderBy(pawn => pawn.LabelShortCap)
                 .Cast<Thing>()
-                .Concat(Fires(context.Map).OrderBy(fire => fire.Position.x).ThenBy(fire => fire.Position.z));
+                .Concat(HomeFires(context.Map).OrderBy(fire => fire.Position.x).ThenBy(fire => fire.Position.z));
 
             Page<Thing> page = new Page<Thing>(threats, context.Request);
             Pawn[] core = PawnReadService.PawnsForFilter(context.Map, "core").Select(role => role.Pawn).ToArray();
@@ -31,6 +31,8 @@ namespace RiMCP.Read
         }
 
         // Visible threats by kind. A pawn can be both hostile and a manhunter; total counts it once.
+        // Fires are those in the home area, as the game's Fire in home area alert counts them;
+        // FiresMapWide is every visible fire, such as a wildfire far from the base.
         internal sealed class ThreatCounts
         {
             public int Hostiles;
@@ -38,6 +40,7 @@ namespace RiMCP.Read
             public int Predators;
             public int ThreatPawns;
             public int Fires;
+            public int FiresMapWide;
 
             public int Total
             {
@@ -51,6 +54,7 @@ namespace RiMCP.Read
                     Dto.Field("manhunters", Manhunters),
                     Dto.Field("predators", Predators),
                     Dto.Field("fires", Fires),
+                    Dto.Field("firesMapWide", FiresMapWide),
                     Dto.Field("total", Total));
             }
         }
@@ -73,7 +77,9 @@ namespace RiMCP.Read
                 counts.Predators += predator ? 1 : 0;
                 counts.ThreatPawns += hostile || manhunter || predator ? 1 : 0;
             }
-            counts.Fires = Fires(map).Count();
+            List<Thing> fires = Fires(map).ToList();
+            counts.FiresMapWide = fires.Count;
+            counts.Fires = DangerousFires(fires.Select(fire => fire.Position), cell => InHomeArea(map, cell));
             return counts;
         }
 
@@ -129,6 +135,23 @@ namespace RiMCP.Read
                 return Enumerable.Empty<Thing>();
             }
             return map.listerThings.ThingsOfDef(ThingDefOf.Fire).Where(fire => !fire.Position.Fogged(map));
+        }
+
+        // The visible fires the game treats as a danger: Alert_FireInHomeArea and the firefighting
+        // work givers look only at fires in the home area.
+        internal static IEnumerable<Thing> HomeFires(Map map)
+        {
+            return Fires(map).Where(fire => InHomeArea(map, fire.Position));
+        }
+
+        internal static int DangerousFires(IEnumerable<IntVec3> visibleFires, System.Func<IntVec3, bool> inHomeArea)
+        {
+            return visibleFires.Count(inHomeArea);
+        }
+
+        private static bool InHomeArea(Map map, IntVec3 cell)
+        {
+            return map.areaManager?.Home != null && map.areaManager.Home[cell];
         }
     }
 }

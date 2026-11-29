@@ -34,7 +34,7 @@ internal static partial class Program
         + "{\"category\":\"resources\",\"code\":\"hungryPawns\",\"severity\":\"major\",\"label\":\"Core pawns are urgently hungry or starving.\",\"count\":2,\"nextRead\":\"list_pawns?filter=core&include=needs\"},"
         + "{\"category\":\"threat\",\"code\":\"hostilesPresent\",\"severity\":\"major\",\"label\":\"Hostile pawns are on the map.\",\"count\":2,\"nextRead\":\"list_threats\"},"
         + "{\"category\":\"threat\",\"code\":\"animalThreats\",\"severity\":\"major\",\"label\":\"Manhunters, or predators hunting the colony\\u0027s people or animals.\",\"count\":2,\"nextRead\":\"list_threats\"},"
-        + "{\"category\":\"fire\",\"code\":\"fires\",\"severity\":\"major\",\"label\":\"Fires are burning.\",\"count\":4,\"nextRead\":\"list_threats\"},"
+        + "{\"category\":\"fire\",\"code\":\"fires\",\"severity\":\"major\",\"label\":\"Fires are burning in the home area.\",\"count\":4,\"nextRead\":\"list_threats\"},"
         + "{\"category\":\"resources\",\"code\":\"lowFood\",\"severity\":\"major\",\"label\":\"Stored human-edible nutrition is below the game\\u0027s Low food threshold of 4 per colonist.\",\"count\":0,\"nextRead\":\"list_resources\"},"
         + "{\"category\":\"work\",\"code\":\"uncoveredWork\",\"severity\":\"major\",\"label\":\"Vital work is needed and nobody can do it now: turn it on for someone up and free.\",\"count\":2,\"nextRead\":\"list_work?sweep=true\",\"examples\":[{\"workType\":\"Doctor\",\"needed\":2,\"need\":\"people or animals need tending\"},{\"workType\":\"Growing\",\"needed\":1,\"need\":\"ripe crops in growing zones\"}]},"
         + "{\"category\":\"temperature\",\"code\":\"unsafeTemperature\",\"severity\":\"minor\",\"label\":\"Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.\",\"count\":3,\"nextRead\":\"get_environment\"},"
@@ -44,6 +44,7 @@ internal static partial class Program
     {
         Test("R0_rows_golden", CheckPinnedRows);
         Test("R0_rows_quiet", CheckQuietRows);
+        Test("R6_home_fires", CheckHomeFires);
     }
 
     private static Type ReadType(string name)
@@ -122,5 +123,17 @@ internal static partial class Program
         object threats = NewRead("ThreatReadService+ThreatCounts");
         string calm = RowsJson(NewRead("DangerSnapshot", "Threats", threats));
         Check(calm == "[]", "zero threats make no rows: " + calm);
+    }
+
+    // A wildfire outside the home area is not a danger row, as the game's alert ignores it.
+    private static void CheckHomeFires()
+    {
+        var home = new IntVec3(1, 0, 1);
+        var wild = new IntVec3(PinFires, 0, PinFires);
+        Func<IntVec3, bool> inHome = cell => cell == home;
+        Func<IntVec3[], int> count = cells => (int)Invoke("RiMCP.Read.ThreatReadService", "DangerousFires", cells, inHome);
+        Check(count(new[] { home, wild, wild }) == 1, "only the fire in the home area counts");
+        Check(count(new[] { wild }) == 0, "a fire outside the home area alone is no danger");
+        Check(count(new IntVec3[0]) == 0, "no fires, none counted");
     }
 }
