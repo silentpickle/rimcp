@@ -4,7 +4,10 @@ mod protocol;
 mod reply_budget;
 
 use manifest::{Manifest, Tool};
-use protocol::{failure, result, tool_error};
+use protocol::{
+    failure, result, tool_error, INTERNAL_ERROR, INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND,
+    RESOURCE_NOT_FOUND,
+};
 use reply_budget::{MAX_BRIDGE_REPLY_BYTES, MAX_TOOL_RESULT_BYTES};
 use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
@@ -17,8 +20,22 @@ use std::thread;
 use std::time::Duration;
 use ureq::http::{HeaderValue, Uri};
 
-const MAX_REQUEST_BYTES: u64 = 1024 * 1024;
+const BYTES_PER_MIB: u64 = 1024 * 1024;
+const MAX_REQUEST_BYTES: u64 = BYTES_PER_MIB;
 const WORKERS: usize = 8;
+// The bridge's default address. The port pairs with RiMCPSettings.Port in
+// RiMCP/Source/Settings/RiMCPSettings.cs; change both together.
+const DEFAULT_BRIDGE_URL: &str = "http://127.0.0.1:39571";
+// How often the access poller wakes to check whether its interval has passed.
+const POLL_TICK: Duration = Duration::from_millis(100);
+// A tool call's whole HTTP exchange, above the bridge's longest wait (advance waits up to 90 s).
+const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(100);
+// The access check is a quick read; a slow answer is treated as no answer.
+const ACCESS_TIMEOUT: Duration = Duration::from_secs(3);
+// Longest client, session or role text sent in a header.
+const MAX_HEADER_TEXT: usize = 40;
+// Longest RIMCP_ROLE.
+const MAX_ROLE_LENGTH: usize = 32;
 // How often the proxy asks RimMCP whether the tools that are on changed, by default.
 const ACCESS_POLL_SECONDS: u64 = 5;
 // Newest first: a client asking for one of these gets it, any other the newest.
@@ -103,8 +120,8 @@ fn serve<W: Write + Send + 'static>(
         thread::spawn(move || {
             let mut waited = Duration::ZERO;
             while !stopping.load(Ordering::Relaxed) {
-                thread::sleep(Duration::from_millis(100));
-                waited += Duration::from_millis(100);
+                thread::sleep(POLL_TICK);
+                waited += POLL_TICK;
                 if waited < interval {
                     continue;
                 }
@@ -185,7 +202,11 @@ fn read_requests<W: Write>(
             if !terminated {
                 input.skip_until(b'\n')?;
             }
-            Dispatch::Reply(failure(&Value::Null, -32600, "Request exceeds 1 MiB."))
+            Dispatch::Reply(failure(
+                &Value::Null,
+                INVALID_REQUEST,
+                &format!("Request exceeds {} MiB.", MAX_REQUEST_BYTES / BYTES_PER_MIB),
+            ))
         } else if line.iter().all(u8::is_ascii_whitespace) {
             Dispatch::Silent
         } else {
@@ -212,7 +233,7 @@ fn write_line<W: Write>(output: &Mutex<io::BufWriter<W>>, value: &Value) -> io::
 
 impl Proxy {
     fn new() -> Result<Self, ProxyError> {
-        let base_url = env::var("RIMCP_URL").unwrap_or_else(|_| "http://127.0.0.1:39571".into());
+        let base_url = env::var("RIMCP_URL").unwrap_or_else(|_| DEFAULT_BRIDGE_URL.into());
         let uri: Uri = base_url.parse()?;
         if !matches!(uri.scheme_str(), Some("http" | "https"))
             || uri.host().is_none()
@@ -241,9 +262,10 @@ impl Proxy {
         let allowed_tools = manifest.allowed_tools(groups.as_deref(), names.as_deref())?;
         let role = optional_env("RIMCP_ROLE")?;
         if role.as_deref().is_some_and(|role| !valid_role(role)) {
-            return Err(
-                "RIMCP_ROLE must be 1–32 ASCII letters, digits, underscores, or hyphens.".into(),
-            );
+            return Err(format!(
+                "RIMCP_ROLE must be 1–{MAX_ROLE_LENGTH} ASCII letters, digits, underscores, or hyphens."
+            )
+            .into());
         }
         Ok(Self {
             manifest,
@@ -252,7 +274,7 @@ impl Proxy {
             base_url,
             authorization,
             agent: ureq::Agent::config_builder()
-                .timeout_global(Some(Duration::from_secs(100)))
+                .timeout_global(Some(TOOL_CALL_TIMEOUT))
                 .http_status_as_error(false)
                 .build()
                 .into(),
@@ -404,6 +426,10 @@ impl Proxy {
         })
     }
 
+    #[expect(
+        clippy::too_many_lines,
+        reason = "baseline: dispatch is to be split one function per method, behind a pinning test"
+    )]
     fn dispatch(&self, raw: &[u8]) -> Dispatch {
         let fields = match protocol::parse(raw) {
             Ok(fields) => fields,
@@ -413,19 +439,27 @@ impl Proxy {
         if !id.is_null() && !id.is_string() && !id.is_number() {
             return Dispatch::Reply(failure(
                 &Value::Null,
-                -32600,
+                INVALID_REQUEST,
                 "Request id must be a string, number, or null.",
             ));
         }
         if fields.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
-            return Dispatch::Reply(failure(id, -32600, "Request must use JSON-RPC 2.0."));
+            return Dispatch::Reply(failure(
+                id,
+                INVALID_REQUEST,
+                "Request must use JSON-RPC 2.0.",
+            ));
         }
         let method = fields
             .get("method")
             .and_then(Value::as_str)
             .unwrap_or_default();
         if method.trim().is_empty() {
-            return Dispatch::Reply(failure(id, -32600, "Method must be a non-empty string."));
+            return Dispatch::Reply(failure(
+                id,
+                INVALID_REQUEST,
+                "Method must be a non-empty string.",
+            ));
         }
         if !fields.contains_key("id") {
             if method == "notifications/cancelled" {
@@ -490,8 +524,8 @@ impl Proxy {
                         id,
                         json!({"contents": [{"uri": GUIDE_URI, "mimeType": GUIDE_MIME, "text": GUIDE}]}),
                     ),
-                    Some(_) => failure(id, -32002, "Resource not found."),
-                    None => failure(id, -32602, "Expected a resource URI string."),
+                    Some(_) => failure(id, RESOURCE_NOT_FOUND, "Resource not found."),
+                    None => failure(id, INVALID_PARAMS, "Expected a resource URI string."),
                 };
                 Dispatch::Reply(reply)
             }
@@ -500,9 +534,11 @@ impl Proxy {
                 id.clone(),
                 fields.get("params").cloned().unwrap_or(Value::Null),
             ),
-            _ if !id.is_null() => {
-                Dispatch::Reply(failure(id, -32601, &format!("Method not found: {method}")))
-            }
+            _ if !id.is_null() => Dispatch::Reply(failure(
+                id,
+                METHOD_NOT_FOUND,
+                &format!("Method not found: {method}"),
+            )),
             _ => Dispatch::Silent,
         }
     }
@@ -532,10 +568,10 @@ impl Proxy {
             .and_then(Value::as_str)
             .unwrap_or_default();
         if name.trim().is_empty() {
-            return failure(id, -32602, "Missing tool name.");
+            return failure(id, INVALID_PARAMS, "Missing tool name.");
         }
         let Some(tool) = self.manifest.tools.iter().find(|tool| tool.name == name) else {
-            return failure(id, -32602, &format!("Unknown tool: {name}"));
+            return failure(id, INVALID_PARAMS, &format!("Unknown tool: {name}"));
         };
         if !self.in_scope(tool) {
             return result(
@@ -551,7 +587,7 @@ impl Proxy {
         let path = match build_path(tool, args) {
             Ok(Some(path)) => path,
             Ok(None) => return result(id, tool_error("Missing required argument.")),
-            Err(error) => return failure(id, -32603, error),
+            Err(error) => return failure(id, INTERNAL_ERROR, error),
         };
         let mut body = Map::new();
         for key in &tool.body_keys {
@@ -675,7 +711,7 @@ fn optional_env(name: &str) -> Result<Option<String>, ProxyError> {
 
 fn valid_role(role: &str) -> bool {
     !role.is_empty()
-        && role.len() <= 32
+        && role.len() <= MAX_ROLE_LENGTH
         && role
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
@@ -685,7 +721,7 @@ fn valid_role(role: &str) -> bool {
 fn header_text(text: &str) -> String {
     text.chars()
         .filter(|c| c.is_ascii_graphic() || *c == ' ')
-        .take(40)
+        .take(MAX_HEADER_TEXT)
         .collect::<String>()
         .trim()
         .to_string()
@@ -702,7 +738,7 @@ fn session_id() -> String {
 
 fn access_agent() -> ureq::Agent {
     ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(3)))
+        .timeout_global(Some(ACCESS_TIMEOUT))
         .http_status_as_error(false)
         .build()
         .into()
@@ -715,9 +751,11 @@ fn escape(value: &str) -> String {
             output.push(byte as char);
         } else {
             const HEX: &[u8; 16] = b"0123456789ABCDEF";
+            const NIBBLE_BITS: u8 = 4;
+            const LOW_NIBBLE: u8 = 0x0f;
             output.push('%');
-            output.push(HEX[(byte >> 4) as usize] as char);
-            output.push(HEX[(byte & 15) as usize] as char);
+            output.push(HEX[(byte >> NIBBLE_BITS) as usize] as char);
+            output.push(HEX[(byte & LOW_NIBBLE) as usize] as char);
         }
     }
     output
@@ -928,13 +966,17 @@ mod tests {
         let proxy = disconnected_proxy();
         assert_eq!(
             proxy.handle(br#"{"jsonrpc":"1.0","id":7,"method":"ping"}"#),
-            Some(failure(&json!(7), -32600, "Request must use JSON-RPC 2.0."))
+            Some(failure(
+                &json!(7),
+                INVALID_REQUEST,
+                "Request must use JSON-RPC 2.0."
+            ))
         );
         assert_eq!(
             proxy.handle(br#"{"jsonrpc":"2.0","id":true,"method":"ping"}"#),
             Some(failure(
                 &Value::Null,
-                -32600,
+                INVALID_REQUEST,
                 "Request id must be a string, number, or null."
             ))
         );
@@ -1470,9 +1512,9 @@ mod tests {
         let read = request("resources/read", json!({"uri": GUIDE_URI}));
         assert_eq!(read["result"]["contents"][0]["text"], GUIDE);
         let unknown = request("resources/read", json!({"uri": "file:///etc/passwd"}));
-        assert_eq!(unknown["error"]["code"], -32002);
+        assert_eq!(unknown["error"]["code"], RESOURCE_NOT_FOUND);
         let missing = request("resources/read", json!({}));
-        assert_eq!(missing["error"]["code"], -32602);
+        assert_eq!(missing["error"]["code"], INVALID_PARAMS);
     }
 
     #[test]

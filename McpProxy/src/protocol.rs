@@ -3,6 +3,14 @@ use serde::{Deserialize, Deserializer};
 use serde_json::{json, Map, Value};
 use std::fmt;
 
+// JSON-RPC 2.0 error codes, plus MCP's code for an unknown resource.
+pub const PARSE_ERROR: i32 = -32700;
+pub const INVALID_REQUEST: i32 = -32600;
+pub const METHOD_NOT_FOUND: i32 = -32601;
+pub const INVALID_PARAMS: i32 = -32602;
+pub const INTERNAL_ERROR: i32 = -32603;
+pub const RESOURCE_NOT_FOUND: i32 = -32002;
+
 struct Envelope {
     fields: Map<String, Value>,
     duplicate: bool,
@@ -30,17 +38,21 @@ impl<'de> Deserialize<'de> for Envelope {
 }
 
 pub fn parse(raw: &[u8]) -> Result<Map<String, Value>, Value> {
-    let parse_error = || failure(&Value::Null, -32700, "Parse error: invalid JSON.");
+    let parse_error = || failure(&Value::Null, PARSE_ERROR, "Parse error: invalid JSON.");
     if raw.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
         // Consume non-object values too, so malformed JSON still gets a parse error.
         serde_json::from_slice::<IgnoredAny>(raw).map_err(|_| parse_error())?;
-        return Err(failure(&Value::Null, -32600, "Request must be an object."));
+        return Err(failure(
+            &Value::Null,
+            INVALID_REQUEST,
+            "Request must be an object.",
+        ));
     }
     let envelope: Envelope = serde_json::from_slice(raw).map_err(|_| parse_error())?;
     if envelope.duplicate {
         return Err(failure(
             &Value::Null,
-            -32600,
+            INVALID_REQUEST,
             "Request contains duplicate property names.",
         ));
     }
