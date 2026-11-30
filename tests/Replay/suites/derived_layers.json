@@ -1,0 +1,241 @@
+{
+ "description": "The five derived map layers (DerivedMapLayers.Snapshot) as get_map_view shows them on the paused 250x250 save. Whole-map counts pin every explored cell of each layer. Two-cell strips across each buildSite margin pin its 10-cell edges: columns 9-10 and 239-240, rows 9-10 and 239-240, where only column or row 10 and 239 may hold build sites and the soil counts show the strip is explored. Grids cover the colony (walls, doors, the nine blueprint cells refused as build sites, and the colonists the reach layer starts from), the south-west corner (gravel at fertility 0.7, exactly the farmable minimum, counted as soil, and fog), the north-east corner (shallow water, no chokepoints), a fog border south of the colony, and the silver vein. Cell reads pin the values: patch sizes for soilPatch and buildSite, ore defNames, and the reach and chokepoint flags beside the blueprints, the silver and the gravel. derivedTick is the paused tick. tick is volatile as in the other suites.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X1_whole_counts",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 0,
+    "z": 0,
+    "width": 250,
+    "height": 250,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_west_margin",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 9,
+    "z": 0,
+    "width": 2,
+    "height": 250,
+    "maxBytes": 32768,
+    "layers": [
+     "buildSite",
+     "soilPatch"
+    ]
+   }
+  },
+  {
+   "name": "X1_east_margin",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 239,
+    "z": 0,
+    "width": 2,
+    "height": 250,
+    "maxBytes": 32768,
+    "layers": [
+     "buildSite",
+     "soilPatch"
+    ]
+   }
+  },
+  {
+   "name": "X1_south_margin",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 0,
+    "z": 9,
+    "width": 250,
+    "height": 2,
+    "maxBytes": 32768,
+    "layers": [
+     "buildSite",
+     "soilPatch"
+    ]
+   }
+  },
+  {
+   "name": "X1_north_margin",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 0,
+    "z": 239,
+    "width": 250,
+    "height": 2,
+    "maxBytes": 32768,
+    "layers": [
+     "buildSite",
+     "soilPatch"
+    ]
+   }
+  },
+  {
+   "name": "X1_colony_grid",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 92,
+    "z": 96,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_corner_grid",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 0,
+    "z": 0,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_water_grid",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 210,
+    "z": 210,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_fog_grid",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 96,
+    "z": 24,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_silver_grid",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 140,
+    "z": 145,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_blueprint_cells",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "cells",
+    "x": 112,
+    "z": 112,
+    "width": 8,
+    "height": 8,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_silver_cells",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "cells",
+    "x": 156,
+    "z": 159,
+    "width": 8,
+    "height": 8,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints"
+    ]
+   }
+  },
+  {
+   "name": "X1_gravel_cells",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "cells",
+    "x": 19,
+    "z": 36,
+    "width": 10,
+    "height": 4,
+    "maxBytes": 32768,
+    "layers": [
+     "soilPatch",
+     "ore",
+     "buildSite",
+     "reach",
+     "chokepoints",
+     "fertility"
+    ]
+   }
+  }
+ ]
+}
