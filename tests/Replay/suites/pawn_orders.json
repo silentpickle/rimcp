@@ -1,0 +1,261 @@
+{
+ "description": "order_pawn and order_pawns (PawnOrderCommandService.Give and Issue): each order kind's refusals and outcomes. Undrafted refusals (move, attack), a disabled option with the game's label (a pacifist's equip, and a drafted pacifist's attack with the shot explanation), no option for the target (rescue of a standing pawn, attack on an item), alreadySatisfied (own pants, tending an unhurt pawn), equip and wear given at once and queued (the forbidden rifle unforbidden first), moves to the pawn's own cell and to a nearby cell, a melee attack on an alpaca, and a batch with a claimed item, a disabled option and an undrafted move. Each drafted case first drafts its pawn (mutates) and continues from it; refusals after a draft change nothing, so the next continues. Garrison (Human643) is unarmed at 117,118; Unay (Human634) is incapable of violence; Miriam (Human625) is unhurt. Not reachable in this save: a pawn the menu refuses (downed or deathresting), a ranged pawn inside its minimum range, the persona weapon and mechanitor questions (awaitingInput and the queued refusal), and a job the pawn does not take. Only tick is volatile: the replies hold no other field that changes between identical calls of the paused save.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X9_move_undrafted",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "move",
+    "requestId": "$fresh:X9_move_undrafted",
+    "maxBytes": 32768,
+    "x": 114,
+    "z": 122
+   }
+  },
+  {
+   "name": "X9_attack_undrafted",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "attack",
+    "requestId": "$fresh:X9_attack_undrafted",
+    "maxBytes": 32768,
+    "targetId": "Alpaca37611"
+   }
+  },
+  {
+   "name": "X9_equip_pacifist",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human634",
+    "order": "equip",
+    "requestId": "$fresh:X9_equip_pacifist",
+    "maxBytes": 32768,
+    "targetId": "MeleeWeapon_Knife8729"
+   }
+  },
+  {
+   "name": "X9_rescue_standing",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "rescue",
+    "requestId": "$fresh:X9_rescue_standing",
+    "maxBytes": 32768,
+    "targetId": "Human625"
+   }
+  },
+  {
+   "name": "X9_wear_own",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "wear",
+    "requestId": "$fresh:X9_wear_own",
+    "maxBytes": 32768,
+    "targetId": "Apparel_Pants645"
+   }
+  },
+  {
+   "name": "X9_equip_rifle",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "equip",
+    "requestId": "$fresh:X9_equip_rifle",
+    "maxBytes": 32768,
+    "targetId": "Gun_BoltActionRifle8727"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_wear_pants",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "wear",
+    "requestId": "$fresh:X9_wear_pants",
+    "maxBytes": 32768,
+    "targetId": "Apparel_Pants635"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_equip_queued",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "equip",
+    "requestId": "$fresh:X9_equip_queued",
+    "maxBytes": 32768,
+    "targetId": "Gun_BoltActionRifle8734",
+    "queue": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_wear_queued",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human625",
+    "order": "wear",
+    "requestId": "$fresh:X9_wear_queued",
+    "maxBytes": 32768,
+    "targetId": "Apparel_Pants635",
+    "queue": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_draft_first",
+   "tool": "set_pawn_drafted",
+   "arguments": {
+    "pawnId": "Human643",
+    "drafted": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_attack_item",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "attack",
+    "requestId": "$fresh:X9_attack_item",
+    "maxBytes": 32768,
+    "targetId": "Apparel_Pants635"
+   },
+   "continues": true
+  },
+  {
+   "name": "X9_tend_unhurt",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "tend",
+    "requestId": "$fresh:X9_tend_unhurt",
+    "maxBytes": 32768,
+    "targetId": "Human625"
+   },
+   "continues": true
+  },
+  {
+   "name": "X9_move_here",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "move",
+    "requestId": "$fresh:X9_move_here",
+    "maxBytes": 32768,
+    "x": 117,
+    "z": 118
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X9_draft_second",
+   "tool": "set_pawn_drafted",
+   "arguments": {
+    "pawnId": "Human643",
+    "drafted": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_move_cell",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "move",
+    "requestId": "$fresh:X9_move_cell",
+    "maxBytes": 32768,
+    "x": 114,
+    "z": 122
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X9_draft_third",
+   "tool": "set_pawn_drafted",
+   "arguments": {
+    "pawnId": "Human643",
+    "drafted": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_attack_alpaca",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human643",
+    "order": "attack",
+    "requestId": "$fresh:X9_attack_alpaca",
+    "maxBytes": 32768,
+    "targetId": "Alpaca37611"
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X9_draft_pacifist",
+   "tool": "set_pawn_drafted",
+   "arguments": {
+    "pawnId": "Human634",
+    "drafted": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X9_attack_pacifist",
+   "tool": "order_pawn",
+   "arguments": {
+    "pawnId": "Human634",
+    "order": "attack",
+    "requestId": "$fresh:X9_attack_pacifist",
+    "maxBytes": 32768,
+    "targetId": "Alpaca37611"
+   },
+   "continues": true
+  },
+  {
+   "name": "X9_batch_mixed",
+   "tool": "order_pawns",
+   "arguments": {
+    "orders": [
+     {
+      "pawnId": "Human643",
+      "order": "equip",
+      "targetId": "Gun_BoltActionRifle8727"
+     },
+     {
+      "pawnId": "Human625",
+      "order": "equip",
+      "targetId": "Gun_BoltActionRifle8727"
+     },
+     {
+      "pawnId": "Human634",
+      "order": "equip",
+      "targetId": "MeleeWeapon_Knife8729"
+     },
+     {
+      "pawnId": "Human625",
+      "order": "move",
+      "x": 114,
+      "z": 122
+     }
+    ],
+    "requestId": "$fresh:X9_batch_mixed",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  }
+ ]
+}

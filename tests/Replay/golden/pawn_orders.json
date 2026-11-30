@@ -1,0 +1,834 @@
+{
+ "X9_attack_alpaca": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "AttackMelee",
+     "label": "AttackMelee",
+     "report": "melee attacking alpaca."
+    },
+    "order": "attack",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "def": {
+      "defName": "Alpaca",
+      "label": "Alpaca"
+     },
+     "ids": {
+      "id": "Alpaca37611"
+     },
+     "label": "Alpaca",
+     "position": {
+      "x": 116,
+      "y": 0,
+      "z": 136
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_attack_item": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "Wait_Combat",
+     "label": "Wait_Combat",
+     "report": "watching for targets."
+    },
+    "order": "attack",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "reason": "This cannot be attacked: only hostiles, animals, and some buildings can be.",
+    "shot": {
+     "distance": 9.4,
+     "id": "Apparel_Pants635",
+     "reason": "noWeapon"
+    },
+    "target": {
+     "def": {
+      "defName": "Apparel_Pants",
+      "label": "Pants"
+     },
+     "ids": {
+      "id": "Apparel_Pants635"
+     },
+     "label": "Synthread pants (normal 78%)",
+     "position": {
+      "x": 125,
+      "y": 0,
+      "z": 113
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_attack_pacifist": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "Wait_Combat",
+     "label": "Wait_Combat",
+     "report": "standing."
+    },
+    "order": "attack",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human634"
+     },
+     "label": "Unay",
+     "name": "Venus 'Unay' David"
+    },
+    "queue": false,
+    "reason": "Melee attack alpaca: Unay is incapable of violence. The pawn is incapable of violence.",
+    "shot": {
+     "distance": 30.3,
+     "id": "Alpaca37611",
+     "reason": "incapable"
+    },
+    "target": {
+     "def": {
+      "defName": "Alpaca",
+      "label": "Alpaca"
+     },
+     "ids": {
+      "id": "Alpaca37611"
+     },
+     "label": "Alpaca",
+     "position": {
+      "x": 116,
+      "y": 0,
+      "z": 136
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_attack_undrafted": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToContainer",
+     "label": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "order": "attack",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "reason": "Only a drafted pawn can be ordered to attack; draft Garrison with set_pawn_drafted first.",
+    "shot": {
+     "distance": 18,
+     "id": "Alpaca37611",
+     "reason": "noWeapon"
+    },
+    "target": {
+     "def": {
+      "defName": "Alpaca",
+      "label": "Alpaca"
+     },
+     "ids": {
+      "id": "Alpaca37611"
+     },
+     "label": "Alpaca",
+     "position": {
+      "x": 116,
+      "y": 0,
+      "z": 136
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_batch_mixed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "given": 1,
+    "refused": 3,
+    "results": [
+     {
+      "index": 0,
+      "pawnId": "Human643",
+      "result": {
+       "currentJob": {
+        "defName": "Equip",
+        "label": "Equip",
+        "report": "equipping bolt-action rifle (normal 74%)."
+       },
+       "order": "equip",
+       "outcome": "jobIssued",
+       "pawn": {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       },
+       "queue": false,
+       "target": {
+        "def": {
+         "defName": "Gun_BoltActionRifle",
+         "label": "Bolt-action rifle"
+        },
+        "ids": {
+         "id": "Gun_BoltActionRifle8727"
+        },
+        "label": "Bolt-action rifle (normal 74%)",
+        "position": {
+         "x": 125,
+         "y": 0,
+         "z": 112
+        }
+       }
+      }
+     },
+     {
+      "index": 1,
+      "pawnId": "Human625",
+      "refused": "Item Gun_BoltActionRifle8727 is already claimed by orders[0] in this call.",
+      "status": 409
+     },
+     {
+      "index": 2,
+      "pawnId": "Human634",
+      "result": {
+       "currentJob": {
+        "defName": "Ingest",
+        "label": "Ingest",
+        "report": "consuming packaged survival meal."
+       },
+       "order": "equip",
+       "outcome": "rejected",
+       "pawn": {
+        "ids": {
+         "id": "Human634"
+        },
+        "label": "Unay",
+        "name": "Venus 'Unay' David"
+       },
+       "queue": false,
+       "reason": "Cannot equip plasteel knife (normal 90%): Unay is incapable of violence",
+       "target": {
+        "def": {
+         "defName": "MeleeWeapon_Knife",
+         "label": "Knife"
+        },
+        "ids": {
+         "id": "MeleeWeapon_Knife8729"
+        },
+        "label": "Plasteel knife (normal 90%)",
+        "position": {
+         "x": 123,
+         "y": 0,
+         "z": 115
+        }
+       }
+      }
+     },
+     {
+      "index": 3,
+      "pawnId": "Human625",
+      "result": {
+       "currentJob": {
+        "defName": "HaulToCell",
+        "label": "HaulToCell",
+        "report": "hauling wood x68 to Landing supplies."
+       },
+       "order": "move",
+       "outcome": "rejected",
+       "pawn": {
+        "ids": {
+         "id": "Human625"
+        },
+        "label": "Miriam",
+        "name": "Miriam Randolph"
+       },
+       "queue": false,
+       "queuedJobs": [
+        {
+         "defName": "HaulToContainer",
+         "label": "HaulToContainer",
+         "target": {
+          "id": "ComponentIndustrial56517",
+          "label": "Component"
+         }
+        }
+       ],
+       "reason": "Only a drafted pawn can be ordered to move; draft Miriam with set_pawn_drafted first.",
+       "target": {
+        "x": 114,
+        "z": 122
+       }
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_draft_first": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "drafted": true,
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "previousDrafted": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_draft_pacifist": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "drafted": true,
+    "pawn": {
+     "ids": {
+      "id": "Human634"
+     },
+     "label": "Unay",
+     "name": "Venus 'Unay' David"
+    },
+    "previousDrafted": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_draft_second": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "drafted": true,
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "previousDrafted": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_draft_third": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "drafted": true,
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "previousDrafted": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_equip_pacifist": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "Ingest",
+     "label": "Ingest",
+     "report": "consuming packaged survival meal."
+    },
+    "order": "equip",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human634"
+     },
+     "label": "Unay",
+     "name": "Venus 'Unay' David"
+    },
+    "queue": false,
+    "reason": "Cannot equip plasteel knife (normal 90%): Unay is incapable of violence",
+    "target": {
+     "def": {
+      "defName": "MeleeWeapon_Knife",
+      "label": "Knife"
+     },
+     "ids": {
+      "id": "MeleeWeapon_Knife8729"
+     },
+     "label": "Plasteel knife (normal 90%)",
+     "position": {
+      "x": 123,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_equip_queued": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToContainer",
+     "label": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "order": "equip",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": true,
+    "queuedJobs": [
+     {
+      "defName": "Equip",
+      "label": "Equip",
+      "target": {
+       "id": "Gun_BoltActionRifle8734",
+       "label": "Bolt-action rifle (excellent 84%)"
+      }
+     }
+    ],
+    "target": {
+     "def": {
+      "defName": "Gun_BoltActionRifle",
+      "label": "Bolt-action rifle"
+     },
+     "ids": {
+      "id": "Gun_BoltActionRifle8734"
+     },
+     "label": "Bolt-action rifle (excellent 84%)",
+     "position": {
+      "x": 125,
+      "y": 0,
+      "z": 108
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_equip_rifle": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "Equip",
+     "label": "Equip",
+     "report": "equipping bolt-action rifle (normal 74%)."
+    },
+    "order": "equip",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "def": {
+      "defName": "Gun_BoltActionRifle",
+      "label": "Bolt-action rifle"
+     },
+     "ids": {
+      "id": "Gun_BoltActionRifle8727"
+     },
+     "label": "Bolt-action rifle (normal 74%)",
+     "position": {
+      "x": 125,
+      "y": 0,
+      "z": 112
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_move_cell": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "Goto",
+     "label": "Goto",
+     "report": "moving."
+    },
+    "destination": {
+     "x": 114,
+     "z": 122
+    },
+    "order": "move",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "x": 114,
+     "z": 122
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_move_here": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "Wait_Combat",
+     "label": "Wait_Combat",
+     "report": "watching for targets."
+    },
+    "order": "move",
+    "outcome": "alreadySatisfied",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "x": 117,
+     "z": 118
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_move_undrafted": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToContainer",
+     "label": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "order": "move",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "reason": "Only a drafted pawn can be ordered to move; draft Garrison with set_pawn_drafted first.",
+    "target": {
+     "x": 114,
+     "z": 122
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_rescue_standing": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToContainer",
+     "label": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "order": "rescue",
+    "outcome": "rejected",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "reason": "Only a downed pawn who is not hostile can be rescued.",
+    "target": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human625"
+     },
+     "label": "Miriam, Worker",
+     "position": {
+      "x": 106,
+      "y": 0,
+      "z": 124
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_tend_unhurt": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "Wait_Combat",
+     "label": "Wait_Combat",
+     "report": "watching for targets."
+    },
+    "order": "tend",
+    "outcome": "alreadySatisfied",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human625"
+     },
+     "label": "Miriam, Worker",
+     "position": {
+      "x": 106,
+      "y": 0,
+      "z": 124
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_wear_own": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToContainer",
+     "label": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "order": "wear",
+    "outcome": "alreadySatisfied",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "def": {
+      "defName": "Apparel_Pants",
+      "label": "Pants"
+     },
+     "heldBy": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "ids": {
+      "id": "Apparel_Pants645"
+     },
+     "label": "Synthread pants (normal 92%)",
+     "position": {
+      "x": 117,
+      "y": 0,
+      "z": 118
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_wear_pants": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "Wear",
+     "label": "Wear",
+     "report": "wearing synthread pants (normal 78%)."
+    },
+    "order": "wear",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison",
+     "name": "Satsuki Garrison"
+    },
+    "queue": false,
+    "target": {
+     "def": {
+      "defName": "Apparel_Pants",
+      "label": "Pants"
+     },
+     "ids": {
+      "id": "Apparel_Pants635"
+     },
+     "label": "Synthread pants (normal 78%)",
+     "position": {
+      "x": 125,
+      "y": 0,
+      "z": 113
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X9_wear_queued": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "currentJob": {
+     "defName": "HaulToCell",
+     "label": "HaulToCell",
+     "report": "hauling wood x68 to Landing supplies."
+    },
+    "order": "wear",
+    "outcome": "jobIssued",
+    "pawn": {
+     "ids": {
+      "id": "Human625"
+     },
+     "label": "Miriam",
+     "name": "Miriam Randolph"
+    },
+    "queue": true,
+    "queuedJobs": [
+     {
+      "defName": "HaulToContainer",
+      "label": "HaulToContainer",
+      "target": {
+       "id": "ComponentIndustrial56517",
+       "label": "Component"
+      }
+     },
+     {
+      "defName": "Wear",
+      "label": "Wear",
+      "target": {
+       "id": "Apparel_Pants635",
+       "label": "Synthread pants (normal 78%)"
+      }
+     }
+    ],
+    "target": {
+     "def": {
+      "defName": "Apparel_Pants",
+      "label": "Pants"
+     },
+     "ids": {
+      "id": "Apparel_Pants635"
+     },
+     "label": "Synthread pants (normal 78%)",
+     "position": {
+      "x": 125,
+      "y": 0,
+      "z": 113
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ }
+}
