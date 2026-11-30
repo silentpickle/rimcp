@@ -49,54 +49,109 @@ namespace RiMCP.Command
             return false;
         }
 
+        // A pen preview stops after this many cells, so a marker on open ground answers quickly.
+        private const int MaxPenCells = 3600;
+        private const int ForageDecimals = 2;
+        private const string MapEdgeBoundary = "map edge";
+
+        // The flood fill from a pen marker so far: cells still to look at, what it counted, and the first
+        // boundary that let it out (the map edge wins over fog, as it means the pen is certainly open).
+        private sealed class PenFill
+        {
+            public readonly Queue<IntVec3> Pending = new Queue<IntVec3>();
+            public readonly HashSet<IntVec3> Seen;
+            public readonly MapPastureNutritionCalculator Pasture = new MapPastureNutritionCalculator();
+            public int Cells;
+            public int Growing;
+            public int Soil;
+            public float Forage;
+            public string Boundary;
+
+            public PenFill(Map map, IntVec3 marker)
+            {
+                Seen = new HashSet<IntVec3> { marker };
+                Pending.Enqueue(marker);
+                Pasture.Reset(map);
+            }
+        }
+
         internal static object PreviewPen(Map map, IntVec3 marker, Dictionary<IntVec3, List<BuildPlacement>> planned)
         {
-            const int maxCells = 3600;
-            var pending = new Queue<IntVec3>();
-            var seen = new HashSet<IntVec3> { marker };
-            pending.Enqueue(marker);
-            int count = 0, growing = 0, soil = 0;
-            string boundary = null;
-            var pasture = new MapPastureNutritionCalculator();
-            pasture.Reset(map);
-            float forage = 0;
-            while (pending.Count > 0 && count < maxCells)
+            var fill = new PenFill(map, marker);
+            while (fill.Pending.Count > 0 && fill.Cells < MaxPenCells)
+                VisitPenCell(map, marker, planned, fill, fill.Pending.Dequeue());
+            if (fill.Pending.Count > 0) fill.Boundary = fill.Boundary ?? "cell limit";
+            return PenReply(marker, fill);
+        }
+
+        // One cell of the fill: a boundary, a blocked cell, or a pen cell counted and spread from.
+        private static void VisitPenCell(Map map, IntVec3 marker, Dictionary<IntVec3, List<BuildPlacement>> planned,
+            PenFill fill, IntVec3 cell)
+        {
+            if (!cell.InBounds(map) || cell.OnEdge(map))
             {
-                IntVec3 cell = pending.Dequeue();
-                if (!cell.InBounds(map) || cell.OnEdge(map))
-                {
-                    boundary = "map edge";
-                    continue;
-                }
-                if (cell.Fogged(map))
-                {
-                    boundary = boundary ?? "unexplored";
-                    continue;
-                }
-                if (cell != marker && (!cell.WalkableByFenceBlocked(map) ||
-                    cell.GetThingList(map).Any(thing => thing is Building_Door door
-                        ? !AnimalPenEnclosureCalculator.RoamerCanPass(door)
-                        : BlocksPen(thing.def.entityDefToBuild as ThingDef ?? thing.def)) ||
-                    planned.TryGetValue(cell, out List<BuildPlacement> plans) && plans.Any(plan => BlocksPen(plan.Def))))
-                {
-                    continue;
-                }
-                count++;
-                if (map.fertilityGrid.FertilityAt(cell) >= GrowingSummary.ZoneMinFertility()) soil++;
-                if (cell.GetRoof(map) == null) forage += pasture.GetAverageNutritionPerDayToday(cell.GetTerrain(map));
-                if (map.zoneManager.ZoneAt(cell) is Zone_Growing) growing++;
-                foreach (IntVec3 direction in GenAdj.CardinalDirections)
-                {
-                    IntVec3 next = cell + direction;
-                    if (seen.Add(next)) pending.Enqueue(next);
-                }
+                fill.Boundary = MapEdgeBoundary;
+                return;
             }
-            if (pending.Count > 0) boundary = boundary ?? "cell limit";
-            return Dto.Obj(Dto.Field("anchor", ReadUtil.Cell(marker)), Dto.Field("enclosed", boundary == null ? (bool?)true :
-                    boundary == "map edge" ? false : (bool?)null),
-                Dto.Field("boundary", boundary), Dto.Field("cellsVisited", count),
-                Dto.Field("forageNutritionPerDayToday", boundary == null ? (double?)System.Math.Round(forage, 2) : null),
-                Dto.Field("farmableCells", soil), Dto.Field("growingZoneCells", growing));
+            if (cell.Fogged(map))
+            {
+                fill.Boundary = fill.Boundary ?? "unexplored";
+                return;
+            }
+            // The marker's own cell is always in the pen, whatever stands on it.
+            if (cell != marker && PenBlockedAt(map, cell, planned))
+                return;
+            CountPenCell(map, cell, fill);
+            SpreadPenFill(cell, fill);
+        }
+
+        private static bool PenBlockedAt(Map map, IntVec3 cell, Dictionary<IntVec3, List<BuildPlacement>> planned)
+        {
+            return !cell.WalkableByFenceBlocked(map) || cell.GetThingList(map).Any(ThingBlocksPen) ||
+                planned.TryGetValue(cell, out List<BuildPlacement> plans) && plans.Any(plan => BlocksPen(plan.Def));
+        }
+
+        // A door blocks unless roaming animals can pass it; a blueprint or frame blocks as what it will become.
+        private static bool ThingBlocksPen(Thing thing)
+        {
+            return thing is Building_Door door
+                ? !AnimalPenEnclosureCalculator.RoamerCanPass(door)
+                : BlocksPen(thing.def.entityDefToBuild as ThingDef ?? thing.def);
+        }
+
+        private static void CountPenCell(Map map, IntVec3 cell, PenFill fill)
+        {
+            fill.Cells++;
+            if (map.fertilityGrid.FertilityAt(cell) >= GrowingSummary.ZoneMinFertility()) fill.Soil++;
+            if (cell.GetRoof(map) == null) fill.Forage += fill.Pasture.GetAverageNutritionPerDayToday(cell.GetTerrain(map));
+            if (map.zoneManager.ZoneAt(cell) is Zone_Growing) fill.Growing++;
+        }
+
+        private static void SpreadPenFill(IntVec3 cell, PenFill fill)
+        {
+            foreach (IntVec3 direction in GenAdj.CardinalDirections)
+            {
+                IntVec3 next = cell + direction;
+                if (fill.Seen.Add(next)) fill.Pending.Enqueue(next);
+            }
+        }
+
+        // Forage is only given for an enclosed pen: a leaking one would count the open map.
+        private static Dictionary<string, object> PenReply(IntVec3 marker, PenFill fill)
+        {
+            string boundary = fill.Boundary;
+            return Dto.Obj(Dto.Field("anchor", ReadUtil.Cell(marker)), Dto.Field("enclosed", PenEnclosed(boundary)),
+                Dto.Field("boundary", boundary), Dto.Field("cellsVisited", fill.Cells),
+                Dto.Field("forageNutritionPerDayToday", boundary == null ? (double?)System.Math.Round(fill.Forage, ForageDecimals) : null),
+                Dto.Field("farmableCells", fill.Soil), Dto.Field("growingZoneCells", fill.Growing));
+        }
+
+        // True when nothing let the fill out, false at the map edge, unknown when fog or the cell limit stopped it.
+        private static bool? PenEnclosed(string boundary)
+        {
+            if (boundary == null)
+                return true;
+            return boundary == MapEdgeBoundary ? false : (bool?)null;
         }
 
         private static bool BlocksPen(ThingDef def) => def != null &&
