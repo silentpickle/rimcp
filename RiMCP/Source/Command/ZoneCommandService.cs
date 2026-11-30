@@ -20,160 +20,225 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            Map map = context.Map;
-
-            string kind = string.IsNullOrWhiteSpace(body.Kind) ? null : ZoneKinds.FirstOrDefault(candidate => string.Equals(candidate, body.Kind.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (!string.IsNullOrWhiteSpace(body.Kind) && kind == null)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be stockpile or growing.");
-            }
+            ZoneEdit edit = new ZoneEdit { Body = body, Map = context.Map, Kind = ParseZoneKind(body.Kind) };
             // Every rectangle is checked before anything changes, so a malformed request changes nothing.
-            int addOutside, removeOutside;
-            List<IntVec3> addCells = CommandCells.FromRects(body.Add, map, "add", out addOutside);
-            List<IntVec3> removeCells = CommandCells.FromRects(body.Remove, map, "remove", out removeOutside);
+            edit.AddCells = CommandCells.FromRects(body.Add, edit.Map, "add", out edit.AddOutside);
+            edit.RemoveCells = CommandCells.FromRects(body.Remove, edit.Map, "remove", out edit.RemoveOutside);
 
             // Through a receipt, so a retried delete gets its first result back, not "Zone not found".
             if (body.Delete == true && !string.IsNullOrWhiteSpace(body.ZoneId))
             {
-                if (body.Add != null || body.Remove != null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with add or remove.");
-                }
-                return CommandReceipts.Once(context, RequestKey.For("set_zone", requestId, map, "delete", body.ZoneId), () => DeleteZone(map, body.ZoneId, kind));
+                return DeleteThroughReceipt(context, requestId, edit);
             }
+            RequestKey key = string.IsNullOrWhiteSpace(body.ZoneId) ? PrepareCreate(edit, requestId) : PrepareChange(edit);
+            return CommandReceipts.Once(context, key, () => ApplyZoneEdit(edit));
+        }
 
-            Zone zone = null;
-            RequestKey key = null;
-            if (!string.IsNullOrWhiteSpace(body.ZoneId))
+        // The zone kind asked for, by its name in any case; null when none is given.
+        private static string ParseZoneKind(string requested)
+        {
+            if (string.IsNullOrWhiteSpace(requested))
             {
-                zone = ZoneReadService.FindZone(map, body.ZoneId);
-                if (zone == null)
-                {
-                    throw new CommandException(HttpStatus.NotFound, "Zone not found.");
-                }
-                if (KindOf(zone) == null)
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Only stockpile and growing zones can be edited.");
-                }
-                if (kind != null && kind != KindOf(zone))
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Zone " + body.ZoneId + " is a " + KindOf(zone) + " zone, not " + kind + ".");
-                }
-                kind = KindOf(zone);
-                AgentLog.About("Change '" + zone.label + "'", AgentLog.Cells(map, zone.Cells));
+                return null;
             }
-            else
+            string kind = ZoneKinds.FirstOrDefault(candidate => string.Equals(candidate, requested.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (kind == null)
             {
-                if (body.Delete == true)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'zoneId' is required to delete a zone.");
-                }
-                if (kind == null || body.Add == null || body.Add.Length == 0)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId.");
-                }
-                if (body.Remove != null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "A new zone has no cells to remove.");
-                }
-                key = RequestKey.For("set_zone", requestId, map, kind, body.Label, body.Add);
-                AgentLog.About("Create a " + kind + " zone", AgentLog.Cells(map, addCells));
+                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be stockpile or growing.");
             }
+            return kind;
+        }
 
-            return CommandReceipts.Once(context, key, () =>
+        private static BridgeResponse DeleteThroughReceipt(CommandContext context, string requestId, ZoneEdit edit)
+        {
+            SetZoneBody body = edit.Body;
+            if (body.Add != null || body.Remove != null)
             {
-                string label = string.IsNullOrWhiteSpace(body.Label) ? null : body.Label.Trim();
-                // Dialog_RenameZone rejects a name another zone already uses.
-                if (label != null && map.zoneManager.AllZones.Any(other => other != zone && other.label == label))
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Another zone is already called '" + label + "'.");
-                }
+                throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with add or remove.");
+            }
+            return CommandReceipts.Once(context, RequestKey.For("set_zone", requestId, edit.Map, "delete", body.ZoneId), () => DeleteZone(edit.Map, body.ZoneId, edit.Kind));
+        }
 
-                Designator_ZoneAdd designator = kind == "stockpile" ? (Designator_ZoneAdd)new Designator_ZoneAddStockpile_Resources() : new Designator_ZoneAdd_Growing();
-                float farmable = kind == "growing" ? GrowingSummary.ZoneMinFertility() : 0f;
-                CellOutcomes added = new CellOutcomes { Outside = addOutside };
-                List<IntVec3> accepted = new List<IntVec3>();
-                foreach (IntVec3 cell in addCells)
-                {
-                    Zone existing = map.zoneManager.ZoneAt(cell);
-                    if (zone != null && existing == zone)
-                    {
-                        added.AlreadySatisfied++;
-                        continue;
-                    }
-                    if (existing != null)
-                    {
-                        added.Reject(cell, "Part of another zone (" + ZoneReadService.ZoneId(map, existing) + ").");
-                        continue;
-                    }
-                    AcceptanceReport report = designator.CanDesignateCell(cell);
-                    if (!report.Accepted)
-                    {
-                        added.Reject(cell, string.IsNullOrWhiteSpace(report.Reason) ? CellRejection(kind, cell, map, farmable) : report.Reason.StripTags());
-                        continue;
-                    }
-                    accepted.Add(cell);
-                }
+        // A change to an existing zone: the zone, checked against the kind asked for. It keeps no receipt.
+        private static RequestKey PrepareChange(ZoneEdit edit)
+        {
+            string zoneId = edit.Body.ZoneId;
+            Zone zone = ZoneReadService.FindZone(edit.Map, zoneId);
+            if (zone == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "Zone not found.");
+            }
+            if (KindOf(zone) == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "Only stockpile and growing zones can be edited.");
+            }
+            if (edit.Kind != null && edit.Kind != KindOf(zone))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Zone " + zoneId + " is a " + KindOf(zone) + " zone, not " + edit.Kind + ".");
+            }
+            edit.Zone = zone;
+            edit.Kind = KindOf(zone);
+            AgentLog.About("Change '" + zone.label + "'", AgentLog.Cells(edit.Map, zone.Cells));
+            return null;
+        }
 
-                bool created = false;
-                if (zone == null && accepted.Count > 0)
-                {
-                    zone = kind == "stockpile" ? (Zone)new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager) : new Zone_Growing(map.zoneManager);
-                    map.zoneManager.RegisterZone(zone);
-                    zone.AddCell(accepted[0]);
-                    accepted.RemoveAt(0);
-                    added.Applied++;
-                    created = true;
-                }
-                if (zone != null)
-                {
-                    GrowConnected(zone, accepted, map, added);
-                }
+        // A new zone needs a kind and cells to add, and has none to remove.
+        private static RequestKey PrepareCreate(ZoneEdit edit, string requestId)
+        {
+            SetZoneBody body = edit.Body;
+            if (body.Delete == true)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'zoneId' is required to delete a zone.");
+            }
+            if (edit.Kind == null || body.Add == null || body.Add.Length == 0)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId.");
+            }
+            if (body.Remove != null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "A new zone has no cells to remove.");
+            }
+            AgentLog.About("Create a " + edit.Kind + " zone", AgentLog.Cells(edit.Map, edit.AddCells));
+            return RequestKey.For("set_zone", requestId, edit.Map, edit.Kind, body.Label, body.Add);
+        }
 
-                CellOutcomes removed = new CellOutcomes { Outside = removeOutside };
-                int dropped = 0;
-                if (zone != null && body.Remove != null)
-                {
-                    foreach (IntVec3 cell in removeCells)
-                    {
-                        if (map.zoneManager.ZoneAt(cell) == zone)
-                        {
-                            zone.RemoveCell(cell);
-                            removed.Applied++;
-                        }
-                        else
-                        {
-                            removed.AlreadySatisfied++;
-                        }
-                    }
-                    // Like the game's delete tool, a split zone keeps only the part connected to its first cell.
-                    int before = zone.Cells.Count;
-                    zone.CheckContiguous();
-                    dropped = before - zone.Cells.Count;
-                }
+        private static CommandResult ApplyZoneEdit(ZoneEdit edit)
+        {
+            string label = string.IsNullOrWhiteSpace(edit.Body.Label) ? null : edit.Body.Label.Trim();
+            RequireFreeZoneLabel(edit, label);
 
-                bool labelChanged = false;
-                if (zone != null && zone.Cells.Count > 0 && label != null && zone.label != label)
-                {
-                    zone.label = label;
-                    labelChanged = true;
-                }
-                Zone_Stockpile stockpile = zone as Zone_Stockpile;
-                if (stockpile != null && added.Applied > 0 && stockpile.slotGroup != null)
-                {
-                    stockpile.slotGroup.RemoveHaulDesignationOnStoredThings();
-                }
+            List<IntVec3> accepted = new List<IntVec3>();
+            CellOutcomes added = SortAddedCells(edit, accepted);
+            bool created = CreateZone(edit, accepted, added);
+            if (edit.Zone != null)
+            {
+                GrowConnected(edit.Zone, accepted, edit.Map, added);
+            }
+            CellOutcomes removed = new CellOutcomes { Outside = edit.RemoveOutside };
+            int dropped = RemoveZoneCells(edit, removed);
+            bool labelChanged = RenameZone(edit.Zone, label);
+            ClearStoredHauling(edit.Zone, added);
 
-                ReportCells(zone == null ? null : "'" + zone.label + "'", kind + " zone", created, added, removed, dropped, labelChanged,
-                    zone == null ? AgentLog.Cells(map, addCells) : AgentLog.Cells(map, zone.Cells));
-                Dictionary<string, object> data = Dto.Obj(
-                    Dto.Field("zone", zone == null || zone.Cells.Count == 0 ? null : SerializeZone(map, zone)),
-                    Dto.Field("created", created),
-                    Dto.Field("added", body.Add == null ? null : added.ToDto()),
-                    Dto.Field("removed", body.Remove == null ? null : removed.ToDto()),
-                    Dto.Field("droppedDisconnected", dropped > 0 ? (object)dropped : null));
-                return new CommandResult(created || added.Applied > 0 || removed.Applied > 0 || labelChanged, data);
-            });
+            Zone zone = edit.Zone;
+            ReportCells(zone == null ? null : "'" + zone.label + "'", edit.Kind + " zone", created, added, removed, dropped, labelChanged,
+                zone == null ? AgentLog.Cells(edit.Map, edit.AddCells) : AgentLog.Cells(edit.Map, zone.Cells));
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("zone", zone == null || zone.Cells.Count == 0 ? null : SerializeZone(edit.Map, zone)),
+                Dto.Field("created", created),
+                Dto.Field("added", edit.Body.Add == null ? null : added.ToDto()),
+                Dto.Field("removed", edit.Body.Remove == null ? null : removed.ToDto()),
+                Dto.Field("droppedDisconnected", dropped > 0 ? (object)dropped : null));
+            return new CommandResult(created || added.Applied > 0 || removed.Applied > 0 || labelChanged, data);
+        }
+
+        // Dialog_RenameZone rejects a name another zone already uses.
+        private static void RequireFreeZoneLabel(ZoneEdit edit, string label)
+        {
+            if (label != null && edit.Map.zoneManager.AllZones.Any(other => other != edit.Zone && other.label == label))
+            {
+                throw new CommandException(HttpStatus.Conflict, "Another zone is already called '" + label + "'.");
+            }
+        }
+
+        // Sorts the cells to add: already in the zone, refused, or accepted (into accepted) for the zone to grow into.
+        private static CellOutcomes SortAddedCells(ZoneEdit edit, List<IntVec3> accepted)
+        {
+            Designator_ZoneAdd designator = edit.Kind == "stockpile" ? (Designator_ZoneAdd)new Designator_ZoneAddStockpile_Resources() : new Designator_ZoneAdd_Growing();
+            float farmable = edit.Kind == "growing" ? GrowingSummary.ZoneMinFertility() : 0f;
+            CellOutcomes added = new CellOutcomes { Outside = edit.AddOutside };
+            foreach (IntVec3 cell in edit.AddCells)
+            {
+                Zone existing = edit.Map.zoneManager.ZoneAt(cell);
+                if (edit.Zone != null && existing == edit.Zone)
+                {
+                    added.AlreadySatisfied++;
+                    continue;
+                }
+                string refusal = AddedCellRefusal(edit, designator, cell, existing, farmable);
+                if (refusal != null)
+                {
+                    added.Reject(cell, refusal);
+                    continue;
+                }
+                accepted.Add(cell);
+            }
+            return added;
+        }
+
+        // Why a cell outside the zone cannot be added to it; null when it can. existing is the zone the cell is in.
+        private static string AddedCellRefusal(ZoneEdit edit, Designator_ZoneAdd designator, IntVec3 cell, Zone existing, float farmable)
+        {
+            if (existing != null)
+            {
+                return "Part of another zone (" + ZoneReadService.ZoneId(edit.Map, existing) + ").";
+            }
+            AcceptanceReport report = designator.CanDesignateCell(cell);
+            if (!report.Accepted)
+            {
+                return string.IsNullOrWhiteSpace(report.Reason) ? CellRejection(edit.Kind, cell, edit.Map, farmable) : report.Reason.StripTags();
+            }
+            return null;
+        }
+
+        // A new zone starts from the first accepted cell; nothing is created when no cell was accepted.
+        private static bool CreateZone(ZoneEdit edit, List<IntVec3> accepted, CellOutcomes added)
+        {
+            if (edit.Zone != null || accepted.Count == 0)
+            {
+                return false;
+            }
+            Map map = edit.Map;
+            edit.Zone = edit.Kind == "stockpile" ? (Zone)new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager) : new Zone_Growing(map.zoneManager);
+            map.zoneManager.RegisterZone(edit.Zone);
+            edit.Zone.AddCell(accepted[0]);
+            accepted.RemoveAt(0);
+            added.Applied++;
+            return true;
+        }
+
+        // Removes the cells to remove and returns how many cells were dropped for being cut off from the zone.
+        private static int RemoveZoneCells(ZoneEdit edit, CellOutcomes removed)
+        {
+            Zone zone = edit.Zone;
+            if (zone == null || edit.Body.Remove == null)
+            {
+                return 0;
+            }
+            foreach (IntVec3 cell in edit.RemoveCells)
+            {
+                if (edit.Map.zoneManager.ZoneAt(cell) != zone)
+                {
+                    removed.AlreadySatisfied++;
+                    continue;
+                }
+                zone.RemoveCell(cell);
+                removed.Applied++;
+            }
+            // Like the game's delete tool, a split zone keeps only the part connected to its first cell.
+            int before = zone.Cells.Count;
+            zone.CheckContiguous();
+            return before - zone.Cells.Count;
+        }
+
+        // Renames a zone that still has cells; returns whether its name changed.
+        private static bool RenameZone(Zone zone, string label)
+        {
+            if (zone == null || zone.Cells.Count == 0 || label == null || zone.label == label)
+            {
+                return false;
+            }
+            zone.label = label;
+            return true;
+        }
+
+        // As the game's zone tool does when a stockpile grows, things now inside it are no longer hauled away.
+        private static void ClearStoredHauling(Zone zone, CellOutcomes added)
+        {
+            Zone_Stockpile stockpile = zone as Zone_Stockpile;
+            if (stockpile != null && added.Applied > 0 && stockpile.slotGroup != null)
+            {
+                stockpile.slotGroup.RemoveHaulDesignationOnStoredThings();
+            }
         }
 
         public static BridgeResponse SetStorage(BridgeRequest request, RouteMatch route)
@@ -289,82 +354,74 @@ namespace RiMCP.Command
         internal static bool ApplyEntry(ThingFilter filter, ThingFilter limit, string name, bool allow, List<object> entries)
         {
             string trimmed = name == null ? "" : name.Trim();
-            ThingCategoryDef category = DefDatabase<ThingCategoryDef>.GetNamedSilentFail(trimmed);
-            SpecialThingFilterDef special = category == null ? DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(trimmed) : null;
-            ThingDef thing = category == null && special == null ? DefDatabase<ThingDef>.GetNamedSilentFail(trimmed) : null;
-            string outcome;
-            string reason = null;
-            List<ThingDef> defs = null;
-            if (category == null && special == null && thing == null)
+            EntryTarget target = EntryTarget.Named(trimmed);
+            EntryOutcome result;
+            if (target.Unknown)
             {
-                outcome = "rejected";
-                reason = "Unknown thing, category, or special filter. Use a ThingDef, ThingCategoryDef, or SpecialThingFilterDef defName from search_defs.";
+                result = EntryOutcome.Rejected("Unknown thing, category, or special filter. Use a ThingDef, ThingCategoryDef, or SpecialThingFilterDef defName from search_defs.");
             }
-            else if (special != null)
+            else if (target.Special != null)
             {
-                if (!special.configurable)
-                {
-                    outcome = "rejected";
-                    reason = "The game sets " + trimmed + " itself; it cannot be changed.";
-                }
-                else if (allow && limit != null && !limit.Allows(special))
-                {
-                    outcome = "rejected";
-                    reason = "This storage refuses what " + trimmed + " covers, whatever its settings.";
-                }
-                else if (filter.Allows(special) == allow)
-                {
-                    outcome = "alreadySatisfied";
-                }
-                else
-                {
-                    filter.SetAllow(special, allow);
-                    outcome = "applied";
-                }
+                result = ApplySpecialEntry(filter, limit, target.Special, trimmed, allow);
             }
             else
             {
-                defs = (category != null ? category.DescendantThingDefs : new[] { thing })
-                    .Where(def => limit == null || limit.Allows(def))
-                    .ToList();
-                if (defs.Count == 0)
-                {
-                    outcome = "rejected";
-                    reason = "This storage cannot hold " + trimmed + ".";
-                }
-                else if (defs.All(def => filter.Allows(def) == allow))
-                {
-                    outcome = "alreadySatisfied";
-                }
-                else
-                {
-                    ChangeItemsOnly(filter, edited =>
-                    {
-                        if (category != null)
-                        {
-                            edited.SetAllow(category, allow);
-                        }
-                        else
-                        {
-                            edited.SetAllow(thing, allow);
-                        }
-                    });
-                    outcome = "applied";
-                }
+                result = ApplyItemEntry(filter, limit, target, trimmed, allow);
             }
-            bool accepted = allow && defs != null && outcome != "rejected";
-            string[] fixedOff = accepted && limit != null ? StorageSummary.OffFor(limit, defs) : null;
-            string[] ownOff = accepted ? StorageSummary.OffFor(filter, defs) : null;
+            entries.Add(EntryDto(filter, limit, target, trimmed, allow, result));
+            return result.Outcome == "applied";
+        }
+
+        private static EntryOutcome ApplySpecialEntry(ThingFilter filter, ThingFilter limit, SpecialThingFilterDef special, string trimmed, bool allow)
+        {
+            if (!special.configurable)
+            {
+                return EntryOutcome.Rejected("The game sets " + trimmed + " itself; it cannot be changed.");
+            }
+            if (allow && limit != null && !limit.Allows(special))
+            {
+                return EntryOutcome.Rejected("This storage refuses what " + trimmed + " covers, whatever its settings.");
+            }
+            if (filter.Allows(special) == allow)
+            {
+                return new EntryOutcome("alreadySatisfied", null, null);
+            }
+            filter.SetAllow(special, allow);
+            return new EntryOutcome("applied", null, null);
+        }
+
+        // A category or a thing: what the storage can hold of it decides the outcome.
+        private static EntryOutcome ApplyItemEntry(ThingFilter filter, ThingFilter limit, EntryTarget target, string trimmed, bool allow)
+        {
+            List<ThingDef> defs = (target.Category != null ? target.Category.DescendantThingDefs : new[] { target.Thing })
+                .Where(def => limit == null || limit.Allows(def))
+                .ToList();
+            if (defs.Count == 0)
+            {
+                return new EntryOutcome("rejected", "This storage cannot hold " + trimmed + ".", defs);
+            }
+            if (defs.All(def => filter.Allows(def) == allow))
+            {
+                return new EntryOutcome("alreadySatisfied", null, defs);
+            }
+            ChangeItemsOnly(filter, edited => target.SetAllow(edited, allow));
+            return new EntryOutcome("applied", null, defs);
+        }
+
+        private static Dictionary<string, object> EntryDto(ThingFilter filter, ThingFilter limit, EntryTarget target, string trimmed, bool allow, EntryOutcome result)
+        {
+            bool accepted = allow && result.Defs != null && result.Outcome != "rejected";
+            string[] fixedOff = accepted && limit != null ? StorageSummary.OffFor(limit, result.Defs) : null;
+            string[] ownOff = accepted ? StorageSummary.OffFor(filter, result.Defs) : null;
             ownOff = ownOff == null || fixedOff == null ? ownOff : ownOff.Except(fixedOff).ToArray();
-            entries.Add(Dto.Obj(
+            return Dto.Obj(
                 Dto.Field("name", trimmed),
-                Dto.Field("kind", category != null ? "category" : special != null ? "specialFilter" : thing != null ? "thing" : null),
+                Dto.Field("kind", target.Kind),
                 Dto.Field("allow", allow),
-                Dto.Field("outcome", outcome),
-                Dto.Field("reason", reason),
+                Dto.Field("outcome", result.Outcome),
+                Dto.Field("reason", result.Reason),
                 Dto.Field("specialFiltersOff", ownOff == null || ownOff.Length == 0 ? null : ownOff),
-                Dto.Field("fixedSpecialFiltersOff", fixedOff)));
-            return outcome == "applied";
+                Dto.Field("fixedSpecialFiltersOff", fixedOff));
         }
 
         // A growing zone's crop and whether to sow and cut. The crop must be one the game's crop
@@ -748,6 +805,83 @@ namespace RiMCP.Command
                 Dto.Field("id", area is Area_Home ? "home" : PawnReadService.AllowedAreaId(area, map)),
                 Dto.Field("label", area.Label),
                 Dto.Field("cellCount", area.TrueCount));
+        }
+
+        // One set_zone call as it is worked out: the request, its map and kind, the zone (null until one is found or
+        // created), and the cells to add and remove with how many of each fell outside the map.
+        private sealed class ZoneEdit
+        {
+            public SetZoneBody Body;
+            public Map Map;
+            public string Kind;
+            public Zone Zone;
+            public List<IntVec3> AddCells;
+            public List<IntVec3> RemoveCells;
+            public int AddOutside;
+            public int RemoveOutside;
+        }
+
+        // What a storage entry names: a category first, then a special filter, then a thing.
+        private sealed class EntryTarget
+        {
+            public ThingCategoryDef Category;
+            public SpecialThingFilterDef Special;
+            public ThingDef Thing;
+
+            public bool Unknown
+            {
+                get { return Category == null && Special == null && Thing == null; }
+            }
+
+            public string Kind
+            {
+                get { return Category != null ? "category" : Special != null ? "specialFilter" : Thing != null ? "thing" : null; }
+            }
+
+            public static EntryTarget Named(string name)
+            {
+                EntryTarget target = new EntryTarget { Category = DefDatabase<ThingCategoryDef>.GetNamedSilentFail(name) };
+                if (target.Category != null)
+                {
+                    return target;
+                }
+                target.Special = DefDatabase<SpecialThingFilterDef>.GetNamedSilentFail(name);
+                if (target.Special == null)
+                {
+                    target.Thing = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+                }
+                return target;
+            }
+
+            public void SetAllow(ThingFilter filter, bool allow)
+            {
+                if (Category != null)
+                {
+                    filter.SetAllow(Category, allow);
+                    return;
+                }
+                filter.SetAllow(Thing, allow);
+            }
+        }
+
+        // An entry's outcome, why it was rejected, and the things it covers (null for a special filter or an unknown name).
+        private sealed class EntryOutcome
+        {
+            public readonly string Outcome;
+            public readonly string Reason;
+            public readonly List<ThingDef> Defs;
+
+            public EntryOutcome(string outcome, string reason, List<ThingDef> defs)
+            {
+                Outcome = outcome;
+                Reason = reason;
+                Defs = defs;
+            }
+
+            public static EntryOutcome Rejected(string reason)
+            {
+                return new EntryOutcome("rejected", reason, null);
+            }
         }
 
         [DataContract]

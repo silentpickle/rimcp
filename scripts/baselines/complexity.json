@@ -503,12 +503,6 @@
    1
   ]
  ],
- "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::ApplyEntry": [
-  [
-   31,
-   5
-  ]
- ],
  "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::GrowConnected": [
   [
    6,
@@ -531,12 +525,6 @@
   [
    21,
    2
-  ]
- ],
- "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetZone": [
-  [
-   53,
-   3
   ]
  ],
  "RiMCP/Source/Read/BillStatus.cs::BillStatus::Mixed": [
