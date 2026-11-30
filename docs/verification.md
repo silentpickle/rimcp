@@ -108,7 +108,13 @@ uv run tests/Replay/replay.py run reload_check --load
 | `selectors` | `list_buildings`, `find_things`, `list_plants` and `check_placement`: paging, filters, nearest and radius, edges and refusals |
 | `map_layers` | `get_map_view` grids: layers, fog and map edges, one cell, limits |
 | `reload_check` | the runner itself: a stockpile made, seen by the case continuing from it, and gone after the reload |
-| `zones_pin` | `set_zone` and `set_storage` entries: zones created, grown, shrunk, split, renamed and deleted, cells refused for each reason, refusals, a retry, and storage entries of each outcome |
+| `zones_pin` | `set_zone` and `set_storage` entries: zones created, grown, shrunk, renamed and deleted, cells refused for each reason, refusals, a retry, and storage entries of each outcome. Not a split: which piece the game keeps follows its per-load cell shuffle |
+| `designate` | `designate`: every kind by thing ids and by rectangle, ids that match nothing, refusals, and the id and rectangle caps |
+| `place_blueprint` | `place_blueprint`: walls, beds, spots and doors placed, materials, rotation, rooms and cooler warnings, compact replies, and each refusal |
+| `plan_preview` | `place_blueprint` with `preview`: costs, existing rooms and blueprints, overlaps, doors, effects, pens, columns and roof support, power |
+| `pawn_health` | the health section of `get_pawn` and `list_pawns`: missing parts, tends, scars, addictions, animals, a prisoner |
+| `growing_summary` | a growing zone's summary in `list_zones`, `get_zone` and `set_growing_zone`: sown and sowable cells, crops that need more skill, sowing off, a cell nothing can grow on |
+| `rituals` | `preview_ritual` and `start_ritual`: refusals, target blockers, a ritual spot built and used, role changes, spectators and their filter |
 
 `--capture` records a suite's replies as its golden, for a reviewed change or a new suite. The replies
 come from the mod the game loaded, so install the build under test first.
