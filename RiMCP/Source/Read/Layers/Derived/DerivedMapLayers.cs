@@ -33,6 +33,9 @@ namespace RiMCP.Read
 
         internal sealed class Snapshot
         {
+            // Build sites leave out this many cells along each map edge.
+            private const int BuildMargin = 10;
+
             private readonly int width;
             private readonly int height;
             private readonly string[] ores;
@@ -63,54 +66,98 @@ namespace RiMCP.Read
                 buildSize = new int[cells];
                 regionAt = Enumerable.Repeat(-1, cells).ToArray();
                 map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
+                Dictionary<Region, int> regions = SampleCells(map);
+                graph = LinkRegions(regions);
+                roots = SurveyMovers.VisibleColonists(map).Select(cell => regionAt[Index(cell)])
+                    .Where(id => id >= 0).Distinct().ToArray();
+                Task.Run(Analyze);
+            }
+
+            // Reads every explored cell once, numbering the passable regions in the order they are met.
+            private Dictionary<Region, int> SampleCells(Map map)
+            {
                 var regions = new Dictionary<Region, int>();
                 float minimum = GrowingSummary.ZoneMinFertility();
                 foreach (IntVec3 cell in map.AllCells)
                 {
                     if (cell.Fogged(map)) continue;
-                    int i = Index(cell);
-                    Building edifice = cell.GetEdifice(map);
-                    if (edifice != null && SurveyNotable.IsExposedOre(edifice, map))
-                    {
-                        ores[i] = edifice.def.building.mineableThing.defName;
-                    }
-                    soil[i] = edifice == null && cell.Walkable(map) && map.fertilityGrid.FertilityAt(cell) >= minimum;
-                    building[i] = cell.x >= 10 && cell.z >= 10 && cell.x < width - 10 && cell.z < height - 10 && edifice == null && cell.Walkable(map) &&
-                        cell.GetAffordances(map).Contains(TerrainAffordanceDefOf.Heavy) &&
-                        !cell.GetThingList(map).Any(thing => thing is Blueprint || thing is Frame);
-                    Region region = map.regionGrid.GetRegionAt_NoRebuild_InvalidAllowed(cell);
-                    if (region == null || !region.valid || !region.type.Passable()) continue;
-                    if (!regions.TryGetValue(region, out int id))
-                    {
-                        regions.Add(region, id = regions.Count);
-                    }
-                    regionAt[i] = id;
+                    SampleCell(map, cell, minimum, regions);
                 }
+                return regions;
+            }
 
-                graph = regions.Keys.Select(_ => new List<int>()).ToArray();
-                // Only keep a region link when the shared boundary reaches explored cells on both sides.
+            private void SampleCell(Map map, IntVec3 cell, float minimum, Dictionary<Region, int> regions)
+            {
+                int i = Index(cell);
+                Building edifice = cell.GetEdifice(map);
+                if (edifice != null && SurveyNotable.IsExposedOre(edifice, map))
+                {
+                    ores[i] = edifice.def.building.mineableThing.defName;
+                }
+                soil[i] = edifice == null && cell.Walkable(map) && map.fertilityGrid.FertilityAt(cell) >= minimum;
+                building[i] = InsideBuildMargin(cell) && IsOpenHeavyGround(map, cell, edifice);
+                regionAt[i] = RegionId(map, cell, regions);
+            }
+
+            private bool InsideBuildMargin(IntVec3 cell)
+            {
+                return cell.x >= BuildMargin && cell.z >= BuildMargin && cell.x < width - BuildMargin && cell.z < height - BuildMargin;
+            }
+
+            private static bool IsOpenHeavyGround(Map map, IntVec3 cell, Building edifice)
+            {
+                return edifice == null && cell.Walkable(map) &&
+                    cell.GetAffordances(map).Contains(TerrainAffordanceDefOf.Heavy) &&
+                    !cell.GetThingList(map).Any(thing => thing is Blueprint || thing is Frame);
+            }
+
+            // The cell's region number, or -1 when it has no valid passable region.
+            private static int RegionId(Map map, IntVec3 cell, Dictionary<Region, int> regions)
+            {
+                Region region = map.regionGrid.GetRegionAt_NoRebuild_InvalidAllowed(cell);
+                if (region == null || !region.valid || !region.type.Passable()) return -1;
+                if (!regions.TryGetValue(region, out int id))
+                {
+                    regions.Add(region, id = regions.Count);
+                }
+                return id;
+            }
+
+            // Only keep a region link when the shared boundary reaches explored cells on both sides.
+            private List<int>[] LinkRegions(Dictionary<Region, int> regions)
+            {
+                List<int>[] links = regions.Keys.Select(_ => new List<int>()).ToArray();
+                HashSet<(int left, int right)> contacts = Contacts();
+                foreach (var pair in regions)
+                {
+                    foreach (RegionLink link in pair.Key.links)
+                    {
+                        AddLink(links, regions, contacts, pair.Key, pair.Value, link);
+                    }
+                }
+                return links;
+            }
+
+            private HashSet<(int left, int right)> Contacts()
+            {
                 var contacts = new HashSet<(int left, int right)>();
+                int cells = width * height;
                 for (int i = 0; i < cells; i++)
                 {
                     if (regionAt[i] < 0) continue;
                     if (i % width + 1 < width) RecordContact(contacts, i, i + 1);
                     if (i / width + 1 < height) RecordContact(contacts, i, i + width);
                 }
-                foreach (var pair in regions)
-                {
-                    foreach (RegionLink link in pair.Key.links)
-                    {
-                        Region other = link.GetOtherRegion(pair.Key);
-                        if (other != null && regions.TryGetValue(other, out int id) &&
-                            contacts.Contains((Math.Min(pair.Value, id), Math.Max(pair.Value, id))) && !graph[pair.Value].Contains(id))
-                        {
-                            graph[pair.Value].Add(id);
-                        }
-                    }
-                }
-                roots = SurveyMovers.VisibleColonists(map).Select(cell => regionAt[Index(cell)])
-                    .Where(id => id >= 0).Distinct().ToArray();
-                Task.Run(Analyze);
+                return contacts;
+            }
+
+            private static void AddLink(List<int>[] links, Dictionary<Region, int> regions, HashSet<(int left, int right)> contacts,
+                Region region, int from, RegionLink link)
+            {
+                Region other = link.GetOtherRegion(region);
+                if (other == null || !regions.TryGetValue(other, out int id)) return;
+                if (!contacts.Contains((Math.Min(from, id), Math.Max(from, id))) || links[from].Contains(id)) return;
+                links[from].Add(id);
             }
 
             private void RecordContact(HashSet<(int left, int right)> contacts, int from, int to)
