@@ -130,18 +130,21 @@ namespace RiMCP.Read
             public Zone Zone;
             public Area Area;
 
+            // RimWorld shuffles a zone's cells the first time they are read after a load, so the reply
+            // lists them in map order, south to north and then west to east, as an area's active cells
+            // come. The representative cell is the first of those, so it is the same after every load.
             public static ZoneRecord ForZone(Map map, Zone zone)
             {
-                IntVec3 representative = zone.Cells.Count == 0 ? IntVec3.Invalid : zone.Cells[0];
+                List<IntVec3> cells = zone.Cells.OrderBy(cell => cell.z).ThenBy(cell => cell.x).ToList();
                 string kind = zone is Zone_Stockpile ? "stockpile" : zone is Zone_Growing ? "growing" : "zone";
                 return new ZoneRecord
                 {
                     Id = ZoneId(map, zone),
                     Kind = kind,
                     Label = zone.label,
-                    CellCount = zone.Cells.Count,
-                    RepresentativeCell = representative.IsValid ? (IntVec3?)representative : null,
-                    Cells = zone.Cells,
+                    CellCount = cells.Count,
+                    RepresentativeCell = cells.Count == 0 ? (IntVec3?)null : cells[0],
+                    Cells = cells,
                     Zone = zone
                 };
             }
