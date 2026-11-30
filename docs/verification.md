@@ -80,7 +80,9 @@ harness can't: code that needs a loaded map.
 - **Suites** (`tests/Replay/suites/*.json`) name a save, the tick it loads at, and their cases: a tool,
   its arguments, `mutates` when the case changes the game, and `continues` when it reads what the cases
   before it changed. Argument values of `"$fresh"` become ids unique to the run, because the bridge
-  remembers request ids across loads.
+  remembers request ids across loads. Every `"$fresh"` in a run is the same id, which suits a retry case;
+  `"$fresh:TAG"` gives one id per tag, so independent changes don't collide. Use and button cases give
+  `"$revision"` and `"$gizmo:LABEL"`, which the runner reads from `list_gizmos` just before the call.
 - **Goldens** (`tests/Replay/golden/*.json`) hold each reply whole, minus fields that differ between
   identical reads (`loadId`, `revision`, `build`, timings, and any a suite adds under `volatile`). A
   difference prints its path with the old and new value.

@@ -40,6 +40,8 @@ PROXY_EXIT_SECONDS = 10
 LOAD_WAIT_SECONDS = 30
 LOAD_POLLS = 10
 FRESH = "$fresh"
+# "$fresh:TAG" gives one id per tag, for cases that must not share the run's "$fresh" id.
+FRESH_TAGGED = "$fresh:"
 # Filled from list_gizmos just before the call: the buttons' revision, and a button's id by its label.
 REVISION = "$revision"
 GIZMO_LABEL = "$gizmo:"
@@ -213,9 +215,18 @@ def stable(value: Json, volatile: frozenset[str]) -> Json:
     return value
 
 
+def fresh_id(key: str, value: Json, run_id: str) -> Json:
+    """Return this run's id for a "$fresh" value (shared by every case) or a "$fresh:TAG" one (shared by that tag)."""
+    if value == FRESH:
+        return f"replay-{run_id}-{key}"
+    if isinstance(value, str) and value.startswith(FRESH_TAGGED):
+        return f"replay-{run_id}-{value[len(FRESH_TAGGED) :]}"
+    return value
+
+
 def fresh_ids(arguments: dict[str, Json], run_id: str) -> dict[str, Json]:
     """Replace "$fresh" argument values with ids unique to this run, since the bridge replays a seen requestId."""
-    return {key: f"replay-{run_id}-{key}" if value == FRESH else value for key, value in arguments.items()}
+    return {key: fresh_id(key, value, run_id) for key, value in arguments.items()}
 
 
 def wants_buttons(value: Json) -> bool:
