@@ -1,0 +1,414 @@
+{
+ "description": "use_gizmo through GizmoService.Use and RepeatGizmo. Refusals: unknown thing, stale revision, unknown button, the table's disabled leader speech with its reason, an unsupported Build copy, times 0 and 21 (the limit is 20), a door's Allow (a building setting), Draft without on, and every reason a repeat is refused (a toggle, the bed's owner-type button, which is not a Command_Action, and on, targetId, x, z, destinationX or destinationZ given). Uses: Draft on a pawn, then its drafted buttons and Melee attack at a cell, at an unknown thing and at an alpaca; Draft off when already off; Hospitality's For guests mod toggle without and with on (it swaps the bed for a guest bed); the owner-type menu; the cooler's +2F with no times, with times 1, and with a target it ignores; Reconnect; +2F twice; -2F twenty times (the limit); and a pawn's Select carried item once and twice. Revisions change on every load, so cases give \"$revision\" and \"$gizmo:LABEL\" and the runner reads them from list_gizmos just before the call. The save has no action button whose repeat stops part way (one that changes its label, disappears, opens a window or throws), so RepeatGizmo's stopped branches are not reached here. Only tick is volatile: the game is paused, so every other field repeats between identical reads. A dialog's interactionId and page count up over the whole game session, loads included, so they are volatile.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "interactionId",
+  "page",
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X7_unknown_thing",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human99999999",
+    "gizmo": "1",
+    "revision": "0000000000000000",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_stale_revision",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Door37866",
+    "gizmo": "1",
+    "revision": "0000000000000000",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_unknown_button",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Door37866",
+    "gizmo": "99",
+    "revision": "$revision",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_disabled_button",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Table2x2c37937",
+    "gizmo": "$gizmo:Begin leader speech",
+    "revision": "$revision",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_unsupported_button",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Door37866",
+    "gizmo": "$gizmo:Build copy",
+    "revision": "$revision",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_times_zero",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 0,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_times_over",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 21,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_building_setting",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Door37866",
+    "gizmo": "$gizmo:Allow",
+    "revision": "$revision",
+    "on": false,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_toggle_unset",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Draft",
+    "revision": "$revision",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_toggle",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Draft",
+    "revision": "$revision",
+    "times": 2,
+    "on": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_owner",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Bed68131",
+    "gizmo": "$gizmo:For colonists",
+    "revision": "$revision",
+    "times": 2,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_on",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "on": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_targeted",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "targetId": "Alpaca37611",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_cellx",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "x": 116,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_cellz",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "z": 136,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_destx",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "destinationX": 116,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_repeat_destz",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "destinationZ": 136,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X7_draft_on",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Draft",
+    "revision": "$revision",
+    "on": true,
+    "requestId": "$fresh:X7_draft_on",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_drafted_buttons",
+   "tool": "list_gizmos",
+   "arguments": {
+    "thingId": "Human643",
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X7_melee_cell",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Melee attack",
+    "revision": "$revision",
+    "x": 116,
+    "z": 136,
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X7_melee_unknown",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Melee attack",
+    "revision": "$revision",
+    "targetId": "Alpaca99999999",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X7_melee_alpaca",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Melee attack",
+    "revision": "$revision",
+    "targetId": "Alpaca37611",
+    "requestId": "$fresh:X7_melee_alpaca",
+    "maxBytes": 32768
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X7_draft_already",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human643",
+    "gizmo": "$gizmo:Draft",
+    "revision": "$revision",
+    "on": false,
+    "times": 1,
+    "requestId": "$fresh:X7_draft_already",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_guest_bed",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Bed68131",
+    "gizmo": "$gizmo:For guests",
+    "revision": "$revision",
+    "requestId": "$fresh:X7_guest_bed",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_guests_on",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Bed77739",
+    "gizmo": "$gizmo:For guests",
+    "revision": "$revision",
+    "on": true,
+    "requestId": "$fresh:X7_guests_on",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_owner_menu",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Bed68131",
+    "gizmo": "$gizmo:For colonists",
+    "revision": "$revision",
+    "requestId": "$fresh:X7_owner_menu",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_cooler_raise",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "requestId": "$fresh:X7_cooler_raise",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_cooler_once",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 1,
+    "requestId": "$fresh:X7_cooler_once",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_action_aimed",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "targetId": "Alpaca37611",
+    "requestId": "$fresh:X7_action_aimed",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_cooler_reconnect",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:Reconnect",
+    "revision": "$revision",
+    "requestId": "$fresh:X7_cooler_reconnect",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_repeat_twice",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:+2F",
+    "revision": "$revision",
+    "times": 2,
+    "requestId": "$fresh:X7_repeat_twice",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_repeat_max",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Cooler56196",
+    "gizmo": "$gizmo:-2F",
+    "revision": "$revision",
+    "times": 20,
+    "requestId": "$fresh:X7_repeat_max",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_carried_select",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human625",
+    "gizmo": "$gizmo:Select wo...",
+    "revision": "$revision",
+    "requestId": "$fresh:X7_carried_select",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X7_carried_twice",
+   "tool": "use_gizmo",
+   "arguments": {
+    "thingId": "Human625",
+    "gizmo": "$gizmo:Select wo...",
+    "revision": "$revision",
+    "times": 2,
+    "requestId": "$fresh:X7_carried_twice",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  }
+ ]
+}

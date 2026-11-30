@@ -1,0 +1,519 @@
+{
+ "X7_action_aimed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "+2F",
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_building_setting": {
+  "isError": true,
+  "reply": {
+   "error": "'Allow' is a building setting; set it with set_building_toggle."
+  }
+ },
+ "X7_carried_select": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "Select wo...",
+    "job": {
+     "def": "HaulToCell",
+     "queued": 1,
+     "report": "hauling wood x68 to Landing supplies."
+    },
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human625"
+     },
+     "label": "Miriam, Worker"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_carried_twice": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "attemptedPresses": 2,
+    "completedPresses": 2,
+    "gizmo": "Select wo...",
+    "inspectText": "Female, age 51 (111) of Unium Individualistic Alliance\nCarrying: Wood x68\nHauling wood x68 to Landing supplies.\nQueued: Hauling component x24 to cooler (building).",
+    "requestedPresses": 2,
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human625"
+     },
+     "label": "Miriam, Worker"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_cooler_once": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "+2F",
+    "inspectText": "Power needed: 200 W\nGrid excess: 800 W (0 Wd stored)\nTarget temperature: 25F\nCurrent power use: Low",
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_cooler_raise": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "+2F",
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_cooler_reconnect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "Reconnect",
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_disabled_button": {
+  "isError": true,
+  "reply": {
+   "error": "'Begin leader speech' is unavailable: You must assign the role of Leader in order to start this ritual."
+  }
+ },
+ "X7_draft_already": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": true,
+    "gizmo": "Draft",
+    "inspectText": "Female, age 48 (58) of Unium Individualistic Alliance\nHauling steel x8 to power conduit (blueprint).",
+    "job": {
+     "def": "HaulToContainer",
+     "report": "hauling steel x8 to power conduit (blueprint)."
+    },
+    "on": false,
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison, Defector"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_draft_on": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "Draft",
+    "job": {
+     "def": "Wait_Combat",
+     "report": "watching for targets."
+    },
+    "on": true,
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison, Defector"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_drafted_buttons": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "gizmos": [
+     {
+      "description": "Toggle military draft.\n\nDrafted people take orders and fight. They will not work, eat, or rest.",
+      "id": "1",
+      "kind": "toggle",
+      "label": "Undraft",
+      "on": true,
+      "tool": "use_gizmo"
+     },
+     {
+      "description": "Order selected colonists to attack designated target using only fists and melee weapons.",
+      "id": "2",
+      "kind": "target",
+      "label": "Melee attack",
+      "takes": [
+       "pawns",
+       "buildings",
+       "items"
+      ],
+      "tool": "use_gizmo"
+     },
+     {
+      "description": "When enabled, drafted colonists will automatically fire on passive wild animals. Right-click to change settings.\nAdded by the Allow Tool mod.",
+      "id": "3",
+      "kind": "toggle",
+      "label": "Drafted hunt",
+      "on": false,
+      "origin": "Allow Tool",
+      "tool": "use_gizmo"
+     }
+    ],
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison, Defector"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X7_guest_bed": {
+  "isError": true,
+  "reply": {
+   "error": "'For guests' is a toggle; give on: true or false."
+  }
+ },
+ "X7_guests_on": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "For guests",
+    "on": true,
+    "origin": "Hospitality",
+    "replacedBy": {
+     "def": {
+      "defName": "BedGuest",
+      "label": "Guest bed"
+     },
+     "ids": {
+      "id": "BedGuest94169"
+     },
+     "label": "Wooden guest bed (poor)"
+    },
+    "thing": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed77739"
+     },
+     "label": "Wooden bed (poor)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_melee_alpaca": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "gizmo": "Melee attack",
+    "job": {
+     "def": "AttackMelee",
+     "report": "melee attacking alpaca."
+    },
+    "target": {
+     "id": "Alpaca37611",
+     "label": "Alpaca"
+    },
+    "thing": {
+     "def": {
+      "defName": "Human",
+      "label": "Human"
+     },
+     "ids": {
+      "id": "Human643"
+     },
+     "label": "Garrison, Defector"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_melee_cell": {
+  "isError": true,
+  "reply": {
+   "error": "That is not something it can target."
+  }
+ },
+ "X7_melee_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "No thing 'Alpaca99999999' on this map."
+  }
+ },
+ "X7_owner_menu": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "dialogs": [
+     {
+      "canCancel": true,
+      "kind": "menu",
+      "options": [
+       {
+        "id": "1",
+        "text": "For colonists"
+       },
+       {
+        "id": "2",
+        "text": "For prisoners"
+       },
+       {
+        "id": "3",
+        "text": "For slaves"
+       }
+      ],
+      "state": "open",
+      "subject": "For colonists",
+      "tool": "use_gizmo"
+     }
+    ],
+    "gizmo": "For colonists",
+    "thing": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed68131"
+     },
+     "label": "Wooden bed (poor)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_repeat_cellx": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_cellz": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_destx": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_destz": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_max": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "attemptedPresses": 20,
+    "completedPresses": 20,
+    "gizmo": "-2F",
+    "inspectText": "Power needed: 200 W\nGrid excess: 800 W (0 Wd stored)\nTarget temperature: -17F\nCurrent power use: Low",
+    "requestedPresses": 20,
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_repeat_on": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_owner": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_targeted": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_toggle": {
+  "isError": true,
+  "reply": {
+   "error": "Only untargeted action buttons can be repeated."
+  }
+ },
+ "X7_repeat_twice": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "attemptedPresses": 2,
+    "completedPresses": 2,
+    "gizmo": "+2F",
+    "inspectText": "Power needed: 200 W\nGrid excess: 800 W (0 Wd stored)\nTarget temperature: 27F\nCurrent power use: Low",
+    "requestedPresses": 2,
+    "thing": {
+     "def": {
+      "defName": "Cooler",
+      "label": "Cooler"
+     },
+     "ids": {
+      "id": "Cooler56196"
+     },
+     "label": "Cooler"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X7_stale_revision": {
+  "isError": true,
+  "reply": {
+   "error": "The buttons changed since they were read; read them again with list_gizmos."
+  }
+ },
+ "X7_times_over": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'times' must be 1 to 20."
+  }
+ },
+ "X7_times_zero": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'times' must be 1 to 20."
+  }
+ },
+ "X7_toggle_unset": {
+  "isError": true,
+  "reply": {
+   "error": "'Draft' is a toggle; give on: true or false."
+  }
+ },
+ "X7_unknown_button": {
+  "isError": true,
+  "reply": {
+   "error": "No button '99'."
+  }
+ },
+ "X7_unknown_thing": {
+  "isError": true,
+  "reply": {
+   "error": "No thing 'Human99999999' on this map."
+  }
+ },
+ "X7_unsupported_button": {
+  "isError": true,
+  "reply": {
+   "error": "'Build copy' is not supported: It starts placing a copy on the player's screen; place copies with place_blueprint."
+  }
+ }
+}
