@@ -239,12 +239,6 @@
    2
   ]
  ],
- "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::AddOptions": [
-  [
-   29,
-   5
-  ]
- ],
  "RiMCP/Source/Command/IdeoEditor.cs::IdeoEditor::AddThingOptions": [
   [
    11,
@@ -381,18 +375,6 @@
   [
    15,
    3
-  ]
- ],
- "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::ApplyEdit": [
-  [
-   44,
-   3
-  ]
- ],
- "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::EditIdeoligion": [
-  [
-   58,
-   4
   ]
  ],
  "RiMCP/Source/Command/SetupCommandService.Ideoligion.cs::SetupCommandService::SetIdeoligion": [

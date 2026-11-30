@@ -273,75 +273,117 @@ namespace RiMCP.Command
             List<ThingDef> used = ideo.PreceptsListForReading.OfType<Precept_ThingDef>().Select(precept => precept.ThingDef).ToList();
             foreach (PreceptDef def in defs)
             {
-                AcceptanceReport listed = IdeoUIUtility.CanListPrecept(ideo, def, EditMode);
-                if (!listed.Accepted && string.IsNullOrWhiteSpace(listed.Reason))
-                {
-                    continue;
-                }
-                string listedReason = listed.Accepted ? null : listed.Reason;
-                int count = ideo.GetPreceptCountOfDef(def);
-                int max = def.maxCount;
-                if (def.preceptInstanceCountCurve != null)
-                {
-                    max = Math.Max(max, (int)Math.Round(def.preceptInstanceCountCurve.Last().y));
-                }
-                if (count < max || def.ignoreLimitsInEditMode)
-                {
-                    List<ThingDef> allowed = def.useChoicesFromBuildingDefs ? def.Worker.ThingDefsForIdeo(ideo, null).Select(chance => chance.def).ToList() : null;
-                    if (allowed == null || allowed.Count == 0)
-                    {
-                        if (def.preceptClass == typeof(Precept_Weapon))
-                        {
-                            AddWeaponOptions(ideo, def, section, listedReason, options);
-                        }
-                        else if (def.preceptClass == typeof(Precept_Xenotype))
-                        {
-                            AddXenotypeOptions(ideo, def, section, listedReason, options);
-                        }
-                        else
-                        {
-                            AddOption(ideo, def, null, section, listedReason, patterns, options);
-                        }
-                    }
-                    else
-                    {
-                        AddThingOptions(ideo, def, section, listedReason, allowed, used, options);
-                    }
-                    string group = def.ritualPatternBase == null ? null : def.ritualPatternBase.patternGroupTag;
-                    if (!string.IsNullOrEmpty(group))
-                    {
-                        foreach (RitualPatternDef pattern in DefDatabase<RitualPatternDef>.AllDefs.Where(pattern => pattern.patternGroupTag == group && pattern != def.ritualPatternBase))
-                        {
-                            AddOption(ideo, def, pattern, section, listedReason, patterns, options);
-                        }
-                    }
-                }
-                else if (count >= max && def.issue != null && def.issue.allowMultiplePrecepts && def.preceptClass != typeof(Precept_Relic))
-                {
-                    options.Add(new PreceptOption { Section = section, Def = def, Label = def.LabelCap, Reason = "MaxPreceptCount".Translate(max).Resolve() });
-                }
+                AddDefOptions(ideo, def, section, patterns, used, options);
             }
             if (section == "rituals")
             {
-                if (rituals < MaxRituals)
-                {
-                    foreach (MemeDef meme in ideo.memes.Where(meme => !meme.replacementPatterns.NullOrEmpty()))
-                    {
-                        foreach (PreceptDef def in defs.Where(def => def.ritualPatternBase != null && !def.ritualPatternBase.tags.NullOrEmpty() && meme.replaceRitualsWithTags.Any(def.ritualPatternBase.tags.Contains) && !def.classicModeOnly))
-                        {
-                            foreach (RitualPatternDef pattern in meme.replacementPatterns.Where(pattern => pattern.CanFactionUse(IdeoUIUtility.FactionForRandomization(ideo))))
-                            {
-                                AddOption(ideo, def, pattern, section, null, patterns, options);
-                            }
-                        }
-                    }
-                }
-                else if (ritualsListed)
-                {
-                    options.Clear();
-                }
+                AddRitualOptions(ideo, defs, section, rituals, ritualsListed, patterns, options);
             }
             return options;
+        }
+
+        // One def's options: those the screen lists, or why it lists the def but takes no more of it.
+        private static void AddDefOptions(Ideo ideo, PreceptDef def, string section, HashSet<RitualPatternDef> patterns, List<ThingDef> used, List<PreceptOption> options)
+        {
+            AcceptanceReport listed = IdeoUIUtility.CanListPrecept(ideo, def, EditMode);
+            if (!listed.Accepted && string.IsNullOrWhiteSpace(listed.Reason))
+            {
+                return;
+            }
+            string listedReason = listed.Accepted ? null : listed.Reason;
+            int count = ideo.GetPreceptCountOfDef(def);
+            int max = MaxCountOf(def);
+            if (count < max || def.ignoreLimitsInEditMode)
+            {
+                AddChoiceOptions(ideo, def, section, listedReason, patterns, used, options);
+                AddPatternGroupOptions(ideo, def, section, listedReason, patterns, options);
+            }
+            else if (count >= max && def.issue != null && def.issue.allowMultiplePrecepts && def.preceptClass != typeof(Precept_Relic))
+            {
+                options.Add(new PreceptOption { Section = section, Def = def, Label = def.LabelCap, Reason = "MaxPreceptCount".Translate(max).Resolve() });
+            }
+        }
+
+        private static int MaxCountOf(PreceptDef def)
+        {
+            int max = def.maxCount;
+            if (def.preceptInstanceCountCurve != null)
+            {
+                max = Math.Max(max, (int)Math.Round(def.preceptInstanceCountCurve.Last().y));
+            }
+            return max;
+        }
+
+        // The def filled with each thing, weapon pair, or xenotype it can take, or plain.
+        private static void AddChoiceOptions(Ideo ideo, PreceptDef def, string section, string listedReason, HashSet<RitualPatternDef> patterns, List<ThingDef> used, List<PreceptOption> options)
+        {
+            List<ThingDef> allowed = def.useChoicesFromBuildingDefs ? def.Worker.ThingDefsForIdeo(ideo, null).Select(chance => chance.def).ToList() : null;
+            if (allowed == null || allowed.Count == 0)
+            {
+                AddNonThingOptions(ideo, def, section, listedReason, patterns, options);
+            }
+            else
+            {
+                AddThingOptions(ideo, def, section, listedReason, allowed, used, options);
+            }
+        }
+
+        private static void AddNonThingOptions(Ideo ideo, PreceptDef def, string section, string listedReason, HashSet<RitualPatternDef> patterns, List<PreceptOption> options)
+        {
+            if (def.preceptClass == typeof(Precept_Weapon))
+            {
+                AddWeaponOptions(ideo, def, section, listedReason, options);
+            }
+            else if (def.preceptClass == typeof(Precept_Xenotype))
+            {
+                AddXenotypeOptions(ideo, def, section, listedReason, options);
+            }
+            else
+            {
+                AddOption(ideo, def, null, section, listedReason, patterns, options);
+            }
+        }
+
+        // The other ritual patterns of the def's own pattern group.
+        private static void AddPatternGroupOptions(Ideo ideo, PreceptDef def, string section, string listedReason, HashSet<RitualPatternDef> patterns, List<PreceptOption> options)
+        {
+            string group = def.ritualPatternBase == null ? null : def.ritualPatternBase.patternGroupTag;
+            if (string.IsNullOrEmpty(group))
+            {
+                return;
+            }
+            foreach (RitualPatternDef pattern in DefDatabase<RitualPatternDef>.AllDefs.Where(pattern => pattern.patternGroupTag == group && pattern != def.ritualPatternBase))
+            {
+                AddOption(ideo, def, pattern, section, listedReason, patterns, options);
+            }
+        }
+
+        // The rituals section: the memes' replacement patterns while there is room for another ritual, and nothing
+        // once the ideoligion has the most rituals the screen allows.
+        private static void AddRitualOptions(Ideo ideo, List<PreceptDef> defs, string section, int rituals, bool ritualsListed, HashSet<RitualPatternDef> patterns, List<PreceptOption> options)
+        {
+            if (rituals < MaxRituals)
+            {
+                foreach (MemeDef meme in ideo.memes.Where(meme => !meme.replacementPatterns.NullOrEmpty()))
+                {
+                    AddMemeRitualOptions(ideo, meme, defs, section, patterns, options);
+                }
+            }
+            else if (ritualsListed)
+            {
+                options.Clear();
+            }
+        }
+
+        private static void AddMemeRitualOptions(Ideo ideo, MemeDef meme, List<PreceptDef> defs, string section, HashSet<RitualPatternDef> patterns, List<PreceptOption> options)
+        {
+            foreach (PreceptDef def in defs.Where(def => def.ritualPatternBase != null && !def.ritualPatternBase.tags.NullOrEmpty() && meme.replaceRitualsWithTags.Any(def.ritualPatternBase.tags.Contains) && !def.classicModeOnly))
+            {
+                foreach (RitualPatternDef pattern in meme.replacementPatterns.Where(pattern => pattern.CanFactionUse(IdeoUIUtility.FactionForRandomization(ideo))))
+                {
+                    AddOption(ideo, def, pattern, section, null, patterns, options);
+                }
+            }
         }
 
         // IdeoUIUtility.AddPreceptOption.

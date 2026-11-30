@@ -211,33 +211,99 @@ namespace RiMCP.Command
             AgentLog.Expect("Edit the ideoligion", "Edited the ideoligion");
             Page_ConfigureIdeo page = SetupController.Require<Page_ConfigureIdeo>(SetupController.CustomIdeoligion);
             SetupController.RequireRevision(body.ExpectedRevision);
+            RefuseWhileBusy();
+            IdeoEditPlan plan = PlanEdit(body);
+            if (page.ideo == null)
+            {
+                RequireCreatable(plan);
+            }
+
+            List<object> outcomes = new List<object>();
+            Ideo ideo = page.ideo ?? CreateForEdit(page, plan, outcomes);
+            bool stopped = EditParts(ideo, plan, outcomes);
+            SetupController.Changed();
+            FinishEdit(page, ideo, plan.Done && !stopped, outcomes);
+            Dictionary<string, object> state = (Dictionary<string, object>)State();
+            state["outcomes"] = outcomes.ToArray();
+            return SessionCommandService.Envelope(true, state);
+        }
+
+        // What one edit asks for, every name already checked.
+        private sealed class IdeoEditPlan
+        {
+            public MemeDef Structure;
+            public List<MemeDef> Memes;
+            public CultureDef Culture;
+            public List<StyleCategoryDef> Styles;
+            public KeyValuePair<string, string>[] Symbols;
+            public string Randomize;
+            public List<PreceptEdit> Edits;
+            public bool Done;
+        }
+
+        private static void RefuseWhileBusy()
+        {
             Window busy = Find.WindowStack.Windows.FirstOrDefault(window => !(window is Page) && window.absorbInputAroundWindow || window is FloatMenu);
             if (busy != null)
             {
                 throw new CommandException(HttpStatus.Conflict, "A " + busy.GetType().Name + " is open on the ideoligion screen; finish it in game first.");
             }
-            // Everything named is checked to exist before anything changes.
-            MemeDef structure = body.Structure == null ? null : MemeNamed(body.Structure, "structure");
-            List<MemeDef> memes = body.Memes == null ? null : MemesNamed(body.Memes);
-            CultureDef culture = body.Culture == null ? null : DefNamed<CultureDef>(body.Culture, "culture");
-            List<StyleCategoryDef> styles = body.Styles == null ? null : body.Styles.Select(name => IdeoEditor.Styles().FirstOrDefault(style => string.Equals(style.defName, (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) ?? Refuse<StyleCategoryDef>("Field 'styles' has an unknown or fixed-only StyleCategoryDef: " + name + ".")).ToList();
-            if (styles != null && (styles.Count == 0 || styles.Count > IdeoligionEditShape.MaxStyles || styles.Distinct().Count() != styles.Count))
+        }
+
+        // Everything named is checked to exist before anything changes.
+        private static IdeoEditPlan PlanEdit(EditIdeoBody body)
+        {
+            IdeoEditPlan plan = new IdeoEditPlan();
+            plan.Structure = body.Structure == null ? null : MemeNamed(body.Structure, "structure");
+            plan.Memes = body.Memes == null ? null : MemesNamed(body.Memes);
+            plan.Culture = body.Culture == null ? null : DefNamed<CultureDef>(body.Culture, "culture");
+            plan.Styles = StylesNamed(body.Styles);
+            plan.Symbols = new[] { Pair("name", body.Name), Pair("adjective", body.Adjective), Pair("memberName", body.MemberName) };
+            CheckSymbols(plan.Symbols);
+            plan.Randomize = RandomizeNamed(body.Randomize);
+            plan.Edits = PreceptEditsChecked(body.Precepts);
+            plan.Done = body.Done == true;
+            return plan;
+        }
+
+        private static List<StyleCategoryDef> StylesNamed(string[] names)
+        {
+            if (names == null)
+            {
+                return null;
+            }
+            List<StyleCategoryDef> styles = names.Select(name => IdeoEditor.Styles().FirstOrDefault(style => string.Equals(style.defName, (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) ?? Refuse<StyleCategoryDef>("Field 'styles' has an unknown or fixed-only StyleCategoryDef: " + name + ".")).ToList();
+            if (styles.Count == 0 || styles.Count > IdeoligionEditShape.MaxStyles || styles.Distinct().Count() != styles.Count)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'styles' takes one to three different styles, the most dominant first.");
             }
-            foreach (KeyValuePair<string, string> symbol in new[] { Pair("name", body.Name), Pair("adjective", body.Adjective), Pair("memberName", body.MemberName) })
+            return styles;
+        }
+
+        private static void CheckSymbols(KeyValuePair<string, string>[] symbols)
+        {
+            foreach (KeyValuePair<string, string> symbol in symbols)
             {
                 if (symbol.Value != null && (symbol.Value.Trim().Length == 0 || !IdeoEditor.ValidSymbol(symbol.Value.Trim(), IdeoEditor.MaxSymbolLength)))
                 {
                     throw new CommandException(HttpStatus.BadRequest, "Field '" + symbol.Key + "' takes up to " + IdeoEditor.MaxSymbolLength + " letters, digits, spaces, apostrophes, and hyphens, as the symbols dialog does.");
                 }
             }
-            string randomize = body.Randomize == null ? null : body.Randomize.Trim().ToLowerInvariant();
+        }
+
+        private static string RandomizeNamed(string asked)
+        {
+            string randomize = asked == null ? null : asked.Trim().ToLowerInvariant();
             if (randomize != null && randomize != "all" && randomize != "precepts")
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'randomize' must be all or precepts.");
             }
-            List<PreceptEdit> edits = (body.Precepts ?? new PreceptEdit[0]).ToList();
+            return randomize;
+        }
+
+        private static List<PreceptEdit> PreceptEditsChecked(PreceptEdit[] asked)
+        {
+            List<PreceptEdit> edits = (asked ?? new PreceptEdit[0]).ToList();
             if (edits.Count > IdeoligionEditShape.MaxPreceptEdits || edits.Any(edit => edit == null))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'precepts' takes up to " + IdeoligionEditShape.MaxPreceptEdits + " edits.");
@@ -246,134 +312,169 @@ namespace RiMCP.Command
             {
                 ValidateEdit(edit);
             }
-            if (page.ideo == null)
-            {
-                if (structure == null || memes == null)
-                {
-                    throw new CommandException(HttpStatus.Conflict, "No ideoligion has been created on this screen yet; give structure and memes to create one.");
-                }
-                Ideo probe = IdeoUtility.MakeEmptyIdeo();
-                List<string> problems = IdeoEditor.CheckMemes(probe, structure, memes, true);
-                if (problems.Count > 0)
-                {
-                    throw new CommandException(HttpStatus.Conflict, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
-                }
-            }
+            return edits;
+        }
 
-            List<object> outcomes = new List<object>();
-            Ideo ideo = page.ideo;
-            bool stopped = false;
+        // With no ideoligion yet, the edit must create one, with memes the meme dialog would accept.
+        private static void RequireCreatable(IdeoEditPlan plan)
+        {
+            if (plan.Structure == null || plan.Memes == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "No ideoligion has been created on this screen yet; give structure and memes to create one.");
+            }
+            Ideo probe = IdeoUtility.MakeEmptyIdeo();
+            List<string> problems = IdeoEditor.CheckMemes(probe, plan.Structure, plan.Memes, true);
+            if (problems.Count > 0)
+            {
+                throw new CommandException(HttpStatus.Conflict, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
+            }
+        }
+
+        // Creates the ideoligion with the plan's memes, which are then done.
+        private static Ideo CreateForEdit(Page_ConfigureIdeo page, IdeoEditPlan plan, List<object> outcomes)
+        {
+            outcomes.Add(Outcome("create", CreateCustom(page, plan.Structure, plan.Memes)));
+            plan.Structure = null;
+            plan.Memes = null;
+            return page.ideo;
+        }
+
+        // Each part of the ideoligion, in the order the screen offers them. True when the memes were refused, which
+        // stops every part after them. Nothing is edited when the screen made no ideoligion.
+        private static bool EditParts(Ideo ideo, IdeoEditPlan plan, List<object> outcomes)
+        {
             if (ideo == null)
             {
-                outcomes.Add(Outcome("create", CreateCustom(page, structure, memes)));
-                ideo = page.ideo;
-                structure = null;
-                memes = null;
+                return false;
             }
-            if (randomize != null && ideo != null)
+            if (plan.Randomize != null)
             {
-                IdeoEditor.Randomize(ideo, randomize == "all");
-                outcomes.Add(Dto.Obj(Dto.Field("part", "randomize"), Dto.Field("outcome", "applied"), Dto.Field("randomized", randomize)));
+                IdeoEditor.Randomize(ideo, plan.Randomize == "all");
+                outcomes.Add(Dto.Obj(Dto.Field("part", "randomize"), Dto.Field("outcome", "applied"), Dto.Field("randomized", plan.Randomize)));
             }
-            if ((structure != null || memes != null) && ideo != null)
+            if (EditMemes(ideo, plan.Structure, plan.Memes, outcomes))
             {
-                MemeDef wantedStructure = structure ?? ideo.memes.First(meme => meme.category == MemeCategory.Structure);
-                List<MemeDef> wantedMemes = memes ?? ideo.memes.Where(meme => meme.category == MemeCategory.Normal).ToList();
-                if (wantedStructure == ideo.memes.FirstOrDefault(meme => meme.category == MemeCategory.Structure) && new HashSet<MemeDef>(wantedMemes).SetEquals(ideo.memes.Where(meme => meme.category == MemeCategory.Normal)))
-                {
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "alreadySatisfied")));
-                }
-                else
-                {
-                    List<string> problems = IdeoEditor.CheckMemes(ideo, wantedStructure, wantedMemes, false);
-                    if (problems.Count > 0)
-                    {
-                        outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "rejected"), Dto.Field("reason", string.Join(" ", problems.ToArray()))));
-                        stopped = true;
-                    }
-                    else
-                    {
-                        IdeoEditor.ApplyMemes(ideo, wantedStructure, wantedMemes);
-                        outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "applied"), Dto.Field("regenerated", Regenerated)));
-                    }
-                }
+                return true;
             }
-            if (!stopped && ideo != null)
+            if (plan.Culture != null)
             {
-                if (culture != null)
-                {
-                    bool same = ideo.culture == culture;
-                    if (!same)
-                    {
-                        IdeoEditor.SetCulture(ideo, culture);
-                    }
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "culture"), Dto.Field("outcome", same ? "alreadySatisfied" : "applied")));
-                }
-                if (styles != null)
-                {
-                    bool same = ideo.thingStyleCategories.Select(style => style.category).SequenceEqual(styles);
-                    if (!same)
-                    {
-                        IdeoEditor.SetStyles(ideo, styles);
-                    }
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "styles"), Dto.Field("outcome", same ? "alreadySatisfied" : "applied")));
-                }
-                Dictionary<int, int> renumbered = new Dictionary<int, int>();
-                foreach (PreceptEdit edit in edits)
-                {
-                    outcomes.Add(ApplyEdit(ideo, edit, renumbered));
-                }
-                foreach (KeyValuePair<string, string> symbol in new[] { Pair("name", body.Name), Pair("adjective", body.Adjective), Pair("memberName", body.MemberName) })
-                {
-                    if (symbol.Value == null)
-                    {
-                        continue;
-                    }
-                    string text = symbol.Value.Trim();
-                    string current = symbol.Key == "name" ? ideo.name : symbol.Key == "adjective" ? ideo.adjective : ideo.memberName;
-                    if (current == text)
-                    {
-                        outcomes.Add(Dto.Obj(Dto.Field("part", symbol.Key), Dto.Field("outcome", "alreadySatisfied")));
-                        continue;
-                    }
-                    if (symbol.Key == "name")
-                    {
-                        ideo.name = text;
-                    }
-                    else if (symbol.Key == "adjective")
-                    {
-                        ideo.adjective = text;
-                    }
-                    else
-                    {
-                        ideo.memberName = text;
-                        ideo.MakeMemeberNamePluralDirty();
-                    }
-                    outcomes.Add(Dto.Obj(Dto.Field("part", symbol.Key), Dto.Field("outcome", "applied")));
-                }
+                outcomes.Add(EditCulture(ideo, plan.Culture));
+            }
+            if (plan.Styles != null)
+            {
+                outcomes.Add(EditStyles(ideo, plan.Styles));
+            }
+            Dictionary<int, int> renumbered = new Dictionary<int, int>();
+            foreach (PreceptEdit edit in plan.Edits)
+            {
+                outcomes.Add(ApplyEdit(ideo, edit, renumbered));
+            }
+            foreach (KeyValuePair<string, string> symbol in plan.Symbols.Where(symbol => symbol.Value != null))
+            {
+                outcomes.Add(EditSymbol(ideo, symbol.Key, symbol.Value.Trim()));
+            }
+            return false;
+        }
+
+        // True when the meme dialog would refuse the memes asked for.
+        private static bool EditMemes(Ideo ideo, MemeDef structure, List<MemeDef> memes, List<object> outcomes)
+        {
+            if (structure == null && memes == null)
+            {
+                return false;
+            }
+            MemeDef wantedStructure = structure ?? ideo.memes.First(meme => meme.category == MemeCategory.Structure);
+            List<MemeDef> wantedMemes = memes ?? ideo.memes.Where(meme => meme.category == MemeCategory.Normal).ToList();
+            if (wantedStructure == ideo.memes.FirstOrDefault(meme => meme.category == MemeCategory.Structure) && new HashSet<MemeDef>(wantedMemes).SetEquals(ideo.memes.Where(meme => meme.category == MemeCategory.Normal)))
+            {
+                outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "alreadySatisfied")));
+                return false;
+            }
+            List<string> problems = IdeoEditor.CheckMemes(ideo, wantedStructure, wantedMemes, false);
+            if (problems.Count > 0)
+            {
+                outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "rejected"), Dto.Field("reason", string.Join(" ", problems.ToArray()))));
+                return true;
+            }
+            IdeoEditor.ApplyMemes(ideo, wantedStructure, wantedMemes);
+            outcomes.Add(Dto.Obj(Dto.Field("part", "memes"), Dto.Field("outcome", "applied"), Dto.Field("regenerated", Regenerated)));
+            return false;
+        }
+
+        private static Dictionary<string, object> EditCulture(Ideo ideo, CultureDef culture)
+        {
+            bool same = ideo.culture == culture;
+            if (!same)
+            {
+                IdeoEditor.SetCulture(ideo, culture);
+            }
+            return Dto.Obj(Dto.Field("part", "culture"), Dto.Field("outcome", same ? "alreadySatisfied" : "applied"));
+        }
+
+        private static Dictionary<string, object> EditStyles(Ideo ideo, List<StyleCategoryDef> styles)
+        {
+            bool same = ideo.thingStyleCategories.Select(style => style.category).SequenceEqual(styles);
+            if (!same)
+            {
+                IdeoEditor.SetStyles(ideo, styles);
+            }
+            return Dto.Obj(Dto.Field("part", "styles"), Dto.Field("outcome", same ? "alreadySatisfied" : "applied"));
+        }
+
+        // The name, adjective, or member name, as the symbols dialog sets them.
+        private static Dictionary<string, object> EditSymbol(Ideo ideo, string key, string text)
+        {
+            if (SymbolOf(ideo, key) == text)
+            {
+                return Dto.Obj(Dto.Field("part", key), Dto.Field("outcome", "alreadySatisfied"));
+            }
+            SetSymbol(ideo, key, text);
+            return Dto.Obj(Dto.Field("part", key), Dto.Field("outcome", "applied"));
+        }
+
+        private static string SymbolOf(Ideo ideo, string key)
+        {
+            return key == "name" ? ideo.name : key == "adjective" ? ideo.adjective : ideo.memberName;
+        }
+
+        private static void SetSymbol(Ideo ideo, string key, string text)
+        {
+            if (key == "name")
+            {
+                ideo.name = text;
+                return;
+            }
+            if (key == "adjective")
+            {
+                ideo.adjective = text;
+                return;
+            }
+            ideo.memberName = text;
+            ideo.MakeMemeberNamePluralDirty();
+        }
+
+        // The screen's Next, after the screen's own checks, when done was asked for and nothing stopped the edit.
+        private static void FinishEdit(Page_ConfigureIdeo page, Ideo ideo, bool asked, List<object> outcomes)
+        {
+            if (!asked || ideo == null)
+            {
+                return;
+            }
+            string blocker = IdeoEditor.Blocker(ideo);
+            if (blocker != null)
+            {
+                outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "rejected"), Dto.Field("reason", blocker)));
+            }
+            else if (!SetupController.CanNext(page))
+            {
+                outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "rejected"), Dto.Field("reason", "The ideoligion screen did not accept it; see the message in game.")));
+            }
+            else
+            {
+                SetupController.DoNext(page);
+                outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "applied")));
             }
             SetupController.Changed();
-            if (body.Done == true && !stopped && ideo != null)
-            {
-                string blocker = IdeoEditor.Blocker(ideo);
-                if (blocker != null)
-                {
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "rejected"), Dto.Field("reason", blocker)));
-                }
-                else if (!SetupController.CanNext(page))
-                {
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "rejected"), Dto.Field("reason", "The ideoligion screen did not accept it; see the message in game.")));
-                }
-                else
-                {
-                    SetupController.DoNext(page);
-                    outcomes.Add(Dto.Obj(Dto.Field("part", "done"), Dto.Field("outcome", "applied")));
-                }
-                SetupController.Changed();
-            }
-            Dictionary<string, object> state = (Dictionary<string, object>)State();
-            state["outcomes"] = outcomes.ToArray();
-            return SessionCommandService.Envelope(true, state);
         }
 
         // What the meme dialog's accept regenerates on an ideoligion that already has precepts.
@@ -446,29 +547,7 @@ namespace RiMCP.Command
         {
             if (edit.Add != null)
             {
-                PreceptDef def = DefNamed<PreceptDef>(edit.Add.Precept, "add.precept");
-                List<PreceptOption> matching = IdeoEditor.AddOptions(ideo).Where(option => option.Def == def
-                    && (edit.Add.Pattern == null || (option.Pattern != null && option.Pattern.defName == edit.Add.Pattern.Trim()))
-                    && (edit.Add.Thing == null || (option.Thing != null && option.Thing.defName == edit.Add.Thing.Trim()))
-                    && (edit.Add.Weapons == null || (option.Weapons != null && option.Weapons.defName == edit.Add.Weapons.Trim()))
-                    && (edit.Add.Xenotype == null || (option.Xenotype != null && option.Xenotype.defName == edit.Add.Xenotype.Trim()))).ToList();
-                List<PreceptOption> usable = matching.Where(option => option.Reason == null).ToList();
-                Precept occupying = def.issue == null || matching.Count > 0 || !ideo.HasMaxPreceptsForIssue(def.issue) ? null : ideo.PreceptsListForReading.FirstOrDefault(other => other.def.issue == def.issue);
-                if (usable.Count == 0 && occupying != null)
-                {
-                    return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", "Its issue already has " + occupying.def.defName + " (id " + occupying.Id + "); replace that one with replaceWith."));
-                }
-                if (usable.Count == 0)
-                {
-                    string reason = matching.Count > 0 ? matching[0].Reason : "The screen does not offer " + def.defName + (edit.Add.Thing != null || edit.Add.Weapons != null || edit.Add.Xenotype != null || edit.Add.Pattern != null ? " with that choice" : "") + " now; get_setup with include preceptOptions lists what it offers.";
-                    return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", reason));
-                }
-                if (usable.Count > 1 && (def.preceptClass == typeof(Precept_Weapon) || def.preceptClass == typeof(Precept_Xenotype) || usable.Any(option => option.Thing != null)))
-                {
-                    return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", "Choose which " + (usable[0].Thing != null ? "thing" : usable[0].Weapons != null ? "weapons" : "xenotype") + " with it; get_setup with include preceptOptions lists them."));
-                }
-                Precept added = IdeoEditor.Add(ideo, usable[0]);
-                return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "applied"), Dto.Field("id", added.Id), Dto.Field("label", IdeoEditor.Label(added)));
+                return AddEditPrecept(ideo, edit.Add);
             }
             int id = edit.Id.Value;
             while (renumbered.ContainsKey(id))
@@ -483,59 +562,134 @@ namespace RiMCP.Command
             Dictionary<string, object> result = Dto.Obj(Dto.Field("part", "precept"), Dto.Field("id", precept.Id), Dto.Field("precept", precept.def.defName));
             if (edit.ReplaceWith != null)
             {
-                PreceptDef with = DefNamed<PreceptDef>(edit.ReplaceWith, "replaceWith");
-                if (with == precept.def)
-                {
-                    result["outcome"] = "alreadySatisfied";
-                    return result;
-                }
-                PreceptOption option = IdeoEditor.Replacements(ideo, precept).FirstOrDefault(candidate => candidate.Def == with);
-                if (option == null || option.Reason != null)
-                {
-                    result["outcome"] = "rejected";
-                    result["reason"] = option != null ? option.Reason : "The precept's box does not offer " + with.defName + "; replaceWith lists what it offers.";
-                    return result;
-                }
-                Precept replacement = IdeoEditor.Replace(ideo, precept, with);
-                renumbered[precept.Id] = replacement.Id;
-                result["outcome"] = "applied";
-                result["replacedBy"] = Dto.Obj(Dto.Field("id", replacement.Id), Dto.Field("precept", with.defName));
-                return result;
+                return ReplaceEditPrecept(ideo, precept, edit.ReplaceWith, renumbered, result);
             }
             if (edit.Regenerate == true)
             {
-                if (!precept.CanRegenerate)
-                {
-                    result["outcome"] = "rejected";
-                    result["reason"] = "The precept's box does not offer Regenerate for this precept.";
-                    return result;
-                }
-                int before = precept.Id;
-                IdeoEditor.Regenerate(ideo, precept);
-                renumbered[before] = precept.Id;
-                result["outcome"] = "applied";
-                result["newId"] = precept.Id;
-                result["label"] = IdeoEditor.Label(precept);
-                return result;
+                return RegenerateEditPrecept(ideo, precept, renumbered, result);
             }
             if (edit.Rename != null)
             {
-                string name = edit.Rename.Trim();
-                if (precept.def.preceptClass == typeof(Precept))
-                {
-                    result["outcome"] = "rejected";
-                    result["reason"] = "Precepts by issue take no name.";
-                    return result;
-                }
-                if (precept.LabelCap.ToString() == name)
-                {
-                    result["outcome"] = "alreadySatisfied";
-                    return result;
-                }
-                IdeoEditor.Rename(ideo, precept, name);
-                result["outcome"] = "applied";
+                return RenameEditPrecept(ideo, precept, edit.Rename.Trim(), result);
+            }
+            return RemoveEditPrecept(ideo, precept, result);
+        }
+
+        // Add, from the options the screen's Add buttons offer.
+        private static Dictionary<string, object> AddEditPrecept(Ideo ideo, PreceptAdd add)
+        {
+            PreceptDef def = DefNamed<PreceptDef>(add.Precept, "add.precept");
+            List<PreceptOption> matching = IdeoEditor.AddOptions(ideo).Where(option => OfferMatches(option, def, add)).ToList();
+            List<PreceptOption> usable = matching.Where(option => option.Reason == null).ToList();
+            Precept occupying = Occupying(ideo, def, matching);
+            if (usable.Count == 0 && occupying != null)
+            {
+                return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", "Its issue already has " + occupying.def.defName + " (id " + occupying.Id + "); replace that one with replaceWith."));
+            }
+            if (usable.Count == 0)
+            {
+                return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", NotOfferedReason(def, add, matching)));
+            }
+            if (usable.Count > 1 && NeedsChoice(def, usable))
+            {
+                return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "rejected"), Dto.Field("reason", "Choose which " + ChoiceKind(usable) + " with it; get_setup with include preceptOptions lists them."));
+            }
+            Precept added = IdeoEditor.Add(ideo, usable[0]);
+            return Dto.Obj(Dto.Field("part", "precept"), Dto.Field("add", def.defName), Dto.Field("outcome", "applied"), Dto.Field("id", added.Id), Dto.Field("label", IdeoEditor.Label(added)));
+        }
+
+        // An offered option of this def with every choice the edit names.
+        private static bool OfferMatches(PreceptOption option, PreceptDef def, PreceptAdd add)
+        {
+            return option.Def == def
+                && (add.Pattern == null || (option.Pattern != null && option.Pattern.defName == add.Pattern.Trim()))
+                && (add.Thing == null || (option.Thing != null && option.Thing.defName == add.Thing.Trim()))
+                && (add.Weapons == null || (option.Weapons != null && option.Weapons.defName == add.Weapons.Trim()))
+                && (add.Xenotype == null || (option.Xenotype != null && option.Xenotype.defName == add.Xenotype.Trim()));
+        }
+
+        // The precept holding the def's issue when the screen does not offer the def because of it.
+        private static Precept Occupying(Ideo ideo, PreceptDef def, List<PreceptOption> matching)
+        {
+            return def.issue == null || matching.Count > 0 || !ideo.HasMaxPreceptsForIssue(def.issue) ? null : ideo.PreceptsListForReading.FirstOrDefault(other => other.def.issue == def.issue);
+        }
+
+        private static string NotOfferedReason(PreceptDef def, PreceptAdd add, List<PreceptOption> matching)
+        {
+            return matching.Count > 0 ? matching[0].Reason : "The screen does not offer " + def.defName + (add.Thing != null || add.Weapons != null || add.Xenotype != null || add.Pattern != null ? " with that choice" : "") + " now; get_setup with include preceptOptions lists what it offers.";
+        }
+
+        // Several options of one def that differ in what they fill it with need the edit to choose.
+        private static bool NeedsChoice(PreceptDef def, List<PreceptOption> usable)
+        {
+            return def.preceptClass == typeof(Precept_Weapon) || def.preceptClass == typeof(Precept_Xenotype) || usable.Any(option => option.Thing != null);
+        }
+
+        private static string ChoiceKind(List<PreceptOption> usable)
+        {
+            return usable[0].Thing != null ? "thing" : usable[0].Weapons != null ? "weapons" : "xenotype";
+        }
+
+        // Another option for the precept's issue, as its box lists them.
+        private static Dictionary<string, object> ReplaceEditPrecept(Ideo ideo, Precept precept, string replaceWith, Dictionary<int, int> renumbered, Dictionary<string, object> result)
+        {
+            PreceptDef with = DefNamed<PreceptDef>(replaceWith, "replaceWith");
+            if (with == precept.def)
+            {
+                result["outcome"] = "alreadySatisfied";
                 return result;
             }
+            PreceptOption option = IdeoEditor.Replacements(ideo, precept).FirstOrDefault(candidate => candidate.Def == with);
+            if (option == null || option.Reason != null)
+            {
+                result["outcome"] = "rejected";
+                result["reason"] = option != null ? option.Reason : "The precept's box does not offer " + with.defName + "; replaceWith lists what it offers.";
+                return result;
+            }
+            Precept replacement = IdeoEditor.Replace(ideo, precept, with);
+            renumbered[precept.Id] = replacement.Id;
+            result["outcome"] = "applied";
+            result["replacedBy"] = Dto.Obj(Dto.Field("id", replacement.Id), Dto.Field("precept", with.defName));
+            return result;
+        }
+
+        private static Dictionary<string, object> RegenerateEditPrecept(Ideo ideo, Precept precept, Dictionary<int, int> renumbered, Dictionary<string, object> result)
+        {
+            if (!precept.CanRegenerate)
+            {
+                result["outcome"] = "rejected";
+                result["reason"] = "The precept's box does not offer Regenerate for this precept.";
+                return result;
+            }
+            int before = precept.Id;
+            IdeoEditor.Regenerate(ideo, precept);
+            renumbered[before] = precept.Id;
+            result["outcome"] = "applied";
+            result["newId"] = precept.Id;
+            result["label"] = IdeoEditor.Label(precept);
+            return result;
+        }
+
+        private static Dictionary<string, object> RenameEditPrecept(Ideo ideo, Precept precept, string name, Dictionary<string, object> result)
+        {
+            if (precept.def.preceptClass == typeof(Precept))
+            {
+                result["outcome"] = "rejected";
+                result["reason"] = "Precepts by issue take no name.";
+                return result;
+            }
+            if (precept.LabelCap.ToString() == name)
+            {
+                result["outcome"] = "alreadySatisfied";
+                return result;
+            }
+            IdeoEditor.Rename(ideo, precept, name);
+            result["outcome"] = "applied";
+            return result;
+        }
+
+        private static Dictionary<string, object> RemoveEditPrecept(Ideo ideo, Precept precept, Dictionary<string, object> result)
+        {
             string refusal = IdeoEditor.WhyNotRemovable(ideo, precept);
             if (refusal != null)
             {
