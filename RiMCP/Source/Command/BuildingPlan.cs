@@ -421,87 +421,185 @@ namespace RiMCP.Command
                 return rooms.Select(room => RoofCoverage(room, supports, map)).ToArray();
             }
 
+            // A reply lists the first few effect placements and pens, and counts the rest.
+            private const int MaxListedEffects = 4;
+            private const int MaxListedPens = 4;
+
+            // What the preview has found so far, placement by placement, in request order.
+            private sealed class PreviewTally
+            {
+                public readonly Dictionary<string, int> Costs = new Dictionary<string, int>();
+                public readonly List<object> Rejected = new List<object>();
+                public readonly List<object> Warnings = new List<object>();
+                public readonly List<object> Verdicts;
+                public readonly List<IntVec3> PenMarkers = new List<IntVec3>();
+                public readonly Dictionary<IntVec3, List<BuildPlacement>> Accepted = new Dictionary<IntVec3, List<BuildPlacement>>();
+                public readonly HashSet<IntVec3> Supports = new HashSet<IntVec3>();
+                public readonly HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>> PlannedAnchors = new HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>>();
+                public int Ready;
+                public int Satisfied;
+
+                public PreviewTally(bool includeVerdicts)
+                {
+                    Verdicts = includeVerdicts ? new List<object>() : null;
+                }
+            }
+
             public object Preview(Map map, PlacementBody[] rooms, bool includeVerdicts, bool includeEffects)
             {
-                var costs = new Dictionary<string, int>();
-                var rejected = new List<object>();
-                var warnings = new List<object>();
-                var verdicts = includeVerdicts ? new List<object>() : null;
-                var penMarkers = new List<IntVec3>();
-                var accepted = new Dictionary<IntVec3, List<BuildPlacement>>();
-                var supports = new HashSet<IntVec3>();
-                var plannedAnchors = new HashSet<System.Tuple<IntVec3, ThingDef, ThingDef, Rot4>>();
-                int ready = 0, satisfied = 0;
+                var tally = new PreviewTally(includeVerdicts);
                 for (int i = 0; i < buildings.Length; i++)
+                    JudgePlacement(i, map, tally);
+                tally.Warnings.AddRange(PlacementWarnings(map));
+                int[] effectIndices = includeEffects ? EffectIndices(map) : null;
+                return PreviewReply(map, rooms, tally, effectIndices);
+            }
+
+            // One placement: already satisfied, rejected with a reason, or ready and counted.
+            private void JudgePlacement(int index, Map map, PreviewTally tally)
+            {
+                BuildPlacement b = buildings[index];
+                var identity = Tuple.Create(anchors[index], b.Def, b.Stuff, b.Rotation);
+                WarnDifferentWall(index, map, tally.Warnings);
+                if (anchors[index].InBounds(map) && IsSatisfied(index, identity, map, tally.PlannedAnchors))
                 {
-                    BuildPlacement b = buildings[i];
-                    IntVec3 cell = anchors[i];
-                    var identity = Tuple.Create(cell, b.Def, b.Stuff, b.Rotation);
-                    string reason = null;
-                    Building wall = cell.InBounds(map) && !cell.Fogged(map) ? cell.GetEdifice(map) : null;
-                    if (b.Def.building?.isWall == true && wall?.def.building?.isWall == true && wall.Stuff != b.Stuff)
-                    {
-                        warnings.Add(PlanEvaluation.Verdict(entries[i].EntryIndex, cell, "differentWallMaterial",
-                            "Existing " + wall.LabelNoCount + " uses another material."));
-                    }
-                    if (!cell.InBounds(map))
-                        reason = "Outside the map.";
-                    else if (plannedAnchors.Contains(identity) || (!cell.Fogged(map) && b.Existing(cell, map) != null))
-                    {
-                        if (b.Def.holdsRoof) supports.UnionWith(footprints[i]);
-                        verdicts?.Add(PlanEvaluation.Verdict(entries[i].EntryIndex, cell, "alreadySatisfied"));
-                        if (b.Def.HasComp(typeof(CompAnimalPenMarker))) penMarkers.Add(cell);
-                        satisfied++;
-                        continue;
-                    }
-                    else
-                        reason = b.Unavailable(map) ?? b.CannotPlaceAt(cell) ?? DoorBlocker(i, map);
-                    if (reason == null && footprints[i].Any(c => accepted.ContainsKey(c) && accepted[c].Any(
-                        other => !GenConstruct.CanPlaceBlueprintOver(b.Def, other.Def.blueprintDef ?? other.Def, b.Stuff, other.Stuff))))
-                        reason = "Overlaps an earlier placement in this request.";
-                    if (reason != null)
-                    {
-                        rejected.Add(Dto.Obj(Dto.Field("entryIndex", entries[i].EntryIndex), Dto.Field("def", b.Def.defName), Dto.Field("x", cell.x), Dto.Field("z", cell.z), Dto.Field("reason", reason)));
-                        verdicts?.Add(PlanEvaluation.Verdict(entries[i].EntryIndex, cell, "rejected", reason));
-                        continue;
-                    }
-                    verdicts?.Add(PlanEvaluation.Verdict(entries[i].EntryIndex, cell, "ready"));
-                    if (b.Def.HasComp(typeof(CompAnimalPenMarker))) penMarkers.Add(cell);
-                    foreach (var c in footprints[i])
-                    {
-                        if (!accepted.ContainsKey(c)) accepted[c] = new List<BuildPlacement>();
-                        accepted[c].Add(b);
-                    }
-                    if (b.Def.holdsRoof) supports.UnionWith(footprints[i]);
-                    plannedAnchors.Add(identity);
-                    ready++;
-                    foreach (var material in b.Cost())
-                    {
-                        string name = material.thingDef.defName;
-                        costs.TryGetValue(name, out int count);
-                        costs[name] = count + material.count;
-                    }
+                    CountSatisfied(index, tally);
+                    return;
                 }
-                warnings.AddRange(PlacementWarnings(map));
-                int[] effectIndices = includeEffects ? Enumerable.Range(0, buildings.Length).Where(index =>
-                    anchors[index].InBounds(map) && !anchors[index].Fogged(map) && EffectCapture.Supports(buildings[index].Def)).ToArray() : null;
-                return Dto.Obj(Dto.Field("ready", ready), Dto.Field("alreadySatisfied", satisfied), Dto.Field("rejectedCount", rejected.Count),
-                    Dto.Field("results", rejected.ToArray()), Dto.Field("materialEstimate", costs),
-                    Dto.Field("materialBudget", PlanEvaluation.MaterialBudget(map, costs)),
-                    Dto.Field("verdicts", verdicts?.ToArray()),
-                    Dto.Field("effects", effectIndices?.Take(4).Select(index => Dto.Obj(
-                        Dto.Field("entryIndex", entries[index].EntryIndex), Dto.Field("anchor", ReadUtil.Cell(anchors[index])),
-                        Dto.Field("groups", EffectCapture.Describe(EffectCapture.Placement(map, buildings[index].Def,
-                            anchors[index], buildings[index].Rotation))))).ToArray()),
-                    Dto.Field("omittedEffectPlacements", effectIndices?.Length > 4 ? (int?)(effectIndices.Length - 4) : null),
-                    Dto.Field("warnings", warnings.Count == 0 ? null : warnings.ToArray()),
-                    Dto.Field("pens", penMarkers.Count == 0 ? null : penMarkers.Distinct().Take(4)
-                        .Select(marker => PlanEvaluation.PreviewPen(map, marker, accepted)).ToArray()),
-                    Dto.Field("roofSupport", rooms.Select(room => RoofCoverage(room, supports, map)).ToArray()),
+                string reason = RefusalAt(index, map) ?? OverlapAt(index, tally.Accepted);
+                if (reason != null)
+                {
+                    Reject(index, reason, tally);
+                    return;
+                }
+                Accept(index, identity, tally);
+            }
+
+            private void WarnDifferentWall(int index, Map map, List<object> warnings)
+            {
+                BuildPlacement b = buildings[index];
+                IntVec3 cell = anchors[index];
+                Building wall = cell.InBounds(map) && !cell.Fogged(map) ? cell.GetEdifice(map) : null;
+                if (b.Def.building?.isWall == true && wall?.def.building?.isWall == true && wall.Stuff != b.Stuff)
+                {
+                    warnings.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, cell, "differentWallMaterial",
+                        "Existing " + wall.LabelNoCount + " uses another material."));
+                }
+            }
+
+            // The same placement earlier in this request, or a blueprint, frame or building already there.
+            private bool IsSatisfied(int index, Tuple<IntVec3, ThingDef, ThingDef, Rot4> identity, Map map,
+                HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>> plannedAnchors)
+            {
+                IntVec3 cell = anchors[index];
+                return plannedAnchors.Contains(identity) || (!cell.Fogged(map) && buildings[index].Existing(cell, map) != null);
+            }
+
+            private void CountSatisfied(int index, PreviewTally tally)
+            {
+                BuildPlacement b = buildings[index];
+                if (b.Def.holdsRoof) tally.Supports.UnionWith(footprints[index]);
+                tally.Verdicts?.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, anchors[index], "alreadySatisfied"));
+                if (b.Def.HasComp(typeof(CompAnimalPenMarker))) tally.PenMarkers.Add(anchors[index]);
+                tally.Satisfied++;
+            }
+
+            // Why the game would refuse the placement on its own, or null.
+            private string RefusalAt(int index, Map map)
+            {
+                BuildPlacement b = buildings[index];
+                IntVec3 cell = anchors[index];
+                if (!cell.InBounds(map))
+                    return "Outside the map.";
+                return b.Unavailable(map) ?? b.CannotPlaceAt(cell) ?? DoorBlocker(index, map);
+            }
+
+            private string OverlapAt(int index, Dictionary<IntVec3, List<BuildPlacement>> accepted)
+            {
+                BuildPlacement b = buildings[index];
+                bool overlaps = footprints[index].Any(c => accepted.ContainsKey(c) && accepted[c].Any(
+                    other => !GenConstruct.CanPlaceBlueprintOver(b.Def, other.Def.blueprintDef ?? other.Def, b.Stuff, other.Stuff)));
+                return overlaps ? "Overlaps an earlier placement in this request." : null;
+            }
+
+            private void Reject(int index, string reason, PreviewTally tally)
+            {
+                IntVec3 cell = anchors[index];
+                tally.Rejected.Add(Dto.Obj(Dto.Field("entryIndex", entries[index].EntryIndex), Dto.Field("def", buildings[index].Def.defName),
+                    Dto.Field("x", cell.x), Dto.Field("z", cell.z), Dto.Field("reason", reason)));
+                tally.Verdicts?.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, cell, "rejected", reason));
+            }
+
+            private void Accept(int index, Tuple<IntVec3, ThingDef, ThingDef, Rot4> identity, PreviewTally tally)
+            {
+                BuildPlacement b = buildings[index];
+                IntVec3 cell = anchors[index];
+                tally.Verdicts?.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, cell, "ready"));
+                if (b.Def.HasComp(typeof(CompAnimalPenMarker))) tally.PenMarkers.Add(cell);
+                foreach (var c in footprints[index])
+                {
+                    if (!tally.Accepted.ContainsKey(c)) tally.Accepted[c] = new List<BuildPlacement>();
+                    tally.Accepted[c].Add(b);
+                }
+                if (b.Def.holdsRoof) tally.Supports.UnionWith(footprints[index]);
+                tally.PlannedAnchors.Add(identity);
+                tally.Ready++;
+                AddCosts(b, tally.Costs);
+            }
+
+            private static void AddCosts(BuildPlacement building, Dictionary<string, int> costs)
+            {
+                foreach (var material in building.Cost())
+                {
+                    string name = material.thingDef.defName;
+                    costs.TryGetValue(name, out int count);
+                    costs[name] = count + material.count;
+                }
+            }
+
+            private int[] EffectIndices(Map map)
+            {
+                return Enumerable.Range(0, buildings.Length).Where(index =>
+                    anchors[index].InBounds(map) && !anchors[index].Fogged(map) && EffectCapture.Supports(buildings[index].Def)).ToArray();
+            }
+
+            // The fields are built in this order, so the game is read in the same order as before.
+            private Dictionary<string, object> PreviewReply(Map map, PlacementBody[] rooms, PreviewTally tally, int[] effectIndices)
+            {
+                return Dto.Obj(Dto.Field("ready", tally.Ready), Dto.Field("alreadySatisfied", tally.Satisfied), Dto.Field("rejectedCount", tally.Rejected.Count),
+                    Dto.Field("results", tally.Rejected.ToArray()), Dto.Field("materialEstimate", tally.Costs),
+                    Dto.Field("materialBudget", PlanEvaluation.MaterialBudget(map, tally.Costs)),
+                    Dto.Field("verdicts", tally.Verdicts?.ToArray()),
+                    Dto.Field("effects", EffectsReply(map, effectIndices)),
+                    Dto.Field("omittedEffectPlacements", effectIndices?.Length > MaxListedEffects ? (int?)(effectIndices.Length - MaxListedEffects) : null),
+                    Dto.Field("warnings", tally.Warnings.Count == 0 ? null : tally.Warnings.ToArray()),
+                    Dto.Field("pens", PensReply(map, tally)),
+                    Dto.Field("roofSupport", rooms.Select(room => RoofCoverage(room, tally.Supports, map)).ToArray()),
                     Dto.Field("columns", anchors.Where((c, i) => buildings[i].Def.defName == "Column").Select(Position).ToArray()),
                     Dto.Field("coolers", CoolerSides()),
-                    Dto.Field("footprint", Dto.Obj(Dto.Field("minX", footprints.Min(r => r.minX)), Dto.Field("minZ", footprints.Min(r => r.minZ)),
-                        Dto.Field("maxX", footprints.Max(r => r.maxX)), Dto.Field("maxZ", footprints.Max(r => r.maxZ)))));
+                    Dto.Field("footprint", FootprintReply()));
+            }
+
+            private object[] EffectsReply(Map map, int[] effectIndices)
+            {
+                return effectIndices?.Take(MaxListedEffects).Select(index => Dto.Obj(
+                    Dto.Field("entryIndex", entries[index].EntryIndex), Dto.Field("anchor", ReadUtil.Cell(anchors[index])),
+                    Dto.Field("groups", EffectCapture.Describe(EffectCapture.Placement(map, buildings[index].Def,
+                        anchors[index], buildings[index].Rotation))))).ToArray();
+            }
+
+            private static object[] PensReply(Map map, PreviewTally tally)
+            {
+                if (tally.PenMarkers.Count == 0)
+                    return null;
+                return tally.PenMarkers.Distinct().Take(MaxListedPens)
+                    .Select(marker => PlanEvaluation.PreviewPen(map, marker, tally.Accepted)).ToArray();
+            }
+
+            private Dictionary<string, object> FootprintReply()
+            {
+                return Dto.Obj(Dto.Field("minX", footprints.Min(r => r.minX)), Dto.Field("minZ", footprints.Min(r => r.minZ)),
+                    Dto.Field("maxX", footprints.Max(r => r.maxX)), Dto.Field("maxZ", footprints.Max(r => r.maxZ)));
             }
         }
     }
