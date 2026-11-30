@@ -94,13 +94,24 @@ namespace RiMCP.Read
             {
                 return new ReadArea();
             }
-            if (!x.HasValue || !z.HasValue || !width.HasValue || !height.HasValue ||
-                x < 0 || z < 0 || x > MaxCoordinate || z > MaxCoordinate ||
-                width < 1 || height < 1 || width > MaxRectangleSide || height > MaxRectangleSide)
+            if (!x.HasValue || !z.HasValue || !width.HasValue || !height.HasValue)
             {
                 throw new BridgeException(400, "Supply x, z, width and height for the building rectangle.");
             }
+            RequireRectangleInRange(x.Value, z.Value, width.Value, height.Value);
             return new ReadArea(new CellRect(x.Value, z.Value, width.Value, height.Value));
+        }
+
+        // Given but out of range is its own refusal: telling an agent to supply fields it gave sends it looking
+        // for the wrong problem.
+        private static void RequireRectangleInRange(int x, int z, int width, int height)
+        {
+            bool corner = x >= 0 && z >= 0 && x <= MaxCoordinate && z <= MaxCoordinate;
+            bool sides = width >= 1 && height >= 1 && width <= MaxRectangleSide && height <= MaxRectangleSide;
+            if (!corner || !sides)
+            {
+                throw new BridgeException(400, "Give x and z from 0 to " + MaxCoordinate + ", and width and height from 1 to " + MaxRectangleSide + ", for the building rectangle.");
+            }
         }
 
         private static int PlacementSide(ReadRequest request, string name)
