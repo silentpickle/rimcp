@@ -108,6 +108,7 @@ uv run tests/Replay/replay.py run reload_check --load
 | `selectors` | `list_buildings`, `find_things`, `list_plants` and `check_placement`: paging, filters, nearest and radius, edges and refusals |
 | `map_layers` | `get_map_view` grids: layers, fog and map edges, one cell, limits |
 | `reload_check` | the runner itself: a stockpile made, seen by the case continuing from it, and gone after the reload |
+| `zones_pin` | `set_zone` and `set_storage` entries: zones created, grown, shrunk, split, renamed and deleted, cells refused for each reason, refusals, a retry, and storage entries of each outcome |
 
 `--capture` records a suite's replies as its golden, for a reviewed change or a new suite. The replies
 come from the mod the game loaded, so install the build under test first.

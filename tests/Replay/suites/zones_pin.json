@@ -1,0 +1,524 @@
+{
+ "description": "set_zone (ZoneCommandService.SetZone) and set_storage entries (ApplyEntry), pinned before they are split: zones created, grown, shrunk, split, emptied, renamed and deleted; cells refused for every reason the map offers (another zone, a wall or building, not touching, the map edge, outside the map, unexplored, too poor to farm); the refusals that reach the bridge (the proxy's schema refuses unknown kinds and malformed rectangles first, so the harness pins those); a retry and a reused requestId; and storage entries of each kind and outcome. Each changing case starts from the save. Only tick is volatile, as in the other suites: zone ids and default names come from the save, so they repeat after each load. Splitting a zone is not pinned: which piece the game keeps follows its once-per-load shuffle of the zone's cells, so it differs between loads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M2_zones_before",
+   "tool": "list_zones",
+   "arguments": {}
+  },
+  {
+   "name": "M2_stockpile_create",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "label": "Pin stockpile",
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_stockpile_retry",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "label": "Pin stockpile",
+    "requestId": "$fresh"
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "M2_retry_conflict",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "label": "Pin other",
+    "requestId": "$fresh"
+   },
+   "continues": true
+  },
+  {
+   "name": "M2_stockpile_listed",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  },
+  {
+   "name": "M2_growing_create",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "growing",
+    "add": [
+     {
+      "x": 134,
+      "z": 113,
+      "width": 3,
+      "height": 3
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_growing_listed",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  },
+  {
+   "name": "M2_create_disconnected",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 140,
+      "z": 110
+     },
+     {
+      "x": 145,
+      "z": 110
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_create_rejected",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 117,
+      "z": 116,
+      "width": 3,
+      "height": 2
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_create_edge",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 1,
+      "z": 105,
+      "width": 2
+     },
+     {
+      "x": 248,
+      "z": 105,
+      "width": 4
+     },
+     {
+      "x": 15,
+      "z": 109
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_growing_infertile",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "growing",
+    "add": [
+     {
+      "x": 145,
+      "z": 117,
+      "width": 4,
+      "height": 1
+     },
+     {
+      "x": 9,
+      "z": 106,
+      "width": 3,
+      "height": 1
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_stockpile_grow",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:3",
+    "add": [
+     {
+      "x": 117,
+      "z": 113,
+      "width": 3,
+      "height": 2
+     },
+     {
+      "x": 122,
+      "z": 113
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_grow_checked",
+   "tool": "get_zone",
+   "arguments": {
+    "id": "zone:0:3"
+   },
+   "continues": true
+  },
+  {
+   "name": "M2_stockpile_other",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 118,
+      "z": 114
+     },
+     {
+      "x": 120,
+      "z": 117
+     },
+     {
+      "x": 122,
+      "z": 111
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_add_outside",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "add": [
+     {
+      "x": 248,
+      "z": 111,
+      "width": 4
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_growing_rename",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "add": [
+     {
+      "x": 123,
+      "z": 106,
+      "width": 3,
+      "height": 1
+     }
+    ],
+    "label": " Rice field "
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_rename_checked",
+   "tool": "get_zone",
+   "arguments": {
+    "id": "zone:0:1"
+   },
+   "continues": true
+  },
+  {
+   "name": "M2_remove_all",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:2",
+    "remove": [
+     {
+      "x": 109,
+      "z": 105,
+      "width": 2,
+      "height": 1
+     }
+    ],
+    "label": "Pin ghost"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_emptied_listed",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  },
+  {
+   "name": "M2_rename_same",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "label": "Landing supplies"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_rename_only",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "label": "Main stores"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_label_taken",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "label": "Cold food"
+   }
+  },
+  {
+   "name": "M2_create_taken",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "growing",
+    "add": [
+     {
+      "x": 134,
+      "z": 113
+     }
+    ],
+    "label": "Landing rice"
+   }
+  },
+  {
+   "name": "M2_kind_mismatch",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 123,
+      "z": 106
+     }
+    ]
+   }
+  },
+  {
+   "name": "M2_zone_unknown",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:99",
+    "label": "Pin lost"
+   }
+  },
+  {
+   "name": "M2_delete_combined",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "delete": true,
+    "remove": [
+     {
+      "x": 123,
+      "z": 111
+     }
+    ]
+   }
+  },
+  {
+   "name": "M2_delete_nozone",
+   "tool": "set_zone",
+   "arguments": {
+    "delete": true
+   }
+  },
+  {
+   "name": "M2_create_nokind",
+   "tool": "set_zone",
+   "arguments": {
+    "add": [
+     {
+      "x": 134,
+      "z": 113
+     }
+    ]
+   }
+  },
+  {
+   "name": "M2_create_noadd",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": []
+   }
+  },
+  {
+   "name": "M2_create_remove",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 134,
+      "z": 113
+     }
+    ],
+    "remove": [
+     {
+      "x": 134,
+      "z": 113
+     }
+    ]
+   }
+  },
+  {
+   "name": "M2_map_unknown",
+   "tool": "set_zone",
+   "arguments": {
+    "mapId": "9",
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 134,
+      "z": 113
+     }
+    ]
+   }
+  },
+  {
+   "name": "M2_delete_stockpile",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:3",
+    "delete": true,
+    "kind": "stockpile"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_deleted_listed",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  },
+  {
+   "name": "M2_delete_growing",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "delete": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_delete_mismatch",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "delete": true,
+    "kind": "stockpile"
+   }
+  },
+  {
+   "name": "M2_delete_unknown",
+   "tool": "set_zone",
+   "arguments": {
+    "zoneId": "zone:0:99",
+    "delete": true
+   }
+  },
+  {
+   "name": "M2_entry_batch",
+   "tool": "set_storage",
+   "arguments": {
+    "zoneId": "zone:0:0",
+    "allow": [
+     "Chunks",
+     "AllowRotten",
+     "Foods",
+     "MealSimple",
+     "AllowPlantFood",
+     "NoSuchDef",
+     " Steel ",
+     ""
+    ],
+    "disallow": [
+     "Weapons",
+     "AllowRotten",
+     "MedicineHerbal"
+    ],
+    "maxBytes": 16384
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_entry_satisfied",
+   "tool": "set_storage",
+   "arguments": {
+    "zoneId": "zone:0:3",
+    "allow": [
+     "FoodMeals"
+    ],
+    "disallow": [
+     "Weapons",
+     "AllowRotten"
+    ],
+    "maxBytes": 16384
+   },
+   "mutates": true
+  },
+  {
+   "name": "M2_entry_unknown",
+   "tool": "set_storage",
+   "arguments": {
+    "zoneId": "zone:0:2",
+    "allow": [
+     "  "
+    ],
+    "disallow": [
+     "AllowPlantFood"
+    ]
+   },
+   "mutates": true
+  }
+ ]
+}

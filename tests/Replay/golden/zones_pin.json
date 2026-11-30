@@ -1,0 +1,2276 @@
+{
+ "M2_add_outside": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 0,
+     "outsideMap": 2,
+     "rejected": [
+      {
+       "reason": "Too close to map edge.",
+       "x": 248,
+       "z": 111
+      },
+      {
+       "reason": "Too close to map edge.",
+       "x": 249,
+       "z": 111
+      }
+     ],
+     "rejectedCount": 2
+    },
+    "created": false,
+    "zone": {
+     "cellCount": 25,
+     "id": "zone:0:0",
+     "kind": "stockpile",
+     "label": "Landing supplies"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_create_disconnected": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 1,
+     "rejected": [
+      {
+       "reason": "Not connected to the zone; create a separate zone for it.",
+       "x": 145,
+       "z": 110
+      }
+     ],
+     "rejectedCount": 1
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 1,
+     "id": "zone:0:4",
+     "kind": "stockpile",
+     "label": "Stockpile zone 1"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_create_edge": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 0,
+     "outsideMap": 2,
+     "rejected": [
+      {
+       "reason": "Too close to map edge.",
+       "x": 1,
+       "z": 105
+      },
+      {
+       "reason": "Too close to map edge.",
+       "x": 2,
+       "z": 105
+      },
+      {
+       "reason": "Too close to map edge.",
+       "x": 248,
+       "z": 105
+      },
+      {
+       "reason": "Too close to map edge.",
+       "x": 249,
+       "z": 105
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 15,
+       "z": 109
+      }
+     ],
+     "rejectedCount": 5
+    },
+    "created": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_create_noadd": {
+  "isError": true,
+  "reply": {
+   "error": "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId."
+  }
+ },
+ "M2_create_nokind": {
+  "isError": true,
+  "reply": {
+   "error": "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId."
+  }
+ },
+ "M2_create_rejected": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 0,
+     "rejected": [
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 117,
+       "z": 116
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 117,
+       "z": 117
+      },
+      {
+       "reason": "Part of another zone (zone:0:3).",
+       "x": 118,
+       "z": 116
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 118,
+       "z": 117
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 119,
+       "z": 116
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 119,
+       "z": 117
+      }
+     ],
+     "rejectedCount": 6
+    },
+    "created": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_create_remove": {
+  "isError": true,
+  "reply": {
+   "error": "A new zone has no cells to remove."
+  }
+ },
+ "M2_create_taken": {
+  "isError": true,
+  "reply": {
+   "error": "Another zone is already called 'Landing rice'."
+  }
+ },
+ "M2_delete_combined": {
+  "isError": true,
+  "reply": {
+   "error": "Delete cannot be combined with add or remove."
+  }
+ },
+ "M2_delete_growing": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "deleted": true,
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_delete_mismatch": {
+  "isError": true,
+  "reply": {
+   "error": "Zone zone:0:1 is a growing zone, not stockpile."
+  }
+ },
+ "M2_delete_nozone": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'zoneId' is required to delete a zone."
+  }
+ },
+ "M2_delete_stockpile": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "deleted": true,
+    "zone": {
+     "cellCount": 5,
+     "id": "zone:0:3",
+     "kind": "stockpile",
+     "label": "Cold food"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_delete_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Zone not found."
+  }
+ },
+ "M2_deleted_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 855,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_emptied_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 855,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_entry_batch": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "accepts": {
+     "all": [
+      "Foods",
+      "ResourcesRaw",
+      "Items",
+      "Apparel",
+      "Buildings",
+      "Chunks"
+     ],
+     "none": [
+      "Weapons",
+      "Plants",
+      "Corpses"
+     ],
+     "some": [
+      "Manufactured"
+     ],
+     "specialFiltersOff": [
+      "AllowRotten"
+     ]
+    },
+    "entries": [
+     {
+      "allow": true,
+      "kind": "category",
+      "name": "Chunks",
+      "outcome": "applied"
+     },
+     {
+      "allow": true,
+      "kind": "specialFilter",
+      "name": "AllowRotten",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "allow": true,
+      "kind": "category",
+      "name": "Foods",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "allow": true,
+      "kind": "thing",
+      "name": "MealSimple",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "allow": true,
+      "kind": "specialFilter",
+      "name": "AllowPlantFood",
+      "outcome": "rejected",
+      "reason": "The game sets AllowPlantFood itself; it cannot be changed."
+     },
+     {
+      "allow": true,
+      "name": "NoSuchDef",
+      "outcome": "rejected",
+      "reason": "Unknown thing, category, or special filter. Use a ThingDef, ThingCategoryDef, or SpecialThingFilterDef defName from search_defs."
+     },
+     {
+      "allow": true,
+      "kind": "thing",
+      "name": "Steel",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "allow": true,
+      "name": "",
+      "outcome": "rejected",
+      "reason": "Unknown thing, category, or special filter. Use a ThingDef, ThingCategoryDef, or SpecialThingFilterDef defName from search_defs."
+     },
+     {
+      "allow": false,
+      "kind": "category",
+      "name": "Weapons",
+      "outcome": "applied"
+     },
+     {
+      "allow": false,
+      "kind": "specialFilter",
+      "name": "AllowRotten",
+      "outcome": "applied"
+     },
+     {
+      "allow": false,
+      "kind": "thing",
+      "name": "MedicineHerbal",
+      "outcome": "alreadySatisfied"
+     }
+    ],
+    "previousPriority": "Normal",
+    "priority": "Normal",
+    "storage": {
+     "cellCount": 25,
+     "id": "zone:0:0",
+     "kind": "stockpile",
+     "label": "Landing supplies"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_entry_satisfied": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "accepts": {
+     "none": [
+      "Manufactured",
+      "ResourcesRaw",
+      "Items",
+      "Weapons",
+      "Apparel",
+      "Buildings",
+      "Chunks",
+      "Plants",
+      "Corpses"
+     ],
+     "some": [
+      "Foods"
+     ],
+     "specialFiltersOff": [
+      "AllowRotten"
+     ]
+    },
+    "entries": [
+     {
+      "allow": true,
+      "kind": "category",
+      "name": "FoodMeals",
+      "outcome": "applied"
+     },
+     {
+      "allow": false,
+      "kind": "category",
+      "name": "Weapons",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "allow": false,
+      "kind": "specialFilter",
+      "name": "AllowRotten",
+      "outcome": "applied"
+     }
+    ],
+    "previousPriority": "Important",
+    "priority": "Important",
+    "storage": {
+     "cellCount": 5,
+     "id": "zone:0:3",
+     "kind": "stockpile",
+     "label": "Cold food"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_entry_unknown": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "accepts": {
+     "none": [
+      "Foods",
+      "ResourcesRaw",
+      "Items",
+      "Weapons",
+      "Apparel",
+      "Buildings",
+      "Chunks",
+      "Plants",
+      "Corpses"
+     ],
+     "some": [
+      "Manufactured"
+     ]
+    },
+    "entries": [
+     {
+      "allow": true,
+      "name": "",
+      "outcome": "rejected",
+      "reason": "Unknown thing, category, or special filter. Use a ThingDef, ThingCategoryDef, or SpecialThingFilterDef defName from search_defs."
+     },
+     {
+      "allow": false,
+      "kind": "specialFilter",
+      "name": "AllowPlantFood",
+      "outcome": "rejected",
+      "reason": "The game sets AllowPlantFood itself; it cannot be changed."
+     }
+    ],
+    "previousPriority": "Critical",
+    "priority": "Critical",
+    "storage": {
+     "cellCount": 2,
+     "id": "zone:0:2",
+     "kind": "stockpile",
+     "label": "Indoor medicine"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_grow_checked": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "cellCount": 8,
+    "cells": [
+     {
+      "x": 117,
+      "y": 0,
+      "z": 113
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 113
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 113
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 114
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 114
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 114
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 115
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 116
+     }
+    ],
+    "cellsTruncated": false,
+    "id": "zone:0:3",
+    "kind": "stockpile",
+    "label": "Cold food",
+    "representativeCell": {
+     "x": 117,
+     "y": 0,
+     "z": 113
+    },
+    "stockpile": {
+     "accepts": {
+      "none": [
+       "Manufactured",
+       "ResourcesRaw",
+       "Items",
+       "Weapons",
+       "Apparel",
+       "Buildings",
+       "Chunks",
+       "Plants",
+       "Corpses"
+      ],
+      "some": [
+       "Foods"
+      ]
+     },
+     "priority": "Important"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_growing_create": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 9,
+     "rejected": [],
+     "rejectedCount": 0
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 9,
+     "id": "zone:0:4",
+     "kind": "growing",
+     "label": "Growing zone 1"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_growing_infertile": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 1,
+     "rejected": [
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 146,
+       "z": 117
+      },
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 147,
+       "z": 117
+      },
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 148,
+       "z": 117
+      },
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 9,
+       "z": 106
+      },
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 10,
+       "z": 106
+      },
+      {
+       "reason": "Not fertile enough for a growing zone: fertility 0%, needs 70%.",
+       "x": 11,
+       "z": 106
+      }
+     ],
+     "rejectedCount": 6
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 1,
+     "id": "zone:0:4",
+     "kind": "growing",
+     "label": "Growing zone 1"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_growing_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 954,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 9,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Potato",
+        "label": "Potato plant"
+       },
+       "sowableCells": 8,
+       "sown": 0
+      },
+      "id": "zone:0:4",
+      "kind": "growing",
+      "label": "Growing zone 1",
+      "representativeCell": {
+       "x": 134,
+       "y": 0,
+       "z": 113
+      }
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_growing_rename": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 3,
+     "rejected": [],
+     "rejectedCount": 0
+    },
+    "created": false,
+    "zone": {
+     "cellCount": 73,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Rice field"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_kind_mismatch": {
+  "isError": true,
+  "reply": {
+   "error": "Zone zone:0:1 is a growing zone, not stockpile."
+  }
+ },
+ "M2_label_taken": {
+  "isError": true,
+  "reply": {
+   "error": "Another zone is already called 'Cold food'."
+  }
+ },
+ "M2_map_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "No map '9'; the maps are 0."
+  }
+ },
+ "M2_remove_all": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "created": false,
+    "removed": {
+     "alreadySatisfied": 0,
+     "applied": 2,
+     "rejected": [],
+     "rejectedCount": 0
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_rename_checked": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "cellCount": 73,
+    "cells": [
+     {
+      "x": 114,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 106
+     },
+     {
+      "x": 124,
+      "y": 0,
+      "z": 106
+     },
+     {
+      "x": 125,
+      "y": 0,
+      "z": 106
+     }
+    ],
+    "cellsTruncated": false,
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "averageGrowth": 0.34,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Rice",
+      "label": "Rice plant"
+     },
+     "sowableCells": 17,
+     "sown": 56
+    },
+    "id": "zone:0:1",
+    "kind": "growing",
+    "label": "Rice field",
+    "representativeCell": {
+     "x": 114,
+     "y": 0,
+     "z": 96
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_rename_only": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "created": false,
+    "zone": {
+     "cellCount": 25,
+     "id": "zone:0:0",
+     "kind": "stockpile",
+     "label": "Main stores"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_rename_same": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "created": false,
+    "zone": {
+     "cellCount": 25,
+     "id": "zone:0:0",
+     "kind": "stockpile",
+     "label": "Landing supplies"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_retry_conflict": {
+  "isError": true,
+  "reply": {
+   "error": "requestId 'replay-$fresh-requestId' was already used for a different set_zone call."
+  }
+ },
+ "M2_stockpile_create": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 9,
+     "rejected": [],
+     "rejectedCount": 0
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 9,
+     "id": "zone:0:4",
+     "kind": "stockpile",
+     "label": "Pin stockpile"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_stockpile_grow": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 3,
+     "applied": 3,
+     "rejected": [
+      {
+       "reason": "Not connected to the zone; create a separate zone for it.",
+       "x": 122,
+       "z": 113
+      }
+     ],
+     "rejectedCount": 1
+    },
+    "created": false,
+    "zone": {
+     "cellCount": 8,
+     "id": "zone:0:3",
+     "kind": "stockpile",
+     "label": "Cold food"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_stockpile_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 946,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     },
+     {
+      "cellCount": 9,
+      "id": "zone:0:4",
+      "kind": "stockpile",
+      "label": "Pin stockpile",
+      "representativeCell": {
+       "x": 133,
+       "y": 0,
+       "z": 110
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M2_stockpile_other": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 1,
+     "rejected": [
+      {
+       "reason": "Part of another zone (zone:0:3).",
+       "x": 118,
+       "z": 114
+      },
+      {
+       "reason": "Cannot hold a stockpile here: unexplored, a wall or building, impassable terrain, or too close to the map edge.",
+       "x": 120,
+       "z": 117
+      }
+     ],
+     "rejectedCount": 2
+    },
+    "created": false,
+    "zone": {
+     "cellCount": 26,
+     "id": "zone:0:0",
+     "kind": "stockpile",
+     "label": "Landing supplies"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_stockpile_retry": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 9,
+     "rejected": [],
+     "rejectedCount": 0
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 9,
+     "id": "zone:0:4",
+     "kind": "stockpile",
+     "label": "Pin stockpile"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M2_zone_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Zone not found."
+  }
+ },
+ "M2_zones_before": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 855,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}

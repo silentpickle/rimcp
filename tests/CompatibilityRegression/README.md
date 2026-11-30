@@ -243,6 +243,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
   refusals.
+- `ZonePinChecks.cs`: `set_zone`'s refusals and their order, what the agent log is told a call is about, its
+  receipts' keys, and every outcome of a storage entry, on a game made without its constructor.
 
 The ideology check calls the real private `Ideos()` enumerable shared by both
 ideology endpoints. Full endpoint invocation would initialize `ModsConfig` and
