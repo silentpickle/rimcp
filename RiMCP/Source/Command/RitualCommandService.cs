@@ -77,6 +77,40 @@ namespace RiMCP.Command
 
         private static RitualPlan Prepare(Map map, string ritualId, RitualInput input)
         {
+            Precept_Ritual ritual = FindPlayerRitual(ritualId);
+            var plan = new RitualPlan(ritual, ParseTarget(map, input).ToTargetInfo(map));
+            if (!UsesStandardStart(ritual))
+            {
+                plan.Blockers.Add("This ritual uses a different start flow.");
+                return plan;
+            }
+
+            AddTargetBlockers(plan);
+            if (plan.Blockers.Count > 0)
+            {
+                return plan;
+            }
+
+            Dictionary<string, Pawn> forced = SetRoleChange(plan, input);
+            if (plan.Blockers.Count > 0)
+            {
+                return plan;
+            }
+
+            Rand.PushState();
+            try
+            {
+                CastRitual(plan, map, input, forced);
+            }
+            finally
+            {
+                Rand.PopState();
+            }
+            return plan;
+        }
+
+        private static Precept_Ritual FindPlayerRitual(string ritualId)
+        {
             if (!ModsConfig.IdeologyActive || Find.IdeoManager == null)
             {
                 throw new CommandException(HttpStatus.Conflict, "Ideology expansion is not active.");
@@ -88,19 +122,29 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.NotFound, "Player ideoligion ritual not found.");
             }
+            return ritual;
+        }
+
+        private static LocalTargetInfo ParseTarget(Map map, RitualInput input)
+        {
             LocalTargetInfo target = Targets.Parse(map, input.TargetId, input.X, input.Z, "target");
             if (!target.IsValid)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Give targetId or both x and z.");
             }
+            return target;
+        }
 
-            var plan = new RitualPlan(ritual, target.ToTargetInfo(map));
-            if (ritual.GetType() != typeof(Precept_Ritual) || ritual.behavior?.def == null || ritual.obligationTargetFilter == null)
-            {
-                plan.Blockers.Add("This ritual uses a different start flow.");
-                return plan;
-            }
+        // Subclassed rituals and ones without a behavior or target filter start through their own windows.
+        private static bool UsesStandardStart(Precept_Ritual ritual)
+        {
+            return ritual.GetType() == typeof(Precept_Ritual) && ritual.behavior?.def != null && ritual.obligationTargetFilter != null;
+        }
 
+        // Each check runs even after an earlier one fails, so the reply lists every target blocker.
+        private static void AddTargetBlockers(RitualPlan plan)
+        {
+            Precept_Ritual ritual = plan.Ritual;
             // Building commands use the first obligation the game accepts at the target.
             plan.Obligation = ritual.activeObligations?.FirstOrDefault(o => o.StillValid && ritual.CanUseTarget(plan.Target, o).canUse);
             if (plan.Obligation == null && (!ritual.isAnytime || !ritual.activeObligations.NullOrEmpty()))
@@ -120,43 +164,49 @@ namespace RiMCP.Command
             {
                 plan.Blockers.Add(command.disabledReason ?? "The game has disabled this ritual.");
             }
-            if (plan.Blockers.Count > 0)
-            {
-                return plan;
-            }
+        }
 
-            Dictionary<string, Pawn> forced = SetRoleChange(plan, input);
-            if (plan.Blockers.Count > 0)
+        private static void CastRitual(RitualPlan plan, Map map, RitualInput input, Dictionary<string, Pawn> forced)
+        {
+            // Same candidate filter and assignment defaults as the ritual window.
+            Dialog_BeginRitual.PawnFilter filter = CandidateFilter(plan.Ritual, plan.Target, forced);
+            List<Pawn> required = plan.Organizer == null ? null : new List<Pawn> { plan.Organizer };
+            plan.Assignments = Dialog_BeginRitual.CreateRitualRoleAssignments(plan.Ritual, plan.Target, map, filter, required, forced, null);
+            plan.Assignments.FillPawns(filter, plan.Target);
+            ApplyCast(plan, input, filter);
+            if (plan.Organizer != null)
             {
-                return plan;
+                plan.Assignments.SetRoleChangeSelection(plan.NewRole);
             }
+            plan.Blockers.AddRange(BlockingIssues(plan));
+        }
 
-            Rand.PushState();
-            try
+        private static Dialog_BeginRitual.PawnFilter CandidateFilter(Precept_Ritual ritual, TargetInfo target, Dictionary<string, Pawn> forced)
+        {
+            return (pawn, voluntary, allowOtherIdeos) =>
+                pawn.GetLord() == null && !pawn.IsSubhuman && AnimalFitsRole(ritual, target, pawn) &&
+                IdeoAllowsPawn(ritual, pawn, voluntary, allowOtherIdeos, forced);
+        }
+
+        // An animal may join only when one of the ritual's roles takes it.
+        private static bool AnimalFitsRole(Precept_Ritual ritual, TargetInfo target, Pawn pawn)
+        {
+            if (!pawn.RaceProps.Animal)
             {
-                // Same candidate filter and assignment defaults as the ritual window.
-                Dialog_BeginRitual.PawnFilter filter = (pawn, voluntary, allowOtherIdeos) =>
-                    pawn.GetLord() == null && !pawn.IsSubhuman &&
-                    (!pawn.RaceProps.Animal || (ritual.behavior.def.roles?.Any(role =>
-                        role.AppliesToPawn(pawn, out _, plan.Target, skipReason: true)) ?? false)) &&
-                    (!ritual.ritualOnlyForIdeoMembers || ritual.def.allowSpectatorsFromOtherIdeos ||
-                        pawn.Ideo == ritual.ideo || !voluntary || allowOtherIdeos ||
-                        pawn.IsPrisonerOfColony || pawn.RaceProps.Animal || (forced?.ContainsValue(pawn) ?? false));
-                List<Pawn> required = plan.Organizer == null ? null : new List<Pawn> { plan.Organizer };
-                plan.Assignments = Dialog_BeginRitual.CreateRitualRoleAssignments(ritual, plan.Target, map, filter, required, forced, null);
-                plan.Assignments.FillPawns(filter, plan.Target);
-                ApplyCast(plan, input, filter);
-                if (plan.Organizer != null)
-                {
-                    plan.Assignments.SetRoleChangeSelection(plan.NewRole);
-                }
-                plan.Blockers.AddRange(BlockingIssues(plan));
+                return true;
             }
-            finally
+            return ritual.behavior.def.roles?.Any(role => role.AppliesToPawn(pawn, out _, target, skipReason: true)) ?? false;
+        }
+
+        // Members-only rituals still take outsiders who are forced, prisoners, animals, or allowed by the role.
+        private static bool IdeoAllowsPawn(Precept_Ritual ritual, Pawn pawn, bool voluntary, bool allowOtherIdeos, Dictionary<string, Pawn> forced)
+        {
+            if (!ritual.ritualOnlyForIdeoMembers || ritual.def.allowSpectatorsFromOtherIdeos || pawn.Ideo == ritual.ideo)
             {
-                Rand.PopState();
+                return true;
             }
-            return plan;
+            return !voluntary || allowOtherIdeos || pawn.IsPrisonerOfColony || pawn.RaceProps.Animal ||
+                (forced?.ContainsValue(pawn) ?? false);
         }
 
         private static Dictionary<string, Pawn> SetRoleChange(RitualPlan plan, RitualInput input)

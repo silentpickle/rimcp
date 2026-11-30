@@ -365,12 +365,6 @@
    4
   ]
  ],
- "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::Prepare": [
-  [
-   38,
-   2
-  ]
- ],
  "RiMCP/Source/Command/SaveFiles.cs::SaveVerifier::CheckFile": [
   [
    15,
