@@ -193,47 +193,93 @@ namespace RiMCP.Read
             {
                 dto["inspectText"] = ReadProjection.InspectText(pawn);
             }
+            AddIdentity(dto, pawn, role);
+            AddState(dto, pawn);
+            AddJobs(dto, pawn);
+            dto["ideoligion"] = IdeoligionReadService.SerializePawnIdeoligionSummary(pawn);
+            dto["prisoner"] = PawnDetails.Prisoner(pawn);
+
+            AddCondition(dto, pawn, detail, request);
+            AddCharacter(dto, pawn, detail, request);
+            AddProjectedFields(dto, pawn, fields);
+            AddWork(dto, pawn, detail, request);
+            AddBelongings(dto, pawn, detail, request);
+            return dto;
+        }
+
+        // A section above summary detail, or asked for by name.
+        private static bool Shown(ReadDetail detail, ReadRequest request, string include)
+        {
+            return detail != ReadDetail.Summary || request.Wants(include);
+        }
+
+        // A section only full detail sends, unless asked for by name.
+        private static bool FullOrAsked(ReadDetail detail, ReadRequest request, string include)
+        {
+            return detail == ReadDetail.Full || request.Wants(include);
+        }
+
+        private static void AddIdentity(Dictionary<string, object> dto, Pawn pawn, string role)
+        {
             dto["role"] = role;
             dto["def"] = ReadUtil.Def(pawn.def);
             dto["kindDef"] = pawn.kindDef == null ? null : ReadUtil.Def(pawn.kindDef);
             dto["faction"] = SummaryDto.FactionIdentity(pawn.Faction);
             dto["gender"] = pawn.gender.ToString();
             dto["ageBiologicalYears"] = pawn.ageTracker == null ? 0 : pawn.ageTracker.AgeBiologicalYears;
+        }
+
+        private static void AddState(Dictionary<string, object> dto, Pawn pawn)
+        {
             dto["downed"] = pawn.Downed;
             dto["dead"] = pawn.Dead;
             dto["drafted"] = pawn.Drafted;
             dto["position"] = ReadUtil.Cell(pawn.Position);
             dto["mentalState"] = pawn.MentalStateDef == null ? null : pawn.MentalStateDef.defName;
+        }
+
+        private static void AddJobs(Dictionary<string, object> dto, Pawn pawn)
+        {
             dto["currentJob"] = SerializeCurrentJob(pawn);
             object[] queuedJobs = SerializeQueuedJobs(pawn);
             if (queuedJobs != null)
             {
                 dto["queuedJobs"] = queuedJobs;
             }
-            dto["ideoligion"] = IdeoligionReadService.SerializePawnIdeoligionSummary(pawn);
-            dto["prisoner"] = PawnDetails.Prisoner(pawn);
+        }
 
-            if (detail != ReadDetail.Summary || request.Wants("needs") || request.Wants("thoughts"))
+        // Needs, mood and health. Asking for thoughts brings the needs and the full mood with them.
+        private static void AddCondition(Dictionary<string, object> dto, Pawn pawn, ReadDetail detail, ReadRequest request)
+        {
+            if (Shown(detail, request, "needs") || request.Wants("thoughts"))
             {
                 dto["needs"] = SerializeNeeds(pawn, detail);
                 dto["mood"] = SerializeMood(pawn, request.Wants("thoughts") ? ReadDetail.Full : detail);
             }
-            if (detail != ReadDetail.Summary || request.Wants("health"))
+            if (Shown(detail, request, "health"))
             {
                 dto["health"] = SerializeHealth(pawn, detail);
             }
-            if (detail != ReadDetail.Summary || request.Wants("skills"))
+        }
+
+        private static void AddCharacter(Dictionary<string, object> dto, Pawn pawn, ReadDetail detail, ReadRequest request)
+        {
+            if (!Shown(detail, request, "skills"))
             {
-                dto["skills"] = SerializeSkills(pawn);
-                dto["traits"] = SerializeTraits(pawn);
-                dto["backstory"] = PawnDetails.Backstory(pawn);
-                dto["incapable"] = PawnDetails.Incapable(pawn);
-                dto["incapableTags"] = PawnDetails.IncapableTags(pawn);
+                return;
             }
-            AddProjectedFields(dto, pawn, fields);
+            dto["skills"] = SerializeSkills(pawn);
+            dto["traits"] = SerializeTraits(pawn);
+            dto["backstory"] = PawnDetails.Backstory(pawn);
+            dto["incapable"] = PawnDetails.Incapable(pawn);
+            dto["incapableTags"] = PawnDetails.IncapableTags(pawn);
+        }
+
+        private static void AddWork(Dictionary<string, object> dto, Pawn pawn, ReadDetail detail, ReadRequest request)
+        {
             // The assignments carry the schedule too, so it is sent once.
-            bool assignments = detail == ReadDetail.Full || request.Wants("assignments");
-            if (detail == ReadDetail.Full || request.Wants("work"))
+            bool assignments = FullOrAsked(detail, request, "assignments");
+            if (FullOrAsked(detail, request, "work"))
             {
                 dto["work"] = SerializePawnWork(pawn);
                 if (!assignments)
@@ -245,21 +291,25 @@ namespace RiMCP.Read
             {
                 dto["assignments"] = SerializeAssignments(pawn);
             }
-            if (detail == ReadDetail.Full || request.Wants("training"))
+        }
+
+        // Training, gear and inventory, and relations with opinions.
+        private static void AddBelongings(Dictionary<string, object> dto, Pawn pawn, ReadDetail detail, ReadRequest request)
+        {
+            if (FullOrAsked(detail, request, "training"))
             {
                 dto["training"] = SerializeTraining(pawn);
             }
-            if (detail == ReadDetail.Full || request.Wants("gear"))
+            if (FullOrAsked(detail, request, "gear"))
             {
                 dto["gear"] = SerializeGear(pawn);
                 dto["inventory"] = SerializeInventory(pawn);
             }
-            if (detail == ReadDetail.Full || request.Wants("relations"))
+            if (FullOrAsked(detail, request, "relations"))
             {
                 dto["relations"] = SerializeRelations(pawn);
                 dto["opinions"] = PawnDetails.Opinions(pawn);
             }
-            return dto;
         }
 
         public static object SerializeCurrentJob(Pawn pawn)
