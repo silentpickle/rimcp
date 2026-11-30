@@ -80,27 +80,20 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 
 ## Complexity
 
-### 22 functions are still over the hard limit of 20
+### 7 functions are still over the hard limit of 20
 
-The 11 worst (complexity 29 to 58) were split on 2026-11-30, each pinned first. These remain, all between 21 and 27;
-`uv run scripts/complexity.py --report` lists them with the 35 more between 16 and 20. Most are commands, so each
-needs a replay suite before it is split, as the last batch had (see "Pinned live replays" in `verification.md`).
+Two batches on 2026-11-30 split the 26 worst, each pinned first. These are left, and each needs its own way to pin:
 
-- 27: `DecisionCommandService.AcceptQuest`, `PawnCriteria.Unmet`
-- 26: `PlanEvaluation.PreviewPen`, `DerivedMapLayers` `Snapshot` constructor, `OwnerCommandService.Assign`,
-  `SetupCommandService.SetStartingPawns`
-- 25: `GameSettingsCommandService.SetSettings` (writes the real prefs file, so pin it with care),
-  `ZoneCommandService.SetArea`, `PawnReadService.SerializePawn`
-- 24: `SetupController.Fingerprint` (nesting 9), `InfoCardReadService.GetInfo`, `GizmoService.Use`,
-  `MapViewReadService.CellSymbol`
-- 23: `Confirmations.Await`, `GizmoService.RepeatGizmo`, `SetupCommandService.CustomDifficulty`, `SiteSearch.Run`
-- 22: `PawnAssignmentCommandService.ValidateInteractionMode`, `PawnOrderCommandService.Issue`,
-  `ThingReadService.FindThings`
-- 21: `ProductionCommandService.ResolveBillSettings`, `ZoneCommandService.SetStorage`
+- `DecisionCommandService.AcceptQuest` (27): needs a quest open in a save.
+- `SetupCommandService.SetStartingPawns` (26), `SetupCommandService.CustomDifficulty` (23), `SiteSearch.Run` (23) and
+  `SetupController.Fingerprint` (24, nesting 9): new-game setup only, so offline pins only, as the ideoligion edit had.
+- `GameSettingsCommandService.SetSettings` (25): writes the real prefs file, so the pin must not.
+- `Confirmations.Await` (23): waits on a game dialog.
 
-When none is left over 20, add a rule to `scripts/complexity.py` that fails any baseline entry over the hard limit.
+`uv run scripts/complexity.py --report` lists them with the functions between 16 and 20. When none is left over 20,
+add a rule to `scripts/complexity.py` that fails any baseline entry over the hard limit.
 
-### Some of the last batch is pinned only partly
+### Some split functions are pinned only partly
 
 - The ideoligion edit (`SetupCommandService.EditIdeoligion`, `ApplyEdit`, `IdeoEditor.AddOptions`) runs only in
   new-game setup, which a replay cannot reach, and `IdeoUIUtility` cannot load under Mono. Its offline golden covers
@@ -109,4 +102,8 @@ When none is left over 20, add a rule to `scripts/complexity.py` that fails any 
 - Not pinned anywhere: a zone split (the game keeps the piece holding its first cell, and shuffles cells per load),
   night-time `notGrowing` reasons (the game refuses `advance_time` right after a load), a running tend timer, an
   infection's rising immunity, bleed-out estimates, a pawn in bed, and the "Ideology is not active" refusal.
+- From the second batch: `SerializePawn`, the derived map layers, `FindThings`, `GetInfo`'s found cards and the gizmo
+  and order branches are pinned live only (Mono cannot load what they call). Not pinned anywhere: a drafted, downed or
+  broken pawn's row, a slave, unexposed ore, a fogged pen boundary, a door held open, a repeat that stops part way,
+  ability targets, a ranged pawn inside its minimum range, a wanted trait the pawn has, and building storage live.
 

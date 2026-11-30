@@ -117,6 +117,18 @@ uv run tests/Replay/replay.py run reload_check --load
 | `pawn_health` | the health section of `get_pawn` and `list_pawns`: missing parts, tends, scars, addictions, animals, a prisoner |
 | `growing_summary` | a growing zone's summary in `list_zones`, `get_zone` and `set_growing_zone`: sown and sowable cells, crops that need more skill, sowing off, a cell nothing can grow on |
 | `rituals` | `preview_ritual` and `start_ritual`: refusals, target blockers, a ritual spot built and used, role changes, spectators and their filter |
+| `pawn_rows` | a pawn's row in `get_pawn` and `list_pawns`: each detail level by role, each include, projected fields, batch and list reads |
+| `derived_layers` | `get_map_view`'s derived layers: whole-map counts, the build-site margins on each edge, colony, fog, water and ore grids, the farmable fertility edge |
+| `pen_preview` | pens in a `place_blueprint` preview: enclosed, leaking, closed by a door, gate or wall, the map edge, built rooms and frames, growing zones, the 3600-cell limit on each side |
+| `map_symbols` | the symbol `get_map_view` draws for each kind of cell, the fertility edges, and the survey's no-items view |
+| `info_cards` | `get_info`: things, defs of each kind, materials, stat queries and paging, and every refusal |
+| `find_things` | `find_things` filters `selectors` doesn't reach: the filter section, categories, queries, forbidden and stored, areas, distance ties |
+| `bill_settings` | `set_bill` and `add_bill_to_workshop`: every setting, the unpause and skill edges, stockpile choices and every refusal |
+| `areas_storage` | `set_area` and `set_storage`: Home and allowed areas painted, created up to the limit, renamed and deleted, storage priority and filters, refusals |
+| `gizmos` | `use_gizmo`: toggles, actions, targeted buttons, repeats up to the limit, and every refusal |
+| `assign_owner` | `assign_owner`: assign, move, replace and unassign, and who can't own what |
+| `prisoner_interaction` | prisoner interaction modes on the save's wild prisoner: refusals and the modes that apply |
+| `pawn_orders` | `order_pawn` and `order_pawns`: equip and wear, queued orders, drafted moves and attacks, disabled options, a mixed batch |
 
 `--capture` records a suite's replies as its golden, for a reviewed change or a new suite. The replies
 come from the mod the game loaded, so install the build under test first.
