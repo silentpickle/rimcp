@@ -461,21 +461,9 @@
    3
   ]
  ],
- "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetArea": [
-  [
-   25,
-   2
-  ]
- ],
  "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetGrowingZone": [
   [
    19,
-   2
-  ]
- ],
- "RiMCP/Source/Command/ZoneCommandService.cs::ZoneCommandService::SetStorage": [
-  [
-   21,
    2
   ]
  ],

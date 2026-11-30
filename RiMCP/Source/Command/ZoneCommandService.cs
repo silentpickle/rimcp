@@ -13,6 +13,7 @@ namespace RiMCP.Command
     internal static class ZoneCommandService
     {
         private static readonly string[] ZoneKinds = { "stockpile", "growing" };
+        private static readonly string[] StoragePriorities = { "Low", "Normal", "Preferred", "Important", "Critical" };
 
         public static BridgeResponse SetZone(BridgeRequest request, RouteMatch route)
         {
@@ -246,85 +247,116 @@ namespace RiMCP.Command
             SetStorageBody body = CommandUtil.ReadBody<SetStorageBody>(request);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
-            Map map = context.Map;
-
-            IStoreSettingsParent parent;
-            object owner;
-            if (!string.IsNullOrWhiteSpace(body.ZoneId) == !string.IsNullOrWhiteSpace(body.BuildingId))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Give either zoneId (a stockpile) or buildingId (a storage building such as a shelf).");
-            }
-            if (!string.IsNullOrWhiteSpace(body.ZoneId))
-            {
-                Zone_Stockpile stockpile = ZoneReadService.FindStockpile(map, body.ZoneId);
-                if (stockpile == null)
-                {
-                    throw new CommandException(HttpStatus.NotFound, "Stockpile not found.");
-                }
-                parent = stockpile;
-                owner = SerializeZone(map, stockpile);
-                AgentLog.About("Change the storage of '" + stockpile.label + "'", AgentLog.Cells(map, stockpile.Cells));
-            }
-            else
-            {
-                Building building = map.listerBuildings.allBuildingsColonist
-                    .FirstOrDefault(candidate => candidate is IStoreSettingsParent && (candidate.ThingID == body.BuildingId || candidate.GetUniqueLoadID() == body.BuildingId));
-                if (building == null)
-                {
-                    throw new CommandException(HttpStatus.NotFound, "Storage building not found.");
-                }
-                parent = (IStoreSettingsParent)building;
-                owner = SummaryDto.ThingWithPosition(building);
-                AgentLog.About("Change the storage of " + AgentLog.Name(building), building);
-            }
+            StorageTarget target = FindStorage(context.Map, body);
             if (body.AllowAll == true && body.DisallowAll == true)
             {
                 throw new CommandException(HttpStatus.BadRequest, "allowAll and disallowAll cannot both be set.");
             }
 
-            StorageSettings settings = parent.GetStoreSettings();
-            StorageSettings parentSettings = parent.GetParentStoreSettings();
-            ThingFilter limit = parentSettings == null ? null : parentSettings.filter;
+            StorageSettings settings = target.Parent.GetStoreSettings();
+            ThingFilter limit = StorageLimit(target.Parent);
             StoragePriority previous = settings.Priority;
-            if (!string.IsNullOrWhiteSpace(body.Priority))
-            {
-                string name = new[] { "Low", "Normal", "Preferred", "Important", "Critical" }
-                    .FirstOrDefault(candidate => string.Equals(candidate, body.Priority.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (name == null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'priority' must be Low, Normal, Preferred, Important, or Critical.");
-                }
-                settings.Priority = (StoragePriority)Enum.Parse(typeof(StoragePriority), name);
-            }
-
-            bool bulkChanged = false;
-            if (body.AllowAll == true)
-            {
-                bulkChanged = ChangeItemsOnly(settings.filter, filter => filter.SetAllowAll(limit));
-            }
-            if (body.DisallowAll == true)
-            {
-                bulkChanged = ChangeItemsOnly(settings.filter, filter => filter.SetDisallowAll());
-            }
-
+            SetStoragePriority(settings, body.Priority);
+            bool bulkChanged = ApplyBulkChange(settings.filter, limit, body);
             List<object> entries = new List<object>();
-            bool entryChanged = false;
-            foreach (string name in body.Allow ?? new string[0])
-            {
-                entryChanged |= ApplyEntry(settings.filter, limit, name, true, entries);
-            }
-            foreach (string name in body.Disallow ?? new string[0])
-            {
-                entryChanged |= ApplyEntry(settings.filter, limit, name, false, entries);
-            }
+            bool entryChanged = ApplyEntries(settings.filter, limit, body, entries);
 
-            ReportStorage(previous != settings.Priority ? settings.Priority.ToString() : null, body.AllowAll == true && bulkChanged, body.DisallowAll == true && bulkChanged, entries);
-            return CommandEnvelope.Ok(context, previous != settings.Priority || bulkChanged || entryChanged, Dto.Obj(
-                Dto.Field("storage", owner),
+            bool priorityChanged = previous != settings.Priority;
+            ReportStorage(priorityChanged ? settings.Priority.ToString() : null, body.AllowAll == true && bulkChanged, body.DisallowAll == true && bulkChanged, entries);
+            return CommandEnvelope.Ok(context, priorityChanged || bulkChanged || entryChanged, Dto.Obj(
+                Dto.Field("storage", target.Owner),
                 Dto.Field("previousPriority", previous.ToString()),
                 Dto.Field("priority", settings.Priority.ToString()),
                 Dto.Field("entries", entries.ToArray()),
-                Dto.Field("accepts", StorageSummary.Accepts(parent))));
+                Dto.Field("accepts", StorageSummary.Accepts(target.Parent))));
+        }
+
+        // The stockpile or the storage building named: exactly one of them.
+        private static StorageTarget FindStorage(Map map, SetStorageBody body)
+        {
+            if (!string.IsNullOrWhiteSpace(body.ZoneId) == !string.IsNullOrWhiteSpace(body.BuildingId))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give either zoneId (a stockpile) or buildingId (a storage building such as a shelf).");
+            }
+            return string.IsNullOrWhiteSpace(body.ZoneId) ? FindStorageBuilding(map, body.BuildingId) : FindStockpileStorage(map, body.ZoneId);
+        }
+
+        // What the storage can hold whatever its settings, such as a shelf's fixed filter; null when it can hold anything.
+        private static ThingFilter StorageLimit(IStoreSettingsParent parent)
+        {
+            StorageSettings parentSettings = parent.GetParentStoreSettings();
+            return parentSettings == null ? null : parentSettings.filter;
+        }
+
+        private static StorageTarget FindStockpileStorage(Map map, string zoneId)
+        {
+            Zone_Stockpile stockpile = ZoneReadService.FindStockpile(map, zoneId);
+            if (stockpile == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "Stockpile not found.");
+            }
+            StorageTarget target = new StorageTarget(stockpile, SerializeZone(map, stockpile));
+            AgentLog.About("Change the storage of '" + stockpile.label + "'", AgentLog.Cells(map, stockpile.Cells));
+            return target;
+        }
+
+        // A colony building with storage settings, such as a shelf, by its ThingID or load id.
+        private static StorageTarget FindStorageBuilding(Map map, string buildingId)
+        {
+            Building building = map.listerBuildings.allBuildingsColonist
+                .FirstOrDefault(candidate => candidate is IStoreSettingsParent && (candidate.ThingID == buildingId || candidate.GetUniqueLoadID() == buildingId));
+            if (building == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "Storage building not found.");
+            }
+            StorageTarget target = new StorageTarget((IStoreSettingsParent)building, SummaryDto.ThingWithPosition(building));
+            AgentLog.About("Change the storage of " + AgentLog.Name(building), building);
+            return target;
+        }
+
+        // The priority asked for, by its name in any case; none given leaves it as it is.
+        private static void SetStoragePriority(StorageSettings settings, string requested)
+        {
+            if (string.IsNullOrWhiteSpace(requested))
+            {
+                return;
+            }
+            string name = StoragePriorities.FirstOrDefault(candidate => string.Equals(candidate, requested.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (name == null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'priority' must be Low, Normal, Preferred, Important, or Critical.");
+            }
+            settings.Priority = (StoragePriority)Enum.Parse(typeof(StoragePriority), name);
+        }
+
+        // allowAll or disallowAll, applied before the entries. Returns whether the accepted items changed.
+        private static bool ApplyBulkChange(ThingFilter filter, ThingFilter limit, SetStorageBody body)
+        {
+            bool bulkChanged = false;
+            if (body.AllowAll == true)
+            {
+                bulkChanged = ChangeItemsOnly(filter, edited => edited.SetAllowAll(limit));
+            }
+            if (body.DisallowAll == true)
+            {
+                bulkChanged = ChangeItemsOnly(filter, edited => edited.SetDisallowAll());
+            }
+            return bulkChanged;
+        }
+
+        // Every allow entry, then every disallow entry, each listed in entries. Returns whether any was applied.
+        private static bool ApplyEntries(ThingFilter filter, ThingFilter limit, SetStorageBody body, List<object> entries)
+        {
+            bool entryChanged = false;
+            foreach (string name in body.Allow ?? new string[0])
+            {
+                entryChanged |= ApplyEntry(filter, limit, name, true, entries);
+            }
+            foreach (string name in body.Disallow ?? new string[0])
+            {
+                entryChanged |= ApplyEntry(filter, limit, name, false, entries);
+            }
+            return entryChanged;
         }
 
         // Changes which items a storage filter accepts, leaving its special filters (such as rotten
@@ -532,81 +564,112 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
-            Map map = context.Map;
-            string label = string.IsNullOrWhiteSpace(body.Label) ? null : body.Label.Trim();
+            AreaEdit edit = new AreaEdit { Body = body, Map = context.Map, Label = string.IsNullOrWhiteSpace(body.Label) ? null : body.Label.Trim() };
 
             // Everything is checked before anything changes, so a refused request changes nothing.
-            int addOutside, removeOutside;
-            List<IntVec3> addCells = CommandCells.FromRects(body.Add, map, "add", out addOutside);
-            List<IntVec3> removeCells = CommandCells.FromRects(body.Remove, map, "remove", out removeOutside);
+            edit.AddCells = CommandCells.FromRects(body.Add, edit.Map, "add", out edit.AddOutside);
+            edit.RemoveCells = CommandCells.FromRects(body.Remove, edit.Map, "remove", out edit.RemoveOutside);
             // Through a receipt, so a retried delete gets its first result back, not "Area not found".
             if (body.Delete == true && !string.IsNullOrWhiteSpace(body.AreaId))
             {
-                if (body.Add != null || body.Remove != null || label != null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with other changes.");
-                }
-                string deleteId = body.AreaId.Trim();
-                return CommandReceipts.Once(context, RequestKey.For("set_area", requestId, map, "delete", deleteId), () => DeleteArea(map, deleteId));
+                return DeleteAreaThroughReceipt(context, requestId, edit);
             }
+            RequestKey key = string.IsNullOrWhiteSpace(body.AreaId) ? PrepareAreaCreate(edit, requestId) : PrepareAreaChange(edit);
+            return CommandReceipts.Once(context, key, () => ApplyAreaEdit(edit));
+        }
 
-            Area area = null;
-            RequestKey key = null;
-            if (string.IsNullOrWhiteSpace(body.AreaId))
+        private static BridgeResponse DeleteAreaThroughReceipt(CommandContext context, string requestId, AreaEdit edit)
+        {
+            SetAreaBody body = edit.Body;
+            if (body.Add != null || body.Remove != null || edit.Label != null)
             {
-                if (body.Delete == true || body.Remove != null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'areaId' is required to delete an area or remove cells.");
-                }
-                key = RequestKey.For("set_area", requestId, map, label, body.Add);
-                AgentLog.About("Create an allowed area", AgentLog.Cells(map, addCells));
+                throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with other changes.");
             }
-            else
+            string deleteId = body.AreaId.Trim();
+            return CommandReceipts.Once(context, RequestKey.For("set_area", requestId, edit.Map, "delete", deleteId), () => DeleteArea(edit.Map, deleteId));
+        }
+
+        // A new allowed area has nothing to remove. Its receipt is keyed by its label and rectangles.
+        private static RequestKey PrepareAreaCreate(AreaEdit edit, string requestId)
+        {
+            SetAreaBody body = edit.Body;
+            if (body.Delete == true || body.Remove != null)
             {
-                area = FindArea(map, body.AreaId.Trim());
-                if (label != null && !(area is Area_Allowed))
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Only allowed areas can be renamed.");
-                }
-                AgentLog.About("Change " + AreaName(area), AgentLog.Cells(map, area.ActiveCells));
+                throw new CommandException(HttpStatus.BadRequest, "Field 'areaId' is required to delete an area or remove cells.");
             }
-            return CommandReceipts.Once(context, key, () =>
+            RequestKey key = RequestKey.For("set_area", requestId, edit.Map, edit.Label, body.Add);
+            AgentLog.About("Create an allowed area", AgentLog.Cells(edit.Map, edit.AddCells));
+            return key;
+        }
+
+        // A change to an existing area: the area, which only an allowed area may be renamed. It keeps no receipt.
+        private static RequestKey PrepareAreaChange(AreaEdit edit)
+        {
+            Area area = FindArea(edit.Map, edit.Body.AreaId.Trim());
+            if (edit.Label != null && !(area is Area_Allowed))
             {
-                if (area == null && !map.areaManager.CanMakeNewAllowed())
-                {
-                    throw new CommandException(HttpStatus.Conflict, "The map already has the maximum number of allowed areas.");
-                }
-                // Dialog_RenameArea refuses a name another area already uses.
-                if (label != null && map.areaManager.AllAreas.Any(other => other != area && other.Label == label))
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Another area is already called '" + label + "'.");
-                }
+                throw new CommandException(HttpStatus.Conflict, "Only allowed areas can be renamed.");
+            }
+            edit.Area = area;
+            AgentLog.About("Change " + AreaName(area), AgentLog.Cells(edit.Map, area.ActiveCells));
+            return null;
+        }
 
-                bool created = false;
-                if (area == null)
-                {
-                    Area_Allowed allowed;
-                    map.areaManager.TryMakeNewAllowed(out allowed);
-                    area = allowed;
-                    created = true;
-                }
-                bool labelChanged = false;
-                if (label != null)
-                {
-                    labelChanged = area.Label != label;
-                    area.RenamableLabel = label;
-                }
+        private static CommandResult ApplyAreaEdit(AreaEdit edit)
+        {
+            RequireAreaRoom(edit);
+            bool created = CreateAllowedArea(edit);
+            bool labelChanged = RenameArea(edit.Area, edit.Label);
 
-                CellOutcomes added = SetCells(area, addCells, addOutside, true);
-                CellOutcomes removed = SetCells(area, removeCells, removeOutside, false);
-                ReportCells(AreaName(area), "allowed area", created, added, removed, 0, labelChanged && !created, AgentLog.Cells(map, area.ActiveCells));
-                Dictionary<string, object> data = Dto.Obj(
-                    Dto.Field("area", SerializeArea(map, area)),
-                    Dto.Field("created", created),
-                    Dto.Field("added", body.Add == null ? null : added.ToDto()),
-                    Dto.Field("removed", body.Remove == null ? null : removed.ToDto()));
-                return new CommandResult(created || labelChanged || added.Applied > 0 || removed.Applied > 0, data);
-            });
+            Area area = edit.Area;
+            CellOutcomes added = SetCells(area, edit.AddCells, edit.AddOutside, true);
+            CellOutcomes removed = SetCells(area, edit.RemoveCells, edit.RemoveOutside, false);
+            ReportCells(AreaName(area), "allowed area", created, added, removed, 0, labelChanged && !created, AgentLog.Cells(edit.Map, area.ActiveCells));
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("area", SerializeArea(edit.Map, area)),
+                Dto.Field("created", created),
+                Dto.Field("added", edit.Body.Add == null ? null : added.ToDto()),
+                Dto.Field("removed", edit.Body.Remove == null ? null : removed.ToDto()));
+            return new CommandResult(created || labelChanged || added.Applied > 0 || removed.Applied > 0, data);
+        }
+
+        // Room for a new allowed area, and a label no other area uses, as Dialog_RenameArea requires.
+        private static void RequireAreaRoom(AreaEdit edit)
+        {
+            AreaManager areas = edit.Map.areaManager;
+            if (edit.Area == null && !areas.CanMakeNewAllowed())
+            {
+                throw new CommandException(HttpStatus.Conflict, "The map already has the maximum number of allowed areas.");
+            }
+            if (edit.Label != null && areas.AllAreas.Any(other => other != edit.Area && other.Label == edit.Label))
+            {
+                throw new CommandException(HttpStatus.Conflict, "Another area is already called '" + edit.Label + "'.");
+            }
+        }
+
+        // Makes the new allowed area when no area was named. Returns whether it made one.
+        private static bool CreateAllowedArea(AreaEdit edit)
+        {
+            if (edit.Area != null)
+            {
+                return false;
+            }
+            Area_Allowed allowed;
+            edit.Map.areaManager.TryMakeNewAllowed(out allowed);
+            edit.Area = allowed;
+            return true;
+        }
+
+        // Sets the area's label when one is given. Returns whether the label differs from before.
+        private static bool RenameArea(Area area, string label)
+        {
+            if (label == null)
+            {
+                return false;
+            }
+            bool changed = area.Label != label;
+            area.RenamableLabel = label;
+            return changed;
         }
 
         private static Area FindArea(Map map, string areaId)
@@ -819,6 +882,33 @@ namespace RiMCP.Command
             public List<IntVec3> RemoveCells;
             public int AddOutside;
             public int RemoveOutside;
+        }
+
+        // One set_area call as it is worked out: the request, its map and trimmed label, the area (null until one is
+        // found or created), and the cells to add and remove with how many of each fell outside the map.
+        private sealed class AreaEdit
+        {
+            public SetAreaBody Body;
+            public Map Map;
+            public string Label;
+            public Area Area;
+            public List<IntVec3> AddCells;
+            public List<IntVec3> RemoveCells;
+            public int AddOutside;
+            public int RemoveOutside;
+        }
+
+        // The storage set_storage changes, and how its reply shows it: a stockpile's zone or a building.
+        private sealed class StorageTarget
+        {
+            public readonly IStoreSettingsParent Parent;
+            public readonly object Owner;
+
+            public StorageTarget(IStoreSettingsParent parent, object owner)
+            {
+                Parent = parent;
+                Owner = owner;
+            }
         }
 
         // What a storage entry names: a category first, then a special filter, then a thing.
