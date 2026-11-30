@@ -551,12 +551,6 @@
    3
   ]
  ],
- "RiMCP/Source/Read/InfoCardReadService.cs::InfoCardReadService::GetInfo": [
-  [
-   24,
-   3
-  ]
- ],
  "RiMCP/Source/Read/Layers/Derived/DerivedMapLayers.cs::Snapshot::Analyze": [
   [
    4,
@@ -573,12 +567,6 @@
   [
    11,
    3
-  ]
- ],
- "RiMCP/Source/Read/MapViewReadService.cs::MapViewReadService::CellSymbol": [
-  [
-   24,
-   2
   ]
  ],
  "RiMCP/Source/Read/ModReadService.cs::ModReadService::AddSettingsCategories": [

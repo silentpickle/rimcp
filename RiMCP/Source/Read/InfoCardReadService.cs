@@ -23,67 +23,128 @@ namespace RiMCP.Read
                 null, types, null);
         }
 
+        // What a card is about: a visible thing on a map, or a def with an optional material.
+        private sealed class InfoSubject
+        {
+            public readonly ReadContext Context;
+            public readonly Thing Thing;
+            public readonly Def Def;
+            public readonly ThingDef Stuff;
+
+            public InfoSubject(ReadContext context, Thing thing, Def def, ThingDef stuff)
+            {
+                Context = context;
+                Thing = thing;
+                Def = def;
+                Stuff = stuff;
+            }
+        }
+
         public static BridgeResponse GetInfo(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
-            string thingId = context.Request.Get("thingId");
-            string defName = context.Request.Get("defName");
-            string kind = context.Request.Get("kind");
-            string stuffName = context.Request.Get("stuff");
-            if (string.IsNullOrWhiteSpace(thingId) == string.IsNullOrWhiteSpace(defName) ||
-                thingId != null && (kind != null || stuffName != null))
-            {
-                throw new BridgeException(HttpStatus.BadRequest, "Give thingId or defName. Only defName accepts kind and stuff.");
-            }
-
-            Thing thing = null;
-            Def def;
-            ThingDef stuff = null;
-            if (!string.IsNullOrWhiteSpace(thingId))
-            {
-                context = ReadContext.FromMap(request);
-                thing = Targets.FindVisibleThing(context.Map, thingId);
-                def = thing?.def;
-            }
-            else
-            {
-                def = DefReadService.FindDef(defName, kind);
-                if (!string.IsNullOrWhiteSpace(stuffName))
-                {
-                    stuff = DefDatabase<ThingDef>.GetNamedSilentFail(stuffName);
-                    if (stuff == null || !(def is ThingDef materialTarget) || !GenStuff.AllowedStuffsFor(materialTarget).Contains(stuff))
-                    {
-                        throw new BridgeException(HttpStatus.BadRequest, "Give a material allowed for this ThingDef.");
-                    }
-                }
-            }
-            if (def == null)
+            RequireOneSubject(context.Request);
+            InfoSubject subject = FindSubject(request, context);
+            if (subject.Def == null)
             {
                 return BridgeResponse.Error(HttpStatus.NotFound, "Def or visible thing not found.");
             }
+            StatRequest statRequest = StatRequestFor(subject);
+            Page<StatDrawEntry> page = new Page<StatDrawEntry>(MatchingEntries(subject, statRequest), subject.Context.Request);
+            return Card(subject, statRequest, page);
+        }
 
-            StatRequest statRequest = thing != null ? StatRequest.For(thing) :
-                def is BuildableDef buildable ? StatRequest.For(buildable, stuff) : StatRequest.ForEmpty();
-            string search = context.Request.Get("query");
-            IEnumerable<StatDrawEntry> entries = Entries(def, thing, stuff, statRequest);
-            if (!string.IsNullOrWhiteSpace(search))
+        // Exactly one of thingId and defName, and kind and stuff only describe a def.
+        private static void RequireOneSubject(ReadRequest query)
+        {
+            string thingId = query.Get("thingId");
+            if (string.IsNullOrWhiteSpace(thingId) == string.IsNullOrWhiteSpace(query.Get("defName")) ||
+                thingId != null && (query.Get("kind") != null || query.Get("stuff") != null))
             {
-                entries = entries.Where(entry => Contains(entry.stat?.defName, search) || Contains(entry.LabelCap, search));
+                throw new BridgeException(HttpStatus.BadRequest, "Give thingId or defName. Only defName accepts kind and stuff.");
             }
-            Page<StatDrawEntry> page = new Page<StatDrawEntry>(entries, context.Request);
-            bool explain = context.Request.Wants("explanations");
-            return ReadEnvelope.Ok(context, Dto.Obj(
+        }
+
+        // A thing is looked up on the request's map, which must exist; a def needs no map.
+        private static InfoSubject FindSubject(BridgeRequest request, ReadContext context)
+        {
+            string thingId = context.Request.Get("thingId");
+            return string.IsNullOrWhiteSpace(thingId) ? FindDefSubject(context) : FindThingSubject(request, thingId);
+        }
+
+        private static InfoSubject FindThingSubject(BridgeRequest request, string thingId)
+        {
+            ReadContext context = ReadContext.FromMap(request);
+            Thing thing = Targets.FindVisibleThing(context.Map, thingId);
+            return new InfoSubject(context, thing, thing?.def, null);
+        }
+
+        private static InfoSubject FindDefSubject(ReadContext context)
+        {
+            ReadRequest query = context.Request;
+            Def def = DefReadService.FindDef(query.Get("defName"), query.Get("kind"));
+            return new InfoSubject(context, null, def, Material(def, query.Get("stuff")));
+        }
+
+        // A material is optional, but one that is named must be a material the def, a ThingDef, can be made of.
+        private static ThingDef Material(Def def, string stuffName)
+        {
+            if (string.IsNullOrWhiteSpace(stuffName))
+            {
+                return null;
+            }
+            ThingDef stuff = DefDatabase<ThingDef>.GetNamedSilentFail(stuffName);
+            if (stuff == null || !(def is ThingDef materialTarget) || !GenStuff.AllowedStuffsFor(materialTarget).Contains(stuff))
+            {
+                throw new BridgeException(HttpStatus.BadRequest, "Give a material allowed for this ThingDef.");
+            }
+            return stuff;
+        }
+
+        private static StatRequest StatRequestFor(InfoSubject subject)
+        {
+            if (subject.Thing != null)
+            {
+                return StatRequest.For(subject.Thing);
+            }
+            return subject.Def is BuildableDef buildable ? StatRequest.For(buildable, subject.Stuff) : StatRequest.ForEmpty();
+        }
+
+        // The card's entries, or only those whose stat defName or label holds the query.
+        private static IEnumerable<StatDrawEntry> MatchingEntries(InfoSubject subject, StatRequest statRequest)
+        {
+            string search = subject.Context.Request.Get("query");
+            IEnumerable<StatDrawEntry> entries = Entries(subject.Def, subject.Thing, subject.Stuff, statRequest);
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                return entries;
+            }
+            return entries.Where(entry => Contains(entry.stat?.defName, search) || Contains(entry.LabelCap, search));
+        }
+
+        private static BridgeResponse Card(InfoSubject subject, StatRequest statRequest, Page<StatDrawEntry> page)
+        {
+            ReadRequest query = subject.Context.Request;
+            Def def = subject.Def;
+            Thing thing = subject.Thing;
+            bool explain = query.Wants("explanations");
+            return ReadEnvelope.Ok(subject.Context, Dto.Obj(
                 Dto.Field("defName", def.defName),
                 Dto.Field("label", ReadUtil.DefLabel(def)),
                 Dto.Field("description", def.description?.StripTags()),
                 Dto.Field("sourceMod", def.modContentPack?.PackageId),
                 Dto.Field("thingId", ReadUtil.ThingId(thing)),
-                Dto.Field("inspectText", thing != null && context.Request.Wants("inspectText") ? ReadProjection.InspectText(thing) : null),
-                Dto.Field("stuff", (thing?.Stuff ?? stuff)?.defName),
+                Dto.Field("inspectText", InspectText(thing, query)),
+                Dto.Field("stuff", (thing?.Stuff ?? subject.Stuff)?.defName),
                 Dto.Field("prerequisites", Prerequisites(def)),
-                Dto.Field("parts", Parts(def, thing, context.Request.Wants("buttons"))),
+                Dto.Field("parts", Parts(def, thing, query.Wants("buttons"))),
                 Dto.Field("stats", page.Items.Select(entry => Describe(entry, statRequest, explain)).ToArray())),
                 page.Truncated, page.NextCursor, "stats");
+        }
+
+        private static string InspectText(Thing thing, ReadRequest query)
+        {
+            return thing != null && query.Wants("inspectText") ? ReadProjection.InspectText(thing) : null;
         }
 
         private static IEnumerable<StatDrawEntry> Entries(Def def, Thing thing, ThingDef stuff, StatRequest request)

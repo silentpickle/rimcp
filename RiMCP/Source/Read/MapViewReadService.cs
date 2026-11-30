@@ -14,6 +14,9 @@ namespace RiMCP.Read
     // the same cells, each with its own symbols. Unexplored cells reveal nothing.
     internal static class MapViewReadService
     {
+        private const float RichSoilFertility = 1.4f;
+        private const float SoilFertility = 0.7f;
+
         private static readonly Dictionary<char, string> Meanings = new Dictionary<char, string>
         {
             { '@', "colonist past Z" },
@@ -249,66 +252,110 @@ namespace RiMCP.Read
             return ReadUtil.PawnName(colonist) + " (" + ReadUtil.ThingId(colonist) + ")" + (string.IsNullOrWhiteSpace(state) ? "" : ": " + state.StripTags());
         }
 
-        // Ground below farmable fertility, such as sand, cannot hold a growing zone, so it is not soil.
+        // A cell shows, in order: its edifice, a blueprint or frame, a tree, its first item or building, its zone, and
+        // last its ground.
         internal static char CellSymbol(IntVec3 cell, Map map, float farmable, bool showItems = true)
         {
             Building edifice = cell.GetEdifice(map);
             if (edifice != null)
             {
-                if (edifice.def.building != null && edifice.def.building.isNaturalRock)
-                {
-                    return '^';
-                }
-                if (edifice is Frame)
-                {
-                    return 'x';
-                }
-                if (edifice is Building_Door)
-                {
-                    return '+';
-                }
-                return edifice.def.passability == Traversability.Impassable ? '#' : 'b';
+                return EdificeSymbol(edifice);
             }
             List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
-            for (int i = 0; i < things.Count; i++)
+            if (HasBlueprint(things))
             {
-                if (things[i] is Blueprint || things[i] is Frame)
-                {
-                    return 'x';
-                }
+                return 'x';
             }
-            Plant plant = cell.GetPlant(map);
-            if (plant != null && plant.def.plant != null && plant.def.plant.IsTree)
+            if (IsTree(cell.GetPlant(map)))
             {
                 return 't';
             }
-            for (int i = 0; i < things.Count; i++)
+            return ThingSymbol(things, showItems) ?? ZoneSymbol(map.zoneManager.ZoneAt(cell)) ?? GroundSymbol(cell, map, farmable);
+        }
+
+        private static char EdificeSymbol(Building edifice)
+        {
+            if (edifice.def.building != null && edifice.def.building.isNaturalRock)
             {
-                if (showItems && things[i].def.EverHaulable)
+                return '^';
+            }
+            if (edifice is Frame)
+            {
+                return 'x';
+            }
+            if (edifice is Building_Door)
+            {
+                return '+';
+            }
+            return edifice.def.passability == Traversability.Impassable ? '#' : 'b';
+        }
+
+        // A loop rather than Any: the survey asks this of every cell on the map, so it allocates nothing.
+        private static bool HasBlueprint(List<Thing> things)
+        {
+            foreach (Thing thing in things)
+            {
+                if (thing is Blueprint || thing is Frame)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsTree(Plant plant)
+        {
+            return plant != null && plant.def.plant != null && plant.def.plant.IsTree;
+        }
+
+        // The first thing in the cell that is an item (when items are shown) or a building decides.
+        private static char? ThingSymbol(List<Thing> things, bool showItems)
+        {
+            foreach (Thing thing in things)
+            {
+                if (showItems && thing.def.EverHaulable)
                 {
                     return '*';
                 }
-                if (things[i].def.category == ThingCategory.Building)
+                if (thing.def.category == ThingCategory.Building)
                 {
                     return 'b';
                 }
             }
-            Zone zone = map.zoneManager.ZoneAt(cell);
+            return null;
+        }
+
+        private static char? ZoneSymbol(Zone zone)
+        {
             if (zone is Zone_Stockpile)
             {
                 return '=';
             }
-            if (zone is Zone_Growing)
-            {
-                return '%';
-            }
+            return zone is Zone_Growing ? '%' : (char?)null;
+        }
+
+        private static char GroundSymbol(IntVec3 cell, Map map, float farmable)
+        {
             TerrainDef terrain = cell.GetTerrain(map);
             if (terrain.IsWater)
             {
                 return terrain.passability == Traversability.Impassable ? 'w' : '~';
             }
-            float fertility = cell.GetFertility(map);
-            return fertility >= 1.4f ? ':' : fertility >= 0.7f ? '.' : fertility >= farmable ? ',' : '_';
+            return SoilSymbol(cell.GetFertility(map), farmable);
+        }
+
+        // Ground below farmable fertility, such as sand, cannot hold a growing zone, so it is not soil.
+        private static char SoilSymbol(float fertility, float farmable)
+        {
+            if (fertility >= RichSoilFertility)
+            {
+                return ':';
+            }
+            if (fertility >= SoilFertility)
+            {
+                return '.';
+            }
+            return fertility >= farmable ? ',' : '_';
         }
 
         private static IntVec3 ColonistCentre(Map map)
