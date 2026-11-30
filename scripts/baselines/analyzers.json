@@ -112,7 +112,7 @@
   "CA1305": 1
  },
  "RiMCP/Source/Command/PawnCriteria.cs": {
-  "CA1308": 2
+  "CA1308": 1
  },
  "RiMCP/Source/Command/PawnOrderBatch.cs": {
   "CA1305": 2,
@@ -188,8 +188,7 @@
  "RiMCP/Source/Command/ZoneCommandService.cs": {
   "CA1305": 1,
   "CA1825": 2,
-  "CA1859": 2,
-  "CA1861": 1
+  "CA1859": 2
  },
  "RiMCP/Source/Read/BuildIdentity.cs": {
   "CA1308": 1
