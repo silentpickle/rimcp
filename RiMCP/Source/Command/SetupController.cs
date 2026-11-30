@@ -92,7 +92,7 @@ namespace RiMCP.Command
             T typed = page as T;
             if (typed == null)
             {
-                throw new CommandException(409, page == null
+                throw new CommandException(HttpStatus.Conflict, page == null
                     ? "No new game is being set up. Start one with start_setup."
                     : "Setup is at the " + StageOf(page) + " screen, not " + stage + ". get_setup shows where it is.");
             }
@@ -131,11 +131,11 @@ namespace RiMCP.Command
             Observe();
             if (!expected.HasValue)
             {
-                throw new CommandException(400, "Field 'expectedRevision' is required; get_setup gives the current revision (" + revision + ").");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'expectedRevision' is required; get_setup gives the current revision (" + revision + ").");
             }
             if (expected.Value != revision)
             {
-                throw new CommandException(409, "The setup changed since revision " + expected.Value + (lastChangeExternal ? ", outside this agent (such as by the player)" : "") + "; it is now at revision " + revision + ". Read get_setup and try again.");
+                throw new CommandException(HttpStatus.Conflict, "The setup changed since revision " + expected.Value + (lastChangeExternal ? ", outside this agent (such as by the player)" : "") + "; it is now at revision " + revision + ". Read get_setup and try again.");
             }
         }
 
@@ -206,7 +206,7 @@ namespace RiMCP.Command
             }
             if (field == null)
             {
-                throw new CommandException(501, "This game version's " + type.Name + " has no " + name + ", so RimMCP cannot drive this screen; continue it in game.");
+                throw new CommandException(HttpStatus.NotImplemented, "This game version's " + type.Name + " has no " + name + ", so RimMCP cannot drive this screen; continue it in game.");
             }
             return field;
         }
@@ -221,7 +221,7 @@ namespace RiMCP.Command
                     return method;
                 }
             }
-            throw new CommandException(501, "This game version's " + page.GetType().Name + " has no " + name + ", so RimMCP cannot drive this screen; continue it in game.");
+            throw new CommandException(HttpStatus.NotImplemented, "This game version's " + page.GetType().Name + " has no " + name + ", so RimMCP cannot drive this screen; continue it in game.");
         }
 
         // Everything a setup command reads or writes, so a change by anyone shows as a difference.

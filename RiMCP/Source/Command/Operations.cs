@@ -155,7 +155,7 @@ namespace RiMCP.Command
             }
             if (record.Tool != tool || record.Fingerprint != fingerprint)
             {
-                throw new CommandException(409, "requestId '" + requestId + "' was already used for a different " + record.Tool + " call (operation " + record.OperationId + ").");
+                throw new CommandException(HttpStatus.Conflict, "requestId '" + requestId + "' was already used for a different " + record.Tool + " call (operation " + record.OperationId + ").");
             }
             operation = Find(record.OperationId);
             return record;
@@ -173,7 +173,7 @@ namespace RiMCP.Command
             Operation running = Active;
             if (running != null)
             {
-                throw new CommandException(409, "Operation " + running.Id + " (" + running.Tool + ") is still " + running.State + ". Wait for it with get_operation, or stop it with cancel_operation.");
+                throw new CommandException(HttpStatus.Conflict, "Operation " + running.Id + " (" + running.Tool + ") is still " + running.State + ". Wait for it with get_operation, or stop it with cancel_operation.");
             }
 
             Operation operation = new Operation("op-" + (++nextId), tool, group, requestId);

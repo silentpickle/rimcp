@@ -15,7 +15,7 @@ namespace RiMCP.Command
             SetPawnDraftedBody body = CommandUtil.ReadBody<SetPawnDraftedBody>(request);
             if (!body.Drafted.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'drafted'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'drafted'.");
             }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -25,7 +25,7 @@ namespace RiMCP.Command
             AgentLog.About((body.Drafted.Value ? "Draft " : "Undraft ") + AgentLog.Name(pawn), pawn);
             if (pawn.drafter == null)
             {
-                throw new CommandException(409, "Pawn cannot be drafted.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn cannot be drafted.");
             }
 
             bool previous = pawn.Drafted;
@@ -36,7 +36,7 @@ namespace RiMCP.Command
                 AcceptanceReport allowed = CanToggleDraft(pawn);
                 if (!allowed.Accepted)
                 {
-                    throw new CommandException(409, string.IsNullOrWhiteSpace(allowed.Reason) ? "Pawn cannot be drafted or undrafted right now." : allowed.Reason.StripTags());
+                    throw new CommandException(HttpStatus.Conflict, string.IsNullOrWhiteSpace(allowed.Reason) ? "Pawn cannot be drafted or undrafted right now." : allowed.Reason.StripTags());
                 }
                 pawn.drafter.Drafted = current;
                 AgentLog.Done((current ? "Drafted " : "Undrafted ") + AgentLog.Name(pawn), pawn);
@@ -59,11 +59,11 @@ namespace RiMCP.Command
             SetWorkPriorityBody body = CommandUtil.ReadBody<SetWorkPriorityBody>(request);
             if (!body.Priority.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'priority'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'priority'.");
             }
             if (body.Priority.Value < 0 || body.Priority.Value > 4)
             {
-                throw new CommandException(400, "Priority must be between 0 and 4.");
+                throw new CommandException(HttpStatus.BadRequest, "Priority must be between 0 and 4.");
             }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -72,7 +72,7 @@ namespace RiMCP.Command
             Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
             if (pawn.workSettings == null)
             {
-                throw new CommandException(409, "Pawn has no work settings.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn has no work settings.");
             }
 
             WorkTypeDef workType = CommandUtil.ResolveDef<WorkTypeDef>(workTypeDefName, "workTypeDefName", "Work type");
@@ -80,12 +80,12 @@ namespace RiMCP.Command
             AgentLog.About(body.Priority.Value == 0 ? "Turn off " + work : "Set " + work + " to " + body.Priority.Value, pawn);
             if (pawn.WorkTypeIsDisabled(workType))
             {
-                throw new CommandException(409, "Pawn cannot do this work type.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn cannot do this work type.");
             }
 
             if (!pawn.workSettings.EverWork)
             {
-                throw new CommandException(409, "Pawn does not do work.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn does not do work.");
             }
 
             // In simple mode the work tab shows every non-zero priority as 3, so 0 and 3 can be

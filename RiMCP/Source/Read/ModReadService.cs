@@ -21,7 +21,7 @@ namespace RiMCP.Read
             if (!string.Equals(scope, "loaded", StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(scope, "installed", StringComparison.OrdinalIgnoreCase))
             {
-                return BridgeResponse.Error(400, "Scope must be loaded or installed.");
+                return BridgeResponse.Error(HttpStatus.BadRequest, "Scope must be loaded or installed.");
             }
             scope = scope.ToLowerInvariant();
             string query = context.Request.Get("query") ?? "";
@@ -49,7 +49,7 @@ namespace RiMCP.Read
             ModEntry mod = snapshot.Entry(route["packageId"]);
             if (mod.Metadata == null && mod.Content == null)
             {
-                return BridgeResponse.Error(404, "Mod not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Mod not found.");
             }
             Dictionary<string, object> data = SessionInfo(snapshot);
             Dictionary<string, object> details = SerializeMod(mod, snapshot);

@@ -743,7 +743,7 @@ namespace RiMCP.Command
             FieldInfo field = target.GetType().GetField(name, Members);
             if (field == null)
             {
-                throw new CommandException(501, "This game version's " + target.GetType().Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
+                throw new CommandException(HttpStatus.NotImplemented, "This game version's " + target.GetType().Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
             }
             return field.GetValue(target);
         }
@@ -753,7 +753,7 @@ namespace RiMCP.Command
             PropertyInfo property = target.GetType().GetProperty(name, Members);
             if (property == null)
             {
-                throw new CommandException(501, "This game version's " + target.GetType().Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
+                throw new CommandException(HttpStatus.NotImplemented, "This game version's " + target.GetType().Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
             }
             return property.GetValue(target, null);
         }
@@ -773,7 +773,7 @@ namespace RiMCP.Command
             MethodInfo method = type.GetMethods(Members).FirstOrDefault(candidate => candidate.Name == name && candidate.GetParameters().Length == args.Length);
             if (method == null)
             {
-                throw new CommandException(501, "This game version's " + type.Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
+                throw new CommandException(HttpStatus.NotImplemented, "This game version's " + type.Name + " has no " + name + ", so RimMCP cannot edit ideoligions here; edit it in game.");
             }
             return Reflect.Call(method, target, args);
         }

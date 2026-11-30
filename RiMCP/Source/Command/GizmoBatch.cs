@@ -61,15 +61,15 @@ namespace RiMCP.Command
         {
             if (body.BuildingIds == null || body.BuildingIds.Length == 0 || body.BuildingIds.Any(string.IsNullOrWhiteSpace))
             {
-                throw new CommandException(400, "Missing required field 'buildingIds'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'buildingIds'.");
             }
             if (body.BuildingIds.Length > MaxBatchBuildings)
             {
-                throw new CommandException(400, "Give at most " + MaxBatchBuildings + " buildings per call.");
+                throw new CommandException(HttpStatus.BadRequest, "Give at most " + MaxBatchBuildings + " buildings per call.");
             }
             if (string.IsNullOrWhiteSpace(body.Toggle) || !body.On.HasValue)
             {
-                throw new CommandException(400, "Give toggle (its label from list_gizmos) and on.");
+                throw new CommandException(HttpStatus.BadRequest, "Give toggle (its label from list_gizmos) and on.");
             }
         }
 
@@ -111,7 +111,7 @@ namespace RiMCP.Command
             Building building = BuildingReadService.FindBuilding(map, id);
             if (building == null)
             {
-                throw new CommandException(404, "Building not found.");
+                throw new CommandException(HttpStatus.NotFound, "Building not found.");
             }
             GizmoEntry entry = FindToggle(building, label);
             Dictionary<string, object> data = Dto.Obj(Dto.Field("buildingId", id), Dto.Field("building", SummaryDto.Thing(building)));
@@ -153,15 +153,15 @@ namespace RiMCP.Command
             GizmoEntry entry = toggles.FirstOrDefault(each => string.Equals(Label(each), label, StringComparison.OrdinalIgnoreCase));
             if (entry == null)
             {
-                throw new CommandException(409, "No toggle '" + label + "'. Toggles: " + string.Join(", ", toggles.Select(Label).ToArray()) + ".");
+                throw new CommandException(HttpStatus.Conflict, "No toggle '" + label + "'. Toggles: " + string.Join(", ", toggles.Select(Label).ToArray()) + ".");
             }
             if (entry.Command.Disabled)
             {
-                throw new CommandException(409, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
             }
             if (entry.Origin.Unsupported != null)
             {
-                throw new CommandException(409, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
             }
             return entry;
         }

@@ -28,11 +28,11 @@ namespace RiMCP.Command
             }
             if (inspect != None && !Tabs.ContainsKey(inspect))
             {
-                throw new CommandException(400, "Field 'inspect' must be one of " + string.Join(", ", Tabs.Keys.Concat(new[] { None })) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' must be one of " + string.Join(", ", Tabs.Keys.Concat(new[] { None })) + ".");
             }
             if (inspect != None && string.IsNullOrEmpty(targetId))
             {
-                throw new CommandException(400, "Field 'inspect' needs a pawn targetId.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' needs a pawn targetId.");
             }
         }
 
@@ -47,7 +47,7 @@ namespace RiMCP.Command
             }
             if (!(thing is Pawn))
             {
-                throw new CommandException(400, "Field 'inspect' opens a pawn's tabs; the target is not a pawn.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' opens a pawn's tabs; the target is not a pawn.");
             }
             Find.Selector.Select(thing, false, false);
             InspectTabBase tab = InspectPaneUtility.OpenTab(Tabs[inspect]);

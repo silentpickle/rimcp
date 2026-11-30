@@ -236,7 +236,7 @@ namespace RiMCP.Read
 
             internal MapLayer Layer(string name)
             {
-                if (error != null) throw new BridgeException(409, "Could not analyze the derived map snapshot: " + error.Message);
+                if (error != null) throw new BridgeException(HttpStatus.Conflict, "Could not analyze the derived map snapshot: " + error.Message);
                 switch (name.ToLowerInvariant())
                 {
                     case "soilpatch":

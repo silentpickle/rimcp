@@ -67,20 +67,20 @@ namespace RiMCP.Command
             string text = body.Text == null ? null : body.Text.Trim();
             if (string.IsNullOrEmpty(text))
             {
-                throw new CommandException(400, "Missing required field 'text'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'text'.");
             }
             if (text.Length > NoteLimits.MaxLength)
             {
-                throw new CommandException(400, "Field 'text' is " + text.Length + " characters; at most " + NoteLimits.MaxLength + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'text' is " + text.Length + " characters; at most " + NoteLimits.MaxLength + ".");
             }
             if (body.X.HasValue != body.Z.HasValue)
             {
-                throw new CommandException(400, "Give both x and z for a cell.");
+                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
             }
             AgentLog.About("Tell the player: \"" + text + "\"");
             if (Current.Game == null || Current.ProgramState != ProgramState.Playing)
             {
-                throw new CommandException(409, "No game is loaded; notes show in game.");
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded; notes show in game.");
             }
             CommandContext context = CommandUtil.ContextFor(null);
             RequestKey key = RequestKey.For("tell_player", requestId, null, text, body.About == null ? null : string.Join(",", body.About), body.X, body.Z, body.Attention);
@@ -104,7 +104,7 @@ namespace RiMCP.Command
             string refusal = NoteLimits.Refusal(loadId, day, attention, now);
             if (refusal != null)
             {
-                throw new CommandException(429, refusal);
+                throw new CommandException(HttpStatus.TooManyRequests, refusal);
             }
             NoteLimits.Use(loadId, day, attention, now);
             AgentLog.Note(text, attention, about.ToArray());
@@ -126,7 +126,7 @@ namespace RiMCP.Command
                 Thing thing = map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && each.HasId(id));
                 if (thing == null)
                 {
-                    throw new CommandException(404, "No thing '" + id + "' on the map shown.");
+                    throw new CommandException(HttpStatus.NotFound, "No thing '" + id + "' on the map shown.");
                 }
                 about.Add(thing);
             }
@@ -135,7 +135,7 @@ namespace RiMCP.Command
                 IntVec3 cell = new IntVec3(body.X.Value, 0, body.Z.Value);
                 if (!cell.InBounds(map))
                 {
-                    throw new CommandException(400, "That cell is off the map.");
+                    throw new CommandException(HttpStatus.BadRequest, "That cell is off the map.");
                 }
                 about.Add(AgentLog.Cell(map, cell));
             }

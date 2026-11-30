@@ -132,7 +132,7 @@ namespace RiMCP.Command
             string refusal = Refusal(dialog, host);
             if (refusal != null)
             {
-                throw new CommandException(409, refusal);
+                throw new CommandException(HttpStatus.Conflict, refusal);
             }
             string first = Current(dialog);
             Reflect.Call(Named, dialog, first);

@@ -164,7 +164,7 @@ namespace RiMCP.Bridge
                     }
                 }
 
-                return pathMatched ? BridgeResponse.Error(405, "Method not allowed for endpoint.") : BridgeResponse.Error(404, "Unknown endpoint.");
+                return pathMatched ? BridgeResponse.Error(HttpStatus.MethodNotAllowed, "Method not allowed for endpoint.") : BridgeResponse.Error(HttpStatus.NotFound, "Unknown endpoint.");
             }
             catch (BridgeException ex)
             {
@@ -173,7 +173,7 @@ namespace RiMCP.Bridge
             catch (Exception ex)
             {
                 LogFailure(ex);
-                return BridgeResponse.Error(500, ex.GetType().Name + ": " + ex.Message);
+                return BridgeResponse.Error(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -243,7 +243,7 @@ namespace RiMCP.Bridge
             }
             catch (Exception ex)
             {
-                AgentLog.End(500, ex.GetType().Name + ": " + ex.Message, null);
+                AgentLog.End(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message, null);
                 throw;
             }
             AgentLog.End(response.StatusCode, response.ErrorMessage, response.Changed);
@@ -323,7 +323,7 @@ namespace RiMCP.Bridge
 
         private static BridgeResponse RefuseWhenDisabled(DispatchCall call)
         {
-            return call.Access.Enabled ? null : BridgeResponse.Error(403, "RimMCP is disabled in its settings.");
+            return call.Access.Enabled ? null : BridgeResponse.Error(HttpStatus.Forbidden, "RimMCP is disabled in its settings.");
         }
 
         private static BridgeResponse RefuseToolOff(DispatchCall call)
@@ -334,7 +334,7 @@ namespace RiMCP.Bridge
                 return null;
             }
             string access = " in RimMCP settings (access: " + AccessPresets.Label(call.Access.Preset) + ").";
-            return BridgeResponse.Error(403, call.Access.Allows(spec.Group)
+            return BridgeResponse.Error(HttpStatus.Forbidden, call.Access.Allows(spec.Group)
                 ? spec.Name + " is turned off" + access
                 : (spec.Name ?? call.Route.Template) + " is disabled: the " + ToolGroups.Label(spec.Group) + " group is off" + access);
         }
@@ -352,7 +352,7 @@ namespace RiMCP.Bridge
         private static BridgeResponse RefuseUnknownInclude(DispatchCall call)
         {
             string unknownSection = call.IsChange ? null : IncludeRefusal(call.Route.Spec, call.Request);
-            return unknownSection == null ? null : BridgeResponse.Error(400, unknownSection);
+            return unknownSection == null ? null : BridgeResponse.Error(HttpStatus.BadRequest, unknownSection);
         }
 
         private static BridgeResponse RefuseWhileChangingGames(DispatchCall call)
@@ -362,7 +362,7 @@ namespace RiMCP.Bridge
                 return null;
             }
             Operation changing = OperationRunner.Active;
-            return BridgeResponse.Error(503, "RimWorld is loading, saving, or changing games" + (changing == null ? "" : " (operation " + changing.Id + ", " + changing.Tool + ")") + ", so the game cannot be read or changed right now. Check progress with get_operation, then try again.");
+            return BridgeResponse.Error(HttpStatus.ServiceUnavailable, "RimWorld is loading, saving, or changing games" + (changing == null ? "" : " (operation " + changing.Id + ", " + changing.Tool + ")") + ", so the game cannot be read or changed right now. Check progress with get_operation, then try again.");
         }
 
         private static BridgeResponse RefuseInMultiplayer(DispatchCall call)
@@ -371,7 +371,7 @@ namespace RiMCP.Bridge
             {
                 return null;
             }
-            return BridgeResponse.Error(409, "RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.");
+            return BridgeResponse.Error(HttpStatus.Conflict, "RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.");
         }
 
         // Not a refusal: reads a change's load guard body (a malformed body throws, as the 400 reply).
@@ -401,7 +401,7 @@ namespace RiMCP.Bridge
             {
                 return null;
             }
-            return BridgeResponse.Error(409, "Operation " + holding.Id + " (" + holding.Tool + ") saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.");
+            return BridgeResponse.Error(HttpStatus.Conflict, "Operation " + holding.Id + " (" + holding.Tool + ") saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.");
         }
 
         private static BridgeResponse RefuseOtherLoad(DispatchCall call)
@@ -417,7 +417,7 @@ namespace RiMCP.Bridge
             {
                 return null;
             }
-            return BridgeResponse.Error(409, "This command expected load " + expected + ", but the loaded game is " + (loaded ?? "none") + ". Another save was loaded; read the colony again before acting.");
+            return BridgeResponse.Error(HttpStatus.Conflict, "This command expected load " + expected + ", but the loaded game is " + (loaded ?? "none") + ". Another save was loaded; read the colony again before acting.");
         }
 
         private static bool GameIsChanging()

@@ -168,7 +168,7 @@ namespace RiMCP.Command
             if (string.IsNullOrWhiteSpace(body.Revision) || string.IsNullOrWhiteSpace(body.Stepper) || !body.Target.HasValue ||
                 Math.Abs(body.Target.Value) > 1000000000m)
             {
-                throw new CommandException(400, "Give revision and stepper from list_gizmos, and a numeric target within ±1000000000.");
+                throw new CommandException(HttpStatus.BadRequest, "Give revision and stepper from list_gizmos, and a numeric target within ±1000000000.");
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
@@ -183,25 +183,25 @@ namespace RiMCP.Command
             List<GizmoEntry> gizmos = Build(thing);
             if (Revision(thing, gizmos) != body.Revision)
             {
-                throw new CommandException(409, "The buttons changed. Read list_gizmos again.");
+                throw new CommandException(HttpStatus.Conflict, "The buttons changed. Read list_gizmos again.");
             }
             Stepper stepper = Steppers(thing, gizmos).FirstOrDefault(candidate => candidate.Id == body.Stepper);
             if (stepper == null)
             {
-                throw new CommandException(404, "No such stepper on this thing.");
+                throw new CommandException(HttpStatus.NotFound, "No such stepper on this thing.");
             }
             Dictionary<string, decimal> values = stepper.Read();
             string label = body.InspectLabel ?? (values.Count == 1 ? values.Keys.Single() : null);
             if (label == null || !values.TryGetValue(label, out decimal start))
             {
-                throw new CommandException(409, "Give an unambiguous inspectLabel from the stepper's inspectValues.");
+                throw new CommandException(HttpStatus.Conflict, "Give an unambiguous inspectLabel from the stepper's inspectValues.");
             }
             decimal target = body.Target.Value;
             StepButton[] buttons = stepper.Buttons.Where(button => !button.Entry.Command.Disabled).ToArray();
             List<StepButton> plan = PlanSteps(target - start, buttons);
             if (plan == null)
             {
-                throw new CommandException(409, "The available buttons cannot reach that target within " + GizmoShape.MaxTimes + " presses.");
+                throw new CommandException(HttpStatus.Conflict, "The available buttons cannot reach that target within " + GizmoShape.MaxTimes + " presses.");
             }
             foreach (StepButton button in plan.Distinct())
             {

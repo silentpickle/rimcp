@@ -58,7 +58,7 @@ namespace RiMCP.Read
                 return ReadBatch.Reply(context, "buildings", requested => DescribeId(context, requested, fields));
             }
             object data = DescribeId(context, id, fields);
-            return data == null ? BridgeResponse.Error(404, "Building not found.") : ReadEnvelope.Ok(context, data);
+            return data == null ? BridgeResponse.Error(HttpStatus.NotFound, "Building not found.") : ReadEnvelope.Ok(context, data);
         }
 
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
@@ -121,7 +121,7 @@ namespace RiMCP.Read
             {
                 return true;
             }
-            throw new BridgeException(400, "Field 'scope' must be colony or map.");
+            throw new BridgeException(HttpStatus.BadRequest, "Field 'scope' must be colony or map.");
         }
 
         private static IEnumerable<Building> MapBuildings(Map map)

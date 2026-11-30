@@ -39,12 +39,12 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(defName))
             {
-                throw new CommandException(400, "Missing required field '" + field + "def'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field '" + field + "def'.");
             }
             ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName.Trim());
             if (def == null || !def.BuildableByPlayer)
             {
-                throw new CommandException(400, "'" + defName + "' in " + field + "def is not a building the player can build. Use a defName from search_defs.");
+                throw new CommandException(HttpStatus.BadRequest, "'" + defName + "' in " + field + "def is not a building the player can build. Use a defName from search_defs.");
             }
 
             bool stuffGiven = !string.IsNullOrWhiteSpace(stuffName);
@@ -57,11 +57,11 @@ namespace RiMCP.Command
                 Rot4? parsed = ParseRotation(rotation);
                 if (!parsed.HasValue)
                 {
-                    throw new CommandException(400, "Field '" + field + "rotation' must be north, east, south, or west.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "rotation' must be north, east, south, or west.");
                 }
                 if (!def.rotatable && parsed.Value != def.defaultPlacingRot)
                 {
-                    throw new CommandException(400, def.LabelCap + " cannot be rotated; leave out " + field + "rotation.");
+                    throw new CommandException(HttpStatus.BadRequest, def.LabelCap + " cannot be rotated; leave out " + field + "rotation.");
                 }
                 rot = parsed.Value;
             }
@@ -74,7 +74,7 @@ namespace RiMCP.Command
             ThingDef stuff = allowed.FirstOrDefault(candidate => string.Equals(candidate.defName, stuffName.Trim(), StringComparison.OrdinalIgnoreCase));
             if (stuff == null)
             {
-                throw new CommandException(400, def.LabelCap + " cannot be made from '" + stuffName + "'. Materials: " + string.Join(", ", allowed.Select(candidate => candidate.defName).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, def.LabelCap + " cannot be made from '" + stuffName + "'. Materials: " + string.Join(", ", allowed.Select(candidate => candidate.defName).ToArray()) + ".");
             }
             return stuff;
         }

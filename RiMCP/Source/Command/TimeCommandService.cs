@@ -36,7 +36,7 @@ namespace RiMCP.Command
             }
             if (ticks.CurTimeSpeed != speed)
             {
-                throw new CommandException(409, "RimWorld is not accepting time control right now.");
+                throw new CommandException(HttpStatus.Conflict, "RimWorld is not accepting time control right now.");
             }
 
             // Changing speed takes manual control, so it ends any running advance.
@@ -64,18 +64,18 @@ namespace RiMCP.Command
             AdvanceBody body = CommandUtil.ReadBody<AdvanceBody>(request);
             if (!body.Hours.HasValue && !body.UntilStopped)
             {
-                throw new CommandException(400, "Missing required field 'hours'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'hours'.");
             }
             float? hours = body.Hours;
             if (hours.HasValue && (float.IsNaN(hours.Value) || hours < MinHours || hours > MaxHours))
             {
-                throw new CommandException(400, "Field 'hours' must be from " + MinHours + " to " + MaxHours + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'hours' must be from " + MinHours + " to " + MaxHours + ".");
             }
             TimeSpeed speed = string.IsNullOrWhiteSpace(body.Speed) ? TimeSpeed.Superfast : ParseSpeed(body.Speed, false);
             string[] stopOn = body.StopOn == null ? AdvanceRun.DefaultStopOn : body.StopOn.Select(ParseCondition).Distinct().ToArray();
             if (!hours.HasValue && stopOn.Length == 0)
             {
-                throw new CommandException(400, "Choose a stop condition or set hours as a time limit.");
+                throw new CommandException(HttpStatus.BadRequest, "Choose a stop condition or set hours as a time limit.");
             }
             CommandUtil.ValidateRequestId(body.RequestId);
             RequireTickManager();
@@ -84,7 +84,7 @@ namespace RiMCP.Command
             Interaction waiting = Interactions.OpenNow.FirstOrDefault();
             if (waiting != null && AdvanceRunner.Recall(body.RequestId) == null)
             {
-                throw new CommandException(409, "A dialog opened by " + waiting.Tool + " (" + waiting.Id + ") is waiting for an answer; answer or cancel it with answer_dialog first.");
+                throw new CommandException(HttpStatus.Conflict, "A dialog opened by " + waiting.Tool + " (" + waiting.Id + ") is waiting for an answer; answer or cancel it with answer_dialog first.");
             }
 
             bool created;
@@ -110,7 +110,7 @@ namespace RiMCP.Command
                 }
                 if (!ReferenceEquals(Current.Game, run.Game))
                 {
-                    return BridgeResponse.Error(409, "The loaded game changed while waiting for the digest.");
+                    return BridgeResponse.Error(HttpStatus.Conflict, "The loaded game changed while waiting for the digest.");
                 }
                 return CommandEnvelope.Ok(context, created, DigestReadService.Describe(context.Map, run),
                     DigestReadService.Budget(), detailSection: "recentLetters", priorityFields: DigestReadService.PriorityFields);
@@ -129,7 +129,7 @@ namespace RiMCP.Command
                 run = int.TryParse(runIdText, NumberStyles.Integer, CultureInfo.InvariantCulture, out runId) ? AdvanceRunner.RunById(runId) : null;
                 if (run == null)
                 {
-                    return BridgeResponse.Error(404, "No advance run " + runIdText + " in the loaded game. The last " + AdvanceRunner.MaxHistory + " runs are kept.");
+                    return BridgeResponse.Error(HttpStatus.NotFound, "No advance run " + runIdText + " in the loaded game. The last " + AdvanceRunner.MaxHistory + " runs are kept.");
                 }
             }
             AdvanceRun bound = run;
@@ -146,7 +146,7 @@ namespace RiMCP.Command
         {
             if (run != null && !ReferenceEquals(Current.Game, run.Game))
             {
-                return BridgeResponse.Error(409, "The loaded game changed while waiting for the digest.");
+                return BridgeResponse.Error(HttpStatus.Conflict, "The loaded game changed while waiting for the digest.");
             }
             CommandContext context = CommandUtil.ContextFor(null);
             return CommandEnvelope.Ok(context, false, DigestReadService.Describe(context.Map, run),
@@ -248,7 +248,7 @@ namespace RiMCP.Command
         {
             if (Current.Game == null || Current.ProgramState != ProgramState.Playing || Find.TickManager == null)
             {
-                throw new CommandException(409, "No game is loaded.");
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded.");
             }
             return Find.TickManager;
         }
@@ -257,7 +257,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new CommandException(400, "Missing required field 'speed'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'speed'.");
             }
             string[] names = allowPaused
                 ? new[] { "Paused", "Normal", "Fast", "Superfast", "Ultrafast" }
@@ -265,13 +265,13 @@ namespace RiMCP.Command
             string name = names.FirstOrDefault(candidate => string.Equals(candidate, value.Trim(), StringComparison.OrdinalIgnoreCase));
             if (name == null)
             {
-                throw new CommandException(400, "Speed must be one of: " + string.Join(", ", names) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Speed must be one of: " + string.Join(", ", names) + ".");
             }
             TimeSpeed speed = (TimeSpeed)Enum.Parse(typeof(TimeSpeed), name);
             // TimeControls only offers Ultrafast in development mode.
             if (speed == TimeSpeed.Ultrafast && !Prefs.DevMode)
             {
-                throw new CommandException(409, "Ultrafast is only available in development mode.");
+                throw new CommandException(HttpStatus.Conflict, "Ultrafast is only available in development mode.");
             }
             return speed;
         }
@@ -281,7 +281,7 @@ namespace RiMCP.Command
             string condition = AdvanceRun.Conditions.FirstOrDefault(candidate => string.Equals(candidate, value == null ? null : value.Trim(), StringComparison.OrdinalIgnoreCase));
             if (condition == null)
             {
-                throw new CommandException(400, "Unknown stopOn condition '" + value + "'. Use: " + string.Join(", ", AdvanceRun.Conditions) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Unknown stopOn condition '" + value + "'. Use: " + string.Join(", ", AdvanceRun.Conditions) + ".");
             }
             return condition;
         }

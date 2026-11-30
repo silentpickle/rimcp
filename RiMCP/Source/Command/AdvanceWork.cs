@@ -29,13 +29,13 @@ namespace RiMCP.Command
             Map map = GameContext.ResolveMap(body.MapId);
             if (map == null)
             {
-                throw new CommandException(409, "Select a loaded map to watch construction.");
+                throw new CommandException(HttpStatus.Conflict, "Select a loaded map to watch construction.");
             }
             mapId = map.uniqueID;
             if (body.BlueprintIds != null && (body.BlueprintIds.Length < 1 || body.BlueprintIds.Length > 256 ||
                 body.BlueprintIds.Any(string.IsNullOrWhiteSpace)))
             {
-                throw new CommandException(400, "Give 1 to 256 construction IDs in watch.blueprintIds.");
+                throw new CommandException(HttpStatus.BadRequest, "Give 1 to 256 construction IDs in watch.blueprintIds.");
             }
             ids = new HashSet<string>(body.BlueprintIds ?? Array.Empty<string>(), StringComparer.Ordinal);
             if (body.Rect != null)
@@ -43,12 +43,12 @@ namespace RiMCP.Command
                 if (!body.Rect.X.HasValue || !body.Rect.Z.HasValue ||
                     !new IntVec3(body.Rect.X.Value, 0, body.Rect.Z.Value).InBounds(map))
                 {
-                    throw new CommandException(400, "Give a valid starting cell in watch.rect.");
+                    throw new CommandException(HttpStatus.BadRequest, "Give a valid starting cell in watch.rect.");
                 }
                 cells = new HashSet<IntVec3>(CommandCells.FromRects(new[] { body.Rect }, map, "watch.rect", out int outside));
                 if (outside > 0)
                 {
-                    throw new CommandException(400, "Keep watch.rect within the map.");
+                    throw new CommandException(HttpStatus.BadRequest, "Keep watch.rect within the map.");
                 }
             }
         }

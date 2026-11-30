@@ -46,18 +46,18 @@ namespace RiMCP.Command
             {
                 if (x.HasValue || z.HasValue)
                 {
-                    throw new CommandException(400, "Give " + field + "Id or a cell, not both.");
+                    throw new CommandException(HttpStatus.BadRequest, "Give " + field + "Id or a cell, not both.");
                 }
                 Thing thing = FindVisibleThing(map, thingId);
                 if (thing == null)
                 {
-                    throw new CommandException(404, "No thing '" + thingId + "' on this map.");
+                    throw new CommandException(HttpStatus.NotFound, "No thing '" + thingId + "' on this map.");
                 }
                 return thing;
             }
             if (x.HasValue != z.HasValue)
             {
-                throw new CommandException(400, "Give both x and z for a cell.");
+                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
             }
             if (!x.HasValue)
             {
@@ -66,11 +66,11 @@ namespace RiMCP.Command
             IntVec3 cell = new IntVec3(x.Value, 0, z.Value);
             if (!cell.InBounds(map))
             {
-                throw new CommandException(400, "That cell is off the map.");
+                throw new CommandException(HttpStatus.BadRequest, "That cell is off the map.");
             }
             if (cell.Fogged(map))
             {
-                throw new CommandException(409, "That cell is unexplored.");
+                throw new CommandException(HttpStatus.Conflict, "That cell is unexplored.");
             }
             return cell;
         }
@@ -169,7 +169,7 @@ namespace RiMCP.Command
             Building_Turret turret = source.Caster as Building_Turret;
             if (turret == null)
             {
-                throw new CommandException(409, "RimMCP cannot give this kind of target order.");
+                throw new CommandException(HttpStatus.Conflict, "RimMCP cannot give this kind of target order.");
             }
             // The turret checks its own range and only says why it refuses.
             string message;
@@ -179,7 +179,7 @@ namespace RiMCP.Command
                 return ForcedTarget == null || !(turret is Building_TurretGun) || (LocalTargetInfo)ForcedTarget.GetValue(turret) == target;
             }, out message))
             {
-                throw new CommandException(409, message ?? "The turret did not take the target.");
+                throw new CommandException(HttpStatus.Conflict, message ?? "The turret did not take the target.");
             }
         }
 

@@ -24,17 +24,17 @@ namespace RiMCP.Read
             }
             if (request.IdsOnly)
             {
-                throw new BridgeException(400, "Use fields or idsOnly.");
+                throw new BridgeException(HttpStatus.BadRequest, "Use fields or idsOnly.");
             }
             string[] fields = request.List("fields").Distinct(StringComparer.Ordinal).ToArray();
             if (fields.Length == 0)
             {
-                throw new BridgeException(400, "Give at least one field.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give at least one field.");
             }
             string unknown = fields.FirstOrDefault(field => !supported.Contains(field, StringComparer.Ordinal));
             if (unknown != null)
             {
-                throw new BridgeException(400, "Unknown field '" + unknown + "'. Choose from " + string.Join(", ", supported) + ".");
+                throw new BridgeException(HttpStatus.BadRequest, "Unknown field '" + unknown + "'. Choose from " + string.Join(", ", supported) + ".");
             }
             return new ReadProjection(fields);
         }
@@ -89,7 +89,7 @@ namespace RiMCP.Read
             bool batchPath = pathId == ReadShape.BatchPathId;
             if (hasIds != batchPath)
             {
-                throw new BridgeException(400, "Give a single id or ids.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give a single id or ids.");
             }
             return batchPath;
         }
@@ -99,7 +99,7 @@ namespace RiMCP.Read
             string[] ids = context.Request.List("ids");
             if (ids.Length == 0 || ids.Length > ReadShape.MaxIds)
             {
-                throw new BridgeException(400, "Give 1 to " + ReadShape.MaxIds + " ids.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give 1 to " + ReadShape.MaxIds + " ids.");
             }
             Page<string> page = new Page<string>(ids, context.Request);
             object[] rows = page.Items.Select(id => ReadOne(id, describe)).ToArray();

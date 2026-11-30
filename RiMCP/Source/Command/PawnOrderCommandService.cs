@@ -144,12 +144,12 @@ namespace RiMCP.Command
             PawnOrder order = Orders.FirstOrDefault(candidate => string.Equals(candidate.Name, body.Order == null ? null : body.Order.Trim(), StringComparison.OrdinalIgnoreCase));
             if (order == null)
             {
-                throw new CommandException(400, "Field 'order' must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'order' must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
             }
             bool queue = body.Queue == true;
             if (queue && order.QueuedJob == null)
             {
-                throw new CommandException(400, "A " + order.Name + " order cannot be queued; give it without queue.");
+                throw new CommandException(HttpStatus.BadRequest, "A " + order.Name + " order cannot be queued; give it without queue.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
 
@@ -295,18 +295,18 @@ namespace RiMCP.Command
             {
                 if (!body.X.HasValue || !body.Z.HasValue)
                 {
-                    throw new CommandException(400, "A " + order.Name + " order needs x and z.");
+                    throw new CommandException(HttpStatus.BadRequest, "A " + order.Name + " order needs x and z.");
                 }
                 IntVec3 cell = new IntVec3(body.X.Value, 0, body.Z.Value);
                 if (!cell.InBounds(map))
                 {
-                    throw new CommandException(400, "x and z are outside the map.");
+                    throw new CommandException(HttpStatus.BadRequest, "x and z are outside the map.");
                 }
                 return cell;
             }
             if (string.IsNullOrWhiteSpace(body.TargetId))
             {
-                throw new CommandException(400, "A " + order.Name + " order needs targetId.");
+                throw new CommandException(HttpStatus.BadRequest, "A " + order.Name + " order needs targetId.");
             }
             // An item the ordering pawn already carries or wears counts too, so retrying an order it
             // has carried out finds the item. Another pawn's gear never does.
@@ -327,8 +327,8 @@ namespace RiMCP.Command
                 // Only a holder the player can see is named; one under fog is not found, as in reads.
                 Pawn holder = order.Target == TargetKind.Item ? map.mapPawns.AllPawnsSpawned.FirstOrDefault(other => PawnReadService.Visible(map, other) && Holds(other, body.TargetId)) : null;
                 throw holder != null
-                    ? new CommandException(409, "That item is held by " + holder.LabelShortCap + ", not lying on the map; a pawn can only be ordered to take items on the ground or already its own.")
-                    : new CommandException(404, "No such " + order.Target.ToString().ToLowerInvariant() + " on this map.");
+                    ? new CommandException(HttpStatus.Conflict, "That item is held by " + holder.LabelShortCap + ", not lying on the map; a pawn can only be ordered to take items on the ground or already its own.")
+                    : new CommandException(HttpStatus.NotFound, "No such " + order.Target.ToString().ToLowerInvariant() + " on this map.");
             }
             return target;
         }

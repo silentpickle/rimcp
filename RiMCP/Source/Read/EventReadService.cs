@@ -25,7 +25,7 @@ namespace RiMCP.Read
             ReadContext context = ReadContext.From(request);
             if (Current.ProgramState != ProgramState.Playing || Current.Game == null)
             {
-                throw new BridgeException(409, "No game is loaded.");
+                throw new BridgeException(HttpStatus.Conflict, "No game is loaded.");
             }
             int? limit = context.Request.OptionalInt("limit");
             bool full = context.Request.Detail != ReadDetail.Summary;

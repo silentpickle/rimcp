@@ -79,19 +79,19 @@ namespace RiMCP.Command
         {
             if (!ModsConfig.IdeologyActive || Find.IdeoManager == null)
             {
-                throw new CommandException(409, "Ideology expansion is not active.");
+                throw new CommandException(HttpStatus.Conflict, "Ideology expansion is not active.");
             }
             Precept_Ritual ritual = Faction.OfPlayer.ideos.AllIdeos
                 .SelectMany(ideo => ideo.PreceptsListForReading.OfType<Precept_Ritual>())
                 .FirstOrDefault(item => item.GetUniqueLoadID() == ritualId);
             if (ritual == null)
             {
-                throw new CommandException(404, "Player ideoligion ritual not found.");
+                throw new CommandException(HttpStatus.NotFound, "Player ideoligion ritual not found.");
             }
             LocalTargetInfo target = Targets.Parse(map, input.TargetId, input.X, input.Z, "target");
             if (!target.IsValid)
             {
-                throw new CommandException(400, "Give targetId or both x and z.");
+                throw new CommandException(HttpStatus.BadRequest, "Give targetId or both x and z.");
             }
 
             var plan = new RitualPlan(ritual, target.ToTargetInfo(map));
@@ -165,13 +165,13 @@ namespace RiMCP.Command
             {
                 if (input.PawnId != null || input.RoleId != null)
                 {
-                    throw new CommandException(400, "pawnId and roleId are for role change rituals.");
+                    throw new CommandException(HttpStatus.BadRequest, "pawnId and roleId are for role change rituals.");
                 }
                 return null;
             }
             if (string.IsNullOrWhiteSpace(input.PawnId) || string.IsNullOrWhiteSpace(input.RoleId))
             {
-                throw new CommandException(400, "A role change needs pawnId and roleId. Use roleId none to remove a role.");
+                throw new CommandException(HttpStatus.BadRequest, "A role change needs pawnId and roleId. Use roleId none to remove a role.");
             }
 
             Pawn pawn = VisiblePawn(plan.Target.Map, input.PawnId);
@@ -187,7 +187,7 @@ namespace RiMCP.Command
                 plan.NewRole = RitualUtility.AllRolesForPawn(pawn).FirstOrDefault(role => role.GetUniqueLoadID() == input.RoleId);
                 if (plan.NewRole == null || (plan.NewRole.def.leaderRole && pawn.Ideo != Faction.OfPlayer.ideos.PrimaryIdeo))
                 {
-                    throw new CommandException(404, "That role is not available to this pawn's ideoligion.");
+                    throw new CommandException(HttpStatus.NotFound, "That role is not available to this pawn's ideoligion.");
                 }
                 if (!plan.NewRole.Active || !plan.NewRole.RequirementsMet(pawn))
                 {
@@ -211,18 +211,18 @@ namespace RiMCP.Command
                 string[] pair = entry?.Split('=');
                 if (pair == null || pair.Length != 2 || pair.Any(string.IsNullOrWhiteSpace))
                 {
-                    throw new CommandException(400, "Each rolePawns entry must be a roleId=pawnId pair.");
+                    throw new CommandException(HttpStatus.BadRequest, "Each rolePawns entry must be a roleId=pawnId pair.");
                 }
 
                 RitualRole role = assignments.AllRolesForReading.FirstOrDefault(item => item.id == pair[0]);
                 if (role == null || (assignments.ForcedRolesForReading?.ContainsKey(role.id) ?? false))
                 {
-                    throw new CommandException(400, "Unknown or fixed ritual role '" + pair[0] + "'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown or fixed ritual role '" + pair[0] + "'.");
                 }
                 Pawn pawn = VisiblePawn(plan.Target.Map, pair[1]);
                 if (overrides.Any(slot => slot.Value == pawn))
                 {
-                    throw new CommandException(400, "A pawn can only be given one ritual role.");
+                    throw new CommandException(HttpStatus.BadRequest, "A pawn can only be given one ritual role.");
                 }
                 overrides.Add(new KeyValuePair<RitualRole, Pawn>(role, pawn));
             }
@@ -343,7 +343,7 @@ namespace RiMCP.Command
             Pawn pawn = string.IsNullOrWhiteSpace(id) ? null : Targets.FindVisibleThing(map, id) as Pawn;
             if (pawn == null || pawn.Dead)
             {
-                throw new CommandException(404, "No living visible pawn '" + id + "' on this map.");
+                throw new CommandException(HttpStatus.NotFound, "No living visible pawn '" + id + "' on this map.");
             }
             return pawn;
         }

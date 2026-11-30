@@ -33,7 +33,7 @@ namespace RiMCP.Command
         {
             if (TradeSession.Active)
             {
-                throw new CommandException(409, "A trade is already open in game. Close the trade window first.");
+                throw new CommandException(HttpStatus.Conflict, "A trade is already open in game. Close the trade window first.");
             }
             // TradeSession.SetupWith without its warning and on-screen message; cannotSellReasons
             // reach the reply instead.
@@ -132,12 +132,12 @@ namespace RiMCP.Command
             string refusal = LineRefusal(tradeable, count);
             if (refusal != null)
             {
-                throw new CommandException(409, refusal);
+                throw new CommandException(HttpStatus.Conflict, refusal);
             }
             AcceptanceReport report = tradeable.CanAdjustTo(count);
             if (!report.Accepted)
             {
-                throw new CommandException(409, TradeDeals.LabelOf(tradeable) + ": " + report.Reason);
+                throw new CommandException(HttpStatus.Conflict, TradeDeals.LabelOf(tradeable) + ": " + report.Reason);
             }
             tradeable.AdjustTo(count);
             TradeAction action = count > 0 ? TradeAction.PlayerBuys : TradeAction.PlayerSells;
@@ -182,11 +182,11 @@ namespace RiMCP.Command
             List<Tradeable> byDef = deal.AllTradeables.Where(tradeable => tradeable.ThingDef != null && tradeable.ThingDef.defName == thing).ToList();
             if (byDef.Count > 1)
             {
-                throw new CommandException(409, "Several kinds of " + thing + " are for trade (different quality, material or pawns). Use an id from preview_trade.");
+                throw new CommandException(HttpStatus.Conflict, "Several kinds of " + thing + " are for trade (different quality, material or pawns). Use an id from preview_trade.");
             }
             if (byDef.Count == 0)
             {
-                throw new CommandException(404, "No " + thing + " is for trade with this trader. Use a def or id from preview_trade.");
+                throw new CommandException(HttpStatus.NotFound, "No " + thing + " is for trade with this trader. Use a def or id from preview_trade.");
             }
             return byDef[0];
         }

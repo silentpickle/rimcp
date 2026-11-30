@@ -201,16 +201,16 @@ namespace RiMCP.Bridge
                 }
                 if (!originAllowed)
                 {
-                    response = BridgeResponse.Error(403, "Origin is not allowed.");
+                    response = BridgeResponse.Error(HttpStatus.Forbidden, "Origin is not allowed.");
                 }
                 else if (!authorized)
                 {
-                    response = BridgeResponse.Error(401, "Missing or invalid bearer token.");
+                    response = BridgeResponse.Error(HttpStatus.Unauthorized, "Missing or invalid bearer token.");
                 }
                 else if (context.Request.HttpMethod == "GET" && context.Request.Url.AbsolutePath == "/health")
                 {
                     AccessState current = access();
-                    response = BridgeResponse.Json(200, Json.Object(
+                    response = BridgeResponse.Json(HttpStatus.Ok, Json.Object(
                         Json.Prop("status", Json.String("ok")),
                         Json.Prop("readOnly", Json.Bool(!current.AllowsChanges)),
                         Json.Prop("commands", Json.Bool(current.AllowsChanges)),
@@ -226,18 +226,18 @@ namespace RiMCP.Bridge
             }
             catch (RequestBodyTooLargeException ex)
             {
-                response = BridgeResponse.Error(413, ex.Message);
+                response = BridgeResponse.Error(HttpStatus.PayloadTooLarge, ex.Message);
             }
             catch (Exception ex)
             {
-                response = BridgeResponse.Error(500, ex.GetType().Name + ": " + ex.Message);
+                response = BridgeResponse.Error(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message);
             }
 
             WriteResponse(context, response);
             string timing = response.MainThreadMs.HasValue
                 ? " (" + response.MainThreadMs.Value.ToString("0.0", CultureInfo.InvariantCulture) + " ms)"
                 : "";
-            if (!poll || response.StatusCode != 200)
+            if (!poll || response.StatusCode != HttpStatus.Ok)
             {
                 log.Add(context.Request.HttpMethod + " " + context.Request.Url.PathAndQuery + " -> " + response.StatusCode + timing);
             }

@@ -25,7 +25,7 @@ namespace RiMCP.Command
             string kind = string.IsNullOrWhiteSpace(body.Kind) ? null : ZoneKinds.FirstOrDefault(candidate => string.Equals(candidate, body.Kind.Trim(), StringComparison.OrdinalIgnoreCase));
             if (!string.IsNullOrWhiteSpace(body.Kind) && kind == null)
             {
-                throw new CommandException(400, "Field 'kind' must be stockpile or growing.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be stockpile or growing.");
             }
             // Every rectangle is checked before anything changes, so a malformed request changes nothing.
             int addOutside, removeOutside;
@@ -37,7 +37,7 @@ namespace RiMCP.Command
             {
                 if (body.Add != null || body.Remove != null)
                 {
-                    throw new CommandException(400, "Delete cannot be combined with add or remove.");
+                    throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with add or remove.");
                 }
                 return CommandReceipts.Once(context, RequestKey.For("set_zone", requestId, map, "delete", body.ZoneId), () => DeleteZone(map, body.ZoneId, kind));
             }
@@ -49,15 +49,15 @@ namespace RiMCP.Command
                 zone = ZoneReadService.FindZone(map, body.ZoneId);
                 if (zone == null)
                 {
-                    throw new CommandException(404, "Zone not found.");
+                    throw new CommandException(HttpStatus.NotFound, "Zone not found.");
                 }
                 if (KindOf(zone) == null)
                 {
-                    throw new CommandException(409, "Only stockpile and growing zones can be edited.");
+                    throw new CommandException(HttpStatus.Conflict, "Only stockpile and growing zones can be edited.");
                 }
                 if (kind != null && kind != KindOf(zone))
                 {
-                    throw new CommandException(400, "Zone " + body.ZoneId + " is a " + KindOf(zone) + " zone, not " + kind + ".");
+                    throw new CommandException(HttpStatus.BadRequest, "Zone " + body.ZoneId + " is a " + KindOf(zone) + " zone, not " + kind + ".");
                 }
                 kind = KindOf(zone);
                 AgentLog.About("Change '" + zone.label + "'", AgentLog.Cells(map, zone.Cells));
@@ -66,15 +66,15 @@ namespace RiMCP.Command
             {
                 if (body.Delete == true)
                 {
-                    throw new CommandException(400, "Field 'zoneId' is required to delete a zone.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'zoneId' is required to delete a zone.");
                 }
                 if (kind == null || body.Add == null || body.Add.Length == 0)
                 {
-                    throw new CommandException(400, "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId.");
+                    throw new CommandException(HttpStatus.BadRequest, "To create a zone, give kind (stockpile or growing) and add rectangles; to change one, give zoneId.");
                 }
                 if (body.Remove != null)
                 {
-                    throw new CommandException(400, "A new zone has no cells to remove.");
+                    throw new CommandException(HttpStatus.BadRequest, "A new zone has no cells to remove.");
                 }
                 key = RequestKey.For("set_zone", requestId, map, kind, body.Label, body.Add);
                 AgentLog.About("Create a " + kind + " zone", AgentLog.Cells(map, addCells));
@@ -86,7 +86,7 @@ namespace RiMCP.Command
                 // Dialog_RenameZone rejects a name another zone already uses.
                 if (label != null && map.zoneManager.AllZones.Any(other => other != zone && other.label == label))
                 {
-                    throw new CommandException(409, "Another zone is already called '" + label + "'.");
+                    throw new CommandException(HttpStatus.Conflict, "Another zone is already called '" + label + "'.");
                 }
 
                 Designator_ZoneAdd designator = kind == "stockpile" ? (Designator_ZoneAdd)new Designator_ZoneAddStockpile_Resources() : new Designator_ZoneAdd_Growing();
@@ -187,14 +187,14 @@ namespace RiMCP.Command
             object owner;
             if (!string.IsNullOrWhiteSpace(body.ZoneId) == !string.IsNullOrWhiteSpace(body.BuildingId))
             {
-                throw new CommandException(400, "Give either zoneId (a stockpile) or buildingId (a storage building such as a shelf).");
+                throw new CommandException(HttpStatus.BadRequest, "Give either zoneId (a stockpile) or buildingId (a storage building such as a shelf).");
             }
             if (!string.IsNullOrWhiteSpace(body.ZoneId))
             {
                 Zone_Stockpile stockpile = ZoneReadService.FindStockpile(map, body.ZoneId);
                 if (stockpile == null)
                 {
-                    throw new CommandException(404, "Stockpile not found.");
+                    throw new CommandException(HttpStatus.NotFound, "Stockpile not found.");
                 }
                 parent = stockpile;
                 owner = SerializeZone(map, stockpile);
@@ -206,7 +206,7 @@ namespace RiMCP.Command
                     .FirstOrDefault(candidate => candidate is IStoreSettingsParent && (candidate.ThingID == body.BuildingId || candidate.GetUniqueLoadID() == body.BuildingId));
                 if (building == null)
                 {
-                    throw new CommandException(404, "Storage building not found.");
+                    throw new CommandException(HttpStatus.NotFound, "Storage building not found.");
                 }
                 parent = (IStoreSettingsParent)building;
                 owner = SummaryDto.ThingWithPosition(building);
@@ -214,7 +214,7 @@ namespace RiMCP.Command
             }
             if (body.AllowAll == true && body.DisallowAll == true)
             {
-                throw new CommandException(400, "allowAll and disallowAll cannot both be set.");
+                throw new CommandException(HttpStatus.BadRequest, "allowAll and disallowAll cannot both be set.");
             }
 
             StorageSettings settings = parent.GetStoreSettings();
@@ -227,7 +227,7 @@ namespace RiMCP.Command
                     .FirstOrDefault(candidate => string.Equals(candidate, body.Priority.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (name == null)
                 {
-                    throw new CommandException(400, "Field 'priority' must be Low, Normal, Preferred, Important, or Critical.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'priority' must be Low, Normal, Preferred, Important, or Critical.");
                 }
                 settings.Priority = (StoragePriority)Enum.Parse(typeof(StoragePriority), name);
             }
@@ -378,12 +378,12 @@ namespace RiMCP.Command
             Map map = context.Map;
             if (string.IsNullOrWhiteSpace(body.ZoneId))
             {
-                throw new CommandException(400, "Missing required field 'zoneId'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'zoneId'.");
             }
             Zone_Growing zone = ZoneReadService.FindZone(map, body.ZoneId) as Zone_Growing;
             if (zone == null)
             {
-                throw new CommandException(404, "Growing zone not found.");
+                throw new CommandException(HttpStatus.NotFound, "Growing zone not found.");
             }
             AgentLog.About("Change '" + zone.label + "'", AgentLog.Cells(map, zone.Cells));
 
@@ -393,12 +393,12 @@ namespace RiMCP.Command
                 crop = CommandUtil.ResolveDef<ThingDef>(body.Plant.Trim(), "plant", "Plant");
                 if (crop.plant == null)
                 {
-                    throw new CommandException(400, crop.defName + " is not a plant.");
+                    throw new CommandException(HttpStatus.BadRequest, crop.defName + " is not a plant.");
                 }
                 string refusal = CropRefusal(crop, zone, map);
                 if (refusal != null)
                 {
-                    throw new CommandException(409, refusal);
+                    throw new CommandException(HttpStatus.Conflict, refusal);
                 }
             }
 
@@ -487,7 +487,7 @@ namespace RiMCP.Command
             {
                 if (body.Add != null || body.Remove != null || label != null)
                 {
-                    throw new CommandException(400, "Delete cannot be combined with other changes.");
+                    throw new CommandException(HttpStatus.BadRequest, "Delete cannot be combined with other changes.");
                 }
                 string deleteId = body.AreaId.Trim();
                 return CommandReceipts.Once(context, RequestKey.For("set_area", requestId, map, "delete", deleteId), () => DeleteArea(map, deleteId));
@@ -499,7 +499,7 @@ namespace RiMCP.Command
             {
                 if (body.Delete == true || body.Remove != null)
                 {
-                    throw new CommandException(400, "Field 'areaId' is required to delete an area or remove cells.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'areaId' is required to delete an area or remove cells.");
                 }
                 key = RequestKey.For("set_area", requestId, map, label, body.Add);
                 AgentLog.About("Create an allowed area", AgentLog.Cells(map, addCells));
@@ -509,7 +509,7 @@ namespace RiMCP.Command
                 area = FindArea(map, body.AreaId.Trim());
                 if (label != null && !(area is Area_Allowed))
                 {
-                    throw new CommandException(409, "Only allowed areas can be renamed.");
+                    throw new CommandException(HttpStatus.Conflict, "Only allowed areas can be renamed.");
                 }
                 AgentLog.About("Change " + AreaName(area), AgentLog.Cells(map, area.ActiveCells));
             }
@@ -517,12 +517,12 @@ namespace RiMCP.Command
             {
                 if (area == null && !map.areaManager.CanMakeNewAllowed())
                 {
-                    throw new CommandException(409, "The map already has the maximum number of allowed areas.");
+                    throw new CommandException(HttpStatus.Conflict, "The map already has the maximum number of allowed areas.");
                 }
                 // Dialog_RenameArea refuses a name another area already uses.
                 if (label != null && map.areaManager.AllAreas.Any(other => other != area && other.Label == label))
                 {
-                    throw new CommandException(409, "Another area is already called '" + label + "'.");
+                    throw new CommandException(HttpStatus.Conflict, "Another area is already called '" + label + "'.");
                 }
 
                 bool created = false;
@@ -559,11 +559,11 @@ namespace RiMCP.Command
                 : map.areaManager.AllAreas.FirstOrDefault(candidate => PawnReadService.AllowedAreaId(candidate, map) == areaId || candidate.ID.ToString() == areaId);
             if (area == null)
             {
-                throw new CommandException(404, "Area not found. Use \"home\" or an area id from list_zones.");
+                throw new CommandException(HttpStatus.NotFound, "Area not found. Use \"home\" or an area id from list_zones.");
             }
             if (!(area is Area_Home) && !(area is Area_Allowed))
             {
-                throw new CommandException(409, area.Label + " cannot be edited here: set_area edits only the Home area and allowed areas.");
+                throw new CommandException(HttpStatus.Conflict, area.Label + " cannot be edited here: set_area edits only the Home area and allowed areas.");
             }
             return area;
         }
@@ -574,7 +574,7 @@ namespace RiMCP.Command
             AgentLog.About("Delete " + AreaName(area), AgentLog.Cells(map, area.ActiveCells));
             if (!(area is Area_Allowed))
             {
-                throw new CommandException(409, "Only allowed areas can be deleted.");
+                throw new CommandException(HttpStatus.Conflict, "Only allowed areas can be deleted.");
             }
             object deleted = SerializeArea(map, area);
             List<AgentTarget> where = AgentLog.Cells(map, area.ActiveCells);
@@ -589,15 +589,15 @@ namespace RiMCP.Command
             Zone zone = ZoneReadService.FindZone(map, zoneId);
             if (zone == null)
             {
-                throw new CommandException(404, "Zone not found.");
+                throw new CommandException(HttpStatus.NotFound, "Zone not found.");
             }
             if (KindOf(zone) == null)
             {
-                throw new CommandException(409, "Only stockpile and growing zones can be edited.");
+                throw new CommandException(HttpStatus.Conflict, "Only stockpile and growing zones can be edited.");
             }
             if (kind != null && kind != KindOf(zone))
             {
-                throw new CommandException(400, "Zone " + zoneId + " is a " + KindOf(zone) + " zone, not " + kind + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Zone " + zoneId + " is a " + KindOf(zone) + " zone, not " + kind + ".");
             }
             List<AgentTarget> where = AgentLog.Cells(map, zone.Cells);
             AgentLog.About("Delete '" + zone.label + "'", where);

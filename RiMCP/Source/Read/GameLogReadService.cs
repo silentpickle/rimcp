@@ -15,7 +15,7 @@ namespace RiMCP.Read
             level = string.IsNullOrWhiteSpace(level) ? "all" : level.Trim().ToLowerInvariant();
             if (level != "all" && level != "message" && level != "warning" && level != "error")
             {
-                throw new BridgeException(400, "Level must be all, message, warning, or error.");
+                throw new BridgeException(HttpStatus.BadRequest, "Level must be all, message, warning, or error.");
             }
 
             string query = context.Request.Get("query") ?? "";
@@ -57,7 +57,7 @@ namespace RiMCP.Read
                     // Background logging can invalidate the queue's enumerator.
                 }
             }
-            throw new BridgeException(503, "The game log is busy. Try again shortly.");
+            throw new BridgeException(HttpStatus.ServiceUnavailable, "The game log is busy. Try again shortly.");
         }
 
         private static bool Contains(string value, string query)

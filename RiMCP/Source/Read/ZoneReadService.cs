@@ -30,7 +30,7 @@ namespace RiMCP.Read
             ZoneRecord record = ZoneRecords(context.Map).FirstOrDefault(zone => zone.Id == id);
             if (record == null)
             {
-                return BridgeResponse.Error(404, "Zone not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Zone not found.");
             }
             return ReadEnvelope.Ok(context, SerializeZone(record, ReadDetail.Full));
         }

@@ -58,7 +58,7 @@ namespace RiMCP.Read
             {
                 if (nested.Get("radius") != null)
                 {
-                    throw new BridgeException(400, "Choose a rectangle or a radius in area.");
+                    throw new BridgeException(HttpStatus.BadRequest, "Choose a rectangle or a radius in area.");
                 }
                 return RectangleArea(nested, kind == LegacyArea.Placement);
             }
@@ -84,7 +84,7 @@ namespace RiMCP.Read
             {
                 if (!x.HasValue || !z.HasValue)
                 {
-                    throw new BridgeException(400, "Give x and z: the position to check, or the south-west corner of an area of positions.");
+                    throw new BridgeException(HttpStatus.BadRequest, "Give x and z: the position to check, or the south-west corner of an area of positions.");
                 }
                 return new ReadArea(new CellRect(x.Value, z.Value, PlacementSide(request, "width"), PlacementSide(request, "height")));
             }
@@ -96,7 +96,7 @@ namespace RiMCP.Read
             }
             if (!x.HasValue || !z.HasValue || !width.HasValue || !height.HasValue)
             {
-                throw new BridgeException(400, "Supply x, z, width and height for the building rectangle.");
+                throw new BridgeException(HttpStatus.BadRequest, "Supply x, z, width and height for the building rectangle.");
             }
             RequireRectangleInRange(x.Value, z.Value, width.Value, height.Value);
             return new ReadArea(new CellRect(x.Value, z.Value, width.Value, height.Value));
@@ -110,7 +110,7 @@ namespace RiMCP.Read
             bool sides = width >= 1 && height >= 1 && width <= MaxRectangleSide && height <= MaxRectangleSide;
             if (!corner || !sides)
             {
-                throw new BridgeException(400, "Give x and z from 0 to " + MaxCoordinate + ", and width and height from 1 to " + MaxRectangleSide + ", for the building rectangle.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give x and z from 0 to " + MaxCoordinate + ", and width and height from 1 to " + MaxRectangleSide + ", for the building rectangle.");
             }
         }
 
@@ -119,7 +119,7 @@ namespace RiMCP.Read
             int side = request.OptionalInt(name) ?? 1;
             if (side < 1 || side > MaxPlacementSide)
             {
-                throw new BridgeException(400, "Field '" + name + "' must be 1 to " + MaxPlacementSide + ".");
+                throw new BridgeException(HttpStatus.BadRequest, "Field '" + name + "' must be 1 to " + MaxPlacementSide + ".");
             }
             return side;
         }
@@ -131,11 +131,11 @@ namespace RiMCP.Read
             bool incomplete = x.HasValue != z.HasValue || (radius.HasValue && !centre.HasValue);
             if (kind == LegacyArea.Plants && (incomplete || (centre.HasValue && !centre.Value.InBounds(map)) || radius < 0))
             {
-                throw new BridgeException(400, "Give x and z together as a map cell, and use a nonnegative radius only with a cell.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give x and z together as a map cell, and use a nonnegative radius only with a cell.");
             }
             if (incomplete)
             {
-                throw new BridgeException(400, "Give x and z together; radius needs them too.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give x and z together; radius needs them too.");
             }
             return new ReadArea(centre: centre, radius: radius);
         }
@@ -144,7 +144,7 @@ namespace RiMCP.Read
         {
             if (request.Query.Count != 1)
             {
-                throw new BridgeException(400, "Choose one of map, room or zone without coordinate fields.");
+                throw new BridgeException(HttpStatus.BadRequest, "Choose one of map, room or zone without coordinate fields.");
             }
             if (request.OptionalBool("map") == true)
             {
@@ -154,15 +154,15 @@ namespace RiMCP.Read
             if (zoneId != null)
             {
                 Zone zone = ZoneReadService.FindZone(map, zoneId);
-                return zone == null ? throw new BridgeException(404, "Zone not found on the selected map.") : new ReadArea(cells: zone.Cells);
+                return zone == null ? throw new BridgeException(HttpStatus.NotFound, "Zone not found on the selected map.") : new ReadArea(cells: zone.Cells);
             }
             string roomId = request.Get("room");
             if (roomId != null)
             {
                 Room room = EnvironmentReadService.FindRoom(map, roomId);
-                return room == null ? throw new BridgeException(404, "Room not found on the selected map.") : new ReadArea(cells: room.Cells);
+                return room == null ? throw new BridgeException(HttpStatus.NotFound, "Room not found on the selected map.") : new ReadArea(cells: room.Cells);
             }
-            throw new BridgeException(400, "Use map: true to select the whole map.");
+            throw new BridgeException(HttpStatus.BadRequest, "Use map: true to select the whole map.");
         }
     }
 }

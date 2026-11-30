@@ -70,7 +70,7 @@ namespace RiMCP.Read
             string kind = context.Request.Get("kind");
 
             Def def = FindDef(defName, kind);
-            return def == null ? BridgeResponse.Error(404, "Def not found.") : ReadEnvelope.Ok(context, SerializeDef(def, ReadDetail.Full));
+            return def == null ? BridgeResponse.Error(HttpStatus.NotFound, "Def not found.") : ReadEnvelope.Ok(context, SerializeDef(def, ReadDetail.Full));
         }
 
         internal static Def FindDef(string defName, string kind)
@@ -85,7 +85,7 @@ namespace RiMCP.Read
                 DefKind resolved;
                 if (!TryResolveKind(kind, out resolved))
                 {
-                    throw new BridgeException(400, UnknownKind(kind).ErrorMessage);
+                    throw new BridgeException(HttpStatus.BadRequest, UnknownKind(kind).ErrorMessage);
                 }
                 kinds = new[] { resolved };
             }
@@ -284,7 +284,7 @@ namespace RiMCP.Read
         private static BridgeResponse UnknownKind(string kind)
         {
             string examples = string.Join(", ", DefKinds().Take(12).Select(item => item.Kind).ToArray());
-            return BridgeResponse.Error(400, "Unknown def kind '" + kind + "'. Use any loaded Def type name without the Def suffix, or one of: all, " + examples + ".");
+            return BridgeResponse.Error(HttpStatus.BadRequest, "Unknown def kind '" + kind + "'. Use any loaded Def type name without the Def suffix, or one of: all, " + examples + ".");
         }
 
         private static bool MatchesQuery(Def def, string query)

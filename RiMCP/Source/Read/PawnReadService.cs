@@ -33,7 +33,7 @@ namespace RiMCP.Read
             }
             if (!SupportedFilterLookup.Contains(filter))
             {
-                return BridgeResponse.Error(400, "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", SupportedFilters) + ".");
+                return BridgeResponse.Error(HttpStatus.BadRequest, "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", SupportedFilters) + ".");
             }
 
             IEnumerable<PawnRole> source = PawnsForFilter(context.Map, filter);
@@ -67,7 +67,7 @@ namespace RiMCP.Read
                 return ReadBatch.Reply(context, "pawns", requested => DescribeId(context, requested, fields));
             }
             object data = DescribeId(context, id, fields);
-            return data == null ? BridgeResponse.Error(404, "Pawn not found.") : ReadEnvelope.Ok(context, data);
+            return data == null ? BridgeResponse.Error(HttpStatus.NotFound, "Pawn not found.") : ReadEnvelope.Ok(context, data);
         }
 
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)

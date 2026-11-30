@@ -31,12 +31,12 @@ namespace RiMCP.Command
         {
             if (!targetC.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'targetC'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'targetC'.");
             }
             float value = targetC.Value;
             if (float.IsNaN(value) || value < MinTargetC || value > MaxTargetC)
             {
-                throw new CommandException(400, "Field 'targetC' must be from " + MinTargetC.ToString(CultureInfo.InvariantCulture) + " to " + MaxTargetC.ToString(CultureInfo.InvariantCulture) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'targetC' must be from " + MinTargetC.ToString(CultureInfo.InvariantCulture) + " to " + MaxTargetC.ToString(CultureInfo.InvariantCulture) + ".");
             }
             return value;
         }
@@ -46,12 +46,12 @@ namespace RiMCP.Command
             Building building = BuildingReadService.FindBuilding(map, buildingId);
             if (building == null)
             {
-                throw new CommandException(404, "Building not found.");
+                throw new CommandException(HttpStatus.NotFound, "Building not found.");
             }
             CompTempControl control = building.TryGetComp<CompTempControl>();
             if (control == null)
             {
-                throw new CommandException(409, building.LabelCap + " has no target temperature.");
+                throw new CommandException(HttpStatus.Conflict, building.LabelCap + " has no target temperature.");
             }
             float previous = control.TargetTemperature;
             string label = target.ToStringTemperature("F0");

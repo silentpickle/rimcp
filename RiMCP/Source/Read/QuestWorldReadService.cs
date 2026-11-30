@@ -18,7 +18,7 @@ namespace RiMCP.Read
             string tab = context.Request.Get("tab");
             if (!string.IsNullOrEmpty(tab) && !QuestTabs.Contains(tab))
             {
-                throw new BridgeException(400, "Field 'tab' must be available, active, or historical.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'tab' must be available, active, or historical.");
             }
 
             List<Quest> quests = Current.Game == null || Find.QuestManager == null ? new List<Quest>() : Find.QuestManager.QuestsListForReading.ToList();
@@ -249,7 +249,7 @@ namespace RiMCP.Read
                 case "hostileSettlement": matches = obj => obj is Settlement && obj.Faction?.HostileTo(Faction.OfPlayer) == true; break;
                 case "home": matches = obj => obj is MapParent parent && parent.HasMap && parent.Map.IsPlayerHome; break;
                 case "site": matches = obj => obj is Site; break;
-                default: throw new BridgeException(400, "Field 'kind' must be settlement, hostileSettlement, home, or site.");
+                default: throw new BridgeException(HttpStatus.BadRequest, "Field 'kind' must be settlement, hostileSettlement, home, or site.");
             }
             if (Find.World == null || Find.WorldObjects == null)
             {

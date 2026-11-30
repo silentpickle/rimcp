@@ -47,17 +47,17 @@ namespace RiMCP.Command
                 CellRectBody rect = rects[i];
                 if (rect == null || !rect.X.HasValue || !rect.Z.HasValue)
                 {
-                    throw new CommandException(400, "Field '" + field + "[" + i + "]' needs x and z.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "[" + i + "]' needs x and z.");
                 }
                 int width = rect.Width ?? 1;
                 int height = rect.Height ?? 1;
                 if (width < 1 || height < 1 || width > MaxSide || height > MaxSide)
                 {
-                    throw new CommandException(400, "Field '" + field + "[" + i + "]' width and height must be 1 to " + MaxSide + ".");
+                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "[" + i + "]' width and height must be 1 to " + MaxSide + ".");
                 }
                 if (cells.Count + outside + width * height > MaxCells)
                 {
-                    throw new CommandException(400, "The rectangles cover more than " + MaxCells + " cells; split the change into smaller calls.");
+                    throw new CommandException(HttpStatus.BadRequest, "The rectangles cover more than " + MaxCells + " cells; split the change into smaller calls.");
                 }
                 for (int x = rect.X.Value; x < rect.X.Value + width; x++)
                 {
@@ -232,7 +232,7 @@ namespace RiMCP.Command
             Receipt found = receipts.LastOrDefault(receipt => receipt.Key.Tool == key.Tool && receipt.Key.RequestId == key.RequestId);
             if (found != null && found.Key.Fingerprint != key.Fingerprint)
             {
-                throw new CommandException(409, "requestId '" + key.RequestId + "' was already used for a different " + key.Tool + " call.");
+                throw new CommandException(HttpStatus.Conflict, "requestId '" + key.RequestId + "' was already used for a different " + key.Tool + " call.");
             }
             return found == null ? null : found.Data;
         }

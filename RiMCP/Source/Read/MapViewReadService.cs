@@ -54,11 +54,11 @@ namespace RiMCP.Read
             {
                 if (GameContext.LoadId != load || !Find.Maps.Contains(map))
                 {
-                    return BridgeResponse.Error(409, "The map changed while its snapshot was being analyzed. Retry the map read.");
+                    return BridgeResponse.Error(HttpStatus.Conflict, "The map changed while its snapshot was being analyzed. Retry the map read.");
                 }
                 if (!snapshot.Ready.IsSet)
                 {
-                    return BridgeResponse.Error(409, "The derived map snapshot is still being analyzed. Retry shortly.");
+                    return BridgeResponse.Error(HttpStatus.Conflict, "The derived map snapshot is still being analyzed. Retry shortly.");
                 }
                 try
                 {
@@ -73,7 +73,7 @@ namespace RiMCP.Read
             {
                 return Reply();
             }
-            BridgeResponse pending = BridgeResponse.Error(409, "The derived map snapshot is still being analyzed. Retry shortly.");
+            BridgeResponse pending = BridgeResponse.Error(HttpStatus.Conflict, "The derived map snapshot is still being analyzed. Retry shortly.");
             pending.Deferred = new DeferredReply(snapshot.Ready, 3, Reply);
             return pending;
         }
@@ -130,7 +130,7 @@ namespace RiMCP.Read
         {
             if (scale != 1 || bounds.Width * bounds.Height > MapViewShape.MaxDetailedCells || layers.Length == 0)
             {
-                throw new BridgeException(400, "Cell reads need scale 1, one or more layers, and at most " +
+                throw new BridgeException(HttpStatus.BadRequest, "Cell reads need scale 1, one or more layers, and at most " +
                     MapViewShape.MaxDetailedCells + " cells. Use a rectangle instead of a survey tile.");
             }
             var cells = bounds.Select(cell =>
@@ -185,7 +185,7 @@ namespace RiMCP.Read
             string projection = request.Get("as")?.ToLowerInvariant() ?? MapViewShape.Grid;
             if (projection != MapViewShape.Grid && projection != MapViewShape.Counts && projection != MapViewShape.Cells)
             {
-                throw new BridgeException(400, "Field 'as' must be grid, counts, or cells.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'as' must be grid, counts, or cells.");
             }
             return projection;
         }
@@ -195,7 +195,7 @@ namespace RiMCP.Read
             int size = query.OptionalInt(field) ?? fallback;
             if (size < 1 || size > limit)
             {
-                throw new BridgeException(400, "Field '" + field + "' must be 1 to " + limit + ".");
+                throw new BridgeException(HttpStatus.BadRequest, "Field '" + field + "' must be 1 to " + limit + ".");
             }
             return size;
         }

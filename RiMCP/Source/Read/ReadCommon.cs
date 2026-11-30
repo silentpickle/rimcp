@@ -82,7 +82,7 @@ namespace RiMCP.Read
                 string key = pair.Key.Substring(prefix.Length);
                 if (!keys.Contains(key, StringComparer.OrdinalIgnoreCase))
                 {
-                    throw new BridgeException(400, "Unknown " + name + " field '" + key + "'.");
+                    throw new BridgeException(HttpStatus.BadRequest, "Unknown " + name + " field '" + key + "'.");
                 }
                 section.Query[key] = pair.Value;
             }
@@ -92,7 +92,7 @@ namespace RiMCP.Read
             }
             if (aliases.Any(Query.ContainsKey))
             {
-                throw new BridgeException(400, "Use " + name + " or its flat arguments.");
+                throw new BridgeException(HttpStatus.BadRequest, "Use " + name + " or its flat arguments.");
             }
             return section;
         }
@@ -117,7 +117,7 @@ namespace RiMCP.Read
             }
             if (!int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out value))
             {
-                throw new BridgeException(400, "Field '" + name + "' must be a whole number.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field '" + name + "' must be a whole number.");
             }
             return value;
         }
@@ -132,7 +132,7 @@ namespace RiMCP.Read
             }
             if (!bool.TryParse(text, out value))
             {
-                throw new BridgeException(400, "Field '" + name + "' must be true or false.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field '" + name + "' must be true or false.");
             }
             return value;
         }
@@ -159,7 +159,7 @@ namespace RiMCP.Read
             T def = DefDatabase<T>.GetNamedSilentFail(defName);
             if (def == null)
             {
-                throw new BridgeException(400, "Unknown " + field + " '" + defName + "'. Use a defName from search_defs.");
+                throw new BridgeException(HttpStatus.BadRequest, "Unknown " + field + " '" + defName + "'. Use a defName from search_defs.");
             }
             return def;
         }
@@ -230,7 +230,7 @@ namespace RiMCP.Read
             var dto = envelope.ToDto();
             string revised = revisionScope == null ? null :
                 ReadRevisions.TrySerialize(context.Request, dto, revisionScope, (Dictionary<string, object>)data, pageField, rowIds);
-            return BridgeResponse.Json(200, revised ?? ReadReplyBudget.Serialize(dto, context.Request, pageField, detailSection, priorityFields));
+            return BridgeResponse.Json(HttpStatus.Ok, revised ?? ReadReplyBudget.Serialize(dto, context.Request, pageField, detailSection, priorityFields));
         }
 
         private Dictionary<string, object> ToDto()
@@ -271,7 +271,7 @@ namespace RiMCP.Read
             ReadContext context = From(bridgeRequest);
             if (context.Map == null)
             {
-                throw new BridgeException(409, "No active map is loaded.");
+                throw new BridgeException(HttpStatus.Conflict, "No active map is loaded.");
             }
             return context;
         }

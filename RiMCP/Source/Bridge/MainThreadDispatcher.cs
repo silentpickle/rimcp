@@ -21,7 +21,7 @@ namespace RiMCP.Bridge
         {
             if (!TryReserveQueueSlot())
             {
-                return BridgeResponse.Error(429, "RimMCP is busy; too many requests are waiting for the RimWorld main thread. Try again shortly.");
+                return BridgeResponse.Error(HttpStatus.TooManyRequests, "RimMCP is busy; too many requests are waiting for the RimWorld main thread. Try again shortly.");
             }
 
             WorkItem item = new WorkItem(action);
@@ -31,7 +31,7 @@ namespace RiMCP.Bridge
                 // Work the main thread has started runs to the end, so its reply is the one to return.
                 if (item.TryCancel())
                 {
-                    return BridgeResponse.Error(504, "Timed out waiting for the RimWorld main thread; the request did not run.");
+                    return BridgeResponse.Error(HttpStatus.GatewayTimeout, "Timed out waiting for the RimWorld main thread; the request did not run.");
                 }
                 item.Done.Wait();
             }
@@ -69,7 +69,7 @@ namespace RiMCP.Bridge
                 }
                 catch (Exception ex)
                 {
-                    item.Response = BridgeResponse.Error(500, ex.GetType().Name + ": " + ex.Message);
+                    item.Response = BridgeResponse.Error(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message);
                     BridgeRouter.LogFailure(ex);
                 }
                 finally

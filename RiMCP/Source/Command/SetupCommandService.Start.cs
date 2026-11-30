@@ -24,7 +24,7 @@ namespace RiMCP.Command
                 Page page = SetupController.OpenPage;
                 if (page == null || page.next != null || page.nextAct == null || SetupController.StageOf(page) == SetupController.Unsupported)
                 {
-                    throw new CommandException(409, page == null ? "No new game is being set up." : "start_game is for the last setup screen; setup is at the " + SetupController.StageOf(page) + " screen.");
+                    throw new CommandException(HttpStatus.Conflict, page == null ? "No new game is being set up." : "start_game is for the last setup screen; setup is at the " + SetupController.StageOf(page) + " screen.");
                 }
                 SetupController.RequireRevision(body.ExpectedRevision);
                 int own = SetupController.Revision;

@@ -63,7 +63,7 @@ namespace RiMCP.Command
             TradePartner found = All(map).FirstOrDefault(partner => Matches(partner, traderId));
             if (found == null)
             {
-                throw new CommandException(404, "No trader '" + traderId + "'. Call preview_trade without traderId to list the ships in orbit, trader pawns on the map, and settlements a caravan is visiting.");
+                throw new CommandException(HttpStatus.NotFound, "No trader '" + traderId + "'. Call preview_trade without traderId to list the ships in orbit, trader pawns on the map, and settlements a caravan is visiting.");
             }
             return found;
         }
@@ -251,7 +251,7 @@ namespace RiMCP.Command
             if (best == null)
             {
                 string why = options.Count == 0 ? "There are no free colonists here." : string.Join(" ", options.Select(option => option.Problem).Take(ProblemsShown).ToArray());
-                throw new CommandException(409, "No colonist can negotiate. " + why);
+                throw new CommandException(HttpStatus.Conflict, "No colonist can negotiate. " + why);
             }
             return best;
         }
@@ -261,11 +261,11 @@ namespace RiMCP.Command
             NegotiatorOption chosen = options.FirstOrDefault(option => option.Id == requestedId || option.LoadId == requestedId);
             if (chosen == null)
             {
-                throw new CommandException(404, "Negotiator '" + requestedId + "' is not a free colonist on this map or in the caravan.");
+                throw new CommandException(HttpStatus.NotFound, "Negotiator '" + requestedId + "' is not a free colonist on this map or in the caravan.");
             }
             if (chosen.Problem != null)
             {
-                throw new CommandException(409, chosen.Problem);
+                throw new CommandException(HttpStatus.Conflict, chosen.Problem);
             }
             return chosen;
         }

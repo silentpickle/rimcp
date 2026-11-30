@@ -146,7 +146,7 @@ namespace RiMCP.Read
 
         private static BridgeException Refused()
         {
-            return new BridgeException(400, "Field 'since' must be history.cursor from an earlier get_events call.");
+            return new BridgeException(HttpStatus.BadRequest, "Field 'since' must be history.cursor from an earlier get_events call.");
         }
     }
 

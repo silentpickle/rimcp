@@ -32,15 +32,15 @@ namespace RiMCP.Command
         {
             if (orders == null || orders.Length == 0)
             {
-                throw new CommandException(400, "Missing required field 'orders'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'orders'.");
             }
             if (orders.Length > MaxBatchOrders)
             {
-                throw new CommandException(400, "Give at most " + MaxBatchOrders + " orders per call.");
+                throw new CommandException(HttpStatus.BadRequest, "Give at most " + MaxBatchOrders + " orders per call.");
             }
             if (orders.Any(entry => entry == null || string.IsNullOrWhiteSpace(entry.PawnId) || string.IsNullOrWhiteSpace(entry.Order)))
             {
-                throw new CommandException(400, "Every entry in 'orders' needs pawnId and order.");
+                throw new CommandException(HttpStatus.BadRequest, "Every entry in 'orders' needs pawnId and order.");
             }
         }
 
@@ -91,17 +91,17 @@ namespace RiMCP.Command
             string conflict = ClaimConflict(entry, claims);
             if (conflict != null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, 409, conflict);
+                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.Conflict, conflict);
             }
             PawnOrder order = Orders.FirstOrDefault(candidate => string.Equals(candidate.Name, entry.Order.Trim(), StringComparison.OrdinalIgnoreCase));
             if (order == null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, 400, "order must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
+                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "order must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
             }
             bool queue = entry.Queue == true;
             if (queue && order.QueuedJob == null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, 400, "A " + order.Name + " order cannot be queued.");
+                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "A " + order.Name + " order cannot be queued.");
             }
             BatchOutcome given = GiveChecked(context, order, ToBody(mapId, entry), entry.PawnId, queue, index);
             if (IsGiven(given.Dto))

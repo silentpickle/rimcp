@@ -21,7 +21,7 @@ namespace RiMCP.Command
             Storyteller storyteller = Current.Game == null ? null : Current.Game.storyteller;
             if ((body.StorytellerDefName != null || body.DifficultyDefName != null) && storyteller == null)
             {
-                throw new CommandException(409, "No colony storyteller is loaded.");
+                throw new CommandException(HttpStatus.Conflict, "No colony storyteller is loaded.");
             }
 
             StorytellerDef storytellerDef = null;
@@ -30,7 +30,7 @@ namespace RiMCP.Command
                 storytellerDef = GameSettingsReadService.SelectableStorytellers().FirstOrDefault(def => def.defName == body.StorytellerDefName);
                 if (storytellerDef == null)
                 {
-                    throw new CommandException(400, "Unknown or unavailable storytellerDefName. Read get_game_settings for available choices.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown or unavailable storytellerDefName. Read get_game_settings for available choices.");
                 }
             }
             DifficultyDef difficultyDef = null;
@@ -39,7 +39,7 @@ namespace RiMCP.Command
                 difficultyDef = GameSettingsReadService.DifficultyPresets().FirstOrDefault(def => def.defName == body.DifficultyDefName);
                 if (difficultyDef == null)
                 {
-                    throw new CommandException(400, "Unknown or custom difficultyDefName. Choose a preset from get_game_settings.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown or custom difficultyDefName. Choose a preset from get_game_settings.");
                 }
             }
 
@@ -147,7 +147,7 @@ namespace RiMCP.Command
             XElement root = ParseJson(request.Body);
             if ((string)root.Attribute("type") != "object" || !root.HasElements)
             {
-                throw new CommandException(400, "Provide an object containing at least one supported setting.");
+                throw new CommandException(HttpStatus.BadRequest, "Provide an object containing at least one supported setting.");
             }
 
             SettingsBody body = new SettingsBody();
@@ -157,12 +157,12 @@ namespace RiMCP.Command
                 string name = field.Name.LocalName;
                 if (!seen.Add(name))
                 {
-                    throw new CommandException(400, "Duplicate setting '" + name + "'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Duplicate setting '" + name + "'.");
                 }
                 Action<XElement, SettingsBody> read;
                 if (!FieldReaders.TryGetValue(name, out read))
                 {
-                    throw new CommandException(400, "Unknown setting '" + name + "'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown setting '" + name + "'.");
                 }
                 read(field, body);
             }
@@ -180,7 +180,7 @@ namespace RiMCP.Command
             }
             catch (Exception ex) when (ex is XmlException || ex is ArgumentException || ex is InvalidOperationException)
             {
-                throw new CommandException(400, "Invalid JSON body.");
+                throw new CommandException(HttpStatus.BadRequest, "Invalid JSON body.");
             }
         }
 
@@ -190,7 +190,7 @@ namespace RiMCP.Command
             string canonicalMode = Enum.GetNames(typeof(AutomaticPauseMode)).FirstOrDefault(value => string.Equals(value, mode, StringComparison.OrdinalIgnoreCase));
             if (canonicalMode == null)
             {
-                throw new CommandException(400, "automaticPauseMode must be Never, MajorThreat, AnyThreat, or AnyLetter.");
+                throw new CommandException(HttpStatus.BadRequest, "automaticPauseMode must be Never, MajorThreat, AnyThreat, or AnyLetter.");
             }
             return (AutomaticPauseMode)Enum.Parse(typeof(AutomaticPauseMode), canonicalMode);
         }
@@ -200,7 +200,7 @@ namespace RiMCP.Command
             double interval = ReadNumber(field);
             if (!GameSettingsReadService.AutosaveIntervals.Any(value => value == interval))
             {
-                throw new CommandException(400, "autosaveIntervalDays must be 0.5, 1, 3, 7, or 14.");
+                throw new CommandException(HttpStatus.BadRequest, "autosaveIntervalDays must be 0.5, 1, 3, 7, or 14.");
             }
             return (float)interval;
         }
@@ -210,7 +210,7 @@ namespace RiMCP.Command
             RequireType(field, "string");
             if (string.IsNullOrWhiteSpace(field.Value))
             {
-                throw new CommandException(400, field.Name.LocalName + " must not be empty.");
+                throw new CommandException(HttpStatus.BadRequest, field.Name.LocalName + " must not be empty.");
             }
             return field.Value;
         }
@@ -227,7 +227,7 @@ namespace RiMCP.Command
             double value;
             if (!double.TryParse(field.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out value) || double.IsNaN(value) || double.IsInfinity(value))
             {
-                throw new CommandException(400, field.Name.LocalName + " must be a finite number.");
+                throw new CommandException(HttpStatus.BadRequest, field.Name.LocalName + " must be a finite number.");
             }
             return value;
         }
@@ -237,7 +237,7 @@ namespace RiMCP.Command
             double value = ReadNumber(field);
             if (value < 0 || value > 1)
             {
-                throw new CommandException(400, field.Name.LocalName + " must be between 0 and 1.");
+                throw new CommandException(HttpStatus.BadRequest, field.Name.LocalName + " must be between 0 and 1.");
             }
             return (float)value;
         }
@@ -246,7 +246,7 @@ namespace RiMCP.Command
         {
             if ((string)field.Attribute("type") != type || field.HasElements)
             {
-                throw new CommandException(400, field.Name.LocalName + " must be a JSON " + type + ".");
+                throw new CommandException(HttpStatus.BadRequest, field.Name.LocalName + " must be a JSON " + type + ".");
             }
         }
 

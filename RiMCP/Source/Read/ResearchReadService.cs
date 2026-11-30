@@ -20,7 +20,7 @@ namespace RiMCP.Read
             bool availableOnly = context.Request.OptionalBool("availableOnly") == true;
             if (availableOnly && !colony)
             {
-                throw new BridgeException(409, "availableOnly needs a loaded colony.");
+                throw new BridgeException(HttpStatus.Conflict, "availableOnly needs a loaded colony.");
             }
 
             ResearchProjectDef current = CurrentProject();

@@ -25,20 +25,20 @@ namespace RiMCP.Read
             ReadContext context = ReadContext.From(request);
             if (!ModsConfig.IdeologyActive)
             {
-                return BridgeResponse.Error(409, "Ideology expansion is not active.");
+                return BridgeResponse.Error(HttpStatus.Conflict, "Ideology expansion is not active.");
             }
 
             string id = route["id"];
             Ideo ideo = Ideos().FirstOrDefault(item => IdeoIdMatches(item, id));
             if (ideo == null)
             {
-                return BridgeResponse.Error(404, "Ideoligion not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Ideoligion not found.");
             }
 
             string view = context.Request.Get("view");
             if (view != null && view != "rituals")
             {
-                return BridgeResponse.Error(400, "Field 'view' must be rituals when supplied.");
+                return BridgeResponse.Error(HttpStatus.BadRequest, "Field 'view' must be rituals when supplied.");
             }
             return ReadEnvelope.Ok(context, view == "rituals" ? SerializeRituals(ideo, context.Map) : SerializeIdeoDetail(ideo));
         }

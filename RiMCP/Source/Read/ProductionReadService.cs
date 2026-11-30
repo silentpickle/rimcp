@@ -50,7 +50,7 @@ namespace RiMCP.Read
                 .FirstOrDefault(item => item.Workbench.ThingID == id || item.Workbench.GetUniqueLoadID() == id);
             if (record == null)
             {
-                return BridgeResponse.Error(404, "Workshop not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Workshop not found.");
             }
             return ReadEnvelope.Ok(context, SerializeWorkshop(record, ReadDetail.Full, true));
         }
@@ -63,7 +63,7 @@ namespace RiMCP.Read
             BillRecord record = FindBill(context.Map, id);
             if (record == null)
             {
-                return BridgeResponse.Error(404, "Bill not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Bill not found.");
             }
             return ReadEnvelope.Ok(context, SerializeBill(record, ReadDetail.Full));
         }

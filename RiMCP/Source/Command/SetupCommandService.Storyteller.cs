@@ -23,16 +23,16 @@ namespace RiMCP.Command
             StorytellerDef storyteller = DefDatabase<StorytellerDef>.AllDefs.FirstOrDefault(def => def.listVisible && string.Equals(def.defName, (body.Storyteller ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
             if (storyteller == null)
             {
-                throw new CommandException(400, "Field 'storyteller' must be one of: " + string.Join(", ", DefDatabase<StorytellerDef>.AllDefs.Where(def => def.listVisible).Select(def => def.defName).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'storyteller' must be one of: " + string.Join(", ", DefDatabase<StorytellerDef>.AllDefs.Where(def => def.listVisible).Select(def => def.defName).ToArray()) + ".");
             }
             DifficultyDef difficulty = DefDatabase<DifficultyDef>.AllDefs.FirstOrDefault(def => string.Equals(def.defName, (body.Difficulty ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
             if (difficulty == null)
             {
-                throw new CommandException(400, "Field 'difficulty' must be one of: " + string.Join(", ", DefDatabase<DifficultyDef>.AllDefs.Select(def => def.defName).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'difficulty' must be one of: " + string.Join(", ", DefDatabase<DifficultyDef>.AllDefs.Select(def => def.defName).ToArray()) + ".");
             }
             if (!body.CommitmentMode.HasValue)
             {
-                throw new CommandException(400, "Field 'commitmentMode' is required, as the screen asks: true for commitment mode, false to reload any time.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'commitmentMode' is required, as the screen asks: true for commitment mode, false to reload any time.");
             }
             Difficulty values;
             if (difficulty.isCustom)
@@ -41,7 +41,7 @@ namespace RiMCP.Command
             }
             else if (body.Custom != null)
             {
-                throw new CommandException(400, "Field 'custom' is for the custom difficulty (" + CustomDifficultyDef().defName + ").");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'custom' is for the custom difficulty (" + CustomDifficultyDef().defName + ").");
             }
             else
             {
@@ -55,7 +55,7 @@ namespace RiMCP.Command
             if (!SetupController.CanNext(page))
             {
                 SetupController.Changed();
-                throw new CommandException(409, "The storyteller screen did not accept these choices.");
+                throw new CommandException(HttpStatus.Conflict, "The storyteller screen did not accept these choices.");
             }
             SetupController.DoNext(page);
             SetupController.Changed();
@@ -74,7 +74,7 @@ namespace RiMCP.Command
                 DifficultyDef preset = DefDatabase<DifficultyDef>.AllDefs.FirstOrDefault(def => !def.isCustom && string.Equals(def.defName, custom.Base.Trim(), StringComparison.OrdinalIgnoreCase));
                 if (preset == null)
                 {
-                    throw new CommandException(400, "Field 'custom.base' must be a preset: " + string.Join(", ", DefDatabase<DifficultyDef>.AllDefs.Where(def => !def.isCustom).Select(def => def.defName).ToArray()) + ".");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'custom.base' must be a preset: " + string.Join(", ", DefDatabase<DifficultyDef>.AllDefs.Where(def => !def.isCustom).Select(def => def.defName).ToArray()) + ".");
                 }
                 values = new Difficulty(preset);
             }
@@ -89,13 +89,13 @@ namespace RiMCP.Command
             List<SettingEntry> entries = (custom == null || custom.Settings == null ? new SettingEntry[0] : custom.Settings).ToList();
             if (entries.Any(entry => entry == null) || entries.Select(entry => (entry.Setting ?? "").Trim().ToLowerInvariant()).Distinct().Count() != entries.Count)
             {
-                throw new CommandException(400, "Field 'custom.settings' names each setting once.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'custom.settings' names each setting once.");
             }
             foreach (SettingEntry entry in entries)
             {
                 if (DifficultySettings.Named(entry.Setting) == null)
                 {
-                    throw new CommandException(400, "Field 'custom.settings' has an unknown setting: " + entry.Setting + "; get_setup lists them.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'custom.settings' has an unknown setting: " + entry.Setting + "; get_setup lists them.");
                 }
             }
             foreach (DifficultySetting setting in DifficultySettings.All)
@@ -108,13 +108,13 @@ namespace RiMCP.Command
                 string unavailable = setting.Unavailable(values);
                 if (unavailable != null)
                 {
-                    throw new CommandException(409, "The custom difficulty panel does not offer " + setting.Name + " now: " + unavailable + ".");
+                    throw new CommandException(HttpStatus.Conflict, "The custom difficulty panel does not offer " + setting.Name + " now: " + unavailable + ".");
                 }
                 if (setting.Toggle)
                 {
                     if (!entry.Enabled.HasValue || entry.Value.HasValue)
                     {
-                        throw new CommandException(400, setting.Name + " is a checkbox; give enabled: true or false.");
+                        throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a checkbox; give enabled: true or false.");
                     }
                     setting.WriteToggle(values, entry.Enabled.Value);
                 }
@@ -122,7 +122,7 @@ namespace RiMCP.Command
                 {
                     if (!entry.Value.HasValue || entry.Enabled.HasValue || float.IsNaN(entry.Value.Value) || entry.Value.Value < setting.Min || entry.Value.Value > setting.Max)
                     {
-                        throw new CommandException(400, setting.Name + " is a slider; give value from " + setting.Min + " to " + setting.Max + " in steps of " + setting.Step + ".");
+                        throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a slider; give value from " + setting.Min + " to " + setting.Max + " in steps of " + setting.Step + ".");
                     }
                     setting.Write(values, entry.Value.Value);
                 }

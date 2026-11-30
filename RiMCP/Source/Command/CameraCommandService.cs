@@ -37,7 +37,7 @@ namespace RiMCP.Command
                 case Middle: return Mid(max * CloseUpTo, max * MiddleUpTo);
                 case Far: return Mid(max * MiddleUpTo, max * FarUpTo);
                 case Furthest: return max;
-                default: throw new CommandException(400, "Field 'zoom' must be one of " + string.Join(", ", Levels) + ".");
+                default: throw new CommandException(HttpStatus.BadRequest, "Field 'zoom' must be one of " + string.Join(", ", Levels) + ".");
             }
         }
 
@@ -181,7 +181,7 @@ namespace RiMCP.Command
             Validate(body);
             if (Current.Game == null || Current.ProgramState != ProgramState.Playing || Find.CameraDriver == null)
             {
-                throw new CommandException(409, "No game is loaded; the camera moves on a map in game.");
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded; the camera moves on a map in game.");
             }
             float? hold = CameraWatch.HoldRemaining(Time.realtimeSinceStartup);
             if (hold.HasValue)
@@ -204,24 +204,24 @@ namespace RiMCP.Command
             bool hasCell = body.X.HasValue || body.Z.HasValue;
             if (body.X.HasValue != body.Z.HasValue)
             {
-                throw new CommandException(400, "Give both x and z for a cell.");
+                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
             }
             if (hasCell == !string.IsNullOrEmpty(body.TargetId))
             {
-                throw new CommandException(400, "Give targetId, or x and z, but not both.");
+                throw new CommandException(HttpStatus.BadRequest, "Give targetId, or x and z, but not both.");
             }
             if (body.Motion != null && body.Motion != Pan && body.Motion != Cut)
             {
-                throw new CommandException(400, "Field 'motion' must be pan or cut.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'motion' must be pan or cut.");
             }
             if (body.Zoom != null && !CameraZoom.Levels.Contains(body.Zoom))
             {
-                throw new CommandException(400, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
             }
             CameraInspect.Validate(body.Inspect, body.TargetId);
             if (body.Seconds.HasValue && (body.Seconds.Value < 0f || body.Seconds.Value > MaxPanSeconds))
             {
-                throw new CommandException(400, "Field 'seconds' must be from 0 to " + MaxPanSeconds + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'seconds' must be from 0 to " + MaxPanSeconds + ".");
             }
         }
 
@@ -256,7 +256,7 @@ namespace RiMCP.Command
             IntVec3 cell = new IntVec3(x, 0, z);
             if (map == null || !cell.InBounds(map))
             {
-                throw new CommandException(400, "That cell is off the map.");
+                throw new CommandException(HttpStatus.BadRequest, "That cell is off the map.");
             }
             return new Focus(map, cell, null);
         }
@@ -268,7 +268,7 @@ namespace RiMCP.Command
             Thing thing = maps.Where(each => each != null).Select(each => Visible(each, id)).FirstOrDefault(found => found != null);
             if (thing == null)
             {
-                throw new CommandException(404, "No visible thing '" + id + "'" + (map == null ? " on any map." : " on map " + map.uniqueID + "."));
+                throw new CommandException(HttpStatus.NotFound, "No visible thing '" + id + "'" + (map == null ? " on any map." : " on map " + map.uniqueID + "."));
             }
             return thing;
         }

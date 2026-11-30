@@ -90,7 +90,7 @@ namespace RiMCP.Read
             {
                 if (!ByName.TryGetValue(name, out MapLayer layer))
                 {
-                    throw new BridgeException(400, "Unknown layer '" + name + "'. Supported layers: " + string.Join(", ", Layers.Select(candidate => candidate.Name)) + ".");
+                    throw new BridgeException(HttpStatus.BadRequest, "Unknown layer '" + name + "'. Supported layers: " + string.Join(", ", Layers.Select(candidate => candidate.Name)) + ".");
                 }
                 if (seen.Add(layer))
                 {

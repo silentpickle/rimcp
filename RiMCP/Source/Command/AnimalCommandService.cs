@@ -64,7 +64,7 @@ namespace RiMCP.Command
             SetAnimalTrainingBody body = CommandUtil.ReadBody<SetAnimalTrainingBody>(request);
             if (body.Assignments == null || body.Assignments.Length == 0)
             {
-                throw new CommandException(400, "Missing required field 'assignments'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments'.");
             }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -75,7 +75,7 @@ namespace RiMCP.Command
             CommandUtil.RequireColonyAnimal(pawn);
             if (pawn.training == null)
             {
-                throw new CommandException(409, "Animal has no training tracker.");
+                throw new CommandException(HttpStatus.Conflict, "Animal has no training tracker.");
             }
 
             List<TrainableDef> allTrainables = DefDatabase<TrainableDef>.AllDefsListForReading
@@ -122,12 +122,12 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(action))
             {
-                throw new CommandException(400, "Missing required field 'action'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'action'.");
             }
             string normalized = action.Trim().ToLowerInvariant();
             if (normalized != "hunt" && normalized != "tame" && normalized != "slaughter" && normalized != "none")
             {
-                throw new CommandException(400, "Animal designation action must be hunt, tame, slaughter, or none.");
+                throw new CommandException(HttpStatus.BadRequest, "Animal designation action must be hunt, tame, slaughter, or none.");
             }
             return normalized;
         }
@@ -152,43 +152,43 @@ namespace RiMCP.Command
         {
             if (action != "none" && pawn.Position.Fogged(map))
             {
-                throw new CommandException(409, "Animal is in an unexplored area.");
+                throw new CommandException(HttpStatus.Conflict, "Animal is in an unexplored area.");
             }
             switch (action)
             {
                 case "hunt":
                     if (pawn.IsColonyAnimal)
                     {
-                        throw new CommandException(409, "Colony animals cannot be designated for hunting; use slaughter instead.");
+                        throw new CommandException(HttpStatus.Conflict, "Colony animals cannot be designated for hunting; use slaughter instead.");
                     }
                     if (pawn.Faction != null && pawn.Faction.def.humanlikeFaction)
                     {
-                        throw new CommandException(409, "Animal belongs to another faction; hunting it would harm relations.");
+                        throw new CommandException(HttpStatus.Conflict, "Animal belongs to another faction; hunting it would harm relations.");
                     }
                     if (pawn.IsPrisonerInPrisonCell())
                     {
-                        throw new CommandException(409, "Animal is a prisoner in a prison cell.");
+                        throw new CommandException(HttpStatus.Conflict, "Animal is a prisoner in a prison cell.");
                     }
                     return;
                 case "tame":
                     if (pawn.IsColonyAnimal)
                     {
-                        throw new CommandException(409, "Colony animals are already tamed.");
+                        throw new CommandException(HttpStatus.Conflict, "Colony animals are already tamed.");
                     }
                     if (!TameUtility.CanTame(pawn))
                     {
-                        throw new CommandException(409, "Animal cannot be tamed.");
+                        throw new CommandException(HttpStatus.Conflict, "Animal cannot be tamed.");
                     }
                     if (pawn.health.hediffSet.HasHediff(HediffDefOf.Scaria))
                     {
-                        throw new CommandException(409, "Animals with scaria cannot be tamed.");
+                        throw new CommandException(HttpStatus.Conflict, "Animals with scaria cannot be tamed.");
                     }
                     return;
                 case "slaughter":
                     CommandUtil.RequireColonyAnimal(pawn);
                     if (pawn.InAggroMentalState)
                     {
-                        throw new CommandException(409, "Animal is in an aggressive mental state.");
+                        throw new CommandException(HttpStatus.Conflict, "Animal is in an aggressive mental state.");
                     }
                     return;
                 default:
@@ -244,24 +244,24 @@ namespace RiMCP.Command
                 SetAnimalTrainingAssignmentBody body = bodies[i];
                 if (body == null)
                 {
-                    throw new CommandException(400, "Training assignment at index " + i + " is null.");
+                    throw new CommandException(HttpStatus.BadRequest, "Training assignment at index " + i + " is null.");
                 }
                 if (!body.Wanted.HasValue)
                 {
-                    throw new CommandException(400, "Missing required field 'assignments[" + i + "].wanted'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments[" + i + "].wanted'.");
                 }
 
                 TrainableDef trainable = CommandUtil.ResolveDef<TrainableDef>(body.TrainableDefName, "assignments[" + i + "].trainableDefName", "Trainable");
                 if (!seen.Add(trainable.defName))
                 {
-                    throw new CommandException(400, "Duplicate training assignment for '" + trainable.defName + "'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Duplicate training assignment for '" + trainable.defName + "'.");
                 }
                 if (body.Wanted.Value && !pawn.training.GetWanted(trainable))
                 {
                     AcceptanceReport report = pawn.training.CanAssignToTrain(trainable);
                     if (!report.Accepted)
                     {
-                        throw new CommandException(409, "Trainable cannot be assigned: " + report.Reason);
+                        throw new CommandException(HttpStatus.Conflict, "Trainable cannot be assigned: " + report.Reason);
                     }
                 }
 

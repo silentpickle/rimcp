@@ -30,15 +30,15 @@ namespace RiMCP.Command
         {
             if (entries == null || entries.Length == 0)
             {
-                throw new CommandException(400, "Missing required field 'entries'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'entries'.");
             }
             if (entries.Length > MaxBatchPriorities)
             {
-                throw new CommandException(400, "Give at most " + MaxBatchPriorities + " entries per call.");
+                throw new CommandException(HttpStatus.BadRequest, "Give at most " + MaxBatchPriorities + " entries per call.");
             }
             if (entries.Any(entry => entry == null || string.IsNullOrWhiteSpace(entry.PawnId) || string.IsNullOrWhiteSpace(entry.WorkType) || !entry.Priority.HasValue))
             {
-                throw new CommandException(400, "Every entry needs pawnId, workType and priority.");
+                throw new CommandException(HttpStatus.BadRequest, "Every entry needs pawnId, workType and priority.");
             }
         }
 

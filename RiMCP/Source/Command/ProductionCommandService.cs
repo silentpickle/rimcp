@@ -36,7 +36,7 @@ namespace RiMCP.Command
 
             if (!HasUpdateFields(body))
             {
-                throw new CommandException(400, "Update mode requires at least one bill field to change.");
+                throw new CommandException(HttpStatus.BadRequest, "Update mode requires at least one bill field to change.");
             }
 
             object previousBill = ProductionReadService.SerializeBill(record, ReadDetail.Full);
@@ -66,7 +66,7 @@ namespace RiMCP.Command
             AddBillToWorkshopBody body = CommandUtil.ReadBody<AddBillToWorkshopBody>(request);
             if (string.IsNullOrWhiteSpace(body.RecipeDefName))
             {
-                throw new CommandException(400, "Missing required field 'recipeDefName'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'recipeDefName'.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
 
@@ -86,23 +86,23 @@ namespace RiMCP.Command
             if (workshop == null)
             {
                 string unbuilt = UnbuiltWorkshop.Describe(map, workshopId);
-                throw new CommandException(unbuilt == null ? 404 : 409, unbuilt ?? "Workshop not found.");
+                throw new CommandException(unbuilt == null ? HttpStatus.NotFound : HttpStatus.Conflict, unbuilt ?? "Workshop not found.");
             }
             AgentLog.About("Add a bill at " + AgentLog.Name(workshop.Workbench), workshop.Workbench);
 
             RecipeDef recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(body.RecipeDefName);
             if (recipe == null)
             {
-                throw new CommandException(404, "Recipe not found.");
+                throw new CommandException(HttpStatus.NotFound, "Recipe not found.");
             }
             if (!RecipeAvailableAtWorkshop(workshop.Workbench.def, recipe) || !recipe.AvailableOnNow(workshop.Workbench))
             {
-                throw new CommandException(409, "Recipe is not available at this workshop.");
+                throw new CommandException(HttpStatus.Conflict, "Recipe is not available at this workshop.");
             }
             // ITab_Bills hides Add bill once the stack is full.
             if (workshop.Giver.BillStack.Count >= BillStack.MaxCount)
             {
-                throw new CommandException(409, "Workshop already has the maximum of " + BillStack.MaxCount + " bills.");
+                throw new CommandException(HttpStatus.Conflict, "Workshop already has the maximum of " + BillStack.MaxCount + " bills.");
             }
 
             Bill bill = BillUtility.MakeNewBill(recipe, null);
@@ -130,7 +130,7 @@ namespace RiMCP.Command
                 float radius = body.IngredientSearchRadius.Value;
                 if (float.IsNaN(radius) || float.IsInfinity(radius) || radius < MinIngredientSearchRadius || radius > Bill.MaxIngredientSearchRadius)
                 {
-                    throw new CommandException(400, "Ingredient search radius must be between " + MinIngredientSearchRadius + " and " + Bill.MaxIngredientSearchRadius + "; " + UnlimitedIngredientSearchRadius + " or more means unlimited.");
+                    throw new CommandException(HttpStatus.BadRequest, "Ingredient search radius must be between " + MinIngredientSearchRadius + " and " + Bill.MaxIngredientSearchRadius + "; " + UnlimitedIngredientSearchRadius + " or more means unlimited.");
                 }
                 // Dialog_BillConfig's slider stops at 100 and stores anything from there up as unlimited.
                 if (radius >= UnlimitedIngredientSearchRadius)
@@ -144,13 +144,13 @@ namespace RiMCP.Command
             {
                 if (!body.AllowedSkillMin.HasValue || !body.AllowedSkillMax.HasValue)
                 {
-                    throw new CommandException(400, "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together.");
+                    throw new CommandException(HttpStatus.BadRequest, "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together.");
                 }
                 int min = body.AllowedSkillMin.Value;
                 int max = body.AllowedSkillMax.Value;
                 if (min < 0 || min > 20 || max < 0 || max > 20 || min > max)
                 {
-                    throw new CommandException(400, "Allowed skill range must be within 0..20 and min must be less than or equal to max.");
+                    throw new CommandException(HttpStatus.BadRequest, "Allowed skill range must be within 0..20 and min must be less than or equal to max.");
                 }
                 settings.HasAllowedSkillRange = true;
                 settings.AllowedSkillMin = min;
@@ -163,7 +163,7 @@ namespace RiMCP.Command
             }
             else if (!string.IsNullOrWhiteSpace(body.StoreZoneId))
             {
-                throw new CommandException(400, "Field 'storeZoneId' requires storeModeDefName SpecificStockpile.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'storeZoneId' requires storeModeDefName SpecificStockpile.");
             }
 
             if (HasProductionFields(body))
@@ -171,7 +171,7 @@ namespace RiMCP.Command
                 Bill_Production production = bill as Bill_Production;
                 if (production == null)
                 {
-                    throw new CommandException(409, "Production-only fields require a production bill.");
+                    throw new CommandException(HttpStatus.Conflict, "Production-only fields require a production bill.");
                 }
                 ResolveProductionSettings(production, body, settings);
             }
@@ -185,7 +185,7 @@ namespace RiMCP.Command
                 settings.RepeatMode = ResolveRepeatMode(body.RepeatModeDefName);
                 if (settings.RepeatMode == BillRepeatModeDefOf.TargetCount && !bill.recipe.WorkerCounter.CanCountProducts(bill))
                 {
-                    throw new CommandException(409, "Recipe does not support target-count bills.");
+                    throw new CommandException(HttpStatus.Conflict, "Recipe does not support target-count bills.");
                 }
             }
             if (body.RepeatCount.HasValue)
@@ -209,7 +209,7 @@ namespace RiMCP.Command
                 int target = settings.HasTargetCount ? settings.TargetCount : bill.targetCount;
                 if (unpause < 0 || unpause >= target)
                 {
-                    throw new CommandException(400, "Field 'unpauseWhenYouHave' must be from 0 to targetCount - 1 (" + (target - 1) + ").");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'unpauseWhenYouHave' must be from 0 to targetCount - 1 (" + (target - 1) + ").");
                 }
                 settings.HasUnpauseWhenYouHave = true;
                 settings.UnpauseWhenYouHave = unpause;
@@ -277,7 +277,7 @@ namespace RiMCP.Command
             BillRepeatModeDef def = DefDatabase<BillRepeatModeDef>.GetNamedSilentFail(defName);
             if (def == null)
             {
-                throw new CommandException(404, "Bill repeat mode not found.");
+                throw new CommandException(HttpStatus.NotFound, "Bill repeat mode not found.");
             }
             return def;
         }
@@ -287,7 +287,7 @@ namespace RiMCP.Command
             BillStoreModeDef def = DefDatabase<BillStoreModeDef>.GetNamedSilentFail(defName);
             if (def == null)
             {
-                throw new CommandException(404, "Bill store mode not found.");
+                throw new CommandException(HttpStatus.NotFound, "Bill store mode not found.");
             }
             return def;
         }
@@ -298,32 +298,32 @@ namespace RiMCP.Command
             {
                 if (string.IsNullOrWhiteSpace(storeZoneId))
                 {
-                    throw new CommandException(400, "Field 'storeZoneId' is required when storeModeDefName is SpecificStockpile.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'storeZoneId' is required when storeModeDefName is SpecificStockpile.");
                 }
 
                 Zone_Stockpile stockpile = ZoneReadService.FindStockpile(map, storeZoneId);
                 if (stockpile == null)
                 {
-                    throw new CommandException(404, "Stockpile zone not found.");
+                    throw new CommandException(HttpStatus.NotFound, "Stockpile zone not found.");
                 }
                 ISlotGroupParent parent = stockpile as ISlotGroupParent;
                 ISlotGroup slotGroup = parent == null ? null : parent.GetSlotGroup();
                 if (slotGroup == null)
                 {
-                    throw new CommandException(409, "Stockpile zone has no slot group.");
+                    throw new CommandException(HttpStatus.Conflict, "Stockpile zone has no slot group.");
                 }
                 // Dialog_BillConfig lists these stockpiles as incompatible and disables them.
                 Bill_Production production = bill as Bill_Production;
                 if (production != null && !production.recipe.WorkerCounter.CanPossiblyStore(production, slotGroup))
                 {
-                    throw new CommandException(409, "Stockpile zone does not accept this bill's products.");
+                    throw new CommandException(HttpStatus.Conflict, "Stockpile zone does not accept this bill's products.");
                 }
                 return slotGroup;
             }
 
             if (!string.IsNullOrWhiteSpace(storeZoneId))
             {
-                throw new CommandException(400, "Field 'storeZoneId' can only be used with storeModeDefName SpecificStockpile.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'storeZoneId' can only be used with storeModeDefName SpecificStockpile.");
             }
             return null;
         }
@@ -332,7 +332,7 @@ namespace RiMCP.Command
         {
             if (value <= 0)
             {
-                throw new CommandException(400, "Field '" + fieldName + "' must be positive.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + fieldName + "' must be positive.");
             }
             return value;
         }
@@ -354,7 +354,7 @@ namespace RiMCP.Command
             ProductionReadService.BillRecord record = ProductionReadService.FindBill(map, billId);
             if (record == null)
             {
-                throw new CommandException(404, "Bill not found.");
+                throw new CommandException(HttpStatus.NotFound, "Bill not found.");
             }
             return record;
         }
@@ -382,12 +382,12 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(mode))
             {
-                throw new CommandException(400, "Missing required field 'mode'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'mode'.");
             }
             string normalized = mode.Trim().ToLowerInvariant();
             if (normalized != "update" && normalized != "delete")
             {
-                throw new CommandException(400, "Mode must be update or delete.");
+                throw new CommandException(HttpStatus.BadRequest, "Mode must be update or delete.");
             }
             return normalized;
         }
@@ -420,7 +420,7 @@ namespace RiMCP.Command
         {
             if (HasUpdateFields(body))
             {
-                throw new CommandException(400, "Delete mode cannot include update fields.");
+                throw new CommandException(HttpStatus.BadRequest, "Delete mode cannot include update fields.");
             }
         }
 

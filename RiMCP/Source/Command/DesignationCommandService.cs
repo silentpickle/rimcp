@@ -113,13 +113,13 @@ namespace RiMCP.Command
             DesignationKind kind = Kinds.FirstOrDefault(candidate => string.Equals(candidate.Name, body.Kind == null ? null : body.Kind.Trim(), StringComparison.OrdinalIgnoreCase));
             if (kind == null)
             {
-                throw new CommandException(400, "Field 'kind' must be one of: " + string.Join(", ", Kinds.Select(candidate => candidate.Name).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be one of: " + string.Join(", ", Kinds.Select(candidate => candidate.Name).ToArray()) + ".");
             }
             bool byIds = body.ThingIds != null && body.ThingIds.Length > 0;
             bool byRects = body.Rects != null && body.Rects.Length > 0;
             if (byIds == byRects)
             {
-                throw new CommandException(400, "Give either thingIds or rects.");
+                throw new CommandException(HttpStatus.BadRequest, "Give either thingIds or rects.");
             }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -165,7 +165,7 @@ namespace RiMCP.Command
                 List<string> ids = body.ThingIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
                 if (ids.Count > MaxTargets)
                 {
-                    throw new CommandException(400, "At most " + MaxTargets + " thingIds per call.");
+                    throw new CommandException(HttpStatus.BadRequest, "At most " + MaxTargets + " thingIds per call.");
                 }
                 Dictionary<string, Thing> byId = new Dictionary<string, Thing>();
                 HashSet<string> wanted = new HashSet<string>(ids);

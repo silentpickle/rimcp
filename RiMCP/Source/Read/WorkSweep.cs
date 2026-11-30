@@ -49,7 +49,7 @@ namespace RiMCP.Read
             WorkTypeDef def = DefDatabase<WorkTypeDef>.GetNamedSilentFail(name);
             if (def == null)
             {
-                throw new BridgeException(400, "Unknown work type '" + name + "'. list_work lists them in workTypes.");
+                throw new BridgeException(HttpStatus.BadRequest, "Unknown work type '" + name + "'. list_work lists them in workTypes.");
             }
             return def;
         }

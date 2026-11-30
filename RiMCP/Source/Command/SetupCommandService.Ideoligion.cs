@@ -28,7 +28,7 @@ namespace RiMCP.Command
             Type selection = typeof(Page_ChooseIdeoPreset).GetNestedType("PresetSelection", System.Reflection.BindingFlags.NonPublic);
             if (selection == null)
             {
-                throw new CommandException(501, "This game version's ideoligion screen cannot be driven; choose in game.");
+                throw new CommandException(HttpStatus.NotImplemented, "This game version's ideoligion screen cannot be driven; choose in game.");
             }
             MemeDef customStructure = null;
             List<MemeDef> customMemes = null;
@@ -41,7 +41,7 @@ namespace RiMCP.Command
                 IdeoPresetDef preset = Presets().FirstOrDefault(def => string.Equals(def.defName, (body.Preset ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
                 if (preset == null)
                 {
-                    throw new CommandException(400, "Field 'preset' must be one of the screen's presets; get_setup lists them.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'preset' must be one of the screen's presets; get_setup lists them.");
                 }
                 MemeDef structure = null;
                 if (!string.IsNullOrWhiteSpace(body.Structure))
@@ -49,7 +49,7 @@ namespace RiMCP.Command
                     structure = Structures().FirstOrDefault(def => string.Equals(def.defName, body.Structure.Trim(), StringComparison.OrdinalIgnoreCase));
                     if (structure == null)
                     {
-                        throw new CommandException(400, "Field 'structure' must be a structure meme the player faction may use; get_setup lists them.");
+                        throw new CommandException(HttpStatus.BadRequest, "Field 'structure' must be a structure meme the player faction may use; get_setup lists them.");
                     }
                 }
                 SetupController.Set(page, "presetSelection", Enum.Parse(selection, "Preset"));
@@ -68,18 +68,18 @@ namespace RiMCP.Command
                 List<string> problems = IdeoEditor.CheckMemes(probe, customStructure, customMemes, true);
                 if (problems.Count > 0)
                 {
-                    throw new CommandException(409, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
+                    throw new CommandException(HttpStatus.Conflict, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
                 }
                 SetupController.Set(page, "presetSelection", Enum.Parse(selection, fluid ? "CustomFluid" : "CustomFixed"));
             }
             else
             {
-                throw new CommandException(400, "Field 'mode' must be classic, preset, customFixed, customFluid, or saved.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'mode' must be classic, preset, customFixed, customFluid, or saved.");
             }
             if (!SetupController.CanNext(page))
             {
                 SetupController.Changed();
-                throw new CommandException(409, "The ideoligion screen did not accept this choice.");
+                throw new CommandException(HttpStatus.Conflict, "The ideoligion screen did not accept this choice.");
             }
             SetupController.DoNext(page);
             object outcome = null;
@@ -89,7 +89,7 @@ namespace RiMCP.Command
                 if (custom == null)
                 {
                     SetupController.Changed();
-                    throw new CommandException(409, "The custom ideoligion screen did not open.");
+                    throw new CommandException(HttpStatus.Conflict, "The custom ideoligion screen did not open.");
                 }
                 outcome = CreateCustom(custom, customStructure, customMemes);
             }
@@ -143,13 +143,13 @@ namespace RiMCP.Command
                 string file = SavedIdeoligions().FirstOrDefault(name => string.Equals(name, (body.File ?? "").Trim(), StringComparison.OrdinalIgnoreCase));
                 if (file == null)
                 {
-                    throw new CommandException(404, "Field 'file' must name a saved ideoligion; get_setup lists them.");
+                    throw new CommandException(HttpStatus.NotFound, "Field 'file' must name a saved ideoligion; get_setup lists them.");
                 }
                 Type selection = typeof(Page_ChooseIdeoPreset).GetNestedType("PresetSelection", System.Reflection.BindingFlags.NonPublic);
                 System.Reflection.MethodInfo pick = typeof(Dialog_IdeoList_Load).GetMethod("DoFileInteraction", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
                 if (selection == null || pick == null)
                 {
-                    throw new CommandException(501, "This game version's saved ideoligions cannot be loaded here; choose the file in game.");
+                    throw new CommandException(HttpStatus.NotImplemented, "This game version's saved ideoligions cannot be loaded here; choose the file in game.");
                 }
                 int own = SetupController.Revision;
                 return operation => LoadSaved(operation, page, file, Enum.Parse(selection, "Load"), pick, own);
@@ -214,7 +214,7 @@ namespace RiMCP.Command
             Window busy = Find.WindowStack.Windows.FirstOrDefault(window => !(window is Page) && window.absorbInputAroundWindow || window is FloatMenu);
             if (busy != null)
             {
-                throw new CommandException(409, "A " + busy.GetType().Name + " is open on the ideoligion screen; finish it in game first.");
+                throw new CommandException(HttpStatus.Conflict, "A " + busy.GetType().Name + " is open on the ideoligion screen; finish it in game first.");
             }
             // Everything named is checked to exist before anything changes.
             MemeDef structure = body.Structure == null ? null : MemeNamed(body.Structure, "structure");
@@ -223,24 +223,24 @@ namespace RiMCP.Command
             List<StyleCategoryDef> styles = body.Styles == null ? null : body.Styles.Select(name => IdeoEditor.Styles().FirstOrDefault(style => string.Equals(style.defName, (name ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) ?? Refuse<StyleCategoryDef>("Field 'styles' has an unknown or fixed-only StyleCategoryDef: " + name + ".")).ToList();
             if (styles != null && (styles.Count == 0 || styles.Count > IdeoligionEditShape.MaxStyles || styles.Distinct().Count() != styles.Count))
             {
-                throw new CommandException(400, "Field 'styles' takes one to three different styles, the most dominant first.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'styles' takes one to three different styles, the most dominant first.");
             }
             foreach (KeyValuePair<string, string> symbol in new[] { Pair("name", body.Name), Pair("adjective", body.Adjective), Pair("memberName", body.MemberName) })
             {
                 if (symbol.Value != null && (symbol.Value.Trim().Length == 0 || !IdeoEditor.ValidSymbol(symbol.Value.Trim(), IdeoEditor.MaxSymbolLength)))
                 {
-                    throw new CommandException(400, "Field '" + symbol.Key + "' takes up to " + IdeoEditor.MaxSymbolLength + " letters, digits, spaces, apostrophes, and hyphens, as the symbols dialog does.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field '" + symbol.Key + "' takes up to " + IdeoEditor.MaxSymbolLength + " letters, digits, spaces, apostrophes, and hyphens, as the symbols dialog does.");
                 }
             }
             string randomize = body.Randomize == null ? null : body.Randomize.Trim().ToLowerInvariant();
             if (randomize != null && randomize != "all" && randomize != "precepts")
             {
-                throw new CommandException(400, "Field 'randomize' must be all or precepts.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'randomize' must be all or precepts.");
             }
             List<PreceptEdit> edits = (body.Precepts ?? new PreceptEdit[0]).ToList();
             if (edits.Count > IdeoligionEditShape.MaxPreceptEdits || edits.Any(edit => edit == null))
             {
-                throw new CommandException(400, "Field 'precepts' takes up to " + IdeoligionEditShape.MaxPreceptEdits + " edits.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'precepts' takes up to " + IdeoligionEditShape.MaxPreceptEdits + " edits.");
             }
             foreach (PreceptEdit edit in edits)
             {
@@ -250,13 +250,13 @@ namespace RiMCP.Command
             {
                 if (structure == null || memes == null)
                 {
-                    throw new CommandException(409, "No ideoligion has been created on this screen yet; give structure and memes to create one.");
+                    throw new CommandException(HttpStatus.Conflict, "No ideoligion has been created on this screen yet; give structure and memes to create one.");
                 }
                 Ideo probe = IdeoUtility.MakeEmptyIdeo();
                 List<string> problems = IdeoEditor.CheckMemes(probe, structure, memes, true);
                 if (problems.Count > 0)
                 {
-                    throw new CommandException(409, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
+                    throw new CommandException(HttpStatus.Conflict, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
                 }
             }
 
@@ -395,7 +395,7 @@ namespace RiMCP.Command
 
         private static T Refuse<T>(string message)
         {
-            throw new CommandException(400, message);
+            throw new CommandException(HttpStatus.BadRequest, message);
         }
 
         private static void ValidateEdit(PreceptEdit edit)
@@ -403,11 +403,11 @@ namespace RiMCP.Command
             int actions = (edit.Add != null ? 1 : 0) + (edit.ReplaceWith != null ? 1 : 0) + (edit.Regenerate == true ? 1 : 0) + (edit.Rename != null ? 1 : 0) + (edit.Remove == true ? 1 : 0);
             if (actions != 1)
             {
-                throw new CommandException(400, "Each precept edit does one thing: add, or with id one of replaceWith, regenerate, rename, or remove.");
+                throw new CommandException(HttpStatus.BadRequest, "Each precept edit does one thing: add, or with id one of replaceWith, regenerate, rename, or remove.");
             }
             if (edit.Add == null && !edit.Id.HasValue)
             {
-                throw new CommandException(400, "Precept edits other than add need the precept's id from get_setup.");
+                throw new CommandException(HttpStatus.BadRequest, "Precept edits other than add need the precept's id from get_setup.");
             }
             if (edit.Add != null)
             {
@@ -435,7 +435,7 @@ namespace RiMCP.Command
             }
             if (edit.Rename != null && (edit.Rename.Trim().Length == 0 || !IdeoEditor.ValidSymbol(edit.Rename.Trim(), IdeoEditor.MaxPreceptNameLength)))
             {
-                throw new CommandException(400, "Field 'rename' takes up to " + IdeoEditor.MaxPreceptNameLength + " letters, digits, spaces, apostrophes, and hyphens, as the precept dialog does.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'rename' takes up to " + IdeoEditor.MaxPreceptNameLength + " letters, digits, spaces, apostrophes, and hyphens, as the precept dialog does.");
             }
         }
 
@@ -552,7 +552,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new CommandException(400, "Field '" + field + "' must name a MemeDef; get_setup lists them.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' must name a MemeDef; get_setup lists them.");
             }
             return DefNamed<MemeDef>(name, field);
         }
@@ -561,12 +561,12 @@ namespace RiMCP.Command
         {
             if (names == null || names.Length == 0)
             {
-                throw new CommandException(400, "Field 'memes' must list the normal memes; get_setup lists them.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'memes' must list the normal memes; get_setup lists them.");
             }
             List<MemeDef> memes = names.Select(name => DefNamed<MemeDef>(name, "memes")).ToList();
             if (memes.Distinct().Count() != memes.Count)
             {
-                throw new CommandException(400, "Field 'memes' lists a meme twice.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'memes' lists a meme twice.");
             }
             return memes;
         }

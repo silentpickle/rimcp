@@ -52,12 +52,12 @@ namespace RiMCP.Command
                 string[] manual = UnsupportedScreens(scenario);
                 if (manual.Length > 0)
                 {
-                    throw new CommandException(409, scenario.name + " has setup screens RimMCP does not drive yet (" + string.Join(", ", manual) + "); start it in game.");
+                    throw new CommandException(HttpStatus.Conflict, scenario.name + " has setup screens RimMCP does not drive yet (" + string.Join(", ", manual) + "); start it in game.");
                 }
                 SessionCommandService.RequireSettled();
                 if (SetupController.OpenPage != null)
                 {
-                    throw new CommandException(409, "A new game is already being set up (at the " + SetupController.StageOf(SetupController.OpenPage) + " screen). Use cancel_setup to abandon it first.");
+                    throw new CommandException(HttpStatus.Conflict, "A new game is already being set up (at the " + SetupController.StageOf(SetupController.OpenPage) + " screen). Use cancel_setup to abandon it first.");
                 }
                 bool colony = SessionCommandService.ColonyLoaded();
                 bool commitment = colony && Current.Game.Info.permadeathMode;
@@ -66,7 +66,7 @@ namespace RiMCP.Command
                 string refusal = SessionCommandService.ReplaceRefusal(colony, commitment, discard, saveFirst, "leave");
                 if (refusal != null)
                 {
-                    throw new CommandException(409, refusal);
+                    throw new CommandException(HttpStatus.Conflict, refusal);
                 }
                 if (commitment)
                 {
@@ -125,11 +125,11 @@ namespace RiMCP.Command
             Page page = SetupController.OpenPage;
             if (page == null)
             {
-                throw new CommandException(409, "No new game is being set up.");
+                throw new CommandException(HttpStatus.Conflict, "No new game is being set up.");
             }
             if (!SetupController.TryBack(page))
             {
-                throw new CommandException(409, "The " + SetupController.StageOf(page) + " screen cannot go back now.");
+                throw new CommandException(HttpStatus.Conflict, "The " + SetupController.StageOf(page) + " screen cannot go back now.");
             }
             SetupController.Changed();
             return SessionCommandService.Envelope(true, State());
@@ -146,7 +146,7 @@ namespace RiMCP.Command
                 bool setupGame = Current.ProgramState == ProgramState.Entry && Current.Game != null;
                 if (SetupController.OpenPage == null && !setupGame)
                 {
-                    throw new CommandException(409, "No new game is being set up.");
+                    throw new CommandException(HttpStatus.Conflict, "No new game is being set up.");
                 }
                 return operation => Cancel(operation, setupGame);
             });
@@ -178,7 +178,7 @@ namespace RiMCP.Command
             T def = name == null ? null : DefDatabase<T>.GetNamedSilentFail(name.Trim());
             if (def == null)
             {
-                throw new CommandException(400, "Field '" + field + "' has an unknown " + typeof(T).Name + ": " + name + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' has an unknown " + typeof(T).Name + ": " + name + ".");
             }
             return def;
         }
@@ -192,28 +192,28 @@ namespace RiMCP.Command
             Operation operation = OperationRunner.Find(route["operationId"]);
             if (operation == null)
             {
-                throw new CommandException(404, "No operation " + route["operationId"] + ".");
+                throw new CommandException(HttpStatus.NotFound, "No operation " + route["operationId"] + ".");
             }
             if (!BridgeRuntime.UnattendedSetup)
             {
-                throw new CommandException(409, "In visible setup the player answers the game's questions on screen. Unattended setup is a RimMCP setting.");
+                throw new CommandException(HttpStatus.Conflict, "In visible setup the player answers the game's questions on screen. Unattended setup is a RimMCP setting.");
             }
             if (operation.Done || operation.ConfirmationId == null || operation.ConfirmationId != body.ConfirmationId)
             {
-                throw new CommandException(409, "Operation " + operation.Id + " is not waiting for confirmation " + body.ConfirmationId + "; get_operation shows what it is waiting for.");
+                throw new CommandException(HttpStatus.Conflict, "Operation " + operation.Id + " is not waiting for confirmation " + body.ConfirmationId + "; get_operation shows what it is waiting for.");
             }
             if (operation.CancelRequested != null || operation.RevokeRequested != null)
             {
-                throw new CommandException(409, "Operation " + operation.Id + " is stopping, so its question no longer applies.");
+                throw new CommandException(HttpStatus.Conflict, "Operation " + operation.Id + " is stopping, so its question no longer applies.");
             }
             if (!body.Accept.HasValue)
             {
-                throw new CommandException(400, "Field 'accept' is required.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'accept' is required.");
             }
             string refusal = operation.Answer == null ? "This question can only be answered in game." : operation.Answer(body.Accept.Value);
             if (refusal != null)
             {
-                throw new CommandException(409, refusal);
+                throw new CommandException(HttpStatus.Conflict, refusal);
             }
             // The question is answered once: a repeat before the operation's next step finds nothing
             // to answer, and the reply shows the operation going on.
@@ -349,7 +349,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new CommandException(400, "Field 'scenario' must name a scenario; list_scenarios lists them.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'scenario' must name a scenario; list_scenarios lists them.");
             }
             ScenarioCategory? wanted = string.IsNullOrWhiteSpace(category) ? (ScenarioCategory?)null : RequiredEnum<ScenarioCategory>(category, "category");
             List<Scenario> matches = ScenarioLister.AllScenarios().Where(scenario => scenario.showInUI
@@ -357,11 +357,11 @@ namespace RiMCP.Command
                 && (!wanted.HasValue || scenario.Category == wanted.Value)).ToList();
             if (matches.Count == 0)
             {
-                throw new CommandException(404, "No scenario named '" + name.Trim() + "'" + (wanted.HasValue ? " in " + wanted.Value : "") + "; list_scenarios lists them.");
+                throw new CommandException(HttpStatus.NotFound, "No scenario named '" + name.Trim() + "'" + (wanted.HasValue ? " in " + wanted.Value : "") + "; list_scenarios lists them.");
             }
             if (matches.Count > 1)
             {
-                throw new CommandException(409, "More than one scenario is named '" + name.Trim() + "' (" + string.Join(", ", matches.Select(scenario => scenario.Category.ToString()).Distinct().ToArray()) + "); pass category to choose one" + (wanted.HasValue ? ", or rename one in game" : "") + ".");
+                throw new CommandException(HttpStatus.Conflict, "More than one scenario is named '" + name.Trim() + "' (" + string.Join(", ", matches.Select(scenario => scenario.Category.ToString()).Distinct().ToArray()) + "); pass category to choose one" + (wanted.HasValue ? ", or rename one in game" : "") + ".");
             }
             return matches[0];
         }
@@ -397,7 +397,7 @@ namespace RiMCP.Command
                 T def = name == null ? null : DefDatabase<T>.GetNamedSilentFail(name.Trim());
                 if (def == null)
                 {
-                    throw new CommandException(400, UnknownDef(field, typeof(T).Name, name, DefDatabase<T>.AllDefs.Select(known => known.defName)));
+                    throw new CommandException(HttpStatus.BadRequest, UnknownDef(field, typeof(T).Name, name, DefDatabase<T>.AllDefs.Select(known => known.defName)));
                 }
                 found.Add(def);
             }
@@ -424,7 +424,7 @@ namespace RiMCP.Command
             T parsed;
             if (string.IsNullOrWhiteSpace(value) || !Enum.TryParse(value.Trim(), true, out parsed) || int.TryParse(value.Trim(), out _))
             {
-                throw new CommandException(400, "Field '" + field + "' must be one of: " + string.Join(", ", Enum.GetNames(typeof(T))) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' must be one of: " + string.Join(", ", Enum.GetNames(typeof(T))) + ".");
             }
             return parsed;
         }

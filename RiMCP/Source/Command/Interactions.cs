@@ -415,35 +415,35 @@ namespace RiMCP.Command
             DialogAdapter dialog = interaction.Dialog;
             if (dialog.SetValue == null && value.HasValue)
             {
-                throw new CommandException(400, "This dialog takes no value.");
+                throw new CommandException(HttpStatus.BadRequest, "This dialog takes no value.");
             }
             if (dialog.SetValue != null && (!value.HasValue || value < dialog.Min || value > dialog.Max))
             {
-                throw new CommandException(400, "Give value, a count from " + dialog.Min + " to " + dialog.Max + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Give value, a count from " + dialog.Min + " to " + dialog.Max + ".");
             }
             DialogOption read = interaction.Options.FirstOrDefault(option => option.Id == optionId);
             if (read == null)
             {
-                throw new CommandException(400, "Page " + page + " has no option '" + optionId + "'; its options are " + string.Join(", ", interaction.Options.Select(option => option.Id).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Page " + page + " has no option '" + optionId + "'; its options are " + string.Join(", ", interaction.Options.Select(option => option.Id).ToArray()) + ".");
             }
             DialogOption now = dialog.Options().FirstOrDefault(option => option.Id == optionId);
             if (!read.SameAs(now))
             {
                 NewPage(interaction);
-                throw new CommandException(409, "The options on page " + page + " changed since they were read; the dialog is now on page " + interaction.Page + ". Read it again with get_events.");
+                throw new CommandException(HttpStatus.Conflict, "The options on page " + page + " changed since they were read; the dialog is now on page " + interaction.Page + ". Read it again with get_events.");
             }
             if (now.DisabledReason != null)
             {
-                throw new CommandException(409, "'" + now.Text + "' is unavailable: " + now.DisabledReason);
+                throw new CommandException(HttpStatus.Conflict, "'" + now.Text + "' is unavailable: " + now.DisabledReason);
             }
             string notReady = dialog.NotReady(now);
             if (notReady != null)
             {
-                throw new CommandException(409, notReady);
+                throw new CommandException(HttpStatus.Conflict, notReady);
             }
             if (interaction.Selected != null && !interaction.Selected.Spawned)
             {
-                throw new CommandException(409, interaction.Selected.LabelShortCap.StripTags() + ", which this dialog belongs to, is gone.");
+                throw new CommandException(HttpStatus.Conflict, interaction.Selected.LabelShortCap.StripTags() + ", which this dialog belongs to, is gone.");
             }
             choose = () =>
             {
@@ -479,7 +479,7 @@ namespace RiMCP.Command
             Require(interaction, page);
             if (!interaction.Dialog.CanCancel())
             {
-                throw new CommandException(409, "This dialog cannot be closed without an answer; choose one of its options.");
+                throw new CommandException(HttpStatus.Conflict, "This dialog cannot be closed without an answer; choose one of its options.");
             }
             interaction.Dialog.Cancel();
             End(interaction, Interaction.Cancelled, null);
@@ -521,15 +521,15 @@ namespace RiMCP.Command
             Observe(interaction);
             if (interaction.State != Interaction.Open)
             {
-                throw new CommandException(409, interaction.Reason ?? "The dialog is " + interaction.State + ".");
+                throw new CommandException(HttpStatus.Conflict, interaction.Reason ?? "The dialog is " + interaction.State + ".");
             }
             if (page != interaction.Page)
             {
-                throw new CommandException(409, "Page " + page + " is no longer showing; the dialog is on page " + interaction.Page + ".");
+                throw new CommandException(HttpStatus.Conflict, "Page " + page + " is no longer showing; the dialog is on page " + interaction.Page + ".");
             }
             if (interaction.Dialog.Covered != null && interaction.Dialog.Covered())
             {
-                throw new CommandException(409, "Another window is open above this dialog; answer or close that first.");
+                throw new CommandException(HttpStatus.Conflict, "Another window is open above this dialog; answer or close that first.");
             }
         }
 

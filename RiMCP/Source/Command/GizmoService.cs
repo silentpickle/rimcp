@@ -32,7 +32,7 @@ namespace RiMCP.Command
                 return ReadBatch.Reply(context, "things", requested => DescribeId(context, requested, fields));
             }
             object data = DescribeId(context, id, fields);
-            return data == null ? BridgeResponse.Error(404, "No thing '" + id + "' on this map.") : ReadEnvelope.Ok(context, data);
+            return data == null ? BridgeResponse.Error(HttpStatus.NotFound, "No thing '" + id + "' on this map.") : ReadEnvelope.Ok(context, data);
         }
 
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
@@ -59,7 +59,7 @@ namespace RiMCP.Command
             Require(body);
             if (!body.On.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'on'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'on'.");
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
@@ -69,12 +69,12 @@ namespace RiMCP.Command
                 Building building = BuildingReadService.FindBuilding(context.Map, route["buildingId"]);
                 if (building == null)
                 {
-                    throw new CommandException(404, "Building not found.");
+                    throw new CommandException(HttpStatus.NotFound, "Building not found.");
                 }
                 GizmoEntry entry = Find(building, body);
                 if (Tool(building, entry) != "set_building_toggle")
                 {
-                    throw new CommandException(409, "'" + Label(entry) + "' is not one of the game's building toggles; press it with use_gizmo.");
+                    throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not one of the game's building toggles; press it with use_gizmo.");
                 }
                 string onOff = body.On.Value ? "on" : "off";
                 AgentLog.About("Turn " + Label(entry) + " " + onOff + " on " + AgentLog.Name(building), building);
@@ -114,7 +114,7 @@ namespace RiMCP.Command
             int times = body.Times ?? 1;
             if (times < 1 || times > GizmoShape.MaxTimes)
             {
-                throw new CommandException(400, "Field 'times' must be 1 to " + GizmoShape.MaxTimes + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'times' must be 1 to " + GizmoShape.MaxTimes + ".");
             }
             if (times > 1)
             {
@@ -122,7 +122,7 @@ namespace RiMCP.Command
             }
             if (Tool(thing, entry) != "use_gizmo")
             {
-                throw new CommandException(409, "'" + Label(entry) + "' is a building setting; set it with set_building_toggle.");
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is a building setting; set it with set_building_toggle.");
             }
             LocalTargetInfo target = Targets.Parse(map, body.TargetId, body.X, body.Z, "target");
             LocalTargetInfo destination = Targets.Parse(map, null, body.DestinationX, body.DestinationZ, "destination");
@@ -136,7 +136,7 @@ namespace RiMCP.Command
             bool standard = GameActions.IsGame(GameActions.PressedBy(command).Assembly);
             if (entry.Kind == "toggle" && standard && !body.On.HasValue)
             {
-                throw new CommandException(400, "'" + Label(entry) + "' is a toggle; give on: true or false.");
+                throw new CommandException(HttpStatus.BadRequest, "'" + Label(entry) + "' is a toggle; give on: true or false.");
             }
             bool changed = true;
             LocalTargetInfo aim = target;
@@ -193,7 +193,7 @@ namespace RiMCP.Command
             if (!(entry.Command is Command_Action) || body.On.HasValue || body.TargetId != null ||
                 body.X.HasValue || body.Z.HasValue || body.DestinationX.HasValue || body.DestinationZ.HasValue)
             {
-                throw new CommandException(400, "Only untargeted action buttons can be repeated.");
+                throw new CommandException(HttpStatus.BadRequest, "Only untargeted action buttons can be repeated.");
             }
             Press.Check(entry.Origin);
             string label = Label(entry);
@@ -324,7 +324,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrEmpty(body.Gizmo) || string.IsNullOrEmpty(body.Revision))
             {
-                throw new CommandException(400, "Give gizmo and revision, both from list_gizmos.");
+                throw new CommandException(HttpStatus.BadRequest, "Give gizmo and revision, both from list_gizmos.");
             }
         }
 
@@ -333,20 +333,20 @@ namespace RiMCP.Command
             List<GizmoEntry> gizmos = Build(thing);
             if (Revision(thing, gizmos) != body.Revision)
             {
-                throw new CommandException(409, "The buttons changed since they were read; read them again with list_gizmos.");
+                throw new CommandException(HttpStatus.Conflict, "The buttons changed since they were read; read them again with list_gizmos.");
             }
             GizmoEntry entry = gizmos.FirstOrDefault(each => each.Id == body.Gizmo);
             if (entry == null)
             {
-                throw new CommandException(400, "No button '" + body.Gizmo + "'.");
+                throw new CommandException(HttpStatus.BadRequest, "No button '" + body.Gizmo + "'.");
             }
             if (entry.Command.Disabled)
             {
-                throw new CommandException(409, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
             }
             if (entry.Origin.Unsupported != null)
             {
-                throw new CommandException(409, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
             }
             return entry;
         }
@@ -356,7 +356,7 @@ namespace RiMCP.Command
             Thing thing = Targets.Parse(map, thingId, null, null, "thing").Thing;
             if (thing == null)
             {
-                throw new CommandException(404, "Thing not found.");
+                throw new CommandException(HttpStatus.NotFound, "Thing not found.");
             }
             return thing;
         }
@@ -459,7 +459,7 @@ namespace RiMCP.Command
         {
             if (reason != null)
             {
-                throw new CommandException(409, reason);
+                throw new CommandException(HttpStatus.Conflict, reason);
             }
         }
 

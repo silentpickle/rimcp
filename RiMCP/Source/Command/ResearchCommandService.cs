@@ -13,26 +13,26 @@ namespace RiMCP.Command
             SetResearchProjectBody body = CommandUtil.ReadBody<SetResearchProjectBody>(request);
             if (string.IsNullOrWhiteSpace(body.ProjectDefName))
             {
-                throw new CommandException(400, "Missing required field 'projectDefName'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'projectDefName'.");
             }
             if (Current.Game == null || Find.ResearchManager == null)
             {
-                throw new CommandException(409, "Research manager is not available.");
+                throw new CommandException(HttpStatus.Conflict, "Research manager is not available.");
             }
 
             ResearchProjectDef project = DefDatabase<ResearchProjectDef>.GetNamedSilentFail(body.ProjectDefName);
             if (project == null)
             {
-                throw new CommandException(404, "Research project not found.");
+                throw new CommandException(HttpStatus.NotFound, "Research project not found.");
             }
             AgentLog.About("Research " + ReadUtil.DefLabel(project));
             if (project.IsFinished)
             {
-                throw new CommandException(409, "Research project is already finished.");
+                throw new CommandException(HttpStatus.Conflict, "Research project is already finished.");
             }
             if (!project.CanStartNow)
             {
-                throw new CommandException(409, ResearchStartRefusal.Describe(project));
+                throw new CommandException(HttpStatus.Conflict, ResearchStartRefusal.Describe(project));
             }
 
             // Anomaly knowledge projects occupy one slot per knowledge category, alongside the

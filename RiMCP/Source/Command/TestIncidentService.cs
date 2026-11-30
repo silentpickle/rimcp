@@ -46,13 +46,13 @@ namespace RiMCP.Command
             string refusal = TestTools.Refusal(Prefs.DevMode, BridgeRuntime.TestIncidentsAllowed);
             if (refusal != null)
             {
-                throw new CommandException(403, refusal);
+                throw new CommandException(HttpStatus.Forbidden, refusal);
             }
             IncidentBody body = CommandUtil.ReadBody<IncidentBody>(request);
             string invalid = Validate(body);
             if (invalid != null)
             {
-                throw new CommandException(400, invalid);
+                throw new CommandException(HttpStatus.BadRequest, invalid);
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
@@ -162,7 +162,7 @@ namespace RiMCP.Command
                 .RandomElementWithFallback();
             if (parms.faction == null)
             {
-                throw new CommandException(409, "No humanlike faction is hostile to the colony, so no raid can kidnap.");
+                throw new CommandException(HttpStatus.Conflict, "No humanlike faction is hostile to the colony, so no raid can kidnap.");
             }
             Dictionary<string, object> result = Execute(IncidentDefOf.RaidEnemy, parms);
             result["points"] = parms.points;
@@ -202,7 +202,7 @@ namespace RiMCP.Command
             IntVec3 cell = body.X.HasValue ? new IntVec3(body.X.Value, 0, body.Z.Value) : HomeFireCell(map);
             if (!cell.IsValid || !cell.InBounds(map))
             {
-                throw new CommandException(409, body.X.HasValue ? "That cell is outside the map." : "No cell in the home area can catch fire.");
+                throw new CommandException(HttpStatus.Conflict, body.X.HasValue ? "That cell is outside the map." : "No cell in the home area can catch fire.");
             }
             bool started = FireUtility.TryStartFireIn(cell, map, StartingFireSize, null);
             return Dto.Obj(Dto.Field("fired", started), Dto.Field("incident", null), Dto.Field("cell", ReadUtil.Cell(cell)),
@@ -247,7 +247,7 @@ namespace RiMCP.Command
             TraderKindDef kind = DefDatabase<TraderKindDef>.GetNamedSilentFail(defName);
             if (kind == null || kind.orbital != orbital)
             {
-                throw new CommandException(404, "No " + (orbital ? "orbital" : "caravan") + " TraderKindDef '" + defName + "'. Find one with search_defs kind=TraderKind.");
+                throw new CommandException(HttpStatus.NotFound, "No " + (orbital ? "orbital" : "caravan") + " TraderKindDef '" + defName + "'. Find one with search_defs kind=TraderKind.");
             }
             return kind;
         }

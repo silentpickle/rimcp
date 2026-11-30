@@ -45,7 +45,7 @@ namespace RiMCP.Bridge
                 Map found = Find.Maps.FirstOrDefault(map => map.uniqueID.ToString() == mapId);
                 if (found == null)
                 {
-                    throw new BridgeException(404, "No map '" + mapId + "'; the maps are " + string.Join(", ", Find.Maps.Select(map => map.uniqueID.ToString()).ToArray()) + ".");
+                    throw new BridgeException(HttpStatus.NotFound, "No map '" + mapId + "'; the maps are " + string.Join(", ", Find.Maps.Select(map => map.uniqueID.ToString()).ToArray()) + ".");
                 }
                 return found;
             }

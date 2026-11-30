@@ -22,7 +22,7 @@ namespace RiMCP.Read
             int maxBytes = request.OptionalInt(ReplyLimits.Argument) ?? ReplyLimits.DefaultBytes;
             if (maxBytes < ReplyLimits.MinBytes || maxBytes > ReplyLimits.MaxBytes)
             {
-                throw new BridgeException(400, "maxBytes must be between " + ReplyLimits.MinBytes + " and " + ReplyLimits.MaxBytes + ".");
+                throw new BridgeException(HttpStatus.BadRequest, "maxBytes must be between " + ReplyLimits.MinBytes + " and " + ReplyLimits.MaxBytes + ".");
             }
             return maxBytes;
         }

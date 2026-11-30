@@ -25,7 +25,7 @@ namespace RiMCP.Read
         {
             if (Coordinates.Any(key => request.Get(key) != null))
             {
-                throw new BridgeException(400, "Use tile or x, z, width and height.");
+                throw new BridgeException(HttpStatus.BadRequest, "Use tile or x, z, width and height.");
             }
             return ResolveName(request.Get("tile"), size);
         }
@@ -34,11 +34,11 @@ namespace RiMCP.Read
         {
             if (!TryCoordinates(name, out int x, out int z))
             {
-                throw new BridgeException(400, "Give a tile name such as x0z0 from get_map_survey.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give a tile name such as x0z0 from get_map_survey.");
             }
             if (x >= TileCount(size.x) || z >= TileCount(size.z))
             {
-                throw new BridgeException(404, "That tile is outside the selected map.");
+                throw new BridgeException(HttpStatus.NotFound, "That tile is outside the selected map.");
             }
             int west = x * MapViewShape.SurveyTileSize;
             int south = z * MapViewShape.SurveyTileSize;

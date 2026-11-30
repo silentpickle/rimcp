@@ -39,7 +39,7 @@ namespace RiMCP.Read
             int result = query.OptionalInt(name) ?? fallback;
             if (result < 0 || result > maximum)
             {
-                throw new BridgeException(400, "Field '" + name + "' must be 0 to " + maximum + ".");
+                throw new BridgeException(HttpStatus.BadRequest, "Field '" + name + "' must be 0 to " + maximum + ".");
             }
             return result;
         }

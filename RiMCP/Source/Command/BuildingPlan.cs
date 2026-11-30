@@ -34,14 +34,14 @@ namespace RiMCP.Command
             var cells = expanded.SelectMany(list => list).ToList();
             RequireWithinExpansionLimit(cells.Count);
             if (cells.Count == 0)
-                throw new CommandException(400, "The plan leaves no placements.");
+                throw new CommandException(HttpStatus.BadRequest, "The plan leaves no placements.");
             return cells.ToArray();
         }
 
         private static void RequireWithinExpansionLimit(int count)
         {
             if (count > MaxExpandedPlacements)
-                throw new CommandException(400, "Split plans larger than 256 expanded placements.");
+                throw new CommandException(HttpStatus.BadRequest, "Split plans larger than 256 expanded placements.");
         }
 
         // Columns come last, so walls anywhere in the request (partitions given after the
@@ -83,12 +83,12 @@ namespace RiMCP.Command
         private static List<PlacementBody> ExpandEntry(PlacementBody entry, int index)
         {
             if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
-                throw new CommandException(400, "placements[" + index + "] needs x and z.");
+                throw new CommandException(HttpStatus.BadRequest, "placements[" + index + "] needs x and z.");
             entry.EntryIndex = index;
             if (entry.Shape != null)
                 return ExpandShapeAt(entry, index);
             if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
-                throw new CommandException(400, "Dimensions, openings and columns require a shape.");
+                throw new CommandException(HttpStatus.BadRequest, "Dimensions, openings and columns require a shape.");
             return new List<PlacementBody> { entry };
         }
 
@@ -100,7 +100,7 @@ namespace RiMCP.Command
             }
             catch (CommandException exception)
             {
-                throw new CommandException(400, "placements[" + index + "]: " + exception.Message);
+                throw new CommandException(HttpStatus.BadRequest, "placements[" + index + "]: " + exception.Message);
             }
         }
 
@@ -117,7 +117,7 @@ namespace RiMCP.Command
                 cells.Add(EdgePlacement(entry, cell, SideFor(cell, bounds, sides)));
             }
             if (entry.Columns && entry.Def != "Wall")
-                throw new CommandException(400, "Automatic columns require a Wall perimeter.");
+                throw new CommandException(HttpStatus.BadRequest, "Automatic columns require a Wall perimeter.");
             return cells;
         }
 
@@ -126,11 +126,11 @@ namespace RiMCP.Command
             int x = entry.X.Value, z = entry.Z.Value;
             int width = entry.Width ?? 1, height = entry.Height ?? 1;
             if (x < 0 || x > MaxShapeOrigin || z < 0 || z > MaxShapeOrigin || width < 1 || width > MaxShapeSide || height < 1 || height > MaxShapeSide)
-                throw new CommandException(400, "Shape origin must be 0–1000 and dimensions 1–60.");
+                throw new CommandException(HttpStatus.BadRequest, "Shape origin must be 0–1000 and dimensions 1–60.");
             bool shell = entry.Shape == "perimeter";
             if (shell ? width < MinPerimeterSide || height < MinPerimeterSide :
                 entry.Shape != "line" || (width > 1 && height > 1) || entry.Sides != null || entry.Columns)
-                throw new CommandException(400, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have sides or columns.");
+                throw new CommandException(HttpStatus.BadRequest, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have sides or columns.");
             return new CellRect(x, z, width, height);
         }
 
@@ -140,10 +140,10 @@ namespace RiMCP.Command
             foreach (var opening in entry.Openings ?? new CellRectBody[0])
             {
                 if (opening == null || !opening.X.HasValue || !opening.Z.HasValue || opening.Width.HasValue || opening.Height.HasValue)
-                    throw new CommandException(400, "Each opening needs one absolute x and z.");
+                    throw new CommandException(HttpStatus.BadRequest, "Each opening needs one absolute x and z.");
                 var cell = new IntVec3(opening.X.Value, 0, opening.Z.Value);
                 if (!bounds.Contains(cell) || !bounds.IsOnEdge(cell) || !holes.Add(cell))
-                    throw new CommandException(400, "Openings must be unique cells on the perimeter or line.");
+                    throw new CommandException(HttpStatus.BadRequest, "Openings must be unique cells on the perimeter or line.");
             }
             return holes;
         }
@@ -157,7 +157,7 @@ namespace RiMCP.Command
             {
                 if (side == null || !CompassEdges.Contains(side.Edge)
                     || sides.ContainsKey(side.Edge) || (string.IsNullOrWhiteSpace(side.Def) && string.IsNullOrWhiteSpace(side.Stuff)))
-                    throw new CommandException(400, "Each side needs a unique compass edge and a def or stuff override.");
+                    throw new CommandException(HttpStatus.BadRequest, "Each side needs a unique compass edge and a def or stuff override.");
                 sides.Add(side.Edge, side);
             }
             return sides;

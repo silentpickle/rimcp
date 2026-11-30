@@ -31,7 +31,7 @@ namespace RiMCP.Command
                 {
                     if (entry == null || !entry.Slot.HasValue || entry.Slot.Value < 0 || entry.Slot.Value >= count)
                     {
-                        throw new CommandException(400, "Each reroll needs a slot from 0 to " + (count - 1) + ".");
+                        throw new CommandException(HttpStatus.BadRequest, "Each reroll needs a slot from 0 to " + (count - 1) + ".");
                     }
                     rerolls.Add(new Reroll
                     {
@@ -44,18 +44,18 @@ namespace RiMCP.Command
                 {
                     if (name == null || !name.Slot.HasValue || name.Slot.Value < 0 || name.Slot.Value >= count || string.IsNullOrWhiteSpace(name.First) || string.IsNullOrWhiteSpace(name.Last))
                     {
-                        throw new CommandException(400, "Each name needs a slot from 0 to " + (count - 1) + ", first, and last.");
+                        throw new CommandException(HttpStatus.BadRequest, "Each name needs a slot from 0 to " + (count - 1) + ", first, and last.");
                     }
                 }
                 int[] order = body.Order;
                 if (order != null && (order.Length != count || order.Distinct().Count() != count || order.Any(slot => slot < 0 || slot >= count)))
                 {
-                    throw new CommandException(400, "Field 'order' lists every slot from 0 to " + (count - 1) + " once, in the new order; the first " + Find.GameInitData.startingPawnCount + " start.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'order' lists every slot from 0 to " + (count - 1) + " once, in the new order; the first " + Find.GameInitData.startingPawnCount + " start.");
                 }
                 List<Preference> preferences = (body.Preferences ?? new PreferenceEntry[0]).Select(entry => ParsePreference(entry, count)).ToList();
                 if (rerolls.Count == 0 && preferences.Count == 0 && order == null && (body.Names == null || body.Names.Length == 0))
                 {
-                    throw new CommandException(400, "Give order, preferences, rerolls, or names.");
+                    throw new CommandException(HttpStatus.BadRequest, "Give order, preferences, rerolls, or names.");
                 }
                 int own = SetupController.Revision;
                 NameEntry[] names = body.Names ?? new NameEntry[0];
@@ -89,11 +89,11 @@ namespace RiMCP.Command
         {
             if (entry == null || !entry.Slot.HasValue || entry.Slot.Value < 0 || entry.Slot.Value >= count)
             {
-                throw new CommandException(400, "Each preference needs a slot from 0 to " + (count - 1) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "Each preference needs a slot from 0 to " + (count - 1) + ".");
             }
             if (!ModsConfig.BiotechActive)
             {
-                throw new CommandException(409, "The colonist screen offers age and xenotype choices only with Biotech.");
+                throw new CommandException(HttpStatus.Conflict, "The colonist screen offers age and xenotype choices only with Biotech.");
             }
             Preference preference = new Preference { Slot = entry.Slot.Value };
             if (!string.IsNullOrWhiteSpace(entry.Stage))
@@ -102,11 +102,11 @@ namespace RiMCP.Command
                 string stageName = entry.Stage.Trim();
                 if (!new[] { "Adult", "Child", "Baby" }.Contains(stageName, StringComparer.OrdinalIgnoreCase) || !Enum.TryParse(stageName, true, out stage))
                 {
-                    throw new CommandException(400, "Field 'stage' must be Adult, Child, or Baby.");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'stage' must be Adult, Child, or Baby.");
                 }
                 if (stage != DevelopmentalStage.Adult && !ScenarioUtility.AllowsChildSelection(Find.Scenario))
                 {
-                    throw new CommandException(409, "MessageDevelopmentalStageSelectionDisabledByScenario".Translate().ToString());
+                    throw new CommandException(HttpStatus.Conflict, "MessageDevelopmentalStageSelectionDisabledByScenario".Translate().ToString());
                 }
                 preference.Stage = stage;
             }
@@ -123,7 +123,7 @@ namespace RiMCP.Command
             }
             if (!preference.Stage.HasValue && preference.Xenotype == null && !preference.AnyNonArchite)
             {
-                throw new CommandException(400, "Each preference sets stage, xenotype, or both.");
+                throw new CommandException(HttpStatus.BadRequest, "Each preference sets stage, xenotype, or both.");
             }
             return preference;
         }
@@ -289,7 +289,7 @@ namespace RiMCP.Command
             {
                 if (!ModsConfig.BiotechActive)
                 {
-                    throw new CommandException(409, "Xenotypes need Biotech.");
+                    throw new CommandException(HttpStatus.Conflict, "Xenotypes need Biotech.");
                 }
                 criteria.Xenotypes = DefList<XenotypeDef>(entry.Xenotypes, "xenotypes");
             }
@@ -298,7 +298,7 @@ namespace RiMCP.Command
                 SkillDef def = skill == null ? null : DefDatabase<SkillDef>.GetNamedSilentFail((skill.Skill ?? "").Trim());
                 if (def == null || !skill.Min.HasValue || skill.Min.Value < 0 || skill.Min.Value > 20)
                 {
-                    throw new CommandException(400, "Each skill needs a SkillDef name, such as Cooking, and min from 0 to 20.");
+                    throw new CommandException(HttpStatus.BadRequest, "Each skill needs a SkillDef name, such as Cooking, and min from 0 to 20.");
                 }
                 criteria.Skills.Add(new PawnCriteria.SkillNeed { Skill = def, Min = skill.Min.Value, Passion = (Passion)ParseEnum<Passion>(skill.Passion, "passion", Passion.None) });
             }
@@ -307,11 +307,11 @@ namespace RiMCP.Command
             criteria.CanDo = DefList<WorkTypeDef>(entry.CanDo, "canDo");
             if (entry.MinAge.HasValue && entry.MaxAge.HasValue && entry.MinAge.Value > entry.MaxAge.Value)
             {
-                throw new CommandException(400, "Field 'minAge' is above 'maxAge'.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'minAge' is above 'maxAge'.");
             }
             if (criteria.Empty)
             {
-                throw new CommandException(400, "A reroll needs at least one criterion: skills, traits, excludeTraits, canDo, xenotypes, minAge, or maxAge.");
+                throw new CommandException(HttpStatus.BadRequest, "A reroll needs at least one criterion: skills, traits, excludeTraits, canDo, xenotypes, minAge, or maxAge.");
             }
             return criteria;
         }

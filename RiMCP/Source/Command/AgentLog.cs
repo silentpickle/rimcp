@@ -97,9 +97,9 @@ namespace RiMCP.Command
         public const int MaxEntries = 200;
         public const int MaxCells = 20;
         // The router's statuses: a busy game, and where refusals and failures start.
-        private const int BusyStatus = 503;
-        private const int FirstRefusalStatus = 400;
-        private const int FirstFailureStatus = 500;
+        private const int BusyStatus = HttpStatus.ServiceUnavailable;
+        private const int FirstRefusalStatus = HttpStatus.BadRequest;
+        private const int FirstFailureStatus = HttpStatus.InternalServerError;
         private static readonly List<AgentEntry> entries = new List<AgentEntry>();
         private static readonly Dictionary<string, AgentEntry> waiting = new Dictionary<string, AgentEntry>();
         // Work that finished before the call that started it was recorded.

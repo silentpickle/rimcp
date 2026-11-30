@@ -27,11 +27,11 @@ namespace RiMCP.Command
                 SetupController.RequireRevision(body.ExpectedRevision);
                 if (body.Coverage.HasValue && !Coverages.Contains(body.Coverage.Value))
                 {
-                    throw new CommandException(400, "Field 'coverage' must be 30, 50, or 100 (percent of the planet).");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'coverage' must be 30, 50, or 100 (percent of the planet).");
                 }
                 if (body.Pollution.HasValue && (!ModsConfig.BiotechActive || body.Pollution.Value < 0 || body.Pollution.Value > 100))
                 {
-                    throw new CommandException(400, ModsConfig.BiotechActive ? "Field 'pollution' must be 0 to 100 (percent)." : "Pollution needs Biotech.");
+                    throw new CommandException(HttpStatus.BadRequest, ModsConfig.BiotechActive ? "Field 'pollution' must be 0 to 100 (percent)." : "Pollution needs Biotech.");
                 }
                 object rainfall = ParseEnum<OverallRainfall>(body.Rainfall, "rainfall");
                 object temperature = ParseEnum<OverallTemperature>(body.Temperature, "temperature");
@@ -121,7 +121,7 @@ namespace RiMCP.Command
             {
                 if (Find.World == null || Current.ProgramState != ProgramState.Entry || !(SetupController.OpenPage is Page_SelectStartingSite))
                 {
-                    throw new CommandException(409, "Site search needs the starting site screen of a new game: generate the world first.");
+                    throw new CommandException(HttpStatus.Conflict, "Site search needs the starting site screen of a new game: generate the world first.");
                 }
                 SiteCriteria criteria = new SiteCriteria
                 {
@@ -143,7 +143,7 @@ namespace RiMCP.Command
                 };
                 if (criteria.MinSettlementDistance < 0 || criteria.MaxSettlementDistance < 0 || criteria.MinSettlementDistance > criteria.MaxSettlementDistance)
                 {
-                    throw new CommandException(400, "Settlement distances are world tiles from 0, with minSettlementDistance no more than maxSettlementDistance.");
+                    throw new CommandException(HttpStatus.BadRequest, "Settlement distances are world tiles from 0, with minSettlementDistance no more than maxSettlementDistance.");
                 }
                 string worldId = SiteSearch.WorldId();
                 return operation => SiteSearch.Run(operation, criteria, worldId);
@@ -161,21 +161,21 @@ namespace RiMCP.Command
                 SetupController.RequireRevision(body.ExpectedRevision);
                 if (page.next == null)
                 {
-                    throw new CommandException(409, "This scenario has no screens after the starting site, so choosing it starts the colony; choose the site in game.");
+                    throw new CommandException(HttpStatus.Conflict, "This scenario has no screens after the starting site, so choosing it starts the colony; choose the site in game.");
                 }
                 if (!body.TileId.HasValue || body.TileId.Value < 0 || body.TileId.Value >= Find.WorldGrid.TilesCount)
                 {
-                    throw new CommandException(400, "Field 'tileId' must be a tile of this world, 0 to " + (Find.WorldGrid.TilesCount - 1) + ".");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'tileId' must be a tile of this world, 0 to " + (Find.WorldGrid.TilesCount - 1) + ".");
                 }
                 PlanetTile tile = new PlanetTile(body.TileId.Value, Find.WorldGrid.Surface);
                 System.Text.StringBuilder reason = new System.Text.StringBuilder();
                 if (!TileFinder.IsValidTileForNewSettlement(tile, reason))
                 {
-                    throw new CommandException(409, "The game does not allow settling tile " + body.TileId.Value + ": " + reason.ToString().StripTags());
+                    throw new CommandException(HttpStatus.Conflict, "The game does not allow settling tile " + body.TileId.Value + ": " + reason.ToString().StripTags());
                 }
                 if (body.MapSize.HasValue && !Dialog_AdvancedGameConfig.MapSizes.Contains(body.MapSize.Value))
                 {
-                    throw new CommandException(400, "Field 'mapSize' must be one of: " + string.Join(", ", Dialog_AdvancedGameConfig.MapSizes.Select(size => size.ToString()).ToArray()) + ".");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'mapSize' must be one of: " + string.Join(", ", Dialog_AdvancedGameConfig.MapSizes.Select(size => size.ToString()).ToArray()) + ".");
                 }
                 object season = ParseEnum<Season>(body.StartingSeason, "startingSeason");
                 int own = SetupController.Revision;

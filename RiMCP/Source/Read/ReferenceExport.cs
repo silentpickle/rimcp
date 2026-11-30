@@ -44,11 +44,11 @@ namespace RiMCP.Read
             }
             catch (IOException exception)
             {
-                throw new BridgeException(409, "Could not write the reference export: " + exception.Message);
+                throw new BridgeException(HttpStatus.Conflict, "Could not write the reference export: " + exception.Message);
             }
             catch (UnauthorizedAccessException exception)
             {
-                throw new BridgeException(409, "Could not write the reference export: " + exception.Message);
+                throw new BridgeException(HttpStatus.Conflict, "Could not write the reference export: " + exception.Message);
             }
             return ReadEnvelope.Ok(ReadContext.From(request), Dto.Obj(
                 Dto.Field("directory", final), Dto.Field("files", files), Dto.Field("buildings", buildings.Length),

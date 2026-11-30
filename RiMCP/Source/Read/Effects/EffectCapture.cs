@@ -33,13 +33,13 @@ namespace RiMCP.Read
         {
             if (string.IsNullOrWhiteSpace(id))
             {
-                throw new BridgeException(400, "The effects layer requires effectThingId.");
+                throw new BridgeException(HttpStatus.BadRequest, "The effects layer requires effectThingId.");
             }
             Building building = map.listerThings.AllThings.OfType<Building>().FirstOrDefault(thing =>
                 ReadUtil.ThingId(thing) == id && thing.Spawned && !thing.Position.Fogged(map));
             if (building == null)
             {
-                throw new BridgeException(404, "The effects source is not an explored, built thing on this map.");
+                throw new BridgeException(HttpStatus.NotFound, "The effects source is not an explored, built thing on this map.");
             }
             Effect[] effects = Capture(map, () =>
             {
@@ -132,7 +132,7 @@ namespace RiMCP.Read
         {
             if (map != Find.CurrentMap)
             {
-                throw new BridgeException(409, "Display the effects source's map in RimWorld first.");
+                throw new BridgeException(HttpStatus.Conflict, "Display the effects source's map in RimWorld first.");
             }
             EnsureInstalled();
             active = new List<Effect>();
@@ -188,7 +188,7 @@ namespace RiMCP.Read
                 Type harmonyMethod = AccessToolsType("HarmonyMethod");
                 if (harmony == null || harmonyMethod == null)
                 {
-                    throw new BridgeException(409, "The effects layer needs the Harmony mod enabled.");
+                    throw new BridgeException(HttpStatus.Conflict, "The effects layer needs the Harmony mod enabled.");
                 }
                 try
                 {
@@ -216,7 +216,7 @@ namespace RiMCP.Read
             }
             if (!installed)
             {
-                throw new BridgeException(409, "Could not bind the game's effects capture: " + installFailure);
+                throw new BridgeException(HttpStatus.Conflict, "Could not bind the game's effects capture: " + installFailure);
             }
         }
 

@@ -39,7 +39,7 @@ namespace RiMCP.Command
                 case "prisonerinteraction":
                     return SetPrisonerInteraction(context, pawnId, body);
                 default:
-                    throw new CommandException(400, "Unknown assignment kind.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown assignment kind.");
             }
         }
 
@@ -47,14 +47,14 @@ namespace RiMCP.Command
         {
             if (body.Assignments == null || body.Assignments.Length == 0)
             {
-                throw new CommandException(400, "Missing required field 'assignments'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments'.");
             }
 
             Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
             Attempt(pawn, "schedule");
             if (pawn.timetable == null)
             {
-                throw new CommandException(409, "Pawn has no timetable.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn has no timetable.");
             }
 
             object previousSchedule = PawnReadService.SerializeSchedule(pawn);
@@ -92,7 +92,7 @@ namespace RiMCP.Command
             string policyKind = NormalizePolicyKind(body.PolicyKind);
             if (string.IsNullOrWhiteSpace(body.PolicyId))
             {
-                throw new CommandException(400, "Missing required field 'policyId'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'policyId'.");
             }
 
             Pawn pawn = ResolveManagedPawn(context, pawnId);
@@ -104,7 +104,7 @@ namespace RiMCP.Command
                 case "apparel":
                     if (pawn.outfits == null)
                     {
-                        throw new CommandException(409, "Pawn has no apparel policy tracker.");
+                        throw new CommandException(HttpStatus.Conflict, "Pawn has no apparel policy tracker.");
                     }
                     ApparelPolicy apparelPolicy = ResolvePolicy(Current.Game.outfitDatabase == null ? null : Current.Game.outfitDatabase.AllOutfits, body.PolicyId, "Apparel policy");
                     previous = pawn.outfits.CurrentApparelPolicy;
@@ -114,11 +114,11 @@ namespace RiMCP.Command
                 case "food":
                     if (pawn.foodRestriction == null)
                     {
-                        throw new CommandException(409, "Pawn has no food policy tracker.");
+                        throw new CommandException(HttpStatus.Conflict, "Pawn has no food policy tracker.");
                     }
                     if (!pawn.foodRestriction.Configurable)
                     {
-                        throw new CommandException(409, "Pawn food policy is not configurable.");
+                        throw new CommandException(HttpStatus.Conflict, "Pawn food policy is not configurable.");
                     }
                     FoodPolicy foodPolicy = ResolvePolicy(Current.Game.foodRestrictionDatabase == null ? null : Current.Game.foodRestrictionDatabase.AllFoodRestrictions, body.PolicyId, "Food policy");
                     previous = pawn.foodRestriction.CurrentFoodPolicy;
@@ -128,7 +128,7 @@ namespace RiMCP.Command
                 case "drug":
                     if (pawn.drugs == null)
                     {
-                        throw new CommandException(409, "Pawn has no drug policy tracker.");
+                        throw new CommandException(HttpStatus.Conflict, "Pawn has no drug policy tracker.");
                     }
                     DrugPolicy drugPolicy = ResolvePolicy(Current.Game.drugPolicyDatabase == null ? null : Current.Game.drugPolicyDatabase.AllPolicies, body.PolicyId, "Drug policy");
                     previous = pawn.drugs.CurrentPolicy;
@@ -138,7 +138,7 @@ namespace RiMCP.Command
                 case "reading":
                     if (pawn.reading == null)
                     {
-                        throw new CommandException(409, "Pawn has no reading policy tracker.");
+                        throw new CommandException(HttpStatus.Conflict, "Pawn has no reading policy tracker.");
                     }
                     ReadingPolicy readingPolicy = ResolvePolicy(Current.Game.readingPolicyDatabase == null ? null : Current.Game.readingPolicyDatabase.AllReadingPolicies, body.PolicyId, "Reading policy");
                     previous = pawn.reading.CurrentPolicy;
@@ -146,7 +146,7 @@ namespace RiMCP.Command
                     current = pawn.reading.CurrentPolicy;
                     break;
                 default:
-                    throw new CommandException(400, "Unknown policy kind.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown policy kind.");
             }
 
             Report(pawn, policyKind + " policy", current == null ? "none" : current.label, previous != current);
@@ -179,7 +179,7 @@ namespace RiMCP.Command
         {
             if (!body.Enabled.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'enabled'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
             }
 
             Pawn pawn = ResolveManagedPawn(context, pawnId);
@@ -189,12 +189,12 @@ namespace RiMCP.Command
             // enabling it is rejected for pawns that can never do Doctor work.
             if (!pawn.IsColonist || pawn.DevelopmentalStage.Baby())
             {
-                throw new CommandException(409, "Self-tend is only available for colonists.");
+                throw new CommandException(HttpStatus.Conflict, "Self-tend is only available for colonists.");
             }
             bool previous = settings.selfTend;
             if (body.Enabled.Value && !previous && pawn.WorkTypeIsDisabled(WorkTypeDefOf.Doctor))
             {
-                throw new CommandException(409, "Pawn can never do Doctor work, so self-tend cannot be enabled.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn can never do Doctor work, so self-tend cannot be enabled.");
             }
             settings.selfTend = body.Enabled.Value;
             Report(pawn, "self-tend", settings.selfTend ? "on" : "off", previous != settings.selfTend);
@@ -218,7 +218,7 @@ namespace RiMCP.Command
             Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
             if (!settings.UsesConfigurableHostilityResponse)
             {
-                throw new CommandException(409, "Pawn does not use configurable hostility response.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn does not use configurable hostility response.");
             }
 
             HostilityResponseMode mode = ParseEnum<HostilityResponseMode>(body.Mode, "mode", "Hostility response mode");
@@ -237,7 +237,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(body.AreaId))
             {
-                throw new CommandException(400, "Missing required field 'areaId'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'areaId'.");
             }
 
             Pawn pawn = ResolveManagedPawn(context, pawnId);
@@ -245,7 +245,7 @@ namespace RiMCP.Command
             Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
             if (!settings.SupportsAllowedAreas)
             {
-                throw new CommandException(409, "Pawn does not support allowed areas.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn does not support allowed areas.");
             }
 
             Area previous = settings.AreaRestrictionInPawnCurrentMap;
@@ -264,24 +264,24 @@ namespace RiMCP.Command
         {
             if (!body.Count.HasValue)
             {
-                throw new CommandException(400, "Missing required field 'count'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'count'.");
             }
             if (body.Count.Value < 0 || body.Count.Value > 3)
             {
-                throw new CommandException(400, "Medicine carry count must be between 0 and 3.");
+                throw new CommandException(HttpStatus.BadRequest, "Medicine carry count must be between 0 and 3.");
             }
 
             Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
             Attempt(pawn, "medicine to carry");
             if (pawn.inventoryStock == null)
             {
-                throw new CommandException(409, "Pawn has no inventory stock tracker.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn has no inventory stock tracker.");
             }
 
             InventoryStockGroupDef group = InventoryStockGroupDefOf.Medicine;
             if (group == null)
             {
-                throw new CommandException(409, "Medicine inventory stock group is unavailable.");
+                throw new CommandException(HttpStatus.Conflict, "Medicine inventory stock group is unavailable.");
             }
 
             int previousCount = pawn.inventoryStock.GetDesiredCountForGroup(group);
@@ -374,7 +374,7 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(assignmentKind))
             {
-                throw new CommandException(400, "Missing assignment kind.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing assignment kind.");
             }
 
             string normalized = assignmentKind.Trim().Replace("_", "").Replace("-", "").ToLowerInvariant();
@@ -390,7 +390,7 @@ namespace RiMCP.Command
                 case "prisonerinteraction":
                     return normalized;
                 default:
-                    throw new CommandException(400, "Assignment kind must be schedule, policy, medicalCare, selfTend, hostilityResponse, allowedArea, carryMedicine, or prisonerInteraction.");
+                    throw new CommandException(HttpStatus.BadRequest, "Assignment kind must be schedule, policy, medicalCare, selfTend, hostilityResponse, allowedArea, carryMedicine, or prisonerInteraction.");
             }
         }
 
@@ -398,13 +398,13 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(policyKind))
             {
-                throw new CommandException(400, "Missing required field 'policyKind'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'policyKind'.");
             }
 
             string normalized = policyKind.Trim().ToLowerInvariant();
             if (normalized != "apparel" && normalized != "food" && normalized != "drug" && normalized != "reading")
             {
-                throw new CommandException(400, "Policy kind must be apparel, food, drug, or reading.");
+                throw new CommandException(HttpStatus.BadRequest, "Policy kind must be apparel, food, drug, or reading.");
             }
             return normalized;
         }
@@ -414,7 +414,7 @@ namespace RiMCP.Command
             Pawn pawn = CommandUtil.ResolveSpawnedPawn(context, pawnId);
             if (!pawn.IsPlayerControlled && !pawn.IsPrisonerOfColony && !pawn.IsColonyAnimal)
             {
-                throw new CommandException(409, "Pawn is not managed by the colony.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is not managed by the colony.");
             }
             return pawn;
         }
@@ -423,7 +423,7 @@ namespace RiMCP.Command
         {
             if (pawn.playerSettings == null)
             {
-                throw new CommandException(409, "Pawn has no player settings.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn has no player settings.");
             }
             return pawn.playerSettings;
         }
@@ -432,14 +432,14 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new CommandException(400, "Missing required field '" + fieldName + "'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field '" + fieldName + "'.");
             }
 
             // Match names only; Enum.TryParse also accepts numbers and comma-separated flag lists.
             string name = Enum.GetNames(typeof(T)).FirstOrDefault(candidate => string.Equals(candidate, value.Trim(), StringComparison.OrdinalIgnoreCase));
             if (name == null)
             {
-                throw new CommandException(400, kind + " is invalid. Expected one of: " + string.Join(", ", Enum.GetNames(typeof(T))) + ".");
+                throw new CommandException(HttpStatus.BadRequest, kind + " is invalid. Expected one of: " + string.Join(", ", Enum.GetNames(typeof(T))) + ".");
             }
             return (T)Enum.Parse(typeof(T), name);
         }
@@ -448,13 +448,13 @@ namespace RiMCP.Command
         {
             if (policies == null)
             {
-                throw new CommandException(409, kind + " database is unavailable.");
+                throw new CommandException(HttpStatus.Conflict, kind + " database is unavailable.");
             }
 
             T policy = policies.FirstOrDefault(item => PolicyIdMatches(item, policyId));
             if (policy == null)
             {
-                throw new CommandException(404, kind + " not found.");
+                throw new CommandException(HttpStatus.NotFound, kind + " not found.");
             }
             return policy;
         }
@@ -486,7 +486,7 @@ namespace RiMCP.Command
                     return area;
                 }
             }
-            throw new CommandException(404, "Allowed area not found.");
+            throw new CommandException(HttpStatus.NotFound, "Allowed area not found.");
         }
 
         private static ThingDef ResolveMedicine(InventoryStockGroupDef group, string medicineDefName)
@@ -499,7 +499,7 @@ namespace RiMCP.Command
             ThingDef medicine = CommandUtil.ResolveDef<ThingDef>(medicineDefName, "medicineDefName", "Medicine");
             if (group.thingDefs == null || !group.thingDefs.Contains(medicine))
             {
-                throw new CommandException(409, "ThingDef is not a valid carried medicine option.");
+                throw new CommandException(HttpStatus.Conflict, "ThingDef is not a valid carried medicine option.");
             }
             return medicine;
         }
@@ -510,37 +510,37 @@ namespace RiMCP.Command
         {
             if (interactionMode.isNonExclusiveInteraction)
             {
-                throw new CommandException(409, "Non-exclusive prisoner interactions are not supported by this command.");
+                throw new CommandException(HttpStatus.Conflict, "Non-exclusive prisoner interactions are not supported by this command.");
             }
             if (!interactionMode.allowOnWildMan && WildManUtility.IsWildMan(pawn))
             {
-                throw new CommandException(409, WildManRefusal(interactionMode, DefDatabase<PrisonerInteractionModeDef>.AllDefs));
+                throw new CommandException(HttpStatus.Conflict, WildManRefusal(interactionMode, DefDatabase<PrisonerInteractionModeDef>.AllDefs));
             }
             if (interactionMode.hideIfNotRecruitable && !pawn.guest.Recruitable)
             {
-                throw new CommandException(409, "Interaction mode is not available for non-recruitable prisoners.");
+                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available for non-recruitable prisoners.");
             }
             if (interactionMode.hideIfNoBloodfeeders && pawn.MapHeld != null && !ColonyHasAnyBloodfeeder(pawn.MapHeld))
             {
-                throw new CommandException(409, "Interaction mode requires a bloodfeeder in the colony.");
+                throw new CommandException(HttpStatus.Conflict, "Interaction mode requires a bloodfeeder in the colony.");
             }
             if (interactionMode.hideOnHemogenicPawns && ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Hemogenic))
             {
-                throw new CommandException(409, "Interaction mode is not available for hemogenic prisoners.");
+                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available for hemogenic prisoners.");
             }
             if (!interactionMode.allowInClassicIdeoMode && Find.IdeoManager != null && Find.IdeoManager.classicMode)
             {
-                throw new CommandException(409, "Interaction mode is not available in classic ideoligion mode.");
+                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available in classic ideoligion mode.");
             }
             if (ModsConfig.AnomalyActive)
             {
                 if (interactionMode.hideIfNotStudiableAsPrisoner && !IsStudiableAsPrisoner(pawn))
                 {
-                    throw new CommandException(409, "Interaction mode requires a prisoner that can be studied.");
+                    throw new CommandException(HttpStatus.Conflict, "Interaction mode requires a prisoner that can be studied.");
                 }
                 if (interactionMode.hideIfGrayFleshNotAppeared && (Find.Anomaly == null || !Find.Anomaly.hasSeenGrayFlesh))
                 {
-                    throw new CommandException(409, "Interaction mode is not available until gray flesh has appeared.");
+                    throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available until gray flesh has appeared.");
                 }
             }
         }
@@ -578,28 +578,28 @@ namespace RiMCP.Command
                 SetPawnScheduleAssignmentBody body = bodies[i];
                 if (body == null)
                 {
-                    throw new CommandException(400, "Schedule assignment at index " + i + " is null.");
+                    throw new CommandException(HttpStatus.BadRequest, "Schedule assignment at index " + i + " is null.");
                 }
                 if (!body.StartHour.HasValue)
                 {
-                    throw new CommandException(400, "Missing required field 'assignments[" + i + "].startHour'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments[" + i + "].startHour'.");
                 }
                 if (!body.EndHour.HasValue)
                 {
-                    throw new CommandException(400, "Missing required field 'assignments[" + i + "].endHour'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments[" + i + "].endHour'.");
                 }
 
                 int start = body.StartHour.Value;
                 int end = body.EndHour.Value;
                 if (start < 0 || start >= 24 || end <= 0 || end > 24 || start >= end)
                 {
-                    throw new CommandException(400, "Schedule assignment at index " + i + " must use a half-open hour range within 0..24.");
+                    throw new CommandException(HttpStatus.BadRequest, "Schedule assignment at index " + i + " must use a half-open hour range within 0..24.");
                 }
                 for (int hour = start; hour < end; hour++)
                 {
                     if (covered[hour])
                     {
-                        throw new CommandException(400, "Schedule assignments overlap at hour " + hour + ".");
+                        throw new CommandException(HttpStatus.BadRequest, "Schedule assignments overlap at hour " + hour + ".");
                     }
                     covered[hour] = true;
                 }

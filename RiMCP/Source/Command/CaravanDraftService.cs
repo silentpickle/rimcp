@@ -36,7 +36,7 @@ namespace RiMCP.Command
             string view = context.Request.Get("view") ?? "pawns";
             if (view != "pawns" && view != "supplies")
             {
-                throw new BridgeException(400, "Use view pawns or supplies.");
+                throw new BridgeException(HttpStatus.BadRequest, "Use view pawns or supplies.");
             }
             var page = new Page<TransferableOneWay>(draft.Dialog.transferables
                 .Where(group => (group.AnyThing is Pawn) == (view == "pawns")).OrderBy(GroupId, StringComparer.Ordinal), context.Request);
@@ -67,7 +67,7 @@ namespace RiMCP.Command
             if (string.IsNullOrWhiteSpace(body.ExpectedLoadId) || string.IsNullOrWhiteSpace(body.ExpectedRevision) ||
                 string.IsNullOrWhiteSpace(body.MapId))
             {
-                throw new CommandException(400, "Pass mapId, expectedLoadId and expectedRevision from the draft preview.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass mapId, expectedLoadId and expectedRevision from the draft preview.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             RequestKey key = RequestKey.For("commit_caravan_draft", requestId, null, body.MapId, body.ExpectedRevision,
@@ -80,19 +80,19 @@ namespace RiMCP.Command
                 Draft draft = Prepare(RequireMap(body.MapId), body);
                 if (draft.Revision() != body.ExpectedRevision)
                 {
-                    throw new CommandException(409, "The caravan draft changed. Preview the current roster and cargo before committing.");
+                    throw new CommandException(HttpStatus.Conflict, "The caravan draft changed. Preview the current roster and cargo before committing.");
                 }
                 string blocked = draft.BlockedBy();
                 if (blocked != null)
                 {
-                    throw new CommandException(409, blocked);
+                    throw new CommandException(HttpStatus.Conflict, blocked);
                 }
                 int[] existing = Find.WorldObjects.Caravans.Select(caravan => caravan.ID).ToArray();
                 var result = Dto.Obj(Dto.Field("mode", draft.Mode), Dto.Field("revision", body.ExpectedRevision),
                     Dto.Field("originMapId", body.MapId), Dto.Field("pawnIds", draft.Pawns.Select(ReadUtil.ThingId).ToArray()));
                 if (!(bool)(draft.Reforming ? Reform : Form).Invoke(draft.Dialog, null))
                 {
-                    throw new CommandException(409, "RimWorld declined the draft. Check recent game messages for its validation result.");
+                    throw new CommandException(HttpStatus.Conflict, "RimWorld declined the draft. Check recent game messages for its validation result.");
                 }
                 if (draft.Reforming)
                 {
@@ -114,7 +114,7 @@ namespace RiMCP.Command
 
         private static Map RequireMap(string id)
         {
-            return GameContext.ResolveMap(id) ?? throw new CommandException(409, "Load or select the caravan's origin map.");
+            return GameContext.ResolveMap(id) ?? throw new CommandException(HttpStatus.Conflict, "Load or select the caravan's origin map.");
         }
 
         private static Draft Prepare(Map map, DraftBody body)
@@ -122,13 +122,13 @@ namespace RiMCP.Command
             if (body.PawnIds == null || body.PawnIds.Length < 1 || body.PawnIds.Length > 100 ||
                 body.PawnIds.Any(string.IsNullOrWhiteSpace) || body.PawnIds.Distinct(StringComparer.Ordinal).Count() != body.PawnIds.Length)
             {
-                throw new CommandException(400, "Pass 1 to 100 distinct pawnIds from get_caravan_candidates.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass 1 to 100 distinct pawnIds from get_caravan_candidates.");
             }
             Supply[] supplies = body.Supplies ?? Array.Empty<Supply>();
             if (supplies.Length > 100 || supplies.Any(item => item == null || string.IsNullOrWhiteSpace(item.Id) || !item.Count.HasValue || item.Count < 0)
                 || supplies.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != supplies.Length)
             {
-                throw new CommandException(400, "Pass up to 100 distinct supply group ids with nonnegative counts.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass up to 100 distinct supply group ids with nonnegative counts.");
             }
 
             Draft draft = new Draft(map);
@@ -139,7 +139,7 @@ namespace RiMCP.Command
                 if (!groups.TryGetValue(id, out TransferableOneWay group) || !(group.AnyThing is Pawn pawn) ||
                     CaravanFormingUtility.IsFormingCaravanOrDownedPawnToBeTakenByCaravan(pawn))
                 {
-                    throw new CommandException(409, "Pawn " + id + " is unavailable for this draft.");
+                    throw new CommandException(HttpStatus.Conflict, "Pawn " + id + " is unavailable for this draft.");
                 }
             }
             foreach (TransferableOneWay group in groups.Values.Where(group => group.AnyThing is Pawn))
@@ -151,7 +151,7 @@ namespace RiMCP.Command
                 if (!groups.TryGetValue(supply.Id, out TransferableOneWay group) || group.AnyThing is Pawn ||
                     !group.CanAdjustTo(supply.Count.Value).Accepted)
                 {
-                    throw new CommandException(409, "Supply " + supply.Id + " or its requested count is unavailable.");
+                    throw new CommandException(HttpStatus.Conflict, "Supply " + supply.Id + " or its requested count is unavailable.");
                 }
                 group.AdjustTo(supply.Count.Value);
             }
@@ -182,7 +182,7 @@ namespace RiMCP.Command
                 if (AddPawns == null || AddItems == null || Form == null || Reform == null || StartingTile == null ||
                     DestinationTile == null || Food == null || TravelTicks == null)
                 {
-                    throw new CommandException(409, "Caravan draft hooks are unavailable on this game build.");
+                    throw new CommandException(HttpStatus.Conflict, "Caravan draft hooks are unavailable on this game build.");
                 }
                 this.map = map;
                 Reforming = !map.IsPlayerHome;
@@ -199,7 +199,7 @@ namespace RiMCP.Command
                 retainedRoute = Reforming && map.retainedCaravanData.HasDestinationTile;
                 if (retainedRoute && targetId.HasValue)
                 {
-                    throw new CommandException(409, "RimWorld retained the previous route. Reform without targetId, then set a new route on the world map.");
+                    throw new CommandException(HttpStatus.Conflict, "RimWorld retained the previous route. Reform without targetId, then set a new route on the world map.");
                 }
                 if (retainedRoute)
                 {
@@ -212,13 +212,13 @@ namespace RiMCP.Command
                 target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == targetId.Value && each.Spawned && each is MapParent);
                 if (target == null)
                 {
-                    throw new CommandException(404, "No spawned destination with that id. Use list_world.");
+                    throw new CommandException(HttpStatus.NotFound, "No spawned destination with that id. Use list_world.");
                 }
                 destination = target.Tile;
                 if (destination == map.Tile || !destination.Valid || !map.Tile.Valid || !destination.LayerDef.SurfaceTiles ||
                     destination.Layer != map.Tile.Layer || !Find.WorldReachability.CanReach(map.Tile, destination))
                 {
-                    throw new CommandException(409, "The destination must be reachable on the same surface layer and outside the origin tile.");
+                    throw new CommandException(HttpStatus.Conflict, "The destination must be reachable on the same surface layer and outside the origin tile.");
                 }
                 exit = CaravanExitMapUtility.BestExitTileToGoTo(destination, map);
                 StartingTile.SetValue(Dialog, exit);

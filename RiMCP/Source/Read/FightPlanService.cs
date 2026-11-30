@@ -95,11 +95,11 @@ namespace RiMCP.Read
             Pawn pawn = map.mapPawns.AllPawnsSpawned.FirstOrDefault(candidate => candidate.HasId(id) && PawnReadService.Visible(map, candidate));
             if (pawn == null)
             {
-                throw new BridgeException(404, "No pawn '" + id + "' on this map.");
+                throw new BridgeException(HttpStatus.NotFound, "No pawn '" + id + "' on this map.");
             }
             if (pawn.Faction != Faction.OfPlayer)
             {
-                throw new BridgeException(409, pawn.LabelShortCap + " is not the colony's; preview_fight plans for the colony's pawns.");
+                throw new BridgeException(HttpStatus.Conflict, pawn.LabelShortCap + " is not the colony's; preview_fight plans for the colony's pawns.");
             }
             return pawn;
         }
@@ -115,12 +115,12 @@ namespace RiMCP.Read
             int[] xz = FightPlanRules.ParseCell(text);
             if (xz == null)
             {
-                throw new BridgeException(400, "Cell '" + text + "' must be x:z, such as 120:85.");
+                throw new BridgeException(HttpStatus.BadRequest, "Cell '" + text + "' must be x:z, such as 120:85.");
             }
             IntVec3 cell = new IntVec3(xz[0], 0, xz[1]);
             if (!cell.InBounds(map))
             {
-                throw new BridgeException(400, "Cell '" + text + "' is outside the map.");
+                throw new BridgeException(HttpStatus.BadRequest, "Cell '" + text + "' is outside the map.");
             }
             return cell;
         }
@@ -143,7 +143,7 @@ namespace RiMCP.Read
                 .FirstOrDefault(candidate => candidate.Spawned && !candidate.Position.Fogged(map) && candidate.HasId(id));
             if (thing == null)
             {
-                throw new BridgeException(404, "No visible target '" + id + "' on this map.");
+                throw new BridgeException(HttpStatus.NotFound, "No visible target '" + id + "' on this map.");
             }
             return thing;
         }
@@ -152,7 +152,7 @@ namespace RiMCP.Read
         {
             if (reason != null)
             {
-                throw new BridgeException(400, reason);
+                throw new BridgeException(HttpStatus.BadRequest, reason);
             }
         }
     }

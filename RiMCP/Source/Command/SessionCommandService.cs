@@ -40,7 +40,7 @@ namespace RiMCP.Command
             Operation operation = FindOperation(route["operationId"]);
             if (operation.Group != ToolGroups.Observe && !BridgeRuntime.Access.AllowsTool(operation.Tool))
             {
-                throw new CommandException(403, "Stopping " + operation.Tool + " needs " + operation.Tool + " (" + ToolGroups.Label(operation.Group) + ") to be on in RimMCP settings.");
+                throw new CommandException(HttpStatus.Forbidden, "Stopping " + operation.Tool + " needs " + operation.Tool + " (" + ToolGroups.Label(operation.Group) + ") to be on in RimMCP settings.");
             }
             AgentLog.About("Stop " + AgentLog.Label(operation.Tool) + " (" + operation.Id + ")");
             bool changed = OperationRunner.Cancel(operation, "Cancelled with cancel_operation.");
@@ -104,7 +104,7 @@ namespace RiMCP.Command
                 RequireSavable();
                 if (Current.Game.Info.permadeathMode)
                 {
-                    throw new CommandException(409, "Saving under another name is not available in commitment mode, as in game. Leaving the game saves it to its own slot.");
+                    throw new CommandException(HttpStatus.Conflict, "Saving under another name is not available in commitment mode, as in game. Leaving the game saves it to its own slot.");
                 }
                 RequireFreeName(name, overwrite, "name");
                 string loadId = GameContext.LoadId;
@@ -124,7 +124,7 @@ namespace RiMCP.Command
                 string name = ValidateSaveName(body.Name, "name");
                 if (!File.Exists(GenFilePaths.FilePathForSavedGame(name)))
                 {
-                    throw new CommandException(404, "No save named '" + name + "'. list_saves shows the saves.");
+                    throw new CommandException(HttpStatus.NotFound, "No save named '" + name + "'. list_saves shows the saves.");
                 }
                 RequireSettled();
                 bool colony = ColonyLoaded();
@@ -133,7 +133,7 @@ namespace RiMCP.Command
                 string refusal = ReplaceRefusal(colony, commitment, discard, saveFirst, "load");
                 if (refusal != null)
                 {
-                    throw new CommandException(409, refusal);
+                    throw new CommandException(HttpStatus.Conflict, refusal);
                 }
                 if (saveFirst != null)
                 {
@@ -157,14 +157,14 @@ namespace RiMCP.Command
                 RequireSettled();
                 if (!ColonyLoaded())
                 {
-                    throw new CommandException(409, "No game is loaded; RimWorld is already at the main menu.");
+                    throw new CommandException(HttpStatus.Conflict, "No game is loaded; RimWorld is already at the main menu.");
                 }
                 bool commitment = Current.Game.Info.permadeathMode;
                 string saveFirst = body.SaveFirst == null ? null : ValidateSaveName(body.SaveFirst, "saveFirst");
                 string refusal = ReplaceRefusal(true, commitment, discard, saveFirst, "leave");
                 if (refusal != null)
                 {
-                    throw new CommandException(409, refusal);
+                    throw new CommandException(HttpStatus.Conflict, refusal);
                 }
                 if (commitment)
                 {
@@ -502,11 +502,11 @@ namespace RiMCP.Command
         {
             if (LongEventHandler.AnyEventNowOrWaiting)
             {
-                throw new CommandException(409, "RimWorld is busy loading or saving; try again when it finishes.");
+                throw new CommandException(HttpStatus.Conflict, "RimWorld is busy loading or saving; try again when it finishes.");
             }
             if (Current.ProgramState == ProgramState.MapInitializing)
             {
-                throw new CommandException(409, "RimWorld is still setting up a map; try again when it finishes.");
+                throw new CommandException(HttpStatus.Conflict, "RimWorld is still setting up a map; try again when it finishes.");
             }
         }
 
@@ -515,11 +515,11 @@ namespace RiMCP.Command
             RequireSettled();
             if (!ColonyLoaded())
             {
-                throw new CommandException(409, "No game is loaded, so there is nothing to save.");
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded, so there is nothing to save.");
             }
             if (GameDataSaveLoader.SavingIsTemporarilyDisabled)
             {
-                throw new CommandException(409, "The game is not allowing saves right now.");
+                throw new CommandException(HttpStatus.Conflict, "The game is not allowing saves right now.");
             }
         }
 
@@ -527,16 +527,16 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new CommandException(400, "Field '" + field + "' must be a save name.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' must be a save name.");
             }
             string trimmed = name.Trim();
             if (trimmed.Length > MaxSaveNameLength)
             {
-                throw new CommandException(400, "Field '" + field + "' is " + trimmed.Length + " characters long; the game allows save names of at most " + MaxSaveNameLength + " characters.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' is " + trimmed.Length + " characters long; the game allows save names of at most " + MaxSaveNameLength + " characters.");
             }
             if (!GenText.IsValidFilename(trimmed))
             {
-                throw new CommandException(400, "Field '" + field + "' is not a usable save name: leave out \\ / : * ? \" < > |.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' is not a usable save name: leave out \\ / : * ? \" < > |.");
             }
             return trimmed;
         }
@@ -545,7 +545,7 @@ namespace RiMCP.Command
         {
             if (!overwrite && File.Exists(GenFilePaths.FilePathForSavedGame(name)))
             {
-                throw new CommandException(409, "A save named '" + name + "' already exists. Pass overwrite: true to replace it, or choose another " + field + ".");
+                throw new CommandException(HttpStatus.Conflict, "A save named '" + name + "' already exists. Pass overwrite: true to replace it, or choose another " + field + ".");
             }
         }
 
@@ -554,7 +554,7 @@ namespace RiMCP.Command
             Operation operation = OperationRunner.Find(id);
             if (operation == null)
             {
-                throw new CommandException(404, "No operation " + id + ". Every running operation and the last " + OperationRunner.MaxCompleted + " finished ones are kept.");
+                throw new CommandException(HttpStatus.NotFound, "No operation " + id + ". Every running operation and the last " + OperationRunner.MaxCompleted + " finished ones are kept.");
             }
             return operation;
         }
@@ -613,7 +613,7 @@ namespace RiMCP.Command
                 Dto.Field("changed", changed),
                 Dto.Field("data", data));
             string body = query == null ? Json.Serialize(envelope) : ReadReplyBudget.Serialize(envelope, query);
-            BridgeResponse response = BridgeResponse.Json(200, body);
+            BridgeResponse response = BridgeResponse.Json(HttpStatus.Ok, body);
             response.Changed = changed;
             return response;
         }

@@ -318,7 +318,7 @@ namespace RiMCP.Command
             }
             if (latest != null && latest.Status == AdvanceRun.Running && ReferenceEquals(latest.Game, Current.Game))
             {
-                throw new CommandException(409, "An advance is already running (run " + latest.Id + "). Use get_advance to wait for it, or set_game_speed to stop it.");
+                throw new CommandException(HttpStatus.Conflict, "An advance is already running (run " + latest.Id + "). Use get_advance to wait for it, or set_game_speed to stop it.");
             }
 
             // Take the starting snapshot before unpausing, so a failure here leaves the game as it was.
@@ -331,7 +331,7 @@ namespace RiMCP.Command
             ticks.CurTimeSpeed = speed;
             if (ticks.CurTimeSpeed != speed)
             {
-                throw new CommandException(409, "RimWorld is not accepting time control right now.");
+                throw new CommandException(HttpStatus.Conflict, "RimWorld is not accepting time control right now.");
             }
 
             int? targetTick = hours.HasValue ? baseline.Tick + (int)Math.Ceiling(hours.Value * GenDate.TicksPerHour) : (int?)null;
@@ -356,7 +356,7 @@ namespace RiMCP.Command
             AdvanceRun run = runs.LastOrDefault(item => item.RequestId == requestId && ReferenceEquals(item.Game, game));
             if (run != null && !run.SameRequest(hours, speed, stopOn, watch))
             {
-                throw new CommandException(409, "requestId '" + requestId + "' was already used for run " + run.Id + " with different arguments.");
+                throw new CommandException(HttpStatus.Conflict, "requestId '" + requestId + "' was already used for run " + run.Id + " with different arguments.");
             }
             return run;
         }

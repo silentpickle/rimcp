@@ -23,10 +23,10 @@ namespace RiMCP.Command
             var context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
             if (body.Sections != null && (mode != Surface.Floor || body.Def != null || body.Smooth || body.Rects != null))
-                throw new CommandException(400, "Use sections for a mixed floor, without top-level def, smooth or rects.");
+                throw new CommandException(HttpStatus.BadRequest, "Use sections for a mixed floor, without top-level def, smooth or rects.");
             SectionBody[] specs = body.Sections ?? new SectionBody[] { body };
             if (specs.Length == 0 || specs.Length > 50)
-                throw new CommandException(400, "Give 1 to 50 floor sections.");
+                throw new CommandException(HttpStatus.BadRequest, "Give 1 to 50 floor sections.");
             var taken = new HashSet<IntVec3>();
             var plans = new List<Section>();
             var signature = new List<object>();
@@ -35,13 +35,13 @@ namespace RiMCP.Command
             {
                 if (spec?.Rects == null || spec.Rects.Length == 0 || spec.Rects.Any(r => r == null ||
                     !(r.X >= 0 && r.X <= 1000 && r.Z >= 0 && r.Z <= 1000)))
-                    throw new CommandException(400, "Give rectangles with x and z between 0 and 1000.");
+                    throw new CommandException(HttpStatus.BadRequest, "Give rectangles with x and z between 0 and 1000.");
                 List<IntVec3> cells = CommandCells.FromRects(spec.Rects, context.Map, "rects", out int outside);
                 total += cells.Count + outside;
                 if (total > CommandCells.MaxCells)
-                    throw new CommandException(400, "Split plans larger than " + CommandCells.MaxCells + " cells.");
+                    throw new CommandException(HttpStatus.BadRequest, "Split plans larger than " + CommandCells.MaxCells + " cells.");
                 if (cells.Any(c => !taken.Add(c)))
-                    throw new CommandException(400, "Floor sections overlap. Choose one finish per cell.");
+                    throw new CommandException(HttpStatus.BadRequest, "Floor sections overlap. Choose one finish per cell.");
                 var section = new Section(mode, spec, cells, outside);
                 plans.Add(section);
                 signature.Add(section.Kind);
@@ -68,16 +68,16 @@ namespace RiMCP.Command
                 Cells = cells;
                 Outside = outside;
                 if (spec.Smooth && (mode != Surface.Floor || spec.Def != null))
-                    throw new CommandException(400, "Use smooth:true alone for natural stone floors.");
+                    throw new CommandException(HttpStatus.BadRequest, "Use smooth:true alone for natural stone floors.");
                 Kind = spec.Smooth ? Surface.SmoothFloor : mode;
                 if (Kind != Surface.Floor && spec.Def != null)
-                    throw new CommandException(400, "Only constructed floors take a TerrainDef.");
+                    throw new CommandException(HttpStatus.BadRequest, "Only constructed floors take a TerrainDef.");
                 switch (Kind)
                 {
                     case Surface.Floor:
                         Floor = string.IsNullOrWhiteSpace(spec.Def) ? null : DefDatabase<TerrainDef>.GetNamedSilentFail(spec.Def);
                         if (Floor == null || Floor.designationCategory != DesignationCategoryDefOf.Floors)
-                            throw new CommandException(400, "Give a buildable Floors TerrainDef or smooth:true for natural stone.");
+                            throw new CommandException(HttpStatus.BadRequest, "Give a buildable Floors TerrainDef or smooth:true for natural stone.");
                         Tool = new Designator_Build(Floor);
                         break;
                     case Surface.SmoothFloor:

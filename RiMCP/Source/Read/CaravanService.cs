@@ -48,7 +48,7 @@ namespace RiMCP.Read
             RouteBody body = CommandUtil.ReadBody<RouteBody>(request);
             if (string.IsNullOrWhiteSpace(body.ExpectedLoadId))
             {
-                throw new CommandException(400, "Pass expectedLoadId from preview_caravan_route.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass expectedLoadId from preview_caravan_route.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             RequestKey key = RequestKey.For("set_caravan_route", requestId, null, route["id"], body.TargetId, body.Action);
@@ -63,13 +63,13 @@ namespace RiMCP.Read
             RouteEstimate outcome = reason == null ? EstimateRoute(caravan, target.Tile) : null;
             if (outcome == null)
             {
-                throw new CommandException(409, reason ?? "No caravan route to that world object.");
+                throw new CommandException(HttpStatus.Conflict, reason ?? "No caravan route to that world object.");
             }
             var result = RouteResult(caravan, target, body.Action, outcome, null);
             string log = "Ordered " + caravan.LabelCap + " to " + arrival.Label;
             if (!caravan.pather.StartPath(target.Tile, arrival, repathImmediately: true))
             {
-                throw new CommandException(409, "The game declined the caravan route.");
+                throw new CommandException(HttpStatus.Conflict, "The game declined the caravan route.");
             }
             AgentLog.Done(log);
             result["caravanOnWorldMap"] = caravan.Spawned;
@@ -80,22 +80,22 @@ namespace RiMCP.Read
         {
             if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
             {
-                throw new BridgeException(400, "Use a numeric caravan id from list_caravans.");
+                throw new BridgeException(HttpStatus.BadRequest, "Use a numeric caravan id from list_caravans.");
             }
             Caravan caravan = Find.World == null ? null : Find.WorldObjects.Caravans
                 .FirstOrDefault(each => each.ID == id && each.Spawned && each.IsPlayerControlled);
-            return caravan ?? throw new BridgeException(404, "No active player caravan with that id.");
+            return caravan ?? throw new BridgeException(HttpStatus.NotFound, "No active player caravan with that id.");
         }
 
         private static WorldObject RequireTarget(int? id)
         {
             if (!id.HasValue)
             {
-                throw new BridgeException(400, "Give a targetId from list_world.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give a targetId from list_world.");
             }
             WorldObject target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each =>
                 each.ID == id.Value && each.Spawned && (each is MapParent));
-            return target ?? throw new BridgeException(404, "No spawned map destination with that id.");
+            return target ?? throw new BridgeException(HttpStatus.NotFound, "No spawned map destination with that id.");
         }
 
         private static CaravanArrivalAction Arrival(Caravan caravan, WorldObject target, string action, out string reason)
@@ -118,7 +118,7 @@ namespace RiMCP.Read
                         ? new CaravanArrivalAction_AttackSettlement(settlement) : null;
                     break;
                 default:
-                    throw new BridgeException(400, "Field 'action' must be enter, visit, visitSite, or attack.");
+                    throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, or attack.");
             }
             if (arrival == null)
             {

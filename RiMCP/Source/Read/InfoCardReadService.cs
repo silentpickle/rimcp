@@ -33,7 +33,7 @@ namespace RiMCP.Read
             if (string.IsNullOrWhiteSpace(thingId) == string.IsNullOrWhiteSpace(defName) ||
                 thingId != null && (kind != null || stuffName != null))
             {
-                throw new BridgeException(400, "Give thingId or defName. Only defName accepts kind and stuff.");
+                throw new BridgeException(HttpStatus.BadRequest, "Give thingId or defName. Only defName accepts kind and stuff.");
             }
 
             Thing thing = null;
@@ -53,13 +53,13 @@ namespace RiMCP.Read
                     stuff = DefDatabase<ThingDef>.GetNamedSilentFail(stuffName);
                     if (stuff == null || !(def is ThingDef materialTarget) || !GenStuff.AllowedStuffsFor(materialTarget).Contains(stuff))
                     {
-                        throw new BridgeException(400, "Give a material allowed for this ThingDef.");
+                        throw new BridgeException(HttpStatus.BadRequest, "Give a material allowed for this ThingDef.");
                     }
                 }
             }
             if (def == null)
             {
-                return BridgeResponse.Error(404, "Def or visible thing not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, "Def or visible thing not found.");
             }
 
             StatRequest statRequest = thing != null ? StatRequest.For(thing) :
@@ -91,7 +91,7 @@ namespace RiMCP.Read
             MethodInfo method = thing != null ? ThingStats : def is AbilityDef ? AbilityStats : DefStats;
             if (method == null)
             {
-                throw new BridgeException(501, "This game version does not expose the expected info-card data.");
+                throw new BridgeException(HttpStatus.NotImplemented, "This game version does not expose the expected info-card data.");
             }
             object[] args = thing != null ? new object[] { thing } : def is AbilityDef ? new object[] { def } : new object[] { def, stuff };
             IEnumerable<StatDrawEntry> entries = (IEnumerable<StatDrawEntry>)method.Invoke(null, args);

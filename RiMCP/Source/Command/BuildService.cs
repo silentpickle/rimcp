@@ -25,7 +25,7 @@ namespace RiMCP.Command
             Map map = context.Map;
             if (map != Find.CurrentMap)
             {
-                throw new BridgeException(409, "check_placement uses the game's build tool, which works on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + map.uniqueID + " in game first.");
+                throw new BridgeException(HttpStatus.Conflict, "check_placement uses the game's build tool, which works on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + map.uniqueID + " in game first.");
             }
             BuildPlacement building = BuildPlacement.Resolve(query.Get("def"), query.Get("stuff"), query.Get("rotation"), "");
             CellRect rect = ReadArea.Parse(context, LegacyArea.Placement).Rectangle.Value;
@@ -78,7 +78,7 @@ namespace RiMCP.Command
             {
                 if (rect.Area != 1 || positions.Count != 1 || positions[0].Fogged(map))
                 {
-                    throw new BridgeException(400, "Request placement effects at one explored cell.");
+                    throw new BridgeException(HttpStatus.BadRequest, "Request placement effects at one explored cell.");
                 }
                 effects = EffectCapture.Describe(EffectCapture.Placement(map, building.Def, positions[0], building.Rotation));
             }
@@ -109,11 +109,11 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             if (body.Placements == null || body.Placements.Length == 0)
             {
-                throw new CommandException(400, "Missing required field 'placements'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'placements'.");
             }
             if (body.Placements.Length > MaxPlacements)
             {
-                throw new CommandException(400, "At most " + MaxPlacements + " placements per call.");
+                throw new CommandException(HttpStatus.BadRequest, "At most " + MaxPlacements + " placements per call.");
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);

@@ -30,7 +30,7 @@ namespace RiMCP.Command
             string action = body.Action == null ? null : body.Action.Trim();
             if (action != "accept" && action != "dismiss" && action != "restore")
             {
-                throw new CommandException(400, "Field 'action' must be accept, dismiss, or restore.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'action' must be accept, dismiss, or restore.");
             }
             RequireGame();
             int questId = ParseId(route["questId"], "questId");
@@ -45,11 +45,11 @@ namespace RiMCP.Command
             bool cancel = body.Cancel == true;
             if (cancel == !string.IsNullOrEmpty(body.Option))
             {
-                throw new CommandException(400, "Give option (an id from the dialog's page) or cancel: true.");
+                throw new CommandException(HttpStatus.BadRequest, "Give option (an id from the dialog's page) or cancel: true.");
             }
             if (!body.Page.HasValue)
             {
-                throw new CommandException(400, "Field 'page' is required: the page the options were read from.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'page' is required: the page the options were read from.");
             }
             int page = body.Page.Value;
             string interactionId = route["interactionId"];
@@ -60,11 +60,11 @@ namespace RiMCP.Command
                 Interaction interaction = Interactions.Find(interactionId);
                 if (interaction == null)
                 {
-                    throw new CommandException(404, "No dialog '" + interactionId + "'. get_events lists the dialogs agents have open.");
+                    throw new CommandException(HttpStatus.NotFound, "No dialog '" + interactionId + "'. get_events lists the dialogs agents have open.");
                 }
                 if (!BridgeRuntime.Access.AllowsTool(interaction.Tool))
                 {
-                    throw new CommandException(403, "Answering this dialog needs " + interaction.Tool + " to be on in RimMCP settings.");
+                    throw new CommandException(HttpStatus.Forbidden, "Answering this dialog needs " + interaction.Tool + " to be on in RimMCP settings.");
                 }
                 AgentLog.About("Answer '" + interaction.Subject + "'", interaction.Selected);
                 Dictionary<string, object> data = Dto.Obj(Dto.Field("interactionId", interaction.Id));
@@ -93,7 +93,7 @@ namespace RiMCP.Command
             Letter letter = Find.LetterStack.LettersListForReading.FirstOrDefault(each => each.ID == letterId && each.CanShowInLetterStack);
             if (letter == null)
             {
-                throw new CommandException(404, "Letter " + letterId + " is not waiting: it was answered, dismissed, or expired. get_events lists the letters waiting.");
+                throw new CommandException(HttpStatus.NotFound, "Letter " + letterId + " is not waiting: it was answered, dismissed, or expired. get_events lists the letters waiting.");
             }
             string label = letter.Label.ToString().StripTags();
             AgentLog.About((body.Dismiss == true ? "Dismiss" : "Answer") + " the letter '" + label + "'", letter.lookTargets);
@@ -102,11 +102,11 @@ namespace RiMCP.Command
             {
                 if (!string.IsNullOrEmpty(body.Option))
                 {
-                    throw new CommandException(400, "Give option or dismiss, not both.");
+                    throw new CommandException(HttpStatus.BadRequest, "Give option or dismiss, not both.");
                 }
                 if (!letter.CanDismissWithRightClick)
                 {
-                    throw new CommandException(409, "'" + label + "' cannot be dismissed; it needs one of its options.");
+                    throw new CommandException(HttpStatus.Conflict, "'" + label + "' cannot be dismissed; it needs one of its options.");
                 }
                 Find.LetterStack.RemoveLetter(letter);
                 AgentLog.Done("Dismissed the letter '" + label + "'", letter.lookTargets);
@@ -114,34 +114,34 @@ namespace RiMCP.Command
             }
             if (string.IsNullOrEmpty(body.Option))
             {
-                throw new CommandException(400, "Give option (an id from the letter's options in get_events), or dismiss: true.");
+                throw new CommandException(HttpStatus.BadRequest, "Give option (an id from the letter's options in get_events), or dismiss: true.");
             }
             ChoiceLetter choiceLetter = letter as ChoiceLetter;
             if (choiceLetter == null)
             {
-                throw new CommandException(409, "'" + label + "' " + EventReadService.LeftToPlayer(letter));
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "' " + EventReadService.LeftToPlayer(letter));
             }
             List<LetterChoice> choices = LetterChoices.Of(choiceLetter);
             if (!LetterChoices.Answerable(choices))
             {
-                throw new CommandException(409, "'" + label + "' has no choices to answer; dismiss it instead.");
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "' has no choices to answer; dismiss it instead.");
             }
             if (string.IsNullOrEmpty(body.Revision))
             {
-                throw new CommandException(400, "Field 'revision' is required: the letter's revision from get_events.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'revision' is required: the letter's revision from get_events.");
             }
             if (body.Revision != LetterChoices.Revision(GameContext.LoadId, letter, choices))
             {
-                throw new CommandException(409, "The options of '" + label + "' changed since they were read; read them again with get_events.");
+                throw new CommandException(HttpStatus.Conflict, "The options of '" + label + "' changed since they were read; read them again with get_events.");
             }
             LetterChoice chosen = choices.FirstOrDefault(choice => choice.Id == body.Option);
             if (chosen == null)
             {
-                throw new CommandException(400, "'" + label + "' has no option '" + body.Option + "'; its options are " + string.Join(", ", choices.Select(choice => choice.Id).ToArray()) + ".");
+                throw new CommandException(HttpStatus.BadRequest, "'" + label + "' has no option '" + body.Option + "'; its options are " + string.Join(", ", choices.Select(choice => choice.Id).ToArray()) + ".");
             }
             if (chosen.DisabledReason != null)
             {
-                throw new CommandException(409, "'" + chosen.Text + "' is unavailable: " + chosen.DisabledReason);
+                throw new CommandException(HttpStatus.Conflict, "'" + chosen.Text + "' is unavailable: " + chosen.DisabledReason);
             }
 
             Press.Check(GameActions.Of(new[] { letter.GetType() }));
@@ -156,12 +156,12 @@ namespace RiMCP.Command
                 DialogAdapter dialog = opened.OfType<Dialog_NodeTree>().Select(DialogAdapter.For).FirstOrDefault(each => each != null);
                 if (dialog == null)
                 {
-                    throw new CommandException(409, "'" + label + "' opens its own window, which agents cannot answer yet; it is left to the player.");
+                    throw new CommandException(HttpStatus.Conflict, "'" + label + "' opens its own window, which agents cannot answer yet; it is left to the player.");
                 }
                 DialogOption option = dialog.Options().FirstOrDefault(each => each.Index == chosen.Index);
                 if (option == null || option.Text != chosen.Text || option.DisabledReason != chosen.DisabledReason)
                 {
-                    throw new CommandException(409, "The options of '" + label + "' changed as it opened; read them again with get_events.");
+                    throw new CommandException(HttpStatus.Conflict, "The options of '" + label + "' changed as it opened; read them again with get_events.");
                 }
                 origin = GameActions.Of(new[] { letter.GetType(), GameActions.OriginType(dialog.Callback(option)) });
                 Press.Check(origin);
@@ -191,7 +191,7 @@ namespace RiMCP.Command
             Quest quest = Find.QuestManager.QuestsListForReading.FirstOrDefault(each => each.id == questId && !each.hidden && !each.hiddenInUI);
             if (quest == null)
             {
-                throw new CommandException(404, "Quest " + questId + " is not in the Quests tab. list_quests lists them.");
+                throw new CommandException(HttpStatus.NotFound, "Quest " + questId + " is not in the Quests tab. list_quests lists them.");
             }
             if (action == "accept")
             {
@@ -199,14 +199,14 @@ namespace RiMCP.Command
             }
             if (body.Reward.HasValue || !string.IsNullOrEmpty(body.Accepter))
             {
-                throw new CommandException(400, "reward and accepter are only for accepting a quest.");
+                throw new CommandException(HttpStatus.BadRequest, "reward and accepter are only for accepting a quest.");
             }
             bool dismiss = action == "dismiss";
             AgentLog.About((dismiss ? "Dismiss" : "Restore") + " the quest '" + quest.name + "'");
             AgentLog.Decision();
             if (quest.Historical)
             {
-                throw new CommandException(409, "'" + quest.name + "' has ended; only quests on offer or active can be dismissed or restored.");
+                throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' has ended; only quests on offer or active can be dismissed or restored.");
             }
             if (quest.dismissed == dismiss)
             {
@@ -230,12 +230,12 @@ namespace RiMCP.Command
             AgentLog.Decision();
             if (quest.State != QuestState.NotYetAccepted)
             {
-                throw new CommandException(409, "'" + quest.name + "' is not on offer: it is " + quest.State + ".");
+                throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' is not on offer: it is " + quest.State + ".");
             }
             AcceptanceReport report = QuestUtility.CanAcceptQuest(quest);
             if (!report.Accepted)
             {
-                throw new CommandException(409, "'" + quest.name + "' cannot be accepted" + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
+                throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' cannot be accepted" + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
             }
             QuestPart_Choice choice = quest.PartsListForReading.OfType<QuestPart_Choice>().FirstOrDefault();
             QuestPart_Choice.Choice reward = null;
@@ -244,12 +244,12 @@ namespace RiMCP.Command
             {
                 if (!body.Reward.HasValue)
                 {
-                    throw new CommandException(400, "'" + quest.name + "' is accepted for one of its rewardChoices; give reward, its index from list_quests.");
+                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' is accepted for one of its rewardChoices; give reward, its index from list_quests.");
                 }
                 int index = body.Reward.Value;
                 if (index < 0 || index >= choice.choices.Count || choice.choices[index].rewards.Count == 0)
                 {
-                    throw new CommandException(400, "'" + quest.name + "' has no reward choice " + index + ". list_quests lists its rewardChoices.");
+                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choice " + index + ". list_quests lists its rewardChoices.");
                 }
                 reward = choice.choices[index];
                 needsAccepter = QuestWorldReadService.ChoiceNeedsAccepter(quest, choice, reward);
@@ -258,7 +258,7 @@ namespace RiMCP.Command
             {
                 if (body.Reward.HasValue)
                 {
-                    throw new CommandException(400, "'" + quest.name + "' has no reward choices; leave out reward.");
+                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choices; leave out reward.");
                 }
                 needsAccepter = quest.RequiresAccepter;
             }
@@ -267,22 +267,22 @@ namespace RiMCP.Command
             {
                 if (string.IsNullOrEmpty(body.Accepter))
                 {
-                    throw new CommandException(400, "'" + quest.name + "' needs a colonist to accept it; give accepter, one of its accepters in list_quests.");
+                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs a colonist to accept it; give accepter, one of its accepters in list_quests.");
                 }
                 accepter = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoSuspended
                     .FirstOrDefault(pawn => pawn.ThingID == body.Accepter || pawn.GetUniqueLoadID() == body.Accepter);
                 if (accepter == null)
                 {
-                    throw new CommandException(404, "No free colonist '" + body.Accepter + "'.");
+                    throw new CommandException(HttpStatus.NotFound, "No free colonist '" + body.Accepter + "'.");
                 }
                 if (!QuestUtility.CanPawnAcceptQuest(accepter, quest))
                 {
-                    throw new CommandException(409, ReadUtil.PawnName(accepter) + " cannot accept '" + quest.name + "': they do not meet its requirements.");
+                    throw new CommandException(HttpStatus.Conflict, ReadUtil.PawnName(accepter) + " cannot accept '" + quest.name + "': they do not meet its requirements.");
                 }
             }
             else if (!string.IsNullOrEmpty(body.Accepter))
             {
-                throw new CommandException(400, "'" + quest.name + "' needs no accepter; leave out accepter.");
+                throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs no accepter; leave out accepter.");
             }
 
             Pawn by = accepter;
@@ -370,7 +370,7 @@ namespace RiMCP.Command
         {
             if (Current.ProgramState != ProgramState.Playing || Current.Game == null)
             {
-                throw new CommandException(409, "No game is loaded.");
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded.");
             }
         }
 
@@ -379,7 +379,7 @@ namespace RiMCP.Command
             int id;
             if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out id))
             {
-                throw new CommandException(400, "Field '" + field + "' must be a whole number.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' must be a whole number.");
             }
             return id;
         }

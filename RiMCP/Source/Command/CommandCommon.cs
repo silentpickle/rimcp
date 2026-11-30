@@ -41,7 +41,7 @@ namespace RiMCP.Command
                 Dto.Field("mapId", context.Map == null ? null : context.Map.uniqueID.ToString()),
                 Dto.Field("changed", changed),
                 Dto.Field("data", data));
-            BridgeResponse response = BridgeResponse.Json(200, budget == null ? Json.Serialize(envelope)
+            BridgeResponse response = BridgeResponse.Json(HttpStatus.Ok, budget == null ? Json.Serialize(envelope)
                 : ReadReplyBudget.Serialize(envelope, budget, detailSection: detailSection, priorityFields: priorityFields));
             response.Changed = changed;
             return response;
@@ -69,7 +69,7 @@ namespace RiMCP.Command
             }
             catch (Exception ex)
             {
-                throw new CommandException(400, "Invalid JSON body: " + ex.Message);
+                throw new CommandException(HttpStatus.BadRequest, "Invalid JSON body: " + ex.Message);
             }
         }
 
@@ -82,7 +82,7 @@ namespace RiMCP.Command
         {
             if (context.Map == null)
             {
-                throw new CommandException(409, "No active map is loaded.");
+                throw new CommandException(HttpStatus.Conflict, "No active map is loaded.");
             }
         }
 
@@ -93,7 +93,7 @@ namespace RiMCP.Command
             RequireMap(context);
             if (context.Map != Find.CurrentMap)
             {
-                throw new CommandException(409, "This command acts on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + context.Map.uniqueID + " in game first.");
+                throw new CommandException(HttpStatus.Conflict, "This command acts on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + context.Map.uniqueID + " in game first.");
             }
         }
 
@@ -101,7 +101,7 @@ namespace RiMCP.Command
         {
             if (requestId != null && (requestId.Trim().Length == 0 || requestId.Length > RequestIdShape.MaxLength))
             {
-                throw new CommandException(400, "Field 'requestId' must be 1 to " + RequestIdShape.MaxLength + " characters.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'requestId' must be 1 to " + RequestIdShape.MaxLength + " characters.");
             }
             return requestId;
         }
@@ -111,11 +111,11 @@ namespace RiMCP.Command
             Pawn pawn = PawnReadService.FindPawn(context.Map, pawnId);
             if (pawn == null)
             {
-                throw new CommandException(404, "Pawn not found.");
+                throw new CommandException(HttpStatus.NotFound, "Pawn not found.");
             }
             if (pawn.Dead || !pawn.Spawned)
             {
-                throw new CommandException(409, "Pawn is not alive and spawned.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is not alive and spawned.");
             }
             return pawn;
         }
@@ -131,7 +131,7 @@ namespace RiMCP.Command
         {
             if (pawn == null || !pawn.IsPlayerControlled)
             {
-                throw new CommandException(409, "Pawn is not player-controlled.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is not player-controlled.");
             }
         }
 
@@ -139,7 +139,7 @@ namespace RiMCP.Command
         {
             if (pawn == null || pawn.guest == null || !pawn.IsPrisonerOfColony)
             {
-                throw new CommandException(409, "Pawn is not a colony prisoner.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is not a colony prisoner.");
             }
         }
 
@@ -148,7 +148,7 @@ namespace RiMCP.Command
         {
             if (pawn == null || !pawn.AnimalOrWildMan())
             {
-                throw new CommandException(409, "Pawn is neither an animal nor a wild person.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is neither an animal nor a wild person.");
             }
         }
 
@@ -156,7 +156,7 @@ namespace RiMCP.Command
         {
             if (pawn == null || !pawn.IsColonyAnimal)
             {
-                throw new CommandException(409, "Pawn is not a colony animal.");
+                throw new CommandException(HttpStatus.Conflict, "Pawn is not a colony animal.");
             }
         }
 
@@ -164,13 +164,13 @@ namespace RiMCP.Command
         {
             if (string.IsNullOrWhiteSpace(defName))
             {
-                throw new CommandException(400, "Missing required field '" + fieldName + "'.");
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field '" + fieldName + "'.");
             }
 
             T def = DefDatabase<T>.GetNamedSilentFail(defName);
             if (def == null)
             {
-                throw new CommandException(404, kind + " not found.");
+                throw new CommandException(HttpStatus.NotFound, kind + " not found.");
             }
             return def;
         }

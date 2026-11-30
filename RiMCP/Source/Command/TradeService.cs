@@ -65,7 +65,7 @@ namespace RiMCP.Command
         {
             if (Current.Game == null || Current.ProgramState != ProgramState.Playing)
             {
-                throw new CommandException(409, "Trading needs a loaded colony.");
+                throw new CommandException(HttpStatus.Conflict, "Trading needs a loaded colony.");
             }
         }
 
@@ -76,7 +76,7 @@ namespace RiMCP.Command
             string blocked = TradePartners.Blocked(partner);
             if (blocked != null)
             {
-                throw new CommandException(409, blocked);
+                throw new CommandException(HttpStatus.Conflict, blocked);
             }
             return partner;
         }
@@ -86,12 +86,12 @@ namespace RiMCP.Command
             TradeBody body = CommandUtil.ReadBody<TradeBody>(request);
             if (string.IsNullOrWhiteSpace(body.TraderId))
             {
-                throw new CommandException(400, "Pass traderId from preview_trade.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass traderId from preview_trade.");
             }
             string invalid = TradeDeals.Validate(body.Lines);
             if (invalid != null)
             {
-                throw new CommandException(400, invalid);
+                throw new CommandException(HttpStatus.BadRequest, invalid);
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -121,13 +121,13 @@ namespace RiMCP.Command
             string refusal = TradeDeals.AffordRefusal(deal);
             if (refusal != null)
             {
-                throw new CommandException(409, refusal);
+                throw new CommandException(HttpStatus.Conflict, refusal);
             }
             Dictionary<string, object> silver = TradeDeals.Funds(deal);
             bool actuallyTraded;
             if (!deal.TryExecute(out actuallyTraded))
             {
-                throw new CommandException(409, "RimWorld declined the trade; the negotiator's beliefs may forbid it. Check recent game messages.");
+                throw new CommandException(HttpStatus.Conflict, "RimWorld declined the trade; the negotiator's beliefs may forbid it. Check recent game messages.");
             }
             return Dto.Obj(Dto.Field("traded", traded.ToArray()), Dto.Field("silver", silver), Dto.Field("actuallyTraded", actuallyTraded));
         }

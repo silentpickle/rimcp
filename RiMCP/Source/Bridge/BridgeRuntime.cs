@@ -115,14 +115,14 @@ namespace RiMCP.Bridge
             // The work goes on either way. If the main thread cannot rebuild the reply, the one from
             // when the wait began still names the operation or run to check.
             BridgeResponse rebuilt = RunOnMainThread(deferred.Reply);
-            return rebuilt.StatusCode == 503 || rebuilt.StatusCode == 504 ? response : rebuilt;
+            return rebuilt.StatusCode == HttpStatus.ServiceUnavailable || rebuilt.StatusCode == HttpStatus.GatewayTimeout ? response : rebuilt;
         }
 
         private static BridgeResponse RunOnMainThread(Func<BridgeResponse> action)
         {
             if (!MainThreadAvailable)
             {
-                return BridgeResponse.Error(503, "RimWorld is in the background with Run in background off, so it is not processing requests. Bring RimWorld to the front, or enable Run in background in its options.");
+                return BridgeResponse.Error(HttpStatus.ServiceUnavailable, "RimWorld is in the background with Run in background off, so it is not processing requests. Bring RimWorld to the front, or enable Run in background in its options.");
             }
             return Dispatcher.Invoke(action, MainThreadWaitMs);
         }

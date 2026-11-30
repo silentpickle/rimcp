@@ -28,7 +28,7 @@ namespace RiMCP.Read
                     return dto;
                 })
                 .ToArray();
-            return BridgeResponse.Json(200, Json.Serialize(manifest));
+            return BridgeResponse.Json(HttpStatus.Ok, Json.Serialize(manifest));
         }
 
         // What agents may use, small enough to poll: the tools that are on, and a version that
@@ -41,7 +41,7 @@ namespace RiMCP.Read
                 Dto.Field("enabled", access.Enabled),
                 Dto.Field("preset", access.Preset),
                 Dto.Field("tools", ToolManifest.McpTools.Where(access.AllowsTool).Select(spec => spec.Name).ToArray()));
-            return BridgeResponse.Json(200, Json.Serialize(dto));
+            return BridgeResponse.Json(HttpStatus.Ok, Json.Serialize(dto));
         }
     }
 }

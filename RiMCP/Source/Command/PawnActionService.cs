@@ -32,7 +32,7 @@ namespace RiMCP.Command
             LocalTargetInfo target = Targets.Parse(context.Map, context.Request.Get("targetId"), context.Request.OptionalInt("x"), context.Request.OptionalInt("z"), "target");
             if (!target.IsValid)
             {
-                throw new CommandException(400, "Give targetId, or x and z: what the pawn's menu is opened on.");
+                throw new CommandException(HttpStatus.BadRequest, "Give targetId, or x and z: what the pawn's menu is opened on.");
             }
             string unavailable;
             List<MenuEntry> menu = Build(pawn, target, context.Map, out unavailable);
@@ -50,7 +50,7 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             if (string.IsNullOrEmpty(body.Option) || string.IsNullOrEmpty(body.Revision))
             {
-                throw new CommandException(400, "Give option and revision, both from list_pawn_actions.");
+                throw new CommandException(HttpStatus.BadRequest, "Give option and revision, both from list_pawn_actions.");
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
@@ -64,33 +64,33 @@ namespace RiMCP.Command
             LocalTargetInfo target = Targets.Parse(map, body.TargetId, body.X, body.Z, "target");
             if (!target.IsValid)
             {
-                throw new CommandException(400, "Give targetId, or x and z: the target the menu was read on.");
+                throw new CommandException(HttpStatus.BadRequest, "Give targetId, or x and z: the target the menu was read on.");
             }
             LocalTargetInfo aim = Targets.Parse(map, body.AimId, body.AimX, body.AimZ, "aim");
             string unavailable;
             List<MenuEntry> menu = Build(pawn, target, map, out unavailable);
             if (unavailable != null)
             {
-                throw new CommandException(409, unavailable);
+                throw new CommandException(HttpStatus.Conflict, unavailable);
             }
             if (Revision(pawn, target, menu) != body.Revision)
             {
-                throw new CommandException(409, "The menu changed since it was read; read it again with list_pawn_actions.");
+                throw new CommandException(HttpStatus.Conflict, "The menu changed since it was read; read it again with list_pawn_actions.");
             }
             MenuEntry entry = menu.FirstOrDefault(each => each.Id == body.Option);
             if (entry == null)
             {
-                throw new CommandException(400, "The menu has no option '" + body.Option + "'.");
+                throw new CommandException(HttpStatus.BadRequest, "The menu has no option '" + body.Option + "'.");
             }
             string label = entry.Option.Label.StripTags();
             AgentLog.About(AgentLog.Name(pawn) + ": " + label, pawn, target);
             if (entry.Option.Disabled || entry.Option.action == null)
             {
-                throw new CommandException(409, "'" + label + "' is unavailable.");
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "' is unavailable.");
             }
             if (entry.Origin.Unsupported != null)
             {
-                throw new CommandException(409, "'" + label + "' is not supported: " + entry.Origin.Unsupported);
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "' is not supported: " + entry.Origin.Unsupported);
             }
             Dictionary<string, object> data = Dto.Obj(
                 Dto.Field("pawn", SummaryDto.Pawn(pawn)),
@@ -107,12 +107,12 @@ namespace RiMCP.Command
             Pawn pawn = PawnReadService.FindPawn(map, pawnId);
             if (pawn == null)
             {
-                throw new CommandException(404, "Pawn not found.");
+                throw new CommandException(HttpStatus.NotFound, "Pawn not found.");
             }
             CommandUtil.RequirePlayerControlled(pawn);
             if (map != Find.CurrentMap)
             {
-                throw new CommandException(409, "The menu is built on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + map.uniqueID + " in game first.");
+                throw new CommandException(HttpStatus.Conflict, "The menu is built on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + map.uniqueID + " in game first.");
             }
             return pawn;
         }

@@ -14,7 +14,7 @@ namespace RiMCP.Read
             int? limit = ReadRequest.FromUri(request.Uri).OptionalInt("limit");
             int count = Math.Max(1, Math.Min(AgentLog.MaxEntries, limit ?? 50));
             object[] entries = AgentLog.Entries.AsEnumerable().Reverse().Take(count).Select(entry => entry.ToDto()).ToArray();
-            return BridgeResponse.Json(200, Json.Serialize(Dto.Obj(Dto.Field("entries", entries))));
+            return BridgeResponse.Json(HttpStatus.Ok, Json.Serialize(Dto.Obj(Dto.Field("entries", entries))));
         }
     }
 }
