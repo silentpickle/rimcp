@@ -35,13 +35,38 @@ namespace RiMCP.Command
 
         private static CommandResult Assign(CommandContext context, string buildingId, string pawnId, bool assign)
         {
-            Building building = BuildingReadService.FindBuilding(context.Map, buildingId);
+            Building building = RequireBuilding(context.Map, buildingId);
+            CompAssignableToPawn owners = building.TryGetComp<CompAssignableToPawn>();
+            string label = building.LabelCap.StripTags();
+            RequireOwnersOffered(building, owners, label);
+            Pawn pawn = ResolveOwner(context.Map, owners, pawnId);
+            string name = ReadUtil.PawnName(pawn);
+            string named = Find.ActiveLanguageWorker.WithDefiniteArticle(building.Label.StripTags());
+            AgentLog.About((assign ? "Assign " + name + " to " : "Unassign " + name + " from ") + named, building);
+            List<Pawn> before = owners.AssignedPawnsForReading.ToList();
+            Building_Bed previousBed = pawn.ownership == null ? null : pawn.ownership.OwnedBed;
+            OwnerChange change = new OwnerChange(building, owners, label, pawn, name, named, before);
+            CommandResult unchanged = assign ? AssignPawn(change) : UnassignPawn(change);
+            if (unchanged != null)
+            {
+                return unchanged;
+            }
+            AgentLog.Done((assign ? "Assigned " + name + " to " : "Unassigned " + name + " from ") + named, building, pawn);
+            return Result(true, building, owners, before, null, MovedFrom(assign, previousBed, building));
+        }
+
+        private static Building RequireBuilding(Map map, string buildingId)
+        {
+            Building building = BuildingReadService.FindBuilding(map, buildingId);
             if (building == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "Building not found.");
             }
-            CompAssignableToPawn owners = building.TryGetComp<CompAssignableToPawn>();
-            string label = building.LabelCap.StripTags();
+            return building;
+        }
+
+        private static void RequireOwnersOffered(Building building, CompAssignableToPawn owners, string label)
+        {
             if (owners == null)
             {
                 throw new CommandException(HttpStatus.Conflict, label + " has no owners to assign.");
@@ -51,59 +76,74 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, label + " does not take owners now" + (building is Building_Bed ? " (a medical or prisoner bed has none)." : "."));
             }
+        }
+
+        private static Pawn ResolveOwner(Map map, CompAssignableToPawn owners, string pawnId)
+        {
             // An owner away from the map, such as on a caravan, can still be unassigned.
             Pawn pawn = owners.AssignedPawnsForReading.FirstOrDefault(owner => owner.HasId(pawnId))
-                ?? PawnReadService.FindPawn(context.Map, pawnId);
+                ?? PawnReadService.FindPawn(map, pawnId);
             if (pawn == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "Pawn not found.");
             }
-            string name = ReadUtil.PawnName(pawn);
-            string named = Find.ActiveLanguageWorker.WithDefiniteArticle(building.Label.StripTags());
-            AgentLog.About((assign ? "Assign " + name + " to " : "Unassign " + name + " from ") + named, building);
-            List<Pawn> before = owners.AssignedPawnsForReading.ToList();
-            Building_Bed previousBed = pawn.ownership == null ? null : pawn.ownership.OwnedBed;
-            if (assign)
+            return pawn;
+        }
+
+        // Assigns the pawn, or gives the reply when it already owns the building; null means it was assigned.
+        private static CommandResult AssignPawn(OwnerChange change)
+        {
+            if (change.Before.Contains(change.Pawn))
             {
-                if (before.Contains(pawn))
-                {
-                    AgentLog.NoChange(name + " already owned " + named, building);
-                    return Result(false, building, owners, before, name + " already owns " + label + ".", null);
-                }
-                // The dialog lists only its candidates, greys out those it cannot take with the
-                // reason, and refuses those their ideoligion forbids.
-                if (!owners.AssigningCandidates.Contains(pawn))
-                {
-                    throw new CommandException(HttpStatus.Conflict, name + " cannot be assigned to " + label + ": it takes " + (building is Building_Bed && !building.def.building.bed_humanlike ? "colony animals." : "free colonists on its map."));
-                }
-                AcceptanceReport report = owners.CanAssignTo(pawn);
-                if (!report.Accepted)
-                {
-                    throw new CommandException(HttpStatus.Conflict, name + " cannot be assigned to " + label + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
-                }
-                if (Find.IdeoManager != null && !Find.IdeoManager.classicMode && owners.IdeoligionForbids(pawn))
-                {
-                    throw new CommandException(HttpStatus.Conflict, name + " cannot be assigned to " + label + ": " + "IdeoligionForbids".Translate().ToString().StripTags());
-                }
-                owners.TryAssignPawn(pawn);
-                if (!owners.AssignedPawnsForReading.Contains(pawn))
-                {
-                    throw new CommandException(HttpStatus.Conflict, "The game did not assign " + name + " to " + label + ".");
-                }
+                AgentLog.NoChange(change.Name + " already owned " + change.Named, change.Building);
+                return Result(false, change.Building, change.Owners, change.Before, change.Name + " already owns " + change.Label + ".", null);
             }
-            else
+            RequireAssignable(change);
+            change.Owners.TryAssignPawn(change.Pawn);
+            if (!change.Owners.AssignedPawnsForReading.Contains(change.Pawn))
             {
-                // On a bed, unassigning frees whatever bed the pawn owns, so check it is this one.
-                if (!before.Contains(pawn))
-                {
-                    AgentLog.NoChange(name + " did not own " + named, building);
-                    return Result(false, building, owners, before, name + " does not own " + label + ".", null);
-                }
-                owners.TryUnassignPawn(pawn);
+                throw new CommandException(HttpStatus.Conflict, "The game did not assign " + change.Name + " to " + change.Label + ".");
             }
-            AgentLog.Done((assign ? "Assigned " + name + " to " : "Unassigned " + name + " from ") + named, building, pawn);
-            string moved = assign && previousBed != null && previousBed != building ? ReadUtil.ThingId(previousBed) : null;
-            return Result(true, building, owners, before, null, moved);
+            return null;
+        }
+
+        // The dialog lists only its candidates, greys out those it cannot take with the
+        // reason, and refuses those their ideoligion forbids.
+        private static void RequireAssignable(OwnerChange change)
+        {
+            string refused = change.Name + " cannot be assigned to " + change.Label;
+            if (!change.Owners.AssigningCandidates.Contains(change.Pawn))
+            {
+                throw new CommandException(HttpStatus.Conflict, refused + ": it takes " + (change.Building is Building_Bed && !change.Building.def.building.bed_humanlike ? "colony animals." : "free colonists on its map."));
+            }
+            AcceptanceReport report = change.Owners.CanAssignTo(change.Pawn);
+            if (!report.Accepted)
+            {
+                throw new CommandException(HttpStatus.Conflict, refused + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
+            }
+            if (Find.IdeoManager != null && !Find.IdeoManager.classicMode && change.Owners.IdeoligionForbids(change.Pawn))
+            {
+                throw new CommandException(HttpStatus.Conflict, refused + ": " + "IdeoligionForbids".Translate().ToString().StripTags());
+            }
+        }
+
+        // Unassigns the pawn, or gives the reply when it does not own the building; null means it was unassigned.
+        private static CommandResult UnassignPawn(OwnerChange change)
+        {
+            // On a bed, unassigning frees whatever bed the pawn owns, so check it is this one.
+            if (!change.Before.Contains(change.Pawn))
+            {
+                AgentLog.NoChange(change.Name + " did not own " + change.Named, change.Building);
+                return Result(false, change.Building, change.Owners, change.Before, change.Name + " does not own " + change.Label + ".", null);
+            }
+            change.Owners.TryUnassignPawn(change.Pawn);
+            return null;
+        }
+
+        // The bed a pawn assigned here owned before, which the game freed.
+        private static string MovedFrom(bool assign, Building_Bed previousBed, Building building)
+        {
+            return assign && previousBed != null && previousBed != building ? ReadUtil.ThingId(previousBed) : null;
         }
 
         private static CommandResult Result(bool changed, Building building, CompAssignableToPawn owners, List<Pawn> before, string alreadySatisfied, string movedFrom)
@@ -117,6 +157,35 @@ namespace RiMCP.Command
                 Dto.Field("unassigned", changed && before.Except(after).Any() ? before.Except(after).Select(pawn => (object)SummaryDto.Pawn(pawn)).ToArray() : null),
                 Dto.Field("movedFromBed", movedFrom),
                 Dto.Field("alreadySatisfied", alreadySatisfied)));
+        }
+
+        // One assign or unassign request: the building, its owners, the pawn, and the names its messages use.
+        private sealed class OwnerChange
+        {
+            public OwnerChange(Building building, CompAssignableToPawn owners, string label, Pawn pawn, string name, string named, List<Pawn> before)
+            {
+                Building = building;
+                Owners = owners;
+                Label = label;
+                Pawn = pawn;
+                Name = name;
+                Named = named;
+                Before = before;
+            }
+
+            public Building Building { get; }
+
+            public CompAssignableToPawn Owners { get; }
+
+            public string Label { get; }
+
+            public Pawn Pawn { get; }
+
+            public string Name { get; }
+
+            public string Named { get; }
+
+            public List<Pawn> Before { get; }
         }
 
         [DataContract]

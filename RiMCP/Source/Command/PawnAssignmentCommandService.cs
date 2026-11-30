@@ -508,41 +508,74 @@ namespace RiMCP.Command
         // checked: it gates when wardens run the interaction, not whether it can be selected.
         private static void ValidateInteractionMode(Pawn pawn, PrisonerInteractionModeDef interactionMode)
         {
-            if (interactionMode.isNonExclusiveInteraction)
+            foreach (Func<Pawn, PrisonerInteractionModeDef, string> check in InteractionModeChecks)
             {
-                throw new CommandException(HttpStatus.Conflict, "Non-exclusive prisoner interactions are not supported by this command.");
-            }
-            if (!interactionMode.allowOnWildMan && WildManUtility.IsWildMan(pawn))
-            {
-                throw new CommandException(HttpStatus.Conflict, WildManRefusal(interactionMode, DefDatabase<PrisonerInteractionModeDef>.AllDefs));
-            }
-            if (interactionMode.hideIfNotRecruitable && !pawn.guest.Recruitable)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available for non-recruitable prisoners.");
-            }
-            if (interactionMode.hideIfNoBloodfeeders && pawn.MapHeld != null && !ColonyHasAnyBloodfeeder(pawn.MapHeld))
-            {
-                throw new CommandException(HttpStatus.Conflict, "Interaction mode requires a bloodfeeder in the colony.");
-            }
-            if (interactionMode.hideOnHemogenicPawns && ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Hemogenic))
-            {
-                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available for hemogenic prisoners.");
-            }
-            if (!interactionMode.allowInClassicIdeoMode && Find.IdeoManager != null && Find.IdeoManager.classicMode)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available in classic ideoligion mode.");
-            }
-            if (ModsConfig.AnomalyActive)
-            {
-                if (interactionMode.hideIfNotStudiableAsPrisoner && !IsStudiableAsPrisoner(pawn))
+                string refusal = check(pawn, interactionMode);
+                if (refusal != null)
                 {
-                    throw new CommandException(HttpStatus.Conflict, "Interaction mode requires a prisoner that can be studied.");
-                }
-                if (interactionMode.hideIfGrayFleshNotAppeared && (Find.Anomaly == null || !Find.Anomaly.hasSeenGrayFlesh))
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Interaction mode is not available until gray flesh has appeared.");
+                    throw new CommandException(HttpStatus.Conflict, refusal);
                 }
             }
+        }
+
+        // The checks in the game's order; each gives its refusal, or null when the mode passes it.
+        private static readonly Func<Pawn, PrisonerInteractionModeDef, string>[] InteractionModeChecks =
+        {
+            (pawn, interactionMode) => NonExclusiveRefusal(interactionMode),
+            WildManModeRefusal,
+            RecruitableRefusal,
+            BloodfeederRefusal,
+            HemogenicRefusal,
+            (pawn, interactionMode) => ClassicModeRefusal(interactionMode),
+            AnomalyRefusal,
+        };
+
+        private static string NonExclusiveRefusal(PrisonerInteractionModeDef interactionMode)
+        {
+            return interactionMode.isNonExclusiveInteraction ? "Non-exclusive prisoner interactions are not supported by this command." : null;
+        }
+
+        private static string WildManModeRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
+        {
+            return !interactionMode.allowOnWildMan && WildManUtility.IsWildMan(pawn) ? WildManRefusal(interactionMode, DefDatabase<PrisonerInteractionModeDef>.AllDefs) : null;
+        }
+
+        private static string RecruitableRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
+        {
+            return interactionMode.hideIfNotRecruitable && !pawn.guest.Recruitable ? "Interaction mode is not available for non-recruitable prisoners." : null;
+        }
+
+        private static string BloodfeederRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
+        {
+            return interactionMode.hideIfNoBloodfeeders && pawn.MapHeld != null && !ColonyHasAnyBloodfeeder(pawn.MapHeld) ? "Interaction mode requires a bloodfeeder in the colony." : null;
+        }
+
+        private static string HemogenicRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
+        {
+            return interactionMode.hideOnHemogenicPawns && ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Hemogenic) ? "Interaction mode is not available for hemogenic prisoners." : null;
+        }
+
+        private static string ClassicModeRefusal(PrisonerInteractionModeDef interactionMode)
+        {
+            return !interactionMode.allowInClassicIdeoMode && Find.IdeoManager != null && Find.IdeoManager.classicMode ? "Interaction mode is not available in classic ideoligion mode." : null;
+        }
+
+        // The Anomaly checks apply only with Anomaly active, as in ITab_Pawn_Visitor.
+        private static string AnomalyRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
+        {
+            if (!ModsConfig.AnomalyActive)
+            {
+                return null;
+            }
+            if (interactionMode.hideIfNotStudiableAsPrisoner && !IsStudiableAsPrisoner(pawn))
+            {
+                return "Interaction mode requires a prisoner that can be studied.";
+            }
+            if (interactionMode.hideIfGrayFleshNotAppeared && (Find.Anomaly == null || !Find.Anomaly.hasSeenGrayFlesh))
+            {
+                return "Interaction mode is not available until gray flesh has appeared.";
+            }
+            return null;
         }
 
         // Wild people are tamed like animals, not recruited, as in game; says how, and which
