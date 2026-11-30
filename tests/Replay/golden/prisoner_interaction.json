@@ -1,0 +1,160 @@
+{
+ "X8_colonist_refused": {
+  "isError": true,
+  "reply": {
+   "error": "Pawn is not a colony prisoner."
+  }
+ },
+ "X8_convert_set": {
+  "isError": true,
+  "reply": {
+   "error": "Interaction mode is not available in classic ideoligion mode."
+  }
+ },
+ "X8_enslave_wild": {
+  "isError": true,
+  "reply": {
+   "error": "Enslave is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell. Prisoner modes wild people take: MaintainOnly, Convert, Study, Interrogate, Release, Execution."
+  }
+ },
+ "X8_execution_set": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "assignmentKind": "prisonerInteraction",
+    "interactionMode": {
+     "defName": "Execution",
+     "label": "Execute"
+    },
+    "pawn": {
+     "ids": {
+      "id": "Human68376"
+     },
+     "label": "Rrobustgala",
+     "name": "Rrobustgala Peza"
+    },
+    "previousInteractionMode": {
+     "defName": "MaintainOnly",
+     "label": "Maintain only"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_interrogate_mode": {
+  "isError": true,
+  "reply": {
+   "error": "Interaction mode is not available until gray flesh has appeared."
+  }
+ },
+ "X8_maintain_restored": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "assignmentKind": "prisonerInteraction",
+    "interactionMode": {
+     "defName": "MaintainOnly",
+     "label": "Maintain only"
+    },
+    "pawn": {
+     "ids": {
+      "id": "Human68376"
+     },
+     "label": "Rrobustgala",
+     "name": "Rrobustgala Peza"
+    },
+    "previousInteractionMode": {
+     "defName": "Release",
+     "label": "Release"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_maintain_unchanged": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "assignmentKind": "prisonerInteraction",
+    "interactionMode": {
+     "defName": "MaintainOnly",
+     "label": "Maintain only"
+    },
+    "pawn": {
+     "ids": {
+      "id": "Human68376"
+     },
+     "label": "Rrobustgala",
+     "name": "Rrobustgala Peza"
+    },
+    "previousInteractionMode": {
+     "defName": "MaintainOnly",
+     "label": "Maintain only"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_recruit_wild": {
+  "isError": true,
+  "reply": {
+   "error": "AttemptRecruit is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell. Prisoner modes wild people take: MaintainOnly, Convert, Study, Interrogate, Release, Execution."
+  }
+ },
+ "X8_release_set": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "assignmentKind": "prisonerInteraction",
+    "interactionMode": {
+     "defName": "Release",
+     "label": "Release"
+    },
+    "pawn": {
+     "ids": {
+      "id": "Human68376"
+     },
+     "label": "Rrobustgala",
+     "name": "Rrobustgala Peza"
+    },
+    "previousInteractionMode": {
+     "defName": "MaintainOnly",
+     "label": "Maintain only"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_resistance_wild": {
+  "isError": true,
+  "reply": {
+   "error": "ReduceResistance is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell. Prisoner modes wild people take: MaintainOnly, Convert, Study, Interrogate, Release, Execution."
+  }
+ },
+ "X8_study_mode": {
+  "isError": true,
+  "reply": {
+   "error": "Interaction mode requires a prisoner that can be studied."
+  }
+ },
+ "X8_unknown_mode": {
+  "isError": true,
+  "reply": {
+   "error": "Prisoner interaction mode not found."
+  }
+ },
+ "X8_will_wild": {
+  "isError": true,
+  "reply": {
+   "error": "ReduceWill is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell. Prisoner modes wild people take: MaintainOnly, Convert, Study, Interrogate, Release, Execution."
+  }
+ }
+}

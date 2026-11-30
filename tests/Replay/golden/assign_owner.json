@@ -1,0 +1,331 @@
+{
+ "X8_already_owner": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": "Venus 'Unay' David already owns Sleeping spot.",
+    "building": {
+     "def": {
+      "defName": "SleepingSpot",
+      "label": "Sleeping spot"
+     },
+     "ids": {
+      "id": "SleepingSpot37722"
+     },
+     "label": "Sleeping spot"
+    },
+    "owners": [
+     {
+      "ids": {
+       "id": "Human634"
+      },
+      "label": "Unay",
+      "name": "Venus 'Unay' David"
+     }
+    ],
+    "slots": 1
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_animal_refused": {
+  "isError": true,
+  "reply": {
+   "error": "Cutter cannot be assigned to Wooden bed (poor): it takes free colonists on its map."
+  }
+ },
+ "X8_assign_again": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": "Miriam Randolph already owns Wooden bed (poor).",
+    "building": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed68131"
+     },
+     "label": "Wooden bed (poor)"
+    },
+    "owners": [
+     {
+      "ids": {
+       "id": "Human625"
+      },
+      "label": "Miriam",
+      "name": "Miriam Randolph"
+     }
+    ],
+    "slots": 1
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_assign_free": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "building": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed68131"
+     },
+     "label": "Wooden bed (poor)"
+    },
+    "owners": [
+     {
+      "ids": {
+       "id": "Human625"
+      },
+      "label": "Miriam",
+      "name": "Miriam Randolph"
+     }
+    ],
+    "slots": 1
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_assign_moves": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "building": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed68131"
+     },
+     "label": "Wooden bed (poor)"
+    },
+    "movedFromBed": "SleepingSpot37722",
+    "owners": [
+     {
+      "ids": {
+       "id": "Human634"
+      },
+      "label": "Unay",
+      "name": "Venus 'Unay' David"
+     }
+    ],
+    "slots": 1
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_assign_replaces": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "building": {
+     "def": {
+      "defName": "SleepingSpot",
+      "label": "Sleeping spot"
+     },
+     "ids": {
+      "id": "SleepingSpot37722"
+     },
+     "label": "Sleeping spot"
+    },
+    "owners": [
+     {
+      "ids": {
+       "id": "Human625"
+      },
+      "label": "Miriam",
+      "name": "Miriam Randolph"
+     }
+    ],
+    "slots": 1,
+    "unassigned": [
+     {
+      "ids": {
+       "id": "Human634"
+      },
+      "label": "Unay",
+      "name": "Venus 'Unay' David"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_no_owners": {
+  "isError": true,
+  "reply": {
+   "error": "Wooden table (2x2) (normal) has no owners to assign."
+  }
+ },
+ "X8_not_owner": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": "Miriam Randolph does not own Sleeping spot.",
+    "building": {
+     "def": {
+      "defName": "SleepingSpot",
+      "label": "Sleeping spot"
+     },
+     "ids": {
+      "id": "SleepingSpot37722"
+     },
+     "label": "Sleeping spot"
+    },
+    "owners": [
+     {
+      "ids": {
+       "id": "Human634"
+      },
+      "label": "Unay",
+      "name": "Venus 'Unay' David"
+     }
+    ],
+    "slots": 1
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_old_spot": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "billGiver": false,
+    "contents": {
+     "items": [],
+     "supported": false
+    },
+    "def": {
+     "defName": "SleepingSpot",
+     "label": "Sleeping spot"
+    },
+    "faction": "Unium Individualistic Alliance",
+    "hitPoints": -1,
+    "ids": {
+     "id": "SleepingSpot37722"
+    },
+    "inspectText": "For colonist use\nOwner: Nobody",
+    "label": "Sleeping spot",
+    "maxHitPoints": 100,
+    "passability": "Standable",
+    "position": {
+     "x": 108,
+     "y": 0,
+     "z": 109
+    },
+    "rotation": "south",
+    "size": {
+     "x": 1,
+     "z": 2
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X8_prisoner_refused": {
+  "isError": true,
+  "reply": {
+   "error": "Rrobustgala Peza cannot be assigned to Wooden bed (poor): it takes free colonists on its map."
+  }
+ },
+ "X8_prisoner_spot": {
+  "isError": true,
+  "reply": {
+   "error": "Sleeping spot does not take owners now (a medical or prisoner bed has none)."
+  }
+ },
+ "X8_unassign_again": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "building": {
+     "def": {
+      "defName": "Bed",
+      "label": "Bed"
+     },
+     "ids": {
+      "id": "Bed68131"
+     },
+     "label": "Wooden bed (poor)"
+    },
+    "owners": [],
+    "slots": 1,
+    "unassigned": [
+     {
+      "ids": {
+       "id": "Human625"
+      },
+      "label": "Miriam",
+      "name": "Miriam Randolph"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_unassign_owner": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "building": {
+     "def": {
+      "defName": "SleepingSpot",
+      "label": "Sleeping spot"
+     },
+     "ids": {
+      "id": "SleepingSpot37723"
+     },
+     "label": "Sleeping spot"
+    },
+    "owners": [],
+    "slots": 1,
+    "unassigned": [
+     {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X8_unknown_building": {
+  "isError": true,
+  "reply": {
+   "error": "Building not found."
+  }
+ },
+ "X8_unknown_pawn": {
+  "isError": true,
+  "reply": {
+   "error": "Pawn not found."
+  }
+ }
+}

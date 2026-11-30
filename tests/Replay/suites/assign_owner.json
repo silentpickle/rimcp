@@ -1,0 +1,157 @@
+{
+ "description": "assign_owner, which runs OwnerCommandService.Assign: an unknown building, a building without owners (the table), a prisoner sleeping spot that takes no owners from the Assign button, an unknown pawn, a pawn already owning the spot, the prisoner refused as not a free colonist, assigning a colonist with no bed, moving a colonist from her spot to a bed (movedFromBed), replacing the owner of a full spot (unassigned), unassigning the owner and refusing to unassign a pawn who owns nothing there. In the save SleepingSpot37722 belongs to Human634 and SleepingSpot37723 to Human643; Human625 owns no bed, and Bed68131 is free. Cases that continue read the state the change before left. The bed-size, slave-bed, ideoligion and caravan-owner branches have no subject in the save. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X8_unknown_building",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed99999999",
+    "pawnId": "Human625"
+   }
+  },
+  {
+   "name": "X8_no_owners",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Table2x2c37937",
+    "pawnId": "Human625"
+   }
+  },
+  {
+   "name": "X8_prisoner_spot",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "SleepingSpot77903",
+    "pawnId": "Human625"
+   }
+  },
+  {
+   "name": "X8_unknown_pawn",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human99999999"
+   }
+  },
+  {
+   "name": "X8_already_owner",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "SleepingSpot37722",
+    "pawnId": "Human634",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X8_prisoner_refused",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human68376"
+   }
+  },
+  {
+   "name": "X8_animal_refused",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Cat8733"
+   }
+  },
+  {
+   "name": "X8_not_owner",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "SleepingSpot37722",
+    "pawnId": "Human625",
+    "action": "unassign",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X8_assign_free",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human625",
+    "requestId": "$fresh:X8_assign_free",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_assign_again",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human625",
+    "requestId": "$fresh:X8_assign_again",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X8_unassign_again",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human625",
+    "action": "unassign",
+    "requestId": "$fresh:X8_unassign_again",
+    "maxBytes": 32768
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X8_assign_moves",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "Bed68131",
+    "pawnId": "Human634",
+    "requestId": "$fresh:X8_assign_moves",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_old_spot",
+   "tool": "get_building",
+   "arguments": {
+    "id": "SleepingSpot37722",
+    "include": [
+     "inspectText"
+    ]
+   },
+   "continues": true
+  },
+  {
+   "name": "X8_assign_replaces",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "SleepingSpot37722",
+    "pawnId": "Human625",
+    "requestId": "$fresh:X8_assign_replaces",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_unassign_owner",
+   "tool": "assign_owner",
+   "arguments": {
+    "buildingId": "SleepingSpot37723",
+    "pawnId": "Human643",
+    "action": "unassign",
+    "requestId": "$fresh:X8_unassign_owner",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  }
+ ]
+}

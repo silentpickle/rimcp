@@ -1,0 +1,141 @@
+{
+ "description": "set_pawn_assignment with assignmentKind prisonerInteraction, whose mode checks are PawnAssignmentCommandService.ValidateInteractionMode. The save's one prisoner, Human68376, is a wild man on Maintain only. An unknown mode and a colonist (Human625) are refused before the checks; Recruit, Reduce resistance, Enslave and Reduce will are refused for a wild man; Study and Interrogate meet the Anomaly checks (studiable prisoner, gray flesh seen); Maintain only is already set; Release, Execute and Convert are set (Convert also picks the colony's ideoligion), and a case continuing from Release sets Maintain only back. Study and Interrogate are marked as changing the game in case the save lets them through. The non-exclusive, non-recruitable, bloodfeeder, hemogenic and classic mode refusals have no subject in this save (Biotech is off; a wild man is always recruitable); the X8 harness checks pin those that can run offline. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X8_unknown_mode",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "RegressionNoSuchMode"
+   }
+  },
+  {
+   "name": "X8_colonist_refused",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human625",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Release"
+   }
+  },
+  {
+   "name": "X8_recruit_wild",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "AttemptRecruit"
+   }
+  },
+  {
+   "name": "X8_resistance_wild",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "ReduceResistance"
+   }
+  },
+  {
+   "name": "X8_enslave_wild",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Enslave"
+   }
+  },
+  {
+   "name": "X8_will_wild",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "ReduceWill"
+   }
+  },
+  {
+   "name": "X8_maintain_unchanged",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "MaintainOnly",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X8_study_mode",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Study",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_interrogate_mode",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Interrogate",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_release_set",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Release",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_maintain_restored",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "MaintainOnly",
+    "maxBytes": 32768
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X8_execution_set",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Execution",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X8_convert_set",
+   "tool": "set_pawn_assignment",
+   "arguments": {
+    "pawnId": "Human68376",
+    "assignmentKind": "prisonerInteraction",
+    "interactionModeDefName": "Convert",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  }
+ ]
+}
