@@ -212,6 +212,17 @@ def fresh_ids(arguments: dict[str, Json], run_id: str) -> dict[str, Json]:
     return {key: f"replay-{run_id}-{key}" if value == FRESH else value for key, value in arguments.items()}
 
 
+def unfresh(value: Json, run_id: str) -> Json:
+    """Put "$fresh" back for this run's ids wherever a reply quotes one, so a reply reads the same on every run."""
+    if isinstance(value, str):
+        return value.replace(f"replay-{run_id}-", f"replay-{FRESH}-")
+    if isinstance(value, dict):
+        return {key: unfresh(item, run_id) for key, item in value.items()}
+    if isinstance(value, list):
+        return [unfresh(item, run_id) for item in value]
+    return value
+
+
 def current_tick(proxy: Proxy) -> int | None:
     """Return the loaded game's tick, or None at the main menu or when the game does not say."""
     result = proxy.tool("get_game_context", {})
@@ -289,7 +300,7 @@ def play(proxy: Proxy, suite: Suite) -> dict[str, Json]:
             load_save(proxy, suite)
             dirty = False
         result = proxy.tool(case.tool, fresh_ids(case.arguments, run_id))
-        replies[case.name] = stable(result, suite.volatile)
+        replies[case.name] = unfresh(stable(result, suite.volatile), run_id)
         dirty = dirty or case.mutates
     if dirty:
         load_save(proxy, suite)
