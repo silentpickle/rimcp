@@ -132,6 +132,7 @@ internal static partial class Program
         RegisterGrowingSummaryChecks();
         RegisterIdeoligionEditChecks();
         RegisterPenPreviewChecks();
+        RegisterMapSymbolChecks();
         Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
         Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
         Test("advance stop conditions fire on changes during the run, not on the starting state", CheckAdvanceStopConditionsFireOnChanges);
@@ -200,6 +201,7 @@ internal static partial class Program
         Test("L2_digest_blocking", CheckDigestBlockingDecisions);
         // Revisions address projected rows and reset across loads, selectors and byte limits.
         Test("L4_read_revisions", CheckReadRevisions);
+        RegisterInfoCardChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }

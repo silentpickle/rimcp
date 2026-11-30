@@ -1,0 +1,1332 @@
+{
+ "X4_ability_def": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "AnimalCalm",
+    "description": "Use unique methods of connecting with animals to calm a maddened beast.",
+    "label": "Animal calm",
+    "parts": {},
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld.ideology",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "Ability",
+      "defName": "Ability_CastingTime",
+      "label": "Casting time",
+      "value": "1.5 s"
+     },
+     {
+      "category": "Ability",
+      "label": "Target",
+      "value": "Animal"
+     },
+     {
+      "category": "Ability",
+      "label": "Line of sight required",
+      "value": "Yes"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_both_given": {
+  "isError": true,
+  "reply": {
+   "error": "Give thingId or defName. Only defName accepts kind and stuff."
+  }
+ },
+ "X4_colonist_card": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Human",
+    "description": "A baseline human, mostly unmodified by gene engineering and mostly unchanged by evolutionary pressures on non-Earth planets.",
+    "inspectText": "Female, age 51 (111) of Unium Individualistic Alliance\nCarrying: Wood x68\nHauling wood x68 to Landing supplies.\nQueued: Hauling component x24 to cooler (building).",
+    "label": "Human",
+    "parts": {
+     "comps": [
+      {
+       "class": "Verse.CompAttachBase",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "CommonSense.CompJoyToppedOff",
+       "mod": "Common Sense"
+      },
+      {
+       "class": "RimWorld.CompHoldingPlatformTarget",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.CompStudiable",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "Hospitality.CompGuest",
+       "mod": "Hospitality"
+      }
+     ],
+     "inspectTabs": [
+      {
+       "class": "RimWorld.ITab_Pawn_Health",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Needs",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Character",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Training",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Social",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Guest",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Prisoner",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Slave",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Entity",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_FormingCaravan",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Gear",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Pawn_Log",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "Hospitality.ITab_Pawn_Guest",
+       "mod": "Hospitality"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Pawn",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsImportant",
+      "defName": "MarketValue",
+      "label": "Market value",
+      "value": "$610"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "label": "Flammability",
+      "value": "70%"
+     },
+     {
+      "category": "Basics",
+      "defName": "Mass",
+      "label": "Mass",
+      "value": "52.79 kg"
+     },
+     {
+      "category": "BasicsPawn",
+      "label": "Race",
+      "value": "Human"
+     },
+     {
+      "category": "BasicsPawn",
+      "label": "Body size",
+      "value": "1.00"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "MeatAmount",
+      "label": "Meat amount",
+      "value": "120"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "LeatherAmount",
+      "label": "Leather amount",
+      "value": "64"
+     },
+     {
+      "category": "BasicsPawn",
+      "label": "Leather type",
+      "value": "Human leather"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "MoveSpeed",
+      "label": "Move speed",
+      "value": "0.83 c/s"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "CrawlSpeed",
+      "label": "Crawl speed",
+      "value": "0.54 c/s"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "CarryingCapacity",
+      "label": "Carrying capacity",
+      "value": "68"
+     },
+     {
+      "category": "BasicsPawn",
+      "defName": "FilthRate",
+      "label": "Filth rate",
+      "value": "1.0"
+     },
+     {
+      "category": "PawnResistances",
+      "defName": "ComfyTemperatureMin",
+      "label": "Min comfortable temperature",
+      "value": "44.2F"
+     },
+     {
+      "category": "PawnResistances",
+      "defName": "ComfyTemperatureMax",
+      "label": "Max comfortable temperature",
+      "value": "85.9F"
+     },
+     {
+      "category": "PawnResistances",
+      "defName": "PsychicSensitivity",
+      "label": "Psychic sensitivity",
+      "value": "100%"
+     },
+     {
+      "category": "PawnResistances",
+      "defName": "MentalBreakThreshold",
+      "label": "Mental break threshold",
+      "value": "35%"
+     },
+     {
+      "category": "PawnResistances",
+      "defName": "PainShockThreshold",
+      "label": "Pain shock threshold",
+      "value": "80%"
+     },
+     {
+      "category": "PawnHealth",
+      "label": "Life expectancy",
+      "value": "80"
+     },
+     {
+      "category": "PawnHealth",
+      "defName": "ImmunityGainSpeed",
+      "label": "Immunity gain speed",
+      "value": "100%"
+     },
+     {
+      "category": "PawnFood",
+      "label": "Food consumption",
+      "value": "1.6"
+     },
+     {
+      "category": "PawnFood",
+      "label": "Diet",
+      "value": "Vegetables, raw meat, corpses, seeds, animal products, meals, processed foods, liquor, kibble"
+     },
+     {
+      "category": "PawnFood",
+      "defName": "EatingSpeed",
+      "label": "Eating speed",
+      "value": "88%"
+     },
+     {
+      "category": "PawnFood",
+      "defName": "ForagedNutritionPerDay",
+      "label": "Foraged food amount",
+      "value": "0.34"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "MeleeDPS",
+      "label": "Melee DPS",
+      "value": "2.15 ( 8.2 x 52% / 2 )"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "MeleeArmorPenetration",
+      "label": "Melee armor penetration",
+      "value": "12%"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "MeleeDodgeChance",
+      "label": "Melee dodge chance",
+      "value": "0%"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "MortarMissRadiusFactor",
+      "label": "Mortar miss radius multiplier",
+      "value": "120%"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "ShootingAccuracyPawn",
+      "label": "Shooting accuracy",
+      "value": "95.1%"
+     },
+     {
+      "category": "PawnCombat",
+      "defName": "AimingDelayFactor",
+      "label": "Aiming time",
+      "value": "125%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "NegotiationAbility",
+      "label": "Negotiation ability",
+      "value": "52.40%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "TradePriceImprovement",
+      "label": "Trade price improvement",
+      "value": "2.86%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "ArrestSuccessChance",
+      "label": "Arrest success chance",
+      "value": "71.45%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "PawnBeauty",
+      "label": "Beauty",
+      "value": "0.0"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "SocialImpact",
+      "label": "Social impact",
+      "value": "83.36%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "ConversionPower",
+      "label": "Conversion power",
+      "value": "45.25%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "TameAnimalChance",
+      "label": "Tame animal chance",
+      "value": "40.00%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "TrainAnimalChance",
+      "label": "Train animal chance",
+      "value": "70.00%"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "ForcedRecruitRelationshipDamage",
+      "label": "Forced recruit relationship damage",
+      "value": "25"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "RecruitEffectivity",
+      "label": "Recruit effectiveness factor",
+      "value": "1"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "RecruitRelationshipDamage",
+      "label": "Recruit relationship damage",
+      "value": "25"
+     },
+     {
+      "category": "PawnSocial",
+      "defName": "SuppressionPower",
+      "label": "Suppression power",
+      "value": "9.5%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "WorkSpeedGlobal",
+      "label": "Global work speed",
+      "value": "100%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "GeneralLaborSpeed",
+      "label": "General labor speed",
+      "value": "90%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MiningYield",
+      "label": "Mining yield",
+      "value": "78%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "DeepDrillingSpeed",
+      "label": "Deep drilling speed",
+      "value": "25%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MiningSpeed",
+      "label": "Mining speed",
+      "value": "25%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MedicalSurgerySuccessChance",
+      "label": "Medical surgery success chance",
+      "value": "18%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MedicalOperationSpeed",
+      "label": "Medical operation speed",
+      "value": "41%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MedicalTendQuality",
+      "label": "Medical tend quality",
+      "value": "27%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "MedicalTendSpeed",
+      "label": "Medical tend speed",
+      "value": "41%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ConstructionSpeed",
+      "label": "Construction speed",
+      "value": "66%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ConstructSuccessChance",
+      "label": "Construct success chance",
+      "value": "90%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ReadingSpeed",
+      "label": "Reading speed",
+      "value": "72%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "FixBrokenDownBuildingSuccessChance",
+      "label": "Repair success chance",
+      "value": "90%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "DrugHarvestYield",
+      "label": "Drug crop harvest yield",
+      "value": "82%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "PlantHarvestYield",
+      "label": "Plant harvest yield",
+      "value": "82%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "PlantWorkSpeed",
+      "label": "Plant work speed",
+      "value": "49%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "FoodPoisonChance",
+      "label": "Food poison chance",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "CookSpeed",
+      "label": "Cooking speed",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ButcheryFleshSpeed",
+      "label": "Butchery speed",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ButcheryFleshEfficiency",
+      "label": "Butchery efficiency",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ButcheryMechanoidSpeed",
+      "label": "Mechanoid shredding speed",
+      "value": "68%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ButcheryMechanoidEfficiency",
+      "label": "Mechanoid shredding efficiency",
+      "value": "82%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "DrugSynthesisSpeed",
+      "label": "Drug synthesis speed",
+      "value": "27%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "DrugCookingSpeed",
+      "label": "Drug cooking speed",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "HackingSpeed",
+      "label": "Hacking speed",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "HackingStealth",
+      "label": "Hacking stealth",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "AnimalGatherYield",
+      "label": "Animal gather yield",
+      "value": "101%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "AnimalGatherSpeed",
+      "label": "Animal gather speed",
+      "value": "133%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "HuntingStealth",
+      "label": "Hunting stealth",
+      "value": "5.4%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ResearchSpeed",
+      "label": "Research speed",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "SmeltingSpeed",
+      "label": "Smelting speed",
+      "value": "90%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "SmoothingSpeed",
+      "label": "Smoothing speed",
+      "value": "66%"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "EntityStudyRate",
+      "label": "Entity study rate",
+      "value": "-"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "ActivitySuppressionRate",
+      "label": "Activity suppression speed",
+      "value": "5.0% per hour"
+     },
+     {
+      "category": "PawnWork",
+      "defName": "PruningSpeed",
+      "label": "Pruning speed",
+      "value": "96%"
+     }
+    ],
+    "thingId": "Human625"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_disallowed_stuff": {
+  "isError": true,
+  "reply": {
+   "error": "Give a material allowed for this ThingDef."
+  }
+ },
+ "X4_door_thing": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Door",
+    "description": "Divides rooms. Simple doors must be manually opened, which slows people down. The amount of slowdown depends on what the door is made of.",
+    "label": "Door",
+    "parts": {
+     "buttonActions": [
+      {
+       "class": "Verse.Command_Toggle",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "Verse.Command_Action",
+       "mod": "RimWorld"
+      }
+     ],
+     "comps": [
+      {
+       "class": "RimWorld.CompForbiddable",
+       "mod": "RimWorld"
+      }
+     ],
+     "placeWorkers": [
+      {
+       "class": "RimWorld.PlaceWorker_DoorLearnOpeningSpeed",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "RimWorld.Building_Door",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsImportant",
+      "label": "Hit points",
+      "value": "104 / 104"
+     },
+     {
+      "category": "BasicsImportant",
+      "label": "Stuff",
+      "value": "Wood"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "label": "Flammability",
+      "value": "100%"
+     },
+     {
+      "category": "Basics",
+      "label": "Cover effectiveness",
+      "value": "75%"
+     },
+     {
+      "category": "Basics",
+      "label": "Terrain requirement",
+      "value": "Light"
+     },
+     {
+      "category": "Building",
+      "label": "Paintable",
+      "value": "Yes"
+     },
+     {
+      "category": "Building",
+      "label": "Resources to make",
+      "value": "25x metallic, woody or stony"
+     },
+     {
+      "category": "Building",
+      "defName": "DoorOpenSpeed",
+      "label": "Door opening speed",
+      "value": "120%"
+     },
+     {
+      "category": "Building",
+      "defName": "WorkToBuild",
+      "label": "Work to build",
+      "value": "10"
+     }
+    ],
+    "stuff": "WoodLog",
+    "thingId": "Door46473"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_hediff_def": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Flu",
+    "description": "An infectious disease caused by the influenza virus.",
+    "label": "Flu",
+    "parts": {},
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_kind_mismatch": {
+  "isError": true,
+  "reply": {
+   "error": "Def or visible thing not found."
+  }
+ },
+ "X4_meal_explained": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "MealSimple",
+    "description": "A simple meal quickly cooked from one main ingredient.",
+    "label": "Simple meal",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompForbiddable",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.CompFoodPoisonable",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.CompMetalhorrorInfectible",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.CompRottable",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.CompIngredients",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.ThingWithComps",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "explanation": "A simple meal quickly cooked from one main ingredient.",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsImportant",
+      "explanation": "How much damage an object can take before being destroyed.",
+      "label": "Hit points",
+      "value": "50 / 50"
+     },
+     {
+      "category": "BasicsImportant",
+      "defName": "MarketValue",
+      "explanation": "The market value of an object.\n\nThe actual trade price will be adjusted by negotiation skill, relationship status, and other contextual factors.\n\nBase value: $15\n\nFinal value: $15",
+      "label": "Market value",
+      "value": "$15"
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "defName": "Nutrition",
+      "explanation": "How nutritious this food is.\n\nBase value: 0.90\n\nFinal value: 0.90",
+      "label": "Nutrition",
+      "value": "0.90"
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "explanation": "The ingredients used to make this meal.",
+      "label": "Ingredients",
+      "value": "Rice"
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "explanation": "The type of meal produced. Some people have preferences for specific types of meals.",
+      "label": "Dietary type",
+      "value": "Vegetarian"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "explanation": "How easily an object catches fire and how quickly a fire will grow as it burns.\n\nBase value: 100%\n\nFinal value: 100%",
+      "label": "Flammability",
+      "value": "100%"
+     },
+     {
+      "category": "Basics",
+      "defName": "Mass",
+      "explanation": "The physical mass of an object or creature.\n\nBase value: 0.44 kg\n\nFinal value: 0.44 kg",
+      "label": "Mass",
+      "value": "0.44 kg"
+     },
+     {
+      "category": "Basics",
+      "explanation": "Which facilities can be used to produce this.",
+      "label": "Created at",
+      "value": "Electric stove, fueled stove, campfire"
+     },
+     {
+      "category": "Basics",
+      "explanation": "The ingredients needed to make this.",
+      "label": "Ingredients",
+      "value": "0.5x nutrition (raw food)"
+     },
+     {
+      "category": "BasicsNonPawn",
+      "defName": "WorkToMake",
+      "explanation": "The base amount of work it takes to make an item, once all materials are gathered.\n\nBase value: 5\n\nFinal value: 5",
+      "label": "Work to make",
+      "value": "5"
+     },
+     {
+      "category": "BasicsNonPawn",
+      "defName": "DeteriorationRate",
+      "explanation": "The rate at which this item deteriorates when left outside, in average hit points per day.\n\nDeterioration rate is also affected by things like weather, roofs, toxic fallout, or being left in shallow water.\n\nBase value: 10.00 / day\n\nFinal value: 0.00 / day",
+      "label": "Deterioration rate",
+      "value": "0.00 / day"
+     }
+    ],
+    "thingId": "MealSimple68391"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_missing_thing": {
+  "isError": true,
+  "reply": {
+   "error": "Def or visible thing not found."
+  }
+ },
+ "X4_neither_given": {
+  "isError": true,
+  "reply": {
+   "error": "Give thingId or defName. Only defName accepts kind and stuff."
+  }
+ },
+ "X4_page_first": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "defName": "MaxHitPoints",
+      "label": "Max hit points",
+      "value": "300"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "label": "Flammability",
+      "value": "100%"
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 3,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X4_page_next": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "Basics",
+      "label": "Cover effectiveness",
+      "value": "75%"
+     },
+     {
+      "category": "Basics",
+      "label": "Terrain requirement",
+      "value": "Heavy"
+     },
+     {
+      "category": "Building",
+      "label": "Paintable",
+      "value": "Yes"
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 6,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X4_query_defname": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsNonPawnImportant",
+      "defName": "MaxHitPoints",
+      "label": "Max hit points",
+      "value": "300"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_query_label": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "Building",
+      "label": "Resources to make",
+      "value": "5x metallic, woody or stony"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_query_none": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_recipe_def": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Make_Gun_Revolver",
+    "description": "Make a revolver.",
+    "label": "Make revolver",
+    "parts": {},
+    "prerequisites": [
+     "Gunsmithing"
+    ],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "Basics",
+      "label": "Ingredients",
+      "value": "30x steel, 2x component"
+     },
+     {
+      "category": "Basics",
+      "label": "Products",
+      "value": "1x revolver"
+     },
+     {
+      "category": "Basics",
+      "label": "Skill",
+      "value": "Crafting"
+     },
+     {
+      "category": "Basics",
+      "label": "Skill Requirements",
+      "value": "Crafting (3)"
+     },
+     {
+      "category": "Basics",
+      "label": "Work speed governed by",
+      "value": "General labor speed"
+     },
+     {
+      "category": "Basics",
+      "label": "Work to make",
+      "value": "67"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_research_def": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "MicroelectronicsBasics",
+    "description": "Work with complex microelectronics. This unlocks the hi-tech research bench and comms console.",
+    "label": "Microelectronics",
+    "parts": {},
+    "prerequisites": [
+     "Electricity"
+    ],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_research_stuff": {
+  "isError": true,
+  "reply": {
+   "error": "Give a material allowed for this ThingDef."
+  }
+ },
+ "X4_thing_kind": {
+  "isError": true,
+  "reply": {
+   "error": "Give thingId or defName. Only defName accepts kind and stuff."
+  }
+ },
+ "X4_thing_stuff": {
+  "isError": true,
+  "reply": {
+   "error": "Give thingId or defName. Only defName accepts kind and stuff."
+  }
+ },
+ "X4_unknown_def": {
+  "isError": true,
+  "reply": {
+   "error": "Def or visible thing not found."
+  }
+ },
+ "X4_unknown_kind": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown def kind 'X4NoKind'. Use any loaded Def type name without the Def suffix, or one of: all, thing, recipe, research, workType, stat, terrain, biome, pawnKind, designation, job, weather, ability."
+  }
+ },
+ "X4_unknown_stuff": {
+  "isError": true,
+  "reply": {
+   "error": "Give a material allowed for this ThingDef."
+  }
+ },
+ "X4_wall_def": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "defName": "MaxHitPoints",
+      "label": "Max hit points",
+      "value": "300"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "label": "Flammability",
+      "value": "100%"
+     },
+     {
+      "category": "Basics",
+      "label": "Cover effectiveness",
+      "value": "75%"
+     },
+     {
+      "category": "Basics",
+      "label": "Terrain requirement",
+      "value": "Heavy"
+     },
+     {
+      "category": "Building",
+      "label": "Paintable",
+      "value": "Yes"
+     },
+     {
+      "category": "Building",
+      "label": "Resources to make",
+      "value": "5x metallic, woody or stony"
+     },
+     {
+      "category": "Building",
+      "defName": "WorkToBuild",
+      "label": "Work to build",
+      "value": "3"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X4_wooden_wall": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "defName": "Wall",
+    "description": "An impassable wall. Capable of holding up a roof.",
+    "label": "Wall",
+    "parts": {
+     "comps": [
+      {
+       "class": "RimWorld.CompMeditationFocus",
+       "mod": "RimWorld"
+      }
+     ],
+     "thingClass": {
+      "class": "Verse.Building",
+      "mod": "RimWorld"
+     }
+    },
+    "prerequisites": [],
+    "sourceMod": "ludeon.rimworld",
+    "stats": [
+     {
+      "category": "BasicsImportant",
+      "explanation": "An impassable wall. Capable of holding up a roof.",
+      "label": "Description",
+      "value": ""
+     },
+     {
+      "category": "BasicsNonPawnImportant",
+      "defName": "MaxHitPoints",
+      "explanation": "The maximum hit points of an object.\n\nThis represents how much damage it can take before being destroyed.\n\nBase value: 300\nMaterial (Wood): x65%\n\nFinal value: 195",
+      "label": "Max hit points",
+      "value": "195"
+     },
+     {
+      "category": "Basics",
+      "defName": "Flammability",
+      "explanation": "How easily an object catches fire and how quickly a fire will grow as it burns.\n\nBase value: 100%\n\nFinal value: 100%",
+      "label": "Flammability",
+      "value": "100%"
+     },
+     {
+      "category": "Basics",
+      "explanation": "How effective this is when used as cover in a gunfight.\n\nHigher percentages will block more shots.",
+      "label": "Cover effectiveness",
+      "value": "75%"
+     },
+     {
+      "category": "Basics",
+      "explanation": "This can only be placed on terrain of these types.",
+      "label": "Terrain requirement",
+      "value": "Light"
+     },
+     {
+      "category": "Building",
+      "explanation": "Whether this can be painted using dye.",
+      "label": "Paintable",
+      "value": "Yes"
+     },
+     {
+      "category": "Building",
+      "explanation": "The resources required to construct this.",
+      "label": "Resources to make",
+      "value": "5x metallic, woody or stony"
+     },
+     {
+      "category": "Building",
+      "defName": "WorkToBuild",
+      "explanation": "The base amount of work it takes to build a structure, once all materials are gathered.\n\nThe work required to deconstruct the structure is also based on this.\n\nBase value: 3\nMaterial (Wood): x70%\n\nFinal value: 2",
+      "label": "Work to build",
+      "value": "2"
+     }
+    ],
+    "stuff": "WoodLog"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "description": "The symbol get_map_view and get_map_survey draw for each cell (MapViewReadService.CellSymbol), which changes nothing, so no case mutates. X4_colony_symbols covers the colony at 100,98 with the building, blueprint, zone, item, plant and pawn layers beside it: walls and a cooler (#), doors (+), beds, spots, a stove, a generator and power conduits, which are buildings but not edifices (b), conduit blueprints, including one under the wall at 114,117 that shows as the wall, and the cooler frame Frame_Cooler77805 at 113,107 (x), trees, also on a stockpile at 126,111 (t), items, also on stockpiles (*), stockpiles (=), the rice field with its crops (%), rich soil (:), soil (.) and rough slate (_), colonists, a guest and a cat. X4_river_symbols covers the river at 140,112: shallow water (~), natural rock (^), unexplored cells (?), sand at zero fertility (_), soil, rich soil at exactly 1.4 fertility (:) and trees. X4_gravel_edge covers gravel at exactly 0.7 fertility, which is soil (.), beside rough limestone (_) and soil, and X4_gravel_cells reads those cells' terrain and fertility. X4_whole_counts counts every symbol on the map, and X4_survey_regions pins the survey, which asks for symbols without items, so a stockpile holding items still counts as stockpile. The save has no deep water (w), no poor soil (,) and no hostile pawn; the offline harness (X4_edifice_order, X4_thing_order, X4_zone_water, X4_hidden_items) pins deep water and the order of every branch above the ground's fertility. The farmable edge for poor soil is pinned by neither: no ground here sits between the farmable minimum and 0.7, and fertility needs the game. Only tick is volatile: everything else is read from the paused save.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X4_colony_symbols",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 100,
+    "z": 98,
+    "width": 32,
+    "height": 38,
+    "layers": [
+     "building",
+     "blueprint",
+     "zone",
+     "item",
+     "plant",
+     "pawn"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_river_symbols",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 140,
+    "z": 112,
+    "width": 32,
+    "height": 34,
+    "layers": [
+     "terrain",
+     "fertility"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_gravel_edge",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 82,
+    "z": 146,
+    "width": 24,
+    "height": 6,
+    "layers": [
+     "terrain",
+     "fertility"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_gravel_cells",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "cells",
+    "x": 82,
+    "z": 149,
+    "width": 12,
+    "height": 1,
+    "layers": [
+     "terrain",
+     "fertility"
+    ]
+   }
+  },
+  {
+   "name": "X4_whole_counts",
+   "tool": "get_map_view",
+   "arguments": {
+    "as": "counts",
+    "x": 0,
+    "z": 0,
+    "width": 250,
+    "height": 250,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_survey_regions",
+   "tool": "get_map_survey",
+   "arguments": {
+    "regionsPerClass": 3,
+    "maxBytes": 32768
+   }
+  }
+ ]
+}

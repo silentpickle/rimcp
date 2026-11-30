@@ -1,0 +1,223 @@
+{
+ "description": "get_info (InfoCardReadService.GetInfo), which changes nothing, so no case mutates: cards for a built thing with its buttons and inspect text, a colonist, a meal with stat explanations, a ThingDef with and without a material, a research project with a prerequisite, a recipe whose prerequisite is its single researchPrerequisite, an ability (its own stats producer) and a hediff (no stat request); the query filter on a stat defName, on a label and with no match; paging; kind lookups; and the refusals: neither or both of thingId and defName, kind or stuff with thingId, a thing that is not on the map, an unknown def, an unknown kind, and materials that are unknown, not for a ThingDef, or not allowed. The offline harness (X4_argument_refusals, X4_material_refusals) pins the same refusals without a game. Only tick is volatile: everything else is read from the paused save.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X4_door_thing",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Door46473",
+    "include": [
+     "buttons",
+     "inspectText"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_colonist_card",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Human625",
+    "include": [
+     "inspectText"
+    ],
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_meal_explained",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "MealSimple68391",
+    "include": [
+     "explanations"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_missing_thing",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Wall999999"
+   }
+  },
+  {
+   "name": "X4_wall_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_wooden_wall",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "stuff": "WoodLog",
+    "include": [
+     "explanations"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_research_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "MicroelectronicsBasics",
+    "kind": "research"
+   }
+  },
+  {
+   "name": "X4_recipe_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Make_Gun_Revolver",
+    "kind": "recipe",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_ability_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "AnimalCalm",
+    "kind": "ability",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X4_hediff_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Flu",
+    "kind": "all"
+   }
+  },
+  {
+   "name": "X4_query_defname",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "query": "maxhitpoints"
+   }
+  },
+  {
+   "name": "X4_query_label",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "query": "resources"
+   }
+  },
+  {
+   "name": "X4_query_none",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "query": "X4NoSuchStat"
+   }
+  },
+  {
+   "name": "X4_page_first",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "limit": 3
+   }
+  },
+  {
+   "name": "X4_page_next",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "limit": 3,
+    "cursor": 3
+   }
+  },
+  {
+   "name": "X4_kind_mismatch",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "kind": "research"
+   }
+  },
+  {
+   "name": "X4_unknown_kind",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "kind": "X4NoKind"
+   }
+  },
+  {
+   "name": "X4_unknown_def",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "X4NoSuchDef"
+   }
+  },
+  {
+   "name": "X4_neither_given",
+   "tool": "get_info",
+   "arguments": {}
+  },
+  {
+   "name": "X4_both_given",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Door46473",
+    "defName": "Door"
+   }
+  },
+  {
+   "name": "X4_thing_kind",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Door46473",
+    "kind": "thing"
+   }
+  },
+  {
+   "name": "X4_thing_stuff",
+   "tool": "get_info",
+   "arguments": {
+    "thingId": "Door46473",
+    "stuff": "WoodLog"
+   }
+  },
+  {
+   "name": "X4_unknown_stuff",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "stuff": "X4NoSuchStuff"
+   }
+  },
+  {
+   "name": "X4_research_stuff",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "MicroelectronicsBasics",
+    "stuff": "WoodLog"
+   }
+  },
+  {
+   "name": "X4_disallowed_stuff",
+   "tool": "get_info",
+   "arguments": {
+    "defName": "Wall",
+    "stuff": "Cloth"
+   }
+  }
+ ]
+}
