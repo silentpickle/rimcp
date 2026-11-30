@@ -111,11 +111,7 @@ namespace RiMCP.Command
         {
             Thing thing = Owner(map, thingId);
             GizmoEntry entry = Find(thing, body);
-            int times = body.Times ?? 1;
-            if (times < 1 || times > GizmoShape.MaxTimes)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'times' must be 1 to " + GizmoShape.MaxTimes + ".");
-            }
+            int times = RequireTimes(body);
             if (times > 1)
             {
                 return RepeatGizmo(map, thing, entry, body, times);
@@ -132,50 +128,103 @@ namespace RiMCP.Command
                 Dto.Field("thing", SummaryDto.Thing(thing)),
                 Dto.Field("gizmo", Label(entry)),
                 Dto.Field("origin", entry.Origin.Mod));
-            Verse.Command command = entry.Command;
-            bool standard = GameActions.IsGame(GameActions.PressedBy(command).Assembly);
-            if (entry.Kind == "toggle" && standard && !body.On.HasValue)
+            PressMode mode = ModeOf(entry);
+            if (mode == PressMode.Toggle && !body.On.HasValue)
             {
                 throw new CommandException(HttpStatus.BadRequest, "'" + Label(entry) + "' is a toggle; give on: true or false.");
             }
-            bool changed = true;
-            LocalTargetInfo aim = target;
-            Action press;
+            GizmoPress press = PlanPress(mode, entry.Command, body, target, destination, map, data);
+            IntVec3 cell = thing.PositionHeld;
+            Press.Execute(data, entry.Origin, "use_gizmo", Label(entry), thing, map, press.Aim, press.Run);
+            bool changed = press.Changed | ReportReplacement(thing, cell, map, Label(entry), data);
+            Pending(thing, data);
+            pressed += PressedSuffix(mode, body, target);
+            ReportUse(data, pressed, changed, thing, target);
+            AddUseExtras(thing, body, data);
+            return new CommandResult(changed, data);
+        }
+
+        private static int RequireTimes(GizmoBody body)
+        {
+            int times = body.Times ?? 1;
+            if (times < 1 || times > GizmoShape.MaxTimes)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'times' must be 1 to " + GizmoShape.MaxTimes + ".");
+            }
+            return times;
+        }
+
+        // How use_gizmo presses a button: the game's own toggles are set to on, the game's own target
+        // buttons are given the target, and anything else is clicked.
+        private enum PressMode
+        {
+            Click,
+            Toggle,
+            Target,
+        }
+
+        private sealed class GizmoPress
+        {
+            public bool Changed = true;
+            public LocalTargetInfo Aim;
+            public Action Run;
+        }
+
+        private static PressMode ModeOf(GizmoEntry entry)
+        {
+            bool standard = GameActions.IsGame(GameActions.PressedBy(entry.Command).Assembly);
             if (entry.Kind == "toggle" && standard)
             {
-                press = () => changed = SetToggle((Command_Toggle)command, body.On.Value, data);
+                return PressMode.Toggle;
             }
-            else if (entry.Kind == "target" && standard)
+            return entry.Kind == "target" && standard ? PressMode.Target : PressMode.Click;
+        }
+
+        private static GizmoPress PlanPress(PressMode mode, Verse.Command command, GizmoBody body, LocalTargetInfo target, LocalTargetInfo destination, Map map, Dictionary<string, object> data)
+        {
+            GizmoPress press = new GizmoPress { Aim = target };
+            if (mode == PressMode.Toggle)
+            {
+                press.Run = () => press.Changed = SetToggle((Command_Toggle)command, body.On.Value, data);
+                return press;
+            }
+            if (mode == PressMode.Target)
             {
                 // The target is given here, so targeting that starts after it is cancelled, not given it again.
-                press = () => Aim(command, target, destination, map);
+                press.Run = () => Aim(command, target, destination, map);
                 data["target"] = Targets.Describe(target);
-                aim = LocalTargetInfo.Invalid;
+                press.Aim = LocalTargetInfo.Invalid;
+                return press;
             }
-            else
+            press.Run = () => command.ProcessInput(new Event());
+            return press;
+        }
+
+        private static string PressedSuffix(PressMode mode, GizmoBody body, LocalTargetInfo target)
+        {
+            if (mode == PressMode.Toggle)
             {
-                press = () => command.ProcessInput(new Event());
+                return " " + (body.On.Value ? "on" : "off");
             }
-            IntVec3 cell = thing.PositionHeld;
-            Press.Execute(data, entry.Origin, "use_gizmo", Label(entry), thing, map, aim, press);
-            changed |= ReportReplacement(thing, cell, map, Label(entry), data);
-            Pending(thing, data);
-            if (entry.Kind == "toggle" && standard)
+            if (mode == PressMode.Target)
             {
-                pressed += " " + (body.On.Value ? "on" : "off");
+                return " at " + (target.HasThing ? AgentLog.Name(target.Thing) : "(" + target.Cell.x + ", " + target.Cell.z + ")");
             }
-            else if (entry.Kind == "target" && standard)
-            {
-                pressed += " at " + (target.HasThing ? AgentLog.Name(target.Thing) : "(" + target.Cell.x + ", " + target.Cell.z + ")");
-            }
+            return "";
+        }
+
+        private static void ReportUse(Dictionary<string, object> data, string pressed, bool changed, Thing thing, LocalTargetInfo target)
+        {
             if (changed)
             {
                 Press.Report(data, pressed + (data.ContainsKey("pending") ? " (waiting for a colonist to flick it)" : ""), thing, target);
+                return;
             }
-            else
-            {
-                AgentLog.NoChange(pressed + ": already so", thing);
-            }
+            AgentLog.NoChange(pressed + ": already so", thing);
+        }
+
+        private static void AddUseExtras(Thing thing, GizmoBody body, Dictionary<string, object> data)
+        {
             Pawn pawn = thing as Pawn;
             if (pawn != null)
             {
@@ -185,13 +234,11 @@ namespace RiMCP.Command
             {
                 data["inspectText"] = GizmoInspectText(thing);
             }
-            return new CommandResult(changed, data);
         }
 
         private static CommandResult RepeatGizmo(Map map, Thing thing, GizmoEntry entry, GizmoBody body, int times)
         {
-            if (!(entry.Command is Command_Action) || body.On.HasValue || body.TargetId != null ||
-                body.X.HasValue || body.Z.HasValue || body.DestinationX.HasValue || body.DestinationZ.HasValue)
+            if (!(entry.Command is Command_Action) || GivesAim(body))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Only untargeted action buttons can be repeated.");
             }
@@ -200,9 +247,30 @@ namespace RiMCP.Command
             var data = Dto.Obj(Dto.Field("thing", SummaryDto.Thing(thing)), Dto.Field("gizmo", label),
                 Dto.Field("origin", entry.Origin.Mod), Dto.Field("requestedPresses", times));
             AgentLog.About(AgentLog.Name(thing) + ": " + label, thing);
+            IntVec3 cell = thing.Position;
+            (int attempted, int completed) = PressTimes(map, thing, entry, label, times, data);
+            data["attemptedPresses"] = attempted;
+            data["completedPresses"] = completed;
+            ReportReplacement(thing, cell, map, label, data);
+            if (thing.Spawned)
+            {
+                data["inspectText"] = GizmoInspectText(thing);
+            }
+            ReportRepeat(data, label, times, completed, thing);
+            return new CommandResult(attempted > 0, data);
+        }
+
+        private static bool GivesAim(GizmoBody body)
+        {
+            return body.On.HasValue || body.TargetId != null ||
+                body.X.HasValue || body.Z.HasValue || body.DestinationX.HasValue || body.DestinationZ.HasValue;
+        }
+
+        // Presses until done, a press fails, or the button is no longer the same one between presses.
+        private static (int attempted, int completed) PressTimes(Map map, Thing thing, GizmoEntry entry, string label, int times, Dictionary<string, object> data)
+        {
             int attempted = 0;
             int completed = 0;
-            IntVec3 cell = thing.Position;
             while (attempted < times)
             {
                 attempted++;
@@ -211,36 +279,45 @@ namespace RiMCP.Command
                     break;
                 }
                 completed++;
-                if (attempted < times)
+                if (attempted >= times)
                 {
-                    GizmoEntry next = Build(thing).FirstOrDefault(candidate => candidate.Id == entry.Id);
-                    if (next == null || next.Command.Disabled || next.Origin.Unsupported != null ||
-                        next.Origin.Mod != entry.Origin.Mod || next.Origin.Type != entry.Origin.Type ||
-                        !(next.Command is Command_Action action) || action.action?.Method != ((Command_Action)entry.Command).action?.Method ||
-                        Label(next) != label)
-                    {
-                        data["stopped"] = "The button changed or became unavailable.";
-                        break;
-                    }
-                    entry = next;
+                    break;
                 }
+                GizmoEntry next = Build(thing).FirstOrDefault(candidate => candidate.Id == entry.Id);
+                if (ButtonChanged(next, entry, label))
+                {
+                    data["stopped"] = "The button changed or became unavailable.";
+                    break;
+                }
+                entry = next;
             }
-            data["attemptedPresses"] = attempted;
-            data["completedPresses"] = completed;
-            ReportReplacement(thing, cell, map, label, data);
-            if (thing.Spawned)
-            {
-                data["inspectText"] = GizmoInspectText(thing);
-            }
+            return (attempted, completed);
+        }
+
+        private static bool ButtonChanged(GizmoEntry next, GizmoEntry current, string label)
+        {
+            return next == null || next.Command.Disabled || next.Origin.Unsupported != null ||
+                OriginChanged(next, current) || ActionChanged(next, current) || Label(next) != label;
+        }
+
+        private static bool OriginChanged(GizmoEntry next, GizmoEntry current)
+        {
+            return next.Origin.Mod != current.Origin.Mod || next.Origin.Type != current.Origin.Type;
+        }
+
+        private static bool ActionChanged(GizmoEntry next, GizmoEntry current)
+        {
+            return !(next.Command is Command_Action action) || action.action?.Method != ((Command_Action)current.Command).action?.Method;
+        }
+
+        private static void ReportRepeat(Dictionary<string, object> data, string label, int times, int completed, Thing thing)
+        {
             if (completed == times)
             {
                 Press.Report(data, "Pressed " + label + " " + times + " times", thing);
+                return;
             }
-            else
-            {
-                AgentLog.Partly("Pressed " + label, data["stopped"] as string, thing);
-            }
-            return new CommandResult(attempted > 0, data);
+            AgentLog.Partly("Pressed " + label, data["stopped"] as string, thing);
         }
 
         private static void Aim(Verse.Command command, LocalTargetInfo target, LocalTargetInfo destination, Map map)

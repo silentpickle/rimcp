@@ -203,18 +203,6 @@
    2
   ]
  ],
- "RiMCP/Source/Command/GizmoService.cs::GizmoService::RepeatGizmo": [
-  [
-   23,
-   3
-  ]
- ],
- "RiMCP/Source/Command/GizmoService.cs::GizmoService::Use": [
-  [
-   24,
-   2
-  ]
- ],
  "RiMCP/Source/Command/GizmoStepper.cs::GizmoService::PlanSteps": [
   [
    7,
