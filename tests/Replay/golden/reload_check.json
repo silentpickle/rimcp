@@ -55,7 +55,12 @@
       "cellCount": 169,
       "id": "area:0:1",
       "kind": "area",
-      "label": "Build roof"
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
      },
      {
       "area": {
@@ -70,7 +75,12 @@
       "cellCount": 855,
       "id": "area:0:0",
       "kind": "area",
-      "label": "Home"
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
      },
      {
       "area": {
@@ -118,13 +128,23 @@
       },
       "id": "zone:0:1",
       "kind": "growing",
-      "label": "Landing rice"
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
      },
      {
       "cellCount": 5,
       "id": "zone:0:3",
       "kind": "stockpile",
       "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -150,6 +170,11 @@
       "id": "zone:0:2",
       "kind": "stockpile",
       "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -175,6 +200,11 @@
       "id": "zone:0:0",
       "kind": "stockpile",
       "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
       "stockpile": {
        "accepts": {
         "all": [
@@ -237,7 +267,12 @@
       "cellCount": 169,
       "id": "area:0:1",
       "kind": "area",
-      "label": "Build roof"
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
      },
      {
       "area": {
@@ -252,7 +287,12 @@
       "cellCount": 855,
       "id": "area:0:0",
       "kind": "area",
-      "label": "Home"
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
      },
      {
       "area": {
@@ -300,13 +340,23 @@
       },
       "id": "zone:0:1",
       "kind": "growing",
-      "label": "Landing rice"
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
      },
      {
       "cellCount": 5,
       "id": "zone:0:3",
       "kind": "stockpile",
       "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -332,6 +382,11 @@
       "id": "zone:0:2",
       "kind": "stockpile",
       "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -357,6 +412,11 @@
       "id": "zone:0:0",
       "kind": "stockpile",
       "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
       "stockpile": {
        "accepts": {
         "all": [
@@ -419,7 +479,12 @@
       "cellCount": 169,
       "id": "area:0:1",
       "kind": "area",
-      "label": "Build roof"
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
      },
      {
       "area": {
@@ -434,7 +499,12 @@
       "cellCount": 948,
       "id": "area:0:0",
       "kind": "area",
-      "label": "Home"
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
      },
      {
       "area": {
@@ -482,13 +552,23 @@
       },
       "id": "zone:0:1",
       "kind": "growing",
-      "label": "Landing rice"
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
      },
      {
       "cellCount": 5,
       "id": "zone:0:3",
       "kind": "stockpile",
       "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -514,6 +594,11 @@
       "id": "zone:0:2",
       "kind": "stockpile",
       "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
       "stockpile": {
        "accepts": {
         "none": [
@@ -539,6 +624,11 @@
       "id": "zone:0:0",
       "kind": "stockpile",
       "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
       "stockpile": {
        "accepts": {
         "all": [
@@ -566,6 +656,11 @@
       "id": "zone:0:4",
       "kind": "stockpile",
       "label": "Stockpile zone 1",
+      "representativeCell": {
+       "x": 120,
+       "y": 0,
+       "z": 125
+      },
       "stockpile": {
        "accepts": {
         "all": [

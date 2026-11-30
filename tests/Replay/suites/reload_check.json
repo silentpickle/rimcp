@@ -1,10 +1,9 @@
 {
- "description": "The runner's own check that a change is seen by the cases continuing from it and gone for the next case: a stockpile made, listed, and absent after the reload. representativeCell is volatile: it is a zone's first cell, and RimWorld shuffles a zone's cells once per load (Zone.cellsShuffled), so it differs between loads.",
+ "description": "The runner's own check that a change is seen by the cases continuing from it and gone for the next case: a stockpile made, listed, and absent after the reload.",
  "save": "Replay - Tedshobrad 628831",
  "tick": 628833,
  "volatile": [
-  "tick",
-  "representativeCell"
+  "tick"
  ],
  "cases": [
   {

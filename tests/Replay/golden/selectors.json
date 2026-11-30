@@ -164,7 +164,7 @@
  "W1A_building_outside": {
   "isError": true,
   "reply": {
-   "error": "Supply x, z, width and height for the building rectangle."
+   "error": "Give x and z from 0 to 1000, and width and height from 1 to 1001, for the building rectangle."
   }
  },
  "W1A_building_page": {
