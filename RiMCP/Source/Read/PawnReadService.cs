@@ -354,77 +354,120 @@ namespace RiMCP.Read
 
         public static object SerializeHealth(Pawn pawn, ReadDetail detail)
         {
-            List<object> hediffs = new List<object>();
-            if (pawn.health != null && pawn.health.hediffSet != null)
-            {
-                foreach (Hediff hediff in pawn.health.hediffSet.hediffs.OrderByDescending(h => h.Severity))
-                {
-                    HediffComp_Immunizable immunity = hediff.TryGetComp<HediffComp_Immunizable>();
-                    HediffComp_TendDuration tend = hediff.TryGetComp<HediffComp_TendDuration>();
-                    bool canTend = !pawn.Dead && hediff.TendableNow();
-                    int? nextTendTicks = canTend ? 0 : (int?)null;
-                    if (!pawn.Dead && !canTend && tend != null && tend.IsTended
-                        && !tend.TProps.TendIsPermanent && hediff.TendableNow(ignoreTimer: true))
-                    {
-                        nextTendTicks = Math.Max(1, tend.tendTicksLeft - tend.TProps.TendTicksOverlap + 1);
-                    }
-                    hediffs.Add(Dto.Obj(
-                        Dto.Field("defName", hediff.def == null ? null : hediff.def.defName),
-                        Dto.Field("label", hediff.LabelCap),
-                        Dto.Field("severity", hediff.Severity),
-                        Dto.Field("part", hediff.Part == null ? null : hediff.Part.LabelCap),
-                        Dto.Field("immunity", immunity?.Immunity),
-                        // Chronic conditions such as asthma reuse the immunity component with no gain,
-                        // so a raw 0 there is not an infection losing a race.
-                        Dto.Field("immunityRises", immunity == null ? (bool?)null : immunity.Props.immunityPerDaySick > 0f),
-                        Dto.Field("needsTend", canTend),
-                        Dto.Field("tended", tend?.IsTended),
-                        Dto.Field("tendQuality", tend != null && tend.IsTended ? tend.tendQuality : (float?)null),
-                        Dto.Field("nextTendTicks", nextTendTicks)));
-                }
-            }
-
+            // The hediffs are read first, before the totals, as they always have been.
+            List<object> hediffs = SerializeHediffs(pawn);
             Dictionary<string, object> health = Dto.Obj(
                 Dto.Field("dead", pawn.Dead),
                 Dto.Field("downed", pawn.Downed),
-                Dto.Field("pain", pawn.health == null || pawn.health.hediffSet == null ? 0f : pawn.health.hediffSet.PainTotal),
-                Dto.Field("summaryHealthPercent", pawn.health == null || pawn.health.summaryHealth == null ? 0f : pawn.health.summaryHealth.SummaryHealthPercent),
+                Dto.Field("pain", pawn.health?.hediffSet?.PainTotal ?? 0f),
+                Dto.Field("summaryHealthPercent", pawn.health?.summaryHealth?.SummaryHealthPercent ?? 0f),
                 Dto.Field("hediffs", hediffs));
-
-            if (pawn.health?.hediffSet != null)
+            AddBleeding(health, pawn);
+            AddSurroundings(health, pawn);
+            if (detail == ReadDetail.Full)
             {
-                float bleedRate = pawn.health.hediffSet.BleedRateTotal;
-                health["bleedRatePerDay"] = bleedRate;
-                int? ticks = TicksToBleedOut(pawn);
-                if (ticks.HasValue)
-                {
-                    health["estimatedTicksToBleedOut"] = ticks.Value;
-                }
-            }
-
-            if (pawn.Spawned)
-            {
-                health["ambientTemperatureC"] = pawn.AmbientTemperature;
-                Building_Bed bed = pawn.CurrentBed();
-                if (bed != null)
-                {
-                    health["currentBed"] = Dto.Obj(
-                        Dto.Field("id", ReadUtil.ThingId(bed)),
-                        Dto.Field("medical", bed.Medical));
-                }
-            }
-
-            if (detail == ReadDetail.Full && pawn.health != null && pawn.health.capacities != null)
-            {
-                health["capacities"] = DefDatabase<PawnCapacityDef>.AllDefsListForReading
-                    .OrderBy(def => def.defName)
-                    .Select(def => Dto.Obj(
-                        Dto.Field("defName", def.defName),
-                        Dto.Field("label", ReadUtil.DefLabel(def)),
-                        Dto.Field("level", pawn.health.capacities.GetLevel(def))))
-                    .ToArray();
+                AddCapacities(health, pawn);
             }
             return health;
+        }
+
+        // Worst first.
+        private static List<object> SerializeHediffs(Pawn pawn)
+        {
+            List<object> hediffs = new List<object>();
+            if (pawn.health?.hediffSet == null)
+            {
+                return hediffs;
+            }
+            foreach (Hediff hediff in pawn.health.hediffSet.hediffs.OrderByDescending(h => h.Severity))
+            {
+                hediffs.Add(SerializeHediff(pawn, hediff));
+            }
+            return hediffs;
+        }
+
+        private static Dictionary<string, object> SerializeHediff(Pawn pawn, Hediff hediff)
+        {
+            HediffComp_Immunizable immunity = hediff.TryGetComp<HediffComp_Immunizable>();
+            HediffComp_TendDuration tend = hediff.TryGetComp<HediffComp_TendDuration>();
+            bool canTend = !pawn.Dead && hediff.TendableNow();
+            int? nextTendTicks = NextTendTicks(pawn, hediff, tend, canTend);
+            return Dto.Obj(
+                Dto.Field("defName", hediff.def == null ? null : hediff.def.defName),
+                Dto.Field("label", hediff.LabelCap),
+                Dto.Field("severity", hediff.Severity),
+                Dto.Field("part", hediff.Part == null ? null : hediff.Part.LabelCap),
+                Dto.Field("immunity", immunity?.Immunity),
+                // Chronic conditions such as asthma reuse the immunity component with no gain,
+                // so a raw 0 there is not an infection losing a race.
+                Dto.Field("immunityRises", immunity == null ? (bool?)null : immunity.Props.immunityPerDaySick > 0f),
+                Dto.Field("needsTend", canTend),
+                Dto.Field("tended", tend?.IsTended),
+                Dto.Field("tendQuality", tend != null && tend.IsTended ? tend.tendQuality : (float?)null),
+                Dto.Field("nextTendTicks", nextTendTicks));
+        }
+
+        // Ticks until the hediff can be tended again: now if it can be, later if a timed tend is still running,
+        // and none for a dead pawn, a permanent tend, or a hediff the game will not tend at all.
+        private static int? NextTendTicks(Pawn pawn, Hediff hediff, HediffComp_TendDuration tend, bool canTend)
+        {
+            if (canTend)
+            {
+                return 0;
+            }
+            if (pawn.Dead || tend == null || !tend.IsTended || tend.TProps.TendIsPermanent
+                || !hediff.TendableNow(ignoreTimer: true))
+            {
+                return null;
+            }
+            return Math.Max(1, tend.tendTicksLeft - tend.TProps.TendTicksOverlap + 1);
+        }
+
+        private static void AddBleeding(Dictionary<string, object> health, Pawn pawn)
+        {
+            if (pawn.health?.hediffSet == null)
+            {
+                return;
+            }
+            health["bleedRatePerDay"] = pawn.health.hediffSet.BleedRateTotal;
+            int? ticks = TicksToBleedOut(pawn);
+            if (ticks.HasValue)
+            {
+                health["estimatedTicksToBleedOut"] = ticks.Value;
+            }
+        }
+
+        // Temperature and bed exist only for a pawn on a map.
+        private static void AddSurroundings(Dictionary<string, object> health, Pawn pawn)
+        {
+            if (!pawn.Spawned)
+            {
+                return;
+            }
+            health["ambientTemperatureC"] = pawn.AmbientTemperature;
+            Building_Bed bed = pawn.CurrentBed();
+            if (bed != null)
+            {
+                health["currentBed"] = Dto.Obj(
+                    Dto.Field("id", ReadUtil.ThingId(bed)),
+                    Dto.Field("medical", bed.Medical));
+            }
+        }
+
+        private static void AddCapacities(Dictionary<string, object> health, Pawn pawn)
+        {
+            PawnCapacitiesHandler capacities = pawn.health?.capacities;
+            if (capacities == null)
+            {
+                return;
+            }
+            health["capacities"] = DefDatabase<PawnCapacityDef>.AllDefsListForReading
+                .OrderBy(def => def.defName)
+                .Select(def => Dto.Obj(
+                    Dto.Field("defName", def.defName),
+                    Dto.Field("label", ReadUtil.DefLabel(def)),
+                    Dto.Field("level", capacities.GetLevel(def))))
+                .ToArray();
         }
 
         public static object SerializeSkills(Pawn pawn)
