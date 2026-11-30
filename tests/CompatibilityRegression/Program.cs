@@ -134,6 +134,7 @@ internal static partial class Program
         RegisterPenPreviewChecks();
         RegisterMapSymbolChecks();
         RegisterBillSettingsChecks();
+        RegisterAreaStoragePinChecks();
         Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
         Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
         Test("advance stop conditions fire on changes during the run, not on the starting state", CheckAdvanceStopConditionsFireOnChanges);

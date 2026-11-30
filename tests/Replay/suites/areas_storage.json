@@ -1,0 +1,603 @@
+{
+ "description": "set_area (ZoneCommandService.SetArea) and set_storage (SetStorage), pinned before they are split: the Home area painted and erased, with cells already so and cells outside the map; an allowed area painted, renamed, erased, named by its numeric id, and deleted with a retry; allowed areas created with a label, a retry and a reused requestId, and without one until the game's limit of ten refuses the next; every refusal that reaches the bridge (the roof and snow areas, unknown areas and maps, taken labels, delete and areaId misuse); and storage priority, allow and disallow everything, entries after them, and set_storage's refusals. The save has no storage building, so a building's storage is pinned offline (X6_storage_changes), as are refusals the proxy's schema stops first. Each changing case starts from the save. Volatile: tick, as in the other suites, and color: an allowed area the game creates gets a random color, which list_zones shows. Area and zone ids and default names come from the save, so they repeat after each load.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick",
+  "color"
+ ],
+ "cases": [
+  {
+   "name": "X6_zones_before",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X6_home_paint",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "home",
+    "add": [
+     {
+      "x": 122,
+      "z": 92,
+      "width": 4
+     },
+     {
+      "x": 248,
+      "z": 92,
+      "width": 4
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_home_erase",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "HOME",
+    "remove": [
+     {
+      "x": 122,
+      "z": 92,
+      "width": 4
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_home_unchanged",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "home",
+    "add": [
+     {
+      "x": 110,
+      "z": 92,
+      "width": 2
+     }
+    ],
+    "remove": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_home_rename",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "home",
+    "label": "Base"
+   }
+  },
+  {
+   "name": "X6_allowed_paint",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "label": " Pin pen "
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_paint_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_allowed_erase",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "remove": [
+     {
+      "x": 134,
+      "z": 111
+     }
+    ]
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_numeric_id",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "4",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 2
+     }
+    ],
+    "remove": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_rename_same",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "label": "Area 1"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_label_taken",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "label": "Home"
+   }
+  },
+  {
+   "name": "X6_create_taken",
+   "tool": "set_area",
+   "arguments": {
+    "label": "Snow clear",
+    "add": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   }
+  },
+  {
+   "name": "X6_allowed_create",
+   "tool": "set_area",
+   "arguments": {
+    "label": "Pin yard",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     },
+     {
+      "x": 249,
+      "z": 110,
+      "width": 2
+     }
+    ],
+    "requestId": "$fresh:X6_allowed_create"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_create_retry",
+   "tool": "set_area",
+   "arguments": {
+    "label": "Pin yard",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     },
+     {
+      "x": 249,
+      "z": 110,
+      "width": 2
+     }
+    ],
+    "requestId": "$fresh:X6_allowed_create"
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_create_conflict",
+   "tool": "set_area",
+   "arguments": {
+    "label": "Pin other",
+    "add": [
+     {
+      "x": 133,
+      "z": 110,
+      "width": 3,
+      "height": 3
+     },
+     {
+      "x": 249,
+      "z": 110,
+      "width": 2
+     }
+    ],
+    "requestId": "$fresh:X6_allowed_create"
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_create_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_create_nolabel",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true
+  },
+  {
+   "name": "X6_fill_three",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_four",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_five",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_six",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_seven",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_eight",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_nine",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_ten",
+   "tool": "set_area",
+   "arguments": {},
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_fill_refused",
+   "tool": "set_area",
+   "arguments": {
+    "label": "Pin full"
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_fill_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_roof_refused",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:1",
+    "add": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   }
+  },
+  {
+   "name": "X6_noroof_refused",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:2",
+    "delete": true
+   }
+  },
+  {
+   "name": "X6_snow_refused",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:3",
+    "label": "Pin snow"
+   }
+  },
+  {
+   "name": "X6_area_unknown",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:99",
+    "add": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   }
+  },
+  {
+   "name": "X6_map_unknown",
+   "tool": "set_area",
+   "arguments": {
+    "mapId": "9",
+    "areaId": "home"
+   }
+  },
+  {
+   "name": "X6_areaid_missing",
+   "tool": "set_area",
+   "arguments": {
+    "remove": [
+     {
+      "x": 133,
+      "z": 110
+     }
+    ]
+   }
+  },
+  {
+   "name": "X6_delete_noarea",
+   "tool": "set_area",
+   "arguments": {
+    "delete": true
+   }
+  },
+  {
+   "name": "X6_delete_combined",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "delete": true,
+    "label": "Pin pen"
+   }
+  },
+  {
+   "name": "X6_delete_home",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "home",
+    "delete": true
+   }
+  },
+  {
+   "name": "X6_delete_unknown",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:99",
+    "delete": true
+   }
+  },
+  {
+   "name": "X6_delete_allowed",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": " area:0:4 ",
+    "delete": true,
+    "requestId": "$fresh:X6_delete_allowed"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_delete_retry",
+   "tool": "set_area",
+   "arguments": {
+    "areaId": "area:0:4",
+    "delete": true,
+    "requestId": "$fresh:X6_delete_allowed"
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_deleted_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_priority_zone",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:0",
+    "priority": "Preferred"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_priority_same",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:3",
+    "priority": "Important"
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_allow_all",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:2",
+    "allowAll": true
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_allow_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_disallow_all",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:0",
+    "priority": "Low",
+    "disallowAll": true,
+    "allow": [
+     "FoodMeals",
+     "Steel"
+    ],
+    "disallow": [
+     "MealSimple"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "X6_disallow_listed",
+   "tool": "list_zones",
+   "arguments": {
+    "detail": "normal",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "X6_disallow_again",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:0",
+    "disallowAll": true,
+    "allowAll": false
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "X6_both_all",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:0",
+    "allowAll": true,
+    "disallowAll": true
+   }
+  },
+  {
+   "name": "X6_ids_both",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:0",
+    "buildingId": "Bed68131"
+   }
+  },
+  {
+   "name": "X6_ids_none",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "priority": "Low"
+   }
+  },
+  {
+   "name": "X6_stockpile_unknown",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:99",
+    "allowAll": true,
+    "disallowAll": true
+   }
+  },
+  {
+   "name": "X6_growing_storage",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "zoneId": "zone:0:1"
+   }
+  },
+  {
+   "name": "X6_building_plain",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "buildingId": "Bed68131",
+    "priority": "Low"
+   }
+  },
+  {
+   "name": "X6_building_unknown",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "buildingId": "Shelf999999"
+   }
+  },
+  {
+   "name": "X6_storage_map",
+   "tool": "set_storage",
+   "arguments": {
+    "maxBytes": 32768,
+    "mapId": "9",
+    "zoneId": "zone:0:0"
+   }
+  }
+ ]
+}
