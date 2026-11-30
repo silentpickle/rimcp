@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -33,6 +34,15 @@ namespace RiMCP.Command
         public List<string> Unmet(Pawn pawn)
         {
             List<string> unmet = new List<string>();
+            foreach (Action<Pawn, List<string>> check in new Action<Pawn, List<string>>[] { AddUnmetSkills, AddMissingTraits, AddExcludedTraits, AddDisabledWork, AddWrongXenotype, AddWrongAge })
+            {
+                check(pawn, unmet);
+            }
+            return unmet;
+        }
+
+        private void AddUnmetSkills(Pawn pawn, List<string> unmet)
+        {
             foreach (SkillNeed need in Skills)
             {
                 SkillRecord record = pawn.skills == null ? null : pawn.skills.GetSkill(need.Skill);
@@ -40,10 +50,26 @@ namespace RiMCP.Command
                 Passion passion = record == null ? Passion.None : record.passion;
                 if (level < need.Min || passion < need.Passion)
                 {
-                    unmet.Add(need.Skill.defName + " " + need.Min + "+" + (need.Passion == Passion.None ? "" : " with a " + need.Passion.ToString().ToLowerInvariant() + " passion")
-                        + " (has " + (level < 0 ? "none" : level + (passion == Passion.None ? "" : ", " + passion.ToString().ToLowerInvariant())) + ")");
+                    unmet.Add(SkillText(need, level, passion));
                 }
             }
+        }
+
+        // "Shooting 8+ with a major passion (has 6, minor)"; a level below zero is a skill the pawn cannot learn.
+        private static string SkillText(SkillNeed need, int level, Passion passion)
+        {
+            string wanted = need.Passion == Passion.None ? "" : " with a " + PassionName(need.Passion) + " passion";
+            string has = level < 0 ? "none" : level + (passion == Passion.None ? "" : ", " + PassionName(passion));
+            return need.Skill.defName + " " + need.Min + "+" + wanted + " (has " + has + ")";
+        }
+
+        private static string PassionName(Passion passion)
+        {
+            return passion.ToString().ToLowerInvariant();
+        }
+
+        private void AddMissingTraits(Pawn pawn, List<string> unmet)
+        {
             foreach (TraitDef trait in Traits)
             {
                 if (pawn.story == null || !pawn.story.traits.HasTrait(trait))
@@ -51,6 +77,10 @@ namespace RiMCP.Command
                     unmet.Add("trait " + trait.defName);
                 }
             }
+        }
+
+        private void AddExcludedTraits(Pawn pawn, List<string> unmet)
+        {
             foreach (TraitDef trait in ExcludeTraits)
             {
                 if (pawn.story != null && pawn.story.traits.HasTrait(trait))
@@ -58,6 +88,10 @@ namespace RiMCP.Command
                     unmet.Add("no trait " + trait.defName);
                 }
             }
+        }
+
+        private void AddDisabledWork(Pawn pawn, List<string> unmet)
+        {
             foreach (WorkTypeDef work in CanDo)
             {
                 if (pawn.WorkTypeIsDisabled(work))
@@ -65,16 +99,26 @@ namespace RiMCP.Command
                     unmet.Add("can do " + work.defName);
                 }
             }
-            if (Xenotypes.Count > 0)
+        }
+
+        private void AddWrongXenotype(Pawn pawn, List<string> unmet)
+        {
+            if (Xenotypes.Count == 0)
             {
-                // A custom xenotype is none of the defs, whatever it is based on.
-                XenotypeDef xenotype = pawn.genes == null || pawn.genes.UniqueXenotype ? null : pawn.genes.Xenotype;
-                if (xenotype == null || !Xenotypes.Contains(xenotype))
-                {
-                    string has = pawn.genes == null ? "none" : pawn.genes.UniqueXenotype ? pawn.genes.xenotypeName : pawn.genes.Xenotype.defName;
-                    unmet.Add("xenotype " + string.Join(" or ", Xenotypes.Select(def => def.defName).ToArray()) + " (is " + has + ")");
-                }
+                return;
             }
+            // A custom xenotype is none of the defs, whatever it is based on.
+            XenotypeDef xenotype = pawn.genes == null || pawn.genes.UniqueXenotype ? null : pawn.genes.Xenotype;
+            if (xenotype != null && Xenotypes.Contains(xenotype))
+            {
+                return;
+            }
+            string has = pawn.genes == null ? "none" : pawn.genes.UniqueXenotype ? pawn.genes.xenotypeName : pawn.genes.Xenotype.defName;
+            unmet.Add("xenotype " + string.Join(" or ", Xenotypes.Select(def => def.defName).ToArray()) + " (is " + has + ")");
+        }
+
+        private void AddWrongAge(Pawn pawn, List<string> unmet)
+        {
             int age = pawn.ageTracker == null ? 0 : pawn.ageTracker.AgeBiologicalYears;
             if (MinAge.HasValue && age < MinAge.Value)
             {
@@ -84,7 +128,6 @@ namespace RiMCP.Command
             {
                 unmet.Add("age up to " + MaxAge.Value + " (is " + age + ")");
             }
-            return unmet;
         }
     }
 }

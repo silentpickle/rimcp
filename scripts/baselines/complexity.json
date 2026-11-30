@@ -281,22 +281,10 @@
    1
   ]
  ],
- "RiMCP/Source/Command/PawnCriteria.cs::PawnCriteria::Unmet": [
-  [
-   27,
-   2
-  ]
- ],
  "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::Give": [
   [
    17,
    3
-  ]
- ],
- "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::Issue": [
-  [
-   22,
-   2
   ]
  ],
  "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::ResolveTarget": [

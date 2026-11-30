@@ -346,71 +346,108 @@ namespace RiMCP.Command
 
         private static string Issue(PawnOrder order, Pawn pawn, LocalTargetInfo target, Map map, bool queue, out string reason, out List<Window> opened)
         {
-            reason = null;
             opened = new List<Window>();
-            AcceptanceReport gate = FloatMenuMakerMap.ShouldGenerateFloatMenuForPawn(pawn);
-            if (!gate.Accepted)
-            {
-                reason = string.IsNullOrWhiteSpace(gate.Reason) ? "The pawn cannot take orders right now." : gate.Reason.StripTags();
-                return "rejected";
-            }
-            List<FloatMenuOption> options = Options(order, pawn, target, map, out reason);
+            FloatMenuOption option;
+            reason = MenuRefusal(order, pawn, target, map, out option);
             if (reason != null)
             {
                 return "rejected";
             }
-            FloatMenuOption option = options.FirstOrDefault();
-            if (order.Name == "attack" && option?.Disabled == true && InsideFiringRangeMinimum(pawn, target))
-            {
-                option = options.FirstOrDefault(candidate => !candidate.Disabled) ?? option;
-            }
-            if (option == null)
-            {
-                reason = order.Target == TargetKind.Cell && target.Cell == pawn.Position
-                    ? "The pawn is already on that cell; the game only orders moves to other cells."
-                    : order.TargetUnsuitable;
-                return "rejected";
-            }
-            if (option.Disabled)
-            {
-                reason = DisabledReason(order, pawn, target, option);
-                return "rejected";
-            }
-            reason = order.Refusal(pawn, target.Thing);
-            if (reason != null)
-            {
-                return "rejected";
-            }
-
             string question = order.Question(pawn, target.Thing);
             if (queue)
             {
-                // The menu option reads the shift key to decide whether to queue, so a queued order
-                // gives the option's job itself, as the option does: unforbid an item, then order
-                // the job. A question the game would ask cannot wait in the queue.
-                if (question != null)
+                reason = Enqueue(order, pawn, target, question);
+                if (reason != null)
                 {
-                    reason = question + " Give this order without queue so the player can answer.";
                     return "rejected";
                 }
-                if (order.Target == TargetKind.Item)
-                {
-                    target.Thing.SetForbidden(false);
-                }
-                pawn.jobs.TryTakeOrderedJob(order.QueuedJob(pawn, target), JobTag.Misc, requestQueueing: true);
             }
             else
             {
                 // A question it raises is answered with answer_dialog, as after choose_pawn_action.
-                List<Window> before = FollowUps.Snapshot();
-                option.Chosen(true, null);
-                opened = FollowUps.OpenedSince(before);
+                opened = Choose(option);
                 if (opened.Count > 0)
                 {
                     reason = question ?? "The game is asking to confirm this order.";
                     return "awaitingInput";
                 }
             }
+            return Taken(order, pawn, target, out reason);
+        }
+
+        // Why the menu would not give this order, or null with the option to choose: the pawn cannot
+        // take orders, the order's provider refuses the pawn, there is no option for the target, the
+        // option is disabled, or the order's own refusal applies.
+        private static string MenuRefusal(PawnOrder order, Pawn pawn, LocalTargetInfo target, Map map, out FloatMenuOption option)
+        {
+            option = null;
+            AcceptanceReport gate = FloatMenuMakerMap.ShouldGenerateFloatMenuForPawn(pawn);
+            if (!gate.Accepted)
+            {
+                return string.IsNullOrWhiteSpace(gate.Reason) ? "The pawn cannot take orders right now." : gate.Reason.StripTags();
+            }
+            string reason;
+            List<FloatMenuOption> options = Options(order, pawn, target, map, out reason);
+            if (reason != null)
+            {
+                return reason;
+            }
+            option = PickOption(order, pawn, target, options);
+            if (option == null)
+            {
+                return order.Target == TargetKind.Cell && target.Cell == pawn.Position
+                    ? "The pawn is already on that cell; the game only orders moves to other cells."
+                    : order.TargetUnsuitable;
+            }
+            if (option.Disabled)
+            {
+                return DisabledReason(order, pawn, target, option);
+            }
+            return order.Refusal(pawn, target.Thing);
+        }
+
+        // The menu's first option, except that a disabled attack inside minimum firing range takes the
+        // game's enabled (melee) option instead.
+        private static FloatMenuOption PickOption(PawnOrder order, Pawn pawn, LocalTargetInfo target, List<FloatMenuOption> options)
+        {
+            FloatMenuOption option = options.FirstOrDefault();
+            if (order.Name == "attack" && option?.Disabled == true && InsideFiringRangeMinimum(pawn, target))
+            {
+                option = options.FirstOrDefault(candidate => !candidate.Disabled) ?? option;
+            }
+            return option;
+        }
+
+        // The menu option reads the shift key to decide whether to queue, so a queued order gives the
+        // option's job itself, as the option does: unforbid an item, then order the job. A question the
+        // game would ask cannot wait in the queue, so it becomes the refusal.
+        private static string Enqueue(PawnOrder order, Pawn pawn, LocalTargetInfo target, string question)
+        {
+            if (question != null)
+            {
+                return question + " Give this order without queue so the player can answer.";
+            }
+            if (order.Target == TargetKind.Item)
+            {
+                target.Thing.SetForbidden(false);
+            }
+            pawn.jobs.TryTakeOrderedJob(order.QueuedJob(pawn, target), JobTag.Misc, requestQueueing: true);
+            return null;
+        }
+
+        // Chooses the option as a click does, and returns the windows that opened.
+        private static List<Window> Choose(FloatMenuOption option)
+        {
+            List<Window> before = FollowUps.Snapshot();
+            option.Chosen(true, null);
+            return FollowUps.OpenedSince(before);
+        }
+
+        // Whether the pawn now has the order's job, doing or queued; for a move any cell counts, as the
+        // game picks the exact one.
+        private static string Taken(PawnOrder order, Pawn pawn, LocalTargetInfo target, out string reason)
+        {
+            reason = null;
             if (HasJob(pawn, order, target, true) || (order.Target == TargetKind.Cell && HasJob(pawn, order, LocalTargetInfo.Invalid, true)))
             {
                 return "jobIssued";
