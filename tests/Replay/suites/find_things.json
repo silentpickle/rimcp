@@ -1,0 +1,297 @@
+{
+ "description": "find_things (ThingReadService.FindThings) beyond selectors.json's W1A_thing_* cases: the filter section and its refusals, each filter alone (def, category, excludeCategory, query on label and on defName, forbidden and inStorage both ways), ids only, fields with and without storage, full detail and inspectText, no match, rectangle and zone areas, a later page, and distance sorting with ties and a radius edge (items exactly 1 and 2 cells away). Reads only; maxBytes 32768 so no row is cut. Relies on the save's items near the stove at 112,115, the rice by the field around 116,101, and stockpiles zone:0:0 (Landing supplies), zone:0:2 (Indoor medicine) and zone:0:3 (Cold food).",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X5_filter_section",
+   "tool": "find_things",
+   "arguments": {
+    "filter": {
+     "def": [
+      "RawRice",
+      "Steel"
+     ],
+     "forbidden": false,
+     "inStorage": false
+    },
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_filter_mixed",
+   "tool": "find_things",
+   "arguments": {
+    "filter": {
+     "def": [
+      "Steel"
+     ]
+    },
+    "def": "Steel",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_filter_unknown",
+   "tool": "find_things",
+   "arguments": {
+    "filter": {
+     "def": [
+      "X5MissingDef"
+     ]
+    },
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_filter_categories",
+   "tool": "find_things",
+   "arguments": {
+    "filter": {
+     "category": "Foods",
+     "excludeCategory": [
+      "FoodMeals"
+     ],
+     "query": "rice"
+    },
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_def_unknown",
+   "tool": "find_things",
+   "arguments": {
+    "def": "X5MissingDef",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_category_unknown",
+   "tool": "find_things",
+   "arguments": {
+    "category": "X5MissingCategory",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_category_only",
+   "tool": "find_things",
+   "arguments": {
+    "category": "Medicine",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_exclude_only",
+   "tool": "find_things",
+   "arguments": {
+    "excludeCategory": [
+     "Chunks",
+     "Corpses",
+     "ResourcesRaw"
+    ],
+    "limit": 10,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_query_label",
+   "tool": "find_things",
+   "arguments": {
+    "query": "DEAD",
+    "limit": 5,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_query_defname",
+   "tool": "find_things",
+   "arguments": {
+    "query": "industrial",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_query_blank",
+   "tool": "find_things",
+   "arguments": {
+    "query": " ",
+    "def": "Silver",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_forbidden_only",
+   "tool": "find_things",
+   "arguments": {
+    "forbidden": true,
+    "excludeCategory": [
+     "Chunks"
+    ],
+    "limit": 5,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_allowed_steel",
+   "tool": "find_things",
+   "arguments": {
+    "forbidden": false,
+    "def": "Steel",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_stored_only",
+   "tool": "find_things",
+   "arguments": {
+    "inStorage": true,
+    "limit": 5,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_unstored_steel",
+   "tool": "find_things",
+   "arguments": {
+    "inStorage": false,
+    "def": "Steel",
+    "limit": 5,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_ids_only",
+   "tool": "find_things",
+   "arguments": {
+    "idsOnly": true,
+    "def": "RawRice",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_fields_nostorage",
+   "tool": "find_things",
+   "arguments": {
+    "fields": [
+     "id",
+     "count"
+    ],
+    "category": "Foods",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_fields_storage",
+   "tool": "find_things",
+   "arguments": {
+    "fields": [
+     "id",
+     "storage"
+    ],
+    "category": "Foods",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_detail_full",
+   "tool": "find_things",
+   "arguments": {
+    "detail": "full",
+    "def": "Gun_BoltActionRifle",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_include_inspect",
+   "tool": "find_things",
+   "arguments": {
+    "include": [
+     "inspectText"
+    ],
+    "def": "MealSimple",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_no_match",
+   "tool": "find_things",
+   "arguments": {
+    "query": "x5nothingmatches",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_area_rectangle",
+   "tool": "find_things",
+   "arguments": {
+    "area": {
+     "x": 122,
+     "z": 110,
+     "width": 6,
+     "height": 6
+    },
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_area_zone",
+   "tool": "find_things",
+   "arguments": {
+    "area": {
+     "zone": "zone:0:0"
+    },
+    "limit": 5,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_cursor_page",
+   "tool": "find_things",
+   "arguments": {
+    "def": "RawRice",
+    "limit": 3,
+    "cursor": 3,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_radius_ties",
+   "tool": "find_things",
+   "arguments": {
+    "x": 116,
+    "z": 101,
+    "radius": 2,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_radius_one",
+   "tool": "find_things",
+   "arguments": {
+    "x": 116,
+    "z": 101,
+    "radius": 1,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X5_nearest_filtered",
+   "tool": "find_things",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "def": "Steel",
+    "forbidden": false,
+    "fields": [
+     "id",
+     "distance"
+    ],
+    "maxBytes": 32768
+   }
+  }
+ ]
+}

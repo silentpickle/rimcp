@@ -1,0 +1,1423 @@
+{
+ "X5_allowed_steel": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 9
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Steel",
+      "forbidden": false,
+      "id": "Steel8753",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 132,
+      "z": 104
+     },
+     {
+      "count": 8,
+      "def": "Steel",
+      "forbidden": false,
+      "id": "Steel77894",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 130,
+      "z": 107
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_area_rectangle": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies"
+    },
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 846
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Apparel_Pants",
+      "forbidden": false,
+      "id": "Apparel_Pants635",
+      "inStorage": true,
+      "label": "Synthread pants (normal 78%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 113
+     },
+     {
+      "count": 1,
+      "def": "ChunkSlagSteel",
+      "forbidden": false,
+      "id": "ChunkSlagSteel88844",
+      "inStorage": false,
+      "label": "Steel slag chunk",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 113
+     },
+     {
+      "count": 1,
+      "def": "ChunkSlagSteel",
+      "forbidden": false,
+      "id": "ChunkSlagSteel88882",
+      "inStorage": false,
+      "label": "Steel slag chunk",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 115
+     },
+     {
+      "count": 24,
+      "def": "ComponentIndustrial",
+      "forbidden": false,
+      "id": "ComponentIndustrial56517",
+      "inStorage": true,
+      "label": "Component",
+      "storage": "zone:0:0",
+      "x": 124,
+      "z": 111
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": false,
+      "id": "Gun_BoltActionRifle8727",
+      "inStorage": true,
+      "label": "Bolt-action rifle (normal 74%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 112
+     },
+     {
+      "count": 9,
+      "def": "MealSurvivalPack",
+      "forbidden": false,
+      "id": "MealSurvivalPack37667",
+      "inStorage": true,
+      "label": "Packaged survival meal",
+      "storage": "zone:0:0",
+      "x": 126,
+      "z": 114
+     },
+     {
+      "count": 7,
+      "def": "MealSurvivalPack",
+      "forbidden": false,
+      "id": "MealSurvivalPack46587",
+      "inStorage": true,
+      "label": "Packaged survival meal",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 115
+     },
+     {
+      "count": 1,
+      "def": "MeleeWeapon_Knife",
+      "forbidden": false,
+      "id": "MeleeWeapon_Knife8729",
+      "inStorage": true,
+      "label": "Plasteel knife (normal 90%)",
+      "storage": "zone:0:0",
+      "x": 123,
+      "z": 115
+     },
+     {
+      "count": 300,
+      "def": "Silver",
+      "forbidden": false,
+      "id": "Silver8723",
+      "inStorage": true,
+      "label": "Silver",
+      "storage": "zone:0:0",
+      "x": 123,
+      "z": 112
+     },
+     {
+      "count": 500,
+      "def": "Silver",
+      "forbidden": false,
+      "id": "Silver37664",
+      "inStorage": true,
+      "label": "Silver",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 114
+     },
+     {
+      "count": 1,
+      "def": "TextBook",
+      "forbidden": false,
+      "id": "TextBook8736",
+      "inStorage": true,
+      "label": "Onesan's Study of Production (excellent 43%)",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 111
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_area_zone": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies"
+    },
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 846
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Apparel_Pants",
+      "forbidden": false,
+      "id": "Apparel_Pants635",
+      "inStorage": true,
+      "label": "Synthread pants (normal 78%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 113
+     },
+     {
+      "count": 1,
+      "def": "ChunkSlagSteel",
+      "forbidden": false,
+      "id": "ChunkSlagSteel88844",
+      "inStorage": false,
+      "label": "Steel slag chunk",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 113
+     },
+     {
+      "count": 1,
+      "def": "ChunkSlagSteel",
+      "forbidden": false,
+      "id": "ChunkSlagSteel88882",
+      "inStorage": false,
+      "label": "Steel slag chunk",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 115
+     },
+     {
+      "count": 24,
+      "def": "ComponentIndustrial",
+      "forbidden": false,
+      "id": "ComponentIndustrial56517",
+      "inStorage": true,
+      "label": "Component",
+      "storage": "zone:0:0",
+      "x": 124,
+      "z": 111
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": false,
+      "id": "Gun_BoltActionRifle8727",
+      "inStorage": true,
+      "label": "Bolt-action rifle (normal 74%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 112
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 5,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_category_only": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:2": "Indoor medicine"
+    },
+    "summary": {
+     "matches": 1,
+     "totalStackCount": 24
+    },
+    "things": [
+     {
+      "count": 24,
+      "def": "MedicineIndustrial",
+      "forbidden": false,
+      "id": "MedicineIndustrial37662",
+      "inStorage": true,
+      "label": "Medicine",
+      "storage": "zone:0:2",
+      "x": 109,
+      "z": 105
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_category_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown category 'X5MissingCategory'. Use a defName from search_defs."
+  }
+ },
+ "X5_cursor_page": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 8,
+     "totalStackCount": 49
+    },
+    "things": [
+     {
+      "count": 2,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77781",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 100
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77855",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 103
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77864",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 103
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 6,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_def_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown def 'X5MissingDef'. Use a defName from search_defs."
+  }
+ },
+ "X5_detail_full": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies"
+    },
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 2
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": false,
+      "hitPoints": 74,
+      "id": "Gun_BoltActionRifle8727",
+      "inStorage": true,
+      "inspectText": "Quality: Normal",
+      "label": "Bolt-action rifle (normal 74%)",
+      "maxHitPoints": 100,
+      "quality": "Normal",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 112
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": true,
+      "hitPoints": 84,
+      "id": "Gun_BoltActionRifle8734",
+      "inStorage": false,
+      "inspectText": "Author: Unknown\nTitle: Revenge\nQuality: Excellent",
+      "label": "Bolt-action rifle (excellent 84%)",
+      "maxHitPoints": 100,
+      "quality": "Excellent",
+      "x": 125,
+      "z": 108
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_exclude_only": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies",
+     "zone:0:2": "Indoor medicine",
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 19,
+     "totalStackCount": 128
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Apparel_Pants",
+      "forbidden": false,
+      "id": "Apparel_Pants635",
+      "inStorage": true,
+      "label": "Synthread pants (normal 78%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 113
+     },
+     {
+      "count": 24,
+      "def": "ComponentIndustrial",
+      "forbidden": false,
+      "id": "ComponentIndustrial56517",
+      "inStorage": true,
+      "label": "Component",
+      "storage": "zone:0:0",
+      "x": 124,
+      "z": 111
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": false,
+      "id": "Gun_BoltActionRifle8727",
+      "inStorage": true,
+      "label": "Bolt-action rifle (normal 74%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 112
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": true,
+      "id": "Gun_BoltActionRifle8734",
+      "inStorage": false,
+      "label": "Bolt-action rifle (excellent 84%)",
+      "x": 125,
+      "z": 108
+     },
+     {
+      "count": 1,
+      "def": "Gun_Revolver",
+      "forbidden": true,
+      "id": "Gun_Revolver8728",
+      "inStorage": false,
+      "label": "Revolver (normal 70%)",
+      "x": 123,
+      "z": 108
+     },
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     },
+     {
+      "count": 9,
+      "def": "MealSurvivalPack",
+      "forbidden": false,
+      "id": "MealSurvivalPack37667",
+      "inStorage": true,
+      "label": "Packaged survival meal",
+      "storage": "zone:0:0",
+      "x": 126,
+      "z": 114
+     },
+     {
+      "count": 7,
+      "def": "MealSurvivalPack",
+      "forbidden": false,
+      "id": "MealSurvivalPack46587",
+      "inStorage": true,
+      "label": "Packaged survival meal",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 115
+     },
+     {
+      "count": 24,
+      "def": "MedicineIndustrial",
+      "forbidden": false,
+      "id": "MedicineIndustrial37662",
+      "inStorage": true,
+      "label": "Medicine",
+      "storage": "zone:0:2",
+      "x": 109,
+      "z": 105
+     },
+     {
+      "count": 1,
+      "def": "MeleeWeapon_Knife",
+      "forbidden": false,
+      "id": "MeleeWeapon_Knife8729",
+      "inStorage": true,
+      "label": "Plasteel knife (normal 90%)",
+      "storage": "zone:0:0",
+      "x": 123,
+      "z": 115
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 10,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_fields_nostorage": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 74
+    },
+    "things": [
+     {
+      "count": 9,
+      "id": "MealSimple68391"
+     },
+     {
+      "count": 9,
+      "id": "MealSurvivalPack37667"
+     },
+     {
+      "count": 7,
+      "id": "MealSurvivalPack46587"
+     },
+     {
+      "count": 10,
+      "id": "RawRice76933"
+     },
+     {
+      "count": 1,
+      "id": "RawRice76957"
+     },
+     {
+      "count": 6,
+      "id": "RawRice77775"
+     },
+     {
+      "count": 2,
+      "id": "RawRice77781"
+     },
+     {
+      "count": 6,
+      "id": "RawRice77855"
+     },
+     {
+      "count": 6,
+      "id": "RawRice77864"
+     },
+     {
+      "count": 12,
+      "id": "RawRice77867"
+     },
+     {
+      "count": 6,
+      "id": "RawRice77878"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_fields_storage": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies",
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 74
+    },
+    "things": [
+     {
+      "id": "MealSimple68391",
+      "storage": "zone:0:3"
+     },
+     {
+      "id": "MealSurvivalPack37667",
+      "storage": "zone:0:0"
+     },
+     {
+      "id": "MealSurvivalPack46587",
+      "storage": "zone:0:0"
+     },
+     {
+      "id": "RawRice76933"
+     },
+     {
+      "id": "RawRice76957"
+     },
+     {
+      "id": "RawRice77775"
+     },
+     {
+      "id": "RawRice77781"
+     },
+     {
+      "id": "RawRice77855"
+     },
+     {
+      "id": "RawRice77864"
+     },
+     {
+      "id": "RawRice77867"
+     },
+     {
+      "id": "RawRice77878"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_filter_categories": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 8,
+     "totalStackCount": 49
+    },
+    "things": [
+     {
+      "count": 10,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice76933",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 112,
+      "z": 115
+     },
+     {
+      "count": 1,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice76957",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 117,
+      "z": 116
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77775",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 99
+     },
+     {
+      "count": 2,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77781",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 100
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77855",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 103
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77864",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 103
+     },
+     {
+      "count": 12,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77867",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 102
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77878",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 101
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_filter_mixed": {
+  "isError": true,
+  "reply": {
+   "error": "Use filter or its flat arguments."
+  }
+ },
+ "X5_filter_section": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 10,
+     "totalStackCount": 58
+    },
+    "things": [
+     {
+      "count": 10,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice76933",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 112,
+      "z": 115
+     },
+     {
+      "count": 1,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice76957",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 117,
+      "z": 116
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77775",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 99
+     },
+     {
+      "count": 2,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77781",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 100
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77855",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 103
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77864",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 103
+     },
+     {
+      "count": 12,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77867",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 102
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "forbidden": false,
+      "id": "RawRice77878",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 101
+     },
+     {
+      "count": 1,
+      "def": "Steel",
+      "forbidden": false,
+      "id": "Steel8753",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 132,
+      "z": 104
+     },
+     {
+      "count": 8,
+      "def": "Steel",
+      "forbidden": false,
+      "id": "Steel77894",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 130,
+      "z": 107
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_filter_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown def 'X5MissingDef'. Use a defName from search_defs."
+  }
+ },
+ "X5_forbidden_only": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 22,
+     "totalStackCount": 729
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Corpse_Donkey",
+      "forbidden": true,
+      "id": "Corpse_Donkey55854",
+      "inStorage": false,
+      "label": "Donkey (dead)",
+      "x": 239,
+      "z": 36
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Ibex",
+      "forbidden": true,
+      "id": "Corpse_Ibex66182",
+      "inStorage": false,
+      "label": "Ibex ram (dead)",
+      "x": 160,
+      "z": 79
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Raccoon",
+      "forbidden": true,
+      "id": "Corpse_Raccoon55927",
+      "inStorage": false,
+      "label": "Raccoon (dead)",
+      "x": 202,
+      "z": 131
+     },
+     {
+      "count": 1,
+      "def": "Corpse_WildBoar",
+      "forbidden": true,
+      "id": "Corpse_WildBoar46383",
+      "inStorage": false,
+      "label": "Wild boar (dead)",
+      "x": 183,
+      "z": 93
+     },
+     {
+      "count": 1,
+      "def": "Corpse_WildBoar",
+      "forbidden": true,
+      "id": "Corpse_WildBoar65808",
+      "inStorage": false,
+      "label": "Wild boar (dead)",
+      "x": 175,
+      "z": 93
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 5,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_ids_only": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 8,
+     "totalStackCount": 49
+    },
+    "things": [
+     "RawRice76933",
+     "RawRice76957",
+     "RawRice77775",
+     "RawRice77781",
+     "RawRice77855",
+     "RawRice77864",
+     "RawRice77867",
+     "RawRice77878"
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_include_inspect": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 1,
+     "totalStackCount": 9
+    },
+    "things": [
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "inspectText": "Fresh (Unrefrigerated, spoils in 3.7 days)\nIngredients: Rice\nVegetarian",
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_nearest_filtered": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 9
+    },
+    "things": [
+     {
+      "distance": 19.7,
+      "id": "Steel77894"
+     },
+     {
+      "distance": 22.8,
+      "id": "Steel8753"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_no_match": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 0,
+     "totalStackCount": 0
+    },
+    "things": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_query_blank": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies"
+    },
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 800
+    },
+    "things": [
+     {
+      "count": 300,
+      "def": "Silver",
+      "forbidden": false,
+      "id": "Silver8723",
+      "inStorage": true,
+      "label": "Silver",
+      "storage": "zone:0:0",
+      "x": 123,
+      "z": 112
+     },
+     {
+      "count": 500,
+      "def": "Silver",
+      "forbidden": false,
+      "id": "Silver37664",
+      "inStorage": true,
+      "label": "Silver",
+      "storage": "zone:0:0",
+      "x": 127,
+      "z": 114
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_query_defname": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies",
+     "zone:0:2": "Indoor medicine"
+    },
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 48
+    },
+    "things": [
+     {
+      "count": 24,
+      "def": "ComponentIndustrial",
+      "forbidden": false,
+      "id": "ComponentIndustrial56517",
+      "inStorage": true,
+      "label": "Component",
+      "storage": "zone:0:0",
+      "x": 124,
+      "z": 111
+     },
+     {
+      "count": 24,
+      "def": "MedicineIndustrial",
+      "forbidden": false,
+      "id": "MedicineIndustrial37662",
+      "inStorage": true,
+      "label": "Medicine",
+      "storage": "zone:0:2",
+      "x": 109,
+      "z": 105
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_query_label": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 11
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Corpse_Donkey",
+      "forbidden": true,
+      "id": "Corpse_Donkey55854",
+      "inStorage": false,
+      "label": "Donkey (dead)",
+      "x": 239,
+      "z": 36
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Human",
+      "forbidden": false,
+      "id": "Corpse_Human37640",
+      "inStorage": false,
+      "label": "Yashi, Warrior (dead)",
+      "x": 166,
+      "z": 42
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Human",
+      "forbidden": false,
+      "id": "Corpse_Human37645",
+      "inStorage": false,
+      "label": "Bicep, Keeper (dead)",
+      "x": 166,
+      "z": 43
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Human",
+      "forbidden": false,
+      "id": "Corpse_Human37649",
+      "inStorage": false,
+      "label": "Signild, Digger (dead)",
+      "x": 167,
+      "z": 49
+     },
+     {
+      "count": 1,
+      "def": "Corpse_Ibex",
+      "forbidden": true,
+      "id": "Corpse_Ibex66182",
+      "inStorage": false,
+      "label": "Ibex ram (dead)",
+      "x": 160,
+      "z": 79
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 5,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_radius_one": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 2,
+     "totalStackCount": 8
+    },
+    "things": [
+     {
+      "count": 2,
+      "def": "RawRice",
+      "distance": 1,
+      "forbidden": false,
+      "id": "RawRice77781",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 100
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "distance": 1,
+      "forbidden": false,
+      "id": "RawRice77878",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 101
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_radius_ties": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 5,
+     "totalStackCount": 32
+    },
+    "things": [
+     {
+      "count": 2,
+      "def": "RawRice",
+      "distance": 1,
+      "forbidden": false,
+      "id": "RawRice77781",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 100
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "distance": 1,
+      "forbidden": false,
+      "id": "RawRice77878",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 101
+     },
+     {
+      "count": 12,
+      "def": "RawRice",
+      "distance": 1.4,
+      "forbidden": false,
+      "id": "RawRice77867",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 115,
+      "z": 102
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "distance": 2,
+      "forbidden": false,
+      "id": "RawRice77775",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 99
+     },
+     {
+      "count": 6,
+      "def": "RawRice",
+      "distance": 2,
+      "forbidden": false,
+      "id": "RawRice77855",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 116,
+      "z": 103
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "X5_stored_only": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies",
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 11,
+     "totalStackCount": 877
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Apparel_Pants",
+      "forbidden": false,
+      "id": "Apparel_Pants635",
+      "inStorage": true,
+      "label": "Synthread pants (normal 78%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 113
+     },
+     {
+      "count": 24,
+      "def": "ComponentIndustrial",
+      "forbidden": false,
+      "id": "ComponentIndustrial56517",
+      "inStorage": true,
+      "label": "Component",
+      "storage": "zone:0:0",
+      "x": 124,
+      "z": 111
+     },
+     {
+      "count": 1,
+      "def": "Gun_BoltActionRifle",
+      "forbidden": false,
+      "id": "Gun_BoltActionRifle8727",
+      "inStorage": true,
+      "label": "Bolt-action rifle (normal 74%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 112
+     },
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     },
+     {
+      "count": 9,
+      "def": "MealSurvivalPack",
+      "forbidden": false,
+      "id": "MealSurvivalPack37667",
+      "inStorage": true,
+      "label": "Packaged survival meal",
+      "storage": "zone:0:0",
+      "x": 126,
+      "z": 114
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 5,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "X5_unstored_steel": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "summary": {
+     "matches": 15,
+     "totalStackCount": 729
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Steel",
+      "forbidden": false,
+      "id": "Steel8753",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 132,
+      "z": 104
+     },
+     {
+      "count": 47,
+      "def": "Steel",
+      "forbidden": true,
+      "id": "Steel8764",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 72,
+      "z": 144
+     },
+     {
+      "count": 56,
+      "def": "Steel",
+      "forbidden": true,
+      "id": "Steel8765",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 77,
+      "z": 144
+     },
+     {
+      "count": 64,
+      "def": "Steel",
+      "forbidden": true,
+      "id": "Steel8766",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 74,
+      "z": 140
+     },
+     {
+      "count": 47,
+      "def": "Steel",
+      "forbidden": true,
+      "id": "Steel8767",
+      "inStorage": false,
+      "label": "Steel",
+      "x": 75,
+      "z": 146
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 5,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ }
+}

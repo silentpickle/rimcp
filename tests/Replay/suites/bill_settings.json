@@ -1,0 +1,410 @@
+{
+ "description": "Bill settings (ProductionCommandService.ResolveBillSettings) through set_bill and add_bill_to_workshop: suspended, the ingredient radius at 3, under 100 and at 100 (stored as unlimited), the skill range alone, reversed and whole, each store mode and stockpile refusal (zone without mode, unknown mode, zone with a mode that takes none, missing zone, growing zone, a stockpile that does not take meals) and a stockpile that does, each repeat mode, counts with the unpause threshold moved by a new target, the unpause edge, the order of refusals, and every field at once. Each case changes or may change the game, so each is marked mutating and starts from the save. Relies on the save's only workshop, the fueled stove FueledStove46441, with its one bill Bill_CookMealSimple_0 (target 12, unpause at 7, best stockpile), and stockpiles zone:0:2 (Indoor medicine) and zone:0:3 (Cold food); zone:0:1 is a growing zone. The tool schema refuses out-of-range numbers before the bridge, so those limits are pinned offline by the X5 harness checks.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X5_bill_suspend",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "suspended": true,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_radius_minimum",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "ingredientSearchRadius": 3,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_radius_kept",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "ingredientSearchRadius": 99.5,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_radius_unlimited",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "ingredientSearchRadius": 100,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_skill_half",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "allowedSkillMin": 4,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_skill_reversed",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "allowedSkillMin": 5,
+    "allowedSkillMax": 4,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_skill_range",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "allowedSkillMin": 4,
+    "allowedSkillMax": 12,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_zone_alone",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeZoneId": "zone:0:3",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_store_unknown",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "X5MissingStoreMode",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_store_zoneless",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "SpecificStockpile",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_store_extrazone",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "BestStockpile",
+    "storeZoneId": "zone:0:3",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_store_floor",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "DropOnFloor",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_stockpile_missing",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:99",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_stockpile_growing",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:1",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_stockpile_medicine",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:2",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_stockpile_food",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:3",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_repeat_unknown",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "repeatModeDefName": "X5MissingRepeatMode",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_repeat_forever",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "repeatModeDefName": "Forever",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_repeat_count",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "repeatModeDefName": "RepeatCount",
+    "repeatCount": 5,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_target_raised",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "targetCount": 20,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_target_lowered",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "targetCount": 5,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_pause_on",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "pauseWhenSatisfied": true,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_unpause_edge",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "unpauseWhenYouHave": 11,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_unpause_over",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "unpauseWhenYouHave": 12,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_unpause_retarget",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "targetCount": 30,
+    "unpauseWhenYouHave": 29,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_refusal_order",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "allowedSkillMin": 4,
+    "storeZoneId": "zone:0:3",
+    "repeatModeDefName": "X5MissingRepeatMode",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_bill_everything",
+   "tool": "set_bill",
+   "arguments": {
+    "id": "Bill_CookMealSimple_0",
+    "mode": "update",
+    "suspended": true,
+    "ingredientSearchRadius": 40,
+    "allowedSkillMin": 3,
+    "allowedSkillMax": 15,
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:3",
+    "repeatModeDefName": "TargetCount",
+    "repeatCount": 2,
+    "targetCount": 25,
+    "pauseWhenSatisfied": true,
+    "unpauseWhenYouHave": 20,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_plain",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_plain",
+    "recipeDefName": "CookMealSimple",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_settings",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_settings",
+    "recipeDefName": "CookMealSimple",
+    "suspended": true,
+    "repeatModeDefName": "Forever",
+    "ingredientSearchRadius": 30,
+    "allowedSkillMin": 2,
+    "allowedSkillMax": 9,
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:3",
+    "pauseWhenSatisfied": false,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_target",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_target",
+    "recipeDefName": "CookMealSimpleBulk",
+    "repeatModeDefName": "TargetCount",
+    "targetCount": 40,
+    "unpauseWhenYouHave": 39,
+    "pauseWhenSatisfied": true,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_unpause",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_unpause",
+    "recipeDefName": "CookMealSimple",
+    "unpauseWhenYouHave": 10,
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_zonealone",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_zonealone",
+    "recipeDefName": "CookMealSimple",
+    "storeZoneId": "zone:0:3",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "X5_add_medicine",
+   "tool": "add_bill_to_workshop",
+   "arguments": {
+    "workshopId": "FueledStove46441",
+    "requestId": "$fresh:X5_add_medicine",
+    "recipeDefName": "CookMealSimple",
+    "storeModeDefName": "SpecificStockpile",
+    "storeZoneId": "zone:0:2",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  }
+ ]
+}

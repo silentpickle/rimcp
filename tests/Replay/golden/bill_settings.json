@@ -1,0 +1,2654 @@
+{
+ "X5_add_medicine": {
+  "isError": true,
+  "reply": {
+   "error": "Stockpile zone does not accept this bill's products."
+  }
+ },
+ "X5_add_plain": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "id": "Bill_CookMealSimple_1",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "RepeatCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 10,
+     "unpauseWhenYouHave": 5,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_add_settings": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 9,
+      "min": 2
+     },
+     "id": "Bill_CookMealSimple_1",
+     "ingredientSearchRadius": 30,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "Forever",
+     "state": "suspended",
+     "storeMode": "SpecificStockpile",
+     "suspended": true,
+     "targetCount": 10,
+     "unpauseWhenYouHave": 5,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_add_target": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimpleBulk_1",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 2,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 2,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal x4",
+     "pauseWhenSatisfied": true,
+     "products": [
+      {
+       "count": 4,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimpleBulk",
+      "label": "Cook simple meal x4"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 40,
+     "unpauseWhenYouHave": 39,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_add_unpause": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'unpauseWhenYouHave' must be from 0 to targetCount - 1 (9)."
+  }
+ },
+ "X5_add_zonealone": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'storeZoneId' requires storeModeDefName SpecificStockpile."
+  }
+ },
+ "X5_bill_everything": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 15,
+      "min": 3
+     },
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 40,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": true,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 2,
+     "repeatMode": "TargetCount",
+     "state": "suspended",
+     "storeMode": "SpecificStockpile",
+     "suspended": true,
+     "targetCount": 25,
+     "unpauseWhenYouHave": 20,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_bill_suspend": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "suspended",
+     "storeMode": "BestStockpile",
+     "suspended": true,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_pause_on": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": true,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_radius_kept": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 99.5,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_radius_minimum": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 3,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 0.5,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_radius_unlimited": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_refusal_order": {
+  "isError": true,
+  "reply": {
+   "error": "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together."
+  }
+ },
+ "X5_repeat_count": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 5,
+     "repeatMode": "RepeatCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_repeat_forever": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "Forever",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_repeat_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Bill repeat mode not found."
+  }
+ },
+ "X5_skill_half": {
+  "isError": true,
+  "reply": {
+   "error": "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together."
+  }
+ },
+ "X5_skill_range": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 12,
+      "min": 4
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_skill_reversed": {
+  "isError": true,
+  "reply": {
+   "error": "Allowed skill range must be within 0..20 and min must be less than or equal to max."
+  }
+ },
+ "X5_stockpile_food": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "SpecificStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_stockpile_growing": {
+  "isError": true,
+  "reply": {
+   "error": "Stockpile zone not found."
+  }
+ },
+ "X5_stockpile_medicine": {
+  "isError": true,
+  "reply": {
+   "error": "Stockpile zone does not accept this bill's products."
+  }
+ },
+ "X5_stockpile_missing": {
+  "isError": true,
+  "reply": {
+   "error": "Stockpile zone not found."
+  }
+ },
+ "X5_store_extrazone": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'storeZoneId' can only be used with storeModeDefName SpecificStockpile."
+  }
+ },
+ "X5_store_floor": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "DropOnFloor",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_store_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Bill store mode not found."
+  }
+ },
+ "X5_store_zoneless": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'storeZoneId' is required when storeModeDefName is SpecificStockpile."
+  }
+ },
+ "X5_target_lowered": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "targetReached",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 5,
+     "unpauseWhenYouHave": 0,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_target_raised": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 20,
+     "unpauseWhenYouHave": 15,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_unpause_edge": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 11,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_unpause_over": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'unpauseWhenYouHave' must be from 0 to targetCount - 1 (11)."
+  }
+ },
+ "X5_unpause_retarget": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "bill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 30,
+     "unpauseWhenYouHave": 29,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "previousBill": {
+     "allowedSkillRange": {
+      "max": 20,
+      "min": 0
+     },
+     "blockers": [
+      {
+       "kind": "needsFuel",
+       "message": "Fueled stove needs fuel.",
+       "workbenchId": "FueledStove46441"
+      }
+     ],
+     "currentCount": 9,
+     "id": "Bill_CookMealSimple_0",
+     "ingredientSearchRadius": 999,
+     "ingredients": [
+      {
+       "count": 0.5,
+       "filterSummary": "raw food"
+      }
+     ],
+     "ingredientsAvailable": [
+      {
+       "available": 2.45,
+       "enough": true,
+       "ingredient": "raw food",
+       "needed": 0.5,
+       "unit": "nutrition"
+      }
+     ],
+     "label": "cook simple meal",
+     "pauseWhenSatisfied": false,
+     "products": [
+      {
+       "count": 1,
+       "defName": "MealSimple",
+       "label": "Simple meal"
+      }
+     ],
+     "recipe": {
+      "defName": "CookMealSimple",
+      "label": "Cook simple meal"
+     },
+     "repeatCount": 1,
+     "repeatMode": "TargetCount",
+     "state": "active",
+     "storeMode": "BestStockpile",
+     "suspended": false,
+     "targetCount": 12,
+     "unpauseWhenYouHave": 7,
+     "workbench": {
+      "def": {
+       "defName": "FueledStove",
+       "label": "Fueled stove"
+      },
+      "ids": {
+       "id": "FueledStove46441"
+      },
+      "label": "Fueled stove",
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 115
+      }
+     }
+    },
+    "workshop": {
+     "def": {
+      "defName": "FueledStove",
+      "label": "Fueled stove"
+     },
+     "ids": {
+      "id": "FueledStove46441"
+     },
+     "label": "Fueled stove",
+     "position": {
+      "x": 112,
+      "y": 0,
+      "z": 115
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X5_zone_alone": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'storeZoneId' requires storeModeDefName SpecificStockpile."
+  }
+ }
+}
