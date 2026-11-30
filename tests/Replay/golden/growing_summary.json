@@ -1,0 +1,1414 @@
+{
+ "M7_healroot_read": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "cellCount": 70,
+    "cells": [
+     {
+      "x": 114,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 105
+     }
+    ],
+    "cellsTruncated": false,
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "blockers": [
+      {
+       "kind": "noGrower",
+       "message": "No colonist has Growing on with Plants skill 8 or more, so nothing will be sown.",
+       "minSkill": 8
+      }
+     ],
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Healroot",
+      "label": "Healroot"
+     },
+     "sowableCells": 70,
+     "sown": 0
+    },
+    "id": "zone:0:1",
+    "kind": "growing",
+    "label": "Landing rice",
+    "representativeCell": {
+     "x": 114,
+     "y": 0,
+     "z": 96
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M7_healroot_unskilled": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "blockers": [
+      {
+       "kind": "noGrower",
+       "message": "No colonist has Growing on with Plants skill 8 or more, so nothing will be sown.",
+       "minSkill": 8
+      }
+     ],
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Healroot",
+      "label": "Healroot"
+     },
+     "sowableCells": 70,
+     "sown": 0
+    },
+    "previousPlant": {
+     "defName": "Plant_Rice",
+     "label": "Rice plant"
+    },
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_potato_unsown": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Potato",
+      "label": "Potato plant"
+     },
+     "sowableCells": 70,
+     "sown": 0
+    },
+    "previousPlant": {
+     "defName": "Plant_Rice",
+     "label": "Rice plant"
+    },
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_psychoid_skilled": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Psychoid",
+      "label": "Psychoid plant"
+     },
+     "sowableCells": 70,
+     "sown": 0
+    },
+    "previousPlant": {
+     "defName": "Plant_Rice",
+     "label": "Rice plant"
+    },
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_rice_unchanged": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "averageGrowth": 0.34,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Rice",
+      "label": "Rice plant"
+     },
+     "sowableCells": 14,
+     "sown": 56
+    },
+    "previousPlant": {
+     "defName": "Plant_Rice",
+     "label": "Rice plant"
+    },
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_rice_zone": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "cellCount": 70,
+    "cells": [
+     {
+      "x": 114,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 96
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 97
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 98
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 99
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 100
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 101
+     },
+     {
+      "x": 114,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 115,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 116,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 117,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 118,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 119,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 102
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 103
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 104
+     },
+     {
+      "x": 120,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 121,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 122,
+      "y": 0,
+      "z": 105
+     },
+     {
+      "x": 123,
+      "y": 0,
+      "z": 105
+     }
+    ],
+    "cellsTruncated": false,
+    "growing": {
+     "allowCut": true,
+     "allowSow": true,
+     "averageGrowth": 0.34,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Rice",
+      "label": "Rice plant"
+     },
+     "sowableCells": 14,
+     "sown": 56
+    },
+    "id": "zone:0:1",
+    "kind": "growing",
+    "label": "Landing rice",
+    "representativeCell": {
+     "x": 114,
+     "y": 0,
+     "z": 96
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M7_sowing_off": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "growing": {
+     "allowCut": false,
+     "allowSow": false,
+     "harvestable": 0,
+     "plant": {
+      "defName": "Plant_Healroot",
+      "label": "Healroot"
+     },
+     "sowableCells": 70,
+     "sown": 0
+    },
+    "previousPlant": {
+     "defName": "Plant_Rice",
+     "label": "Rice plant"
+    },
+    "zone": {
+     "cellCount": 70,
+     "id": "zone:0:1",
+     "kind": "growing",
+     "label": "Landing rice"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_tree_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 927,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 1,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "blockers": [
+        {
+         "kind": "noPlantableCells",
+         "message": "No cell in the zone can be sown with potato plant: blocked by oak tree."
+        }
+       ],
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Potato",
+        "label": "Potato plant"
+       },
+       "sowableCells": 0,
+       "sown": 0
+      },
+      "id": "zone:0:4",
+      "kind": "growing",
+      "label": "Growing zone 1",
+      "representativeCell": {
+       "x": 131,
+       "y": 0,
+       "z": 99
+      }
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M7_tree_zone": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 1,
+     "rejected": [],
+     "rejectedCount": 0
+    },
+    "created": true,
+    "zone": {
+     "cellCount": 1,
+     "id": "zone:0:4",
+     "kind": "growing",
+     "label": "Growing zone 1"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M7_zones_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "zones": [
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.261,
+        "g": 0.714,
+        "r": 0.36
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:4",
+      "kind": "area",
+      "label": "Area 1"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.5,
+        "g": 0.9,
+        "r": 0.9
+       }
+      },
+      "cellCount": 169,
+      "id": "area:0:1",
+      "kind": "area",
+      "label": "Build roof",
+      "representativeCell": {
+       "x": 107,
+       "y": 0,
+       "z": 104
+      }
+     },
+     {
+      "area": {
+       "assignable": true,
+       "color": {
+        "a": 1,
+        "b": 0.9,
+        "g": 0.3,
+        "r": 0.3
+       }
+      },
+      "cellCount": 855,
+      "id": "area:0:0",
+      "kind": "area",
+      "label": "Home",
+      "representativeCell": {
+       "x": 110,
+       "y": 0,
+       "z": 92
+      }
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.5,
+        "r": 0.9
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:2",
+      "kind": "area",
+      "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
+        "g": 0.1,
+        "r": 0.8
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:3",
+      "kind": "area",
+      "label": "Snow clear"
+     },
+     {
+      "cellCount": 70,
+      "growing": {
+       "allowCut": true,
+       "allowSow": true,
+       "averageGrowth": 0.34,
+       "harvestable": 0,
+       "plant": {
+        "defName": "Plant_Rice",
+        "label": "Rice plant"
+       },
+       "sowableCells": 14,
+       "sown": 56
+      },
+      "id": "zone:0:1",
+      "kind": "growing",
+      "label": "Landing rice",
+      "representativeCell": {
+       "x": 114,
+       "y": 0,
+       "z": 96
+      }
+     },
+     {
+      "cellCount": 5,
+      "id": "zone:0:3",
+      "kind": "stockpile",
+      "label": "Cold food",
+      "representativeCell": {
+       "x": 117,
+       "y": 0,
+       "z": 114
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Manufactured",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Foods"
+        ]
+       },
+       "priority": "Important"
+      }
+     },
+     {
+      "cellCount": 2,
+      "id": "zone:0:2",
+      "kind": "stockpile",
+      "label": "Indoor medicine",
+      "representativeCell": {
+       "x": 109,
+       "y": 0,
+       "z": 105
+      },
+      "stockpile": {
+       "accepts": {
+        "none": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings",
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Critical"
+      }
+     },
+     {
+      "cellCount": 25,
+      "id": "zone:0:0",
+      "kind": "stockpile",
+      "label": "Landing supplies",
+      "representativeCell": {
+       "x": 123,
+       "y": 0,
+       "z": 111
+      },
+      "stockpile": {
+       "accepts": {
+        "all": [
+         "Foods",
+         "ResourcesRaw",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
+        ],
+        "none": [
+         "Chunks",
+         "Plants",
+         "Corpses"
+        ],
+        "some": [
+         "Manufactured"
+        ]
+       },
+       "priority": "Normal"
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}

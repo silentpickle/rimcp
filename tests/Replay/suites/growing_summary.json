@@ -1,0 +1,100 @@
+{
+ "description": "A growing zone's summary (GrowingSummary.Of) as list_zones, get_zone, set_growing_zone and a new zone show it, on the paused save at 17:00 in a heat wave. Landing rice (zone:0:1) has 56 rice plants sown and 14 empty cells; other crops find the rice in the way but wipeable, so nothing is sown and averageGrowth is null. Healroot needs Plants 8 and the best grower has 6 (noGrower with minSkill), psychoid needs exactly 6 (no blocker, the edge), and with sowing off no grower is asked for. A one-cell zone on the oak at 131,99 cannot be sown (noPlantableCells, with the game's reason). The night-time notGrowing reasons need time to pass and are not pinned: the game refuses advance_time right after a load. tick is volatile as in the other suites.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M7_zones_listed",
+   "tool": "list_zones",
+   "arguments": {}
+  },
+  {
+   "name": "M7_rice_zone",
+   "tool": "get_zone",
+   "arguments": {
+    "id": "zone:0:1",
+    "maxBytes": 16000
+   }
+  },
+  {
+   "name": "M7_rice_unchanged",
+   "tool": "set_growing_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "plant": "Plant_Rice"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_potato_unsown",
+   "tool": "set_growing_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "plant": "Plant_Potato"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_healroot_unskilled",
+   "tool": "set_growing_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "plant": "Plant_Healroot"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_healroot_read",
+   "tool": "get_zone",
+   "arguments": {
+    "id": "zone:0:1",
+    "maxBytes": 16000
+   },
+   "continues": true
+  },
+  {
+   "name": "M7_psychoid_skilled",
+   "tool": "set_growing_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "plant": "Plant_Psychoid"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_sowing_off",
+   "tool": "set_growing_zone",
+   "arguments": {
+    "zoneId": "zone:0:1",
+    "plant": "Plant_Healroot",
+    "allowSow": false,
+    "allowCut": false
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_tree_zone",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "growing",
+    "add": [
+     {
+      "x": 131,
+      "z": 99
+     }
+    ],
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M7_tree_listed",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  }
+ ]
+}
