@@ -1,0 +1,848 @@
+{
+ "M5_addict_health": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 52.75,
+     "bleedRatePerDay": 0,
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "SmokeleafAddiction",
+       "label": "Smokeleaf dependence (withdrawal 15%)",
+       "needsTend": false,
+       "severity": 0.852664948
+      },
+      {
+       "defName": "Heatstroke",
+       "label": "Heatstroke (minor)",
+       "needsTend": false,
+       "severity": 0.2995644
+      },
+      {
+       "defName": "SmokeleafTolerance",
+       "label": "Smokeleaf tolerance (small)",
+       "needsTend": false,
+       "severity": 0.241855517
+      }
+     ],
+     "pain": 0,
+     "summaryHealthPercent": 1
+    },
+    "id": "Human643"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_amputee_full": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 52.75,
+     "bleedRatePerDay": 0,
+     "capacities": [
+      {
+       "defName": "BloodFiltration",
+       "label": "Blood filtration",
+       "level": 1
+      },
+      {
+       "defName": "BloodPumping",
+       "label": "Blood pumping",
+       "level": 1
+      },
+      {
+       "defName": "Breathing",
+       "label": "Breathing",
+       "level": 1
+      },
+      {
+       "defName": "Consciousness",
+       "label": "Consciousness",
+       "level": 0.9
+      },
+      {
+       "defName": "Eating",
+       "label": "Eating",
+       "level": 0.9
+      },
+      {
+       "defName": "Hearing",
+       "label": "Hearing",
+       "level": 1
+      },
+      {
+       "defName": "Manipulation",
+       "label": "Manipulation",
+       "level": 0.9
+      },
+      {
+       "defName": "Metabolism",
+       "label": "Digestion",
+       "level": 1
+      },
+      {
+       "defName": "Moving",
+       "label": "Moving",
+       "level": 0.18
+      },
+      {
+       "defName": "Sight",
+       "label": "Sight",
+       "level": 1
+      },
+      {
+       "defName": "Talking",
+       "label": "Talking",
+       "level": 0.9
+      }
+     ],
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "Bite",
+       "label": "Bite scar",
+       "needsTend": false,
+       "part": "Right leg",
+       "severity": 6,
+       "tended": false
+      },
+      {
+       "defName": "Scratch",
+       "label": "Scratch scar (itchy)",
+       "needsTend": false,
+       "part": "Right leg",
+       "severity": 4,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left leg",
+       "severity": 0.5,
+       "tendQuality": 0.5657045,
+       "tended": true
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Shattered",
+       "needsTend": false,
+       "part": "Left femur",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Shattered",
+       "needsTend": false,
+       "part": "Left tibia",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left foot",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left little toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left fourth toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left middle toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left second toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left big toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "Heatstroke",
+       "label": "Heatstroke (minor)",
+       "needsTend": false,
+       "severity": 0.3491129
+      }
+     ],
+     "pain": 0.025,
+     "summaryHealthPercent": 1
+    },
+    "id": "Human625"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_amputee_normal": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 52.75,
+     "bleedRatePerDay": 0,
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "Bite",
+       "label": "Bite scar",
+       "needsTend": false,
+       "part": "Right leg",
+       "severity": 6,
+       "tended": false
+      },
+      {
+       "defName": "Scratch",
+       "label": "Scratch scar (itchy)",
+       "needsTend": false,
+       "part": "Right leg",
+       "severity": 4,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left leg",
+       "severity": 0.5,
+       "tendQuality": 0.5657045,
+       "tended": true
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Shattered",
+       "needsTend": false,
+       "part": "Left femur",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Shattered",
+       "needsTend": false,
+       "part": "Left tibia",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left foot",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left little toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left fourth toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left middle toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left second toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "MissingBodyPart",
+       "label": "Destroyed",
+       "needsTend": false,
+       "part": "Left big toe",
+       "severity": 0.5,
+       "tended": false
+      },
+      {
+       "defName": "Heatstroke",
+       "label": "Heatstroke (minor)",
+       "needsTend": false,
+       "severity": 0.3491129
+      }
+     ],
+     "pain": 0.025,
+     "summaryHealthPercent": 1
+    },
+    "id": "Human625"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_chronic_animal": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 52.75,
+     "bleedRatePerDay": 0,
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "HeartArteryBlockage",
+       "immunity": 0,
+       "immunityRises": false,
+       "label": "Artery blockage (minor)",
+       "needsTend": false,
+       "part": "Heart",
+       "severity": 0.300273359
+      }
+     ],
+     "pain": 0,
+     "summaryHealthPercent": 1
+    },
+    "id": "Tortoise37618"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_every_pawn": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "filter": "all",
+    "pawns": [
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "SmokeleafAddiction",
+         "label": "Smokeleaf dependence (withdrawal 15%)",
+         "needsTend": false,
+         "severity": 0.852664948
+        },
+        {
+         "defName": "Heatstroke",
+         "label": "Heatstroke (minor)",
+         "needsTend": false,
+         "severity": 0.2995644
+        },
+        {
+         "defName": "SmokeleafTolerance",
+         "label": "Smokeleaf tolerance (small)",
+         "needsTend": false,
+         "severity": 0.241855517
+        }
+       ],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Human643"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "Bite",
+         "label": "Bite scar",
+         "needsTend": false,
+         "part": "Right leg",
+         "severity": 6,
+         "tended": false
+        },
+        {
+         "defName": "Scratch",
+         "label": "Scratch scar (itchy)",
+         "needsTend": false,
+         "part": "Right leg",
+         "severity": 4,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left leg",
+         "severity": 0.5,
+         "tendQuality": 0.5657045,
+         "tended": true
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Shattered",
+         "needsTend": false,
+         "part": "Left femur",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Shattered",
+         "needsTend": false,
+         "part": "Left tibia",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left foot",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left little toe",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left fourth toe",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left middle toe",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left second toe",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "MissingBodyPart",
+         "label": "Destroyed",
+         "needsTend": false,
+         "part": "Left big toe",
+         "severity": 0.5,
+         "tended": false
+        },
+        {
+         "defName": "Heatstroke",
+         "label": "Heatstroke (minor)",
+         "needsTend": false,
+         "severity": 0.3491129
+        }
+       ],
+       "pain": 0.025,
+       "summaryHealthPercent": 1
+      },
+      "id": "Human625"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "Heatstroke",
+         "label": "Heatstroke (minor)",
+         "needsTend": false,
+         "severity": 0.347655475
+        }
+       ],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Human634"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 16.6875,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "Heatstroke",
+         "label": "Heatstroke (initial)",
+         "needsTend": false,
+         "severity": 0.0169047154
+        }
+       ],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Cat8733"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 16.6875,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "Heatstroke",
+         "label": "Heatstroke (serious)",
+         "needsTend": false,
+         "severity": 0.4451275
+        }
+       ],
+       "pain": 0.15,
+       "summaryHealthPercent": 1
+      },
+      "id": "Human68376"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Alpaca37611"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Alpaca37612"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "Gunshot",
+         "label": "Old gunshot (itchy)",
+         "needsTend": false,
+         "part": "Body",
+         "severity": 6,
+         "tended": false
+        }
+       ],
+       "pain": 0.0375,
+       "summaryHealthPercent": 1
+      },
+      "id": "Alpaca37614"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Alpaca37615"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Cobra56913"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Donkey46159"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "MissingBodyPart",
+         "label": "Torn off",
+         "needsTend": false,
+         "part": "Tail",
+         "severity": 0.5,
+         "tended": false
+        }
+       ],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Tortoise37616"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [
+        {
+         "defName": "HeartArteryBlockage",
+         "immunity": 0,
+         "immunityRises": false,
+         "label": "Artery blockage (minor)",
+         "needsTend": false,
+         "part": "Heart",
+         "severity": 0.300273359
+        }
+       ],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Tortoise37618"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Tortoise37621"
+     },
+     {
+      "health": {
+       "ambientTemperatureC": 52.75,
+       "bleedRatePerDay": 0,
+       "dead": false,
+       "downed": false,
+       "hediffs": [],
+       "pain": 0,
+       "summaryHealthPercent": 1
+      },
+      "id": "Tortoise77835"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_healthy_animal": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 52.75,
+     "bleedRatePerDay": 0,
+     "capacities": [
+      {
+       "defName": "BloodFiltration",
+       "label": "Blood filtration",
+       "level": 1
+      },
+      {
+       "defName": "BloodPumping",
+       "label": "Blood pumping",
+       "level": 1
+      },
+      {
+       "defName": "Breathing",
+       "label": "Breathing",
+       "level": 1
+      },
+      {
+       "defName": "Consciousness",
+       "label": "Consciousness",
+       "level": 1
+      },
+      {
+       "defName": "Eating",
+       "label": "Eating",
+       "level": 1
+      },
+      {
+       "defName": "Hearing",
+       "label": "Hearing",
+       "level": 1
+      },
+      {
+       "defName": "Manipulation",
+       "label": "Manipulation",
+       "level": 1
+      },
+      {
+       "defName": "Metabolism",
+       "label": "Digestion",
+       "level": 1
+      },
+      {
+       "defName": "Moving",
+       "label": "Moving",
+       "level": 1
+      },
+      {
+       "defName": "Sight",
+       "label": "Sight",
+       "level": 1
+      },
+      {
+       "defName": "Talking",
+       "label": "Talking",
+       "level": 1
+      }
+     ],
+     "dead": false,
+     "downed": false,
+     "hediffs": [],
+     "pain": 0,
+     "summaryHealthPercent": 1
+    },
+    "id": "Alpaca37611"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_pet_health": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 16.6875,
+     "bleedRatePerDay": 0,
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "Heatstroke",
+       "label": "Heatstroke (initial)",
+       "needsTend": false,
+       "severity": 0.0169047154
+      }
+     ],
+     "pain": 0,
+     "summaryHealthPercent": 1
+    },
+    "id": "Cat8733"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M5_prisoner_health": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "health": {
+     "ambientTemperatureC": 16.6875,
+     "bleedRatePerDay": 0,
+     "dead": false,
+     "downed": false,
+     "hediffs": [
+      {
+       "defName": "Heatstroke",
+       "label": "Heatstroke (serious)",
+       "needsTend": false,
+       "severity": 0.4451275
+      }
+     ],
+     "pain": 0.15,
+     "summaryHealthPercent": 1
+    },
+    "id": "Human68376"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}

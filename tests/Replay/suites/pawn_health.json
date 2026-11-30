@@ -1,0 +1,91 @@
+{
+ "description": "The health section of get_pawn and list_pawns (PawnReadService.SerializeHealth) on the save's pawns: missing parts with a tended stump and its quality, scars on parts, stage labels, a chronic condition whose immunity cannot rise, an animal with no hediffs, a pet, a prisoner, temperature for spawned pawns, and capacities on a full read but not a normal one. Read-only; only tick is volatile. The save has no pawn that is bleeding, needs a tend, has a tend timer running, has an infection, lies in a bed, or is dead or downed: tests/CompatibilityRegression/HealthPinChecks.cs pins what it can of those offline.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M5_amputee_full",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "detail": "full",
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_amputee_normal",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "detail": "normal",
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_addict_health",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "include": ["health"],
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_prisoner_health",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human68376",
+    "include": ["health"],
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_chronic_animal",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Tortoise37618",
+    "include": ["health"],
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_healthy_animal",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Alpaca37611",
+    "detail": "full",
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_pet_health",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Cat8733",
+    "include": ["health"],
+    "fields": ["id", "health"],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M5_every_pawn",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "all",
+    "include": ["health"],
+    "fields": ["id", "health"],
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  }
+ ]
+}
