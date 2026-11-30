@@ -47,8 +47,5 @@ exclude = [
     '^scripts/package-release\.py$',
     '^scripts/publish-mcp-proxy\.py$',
     '^scripts/tool-reference\.py$',
-    '^tests/Dangers/golden\.py$',
-    '^tests/MapLayers/check\.py$',
-    '^tests/Selectors/check\.py$',
     '^workshop/artwork/preview\.py$',
 ]

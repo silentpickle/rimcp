@@ -1,7 +1,7 @@
 # Verifying a RimMCP build
 
 How to check a change to RimMCP before relying on it: the automated checks, confirming which build
-the game is running, the pinned fixture replays, and live checks for each area. For how the tools
+the game is running, the pinned live replays, and live checks for each area. For how the tools
 work, see the [usage manual](manual.md).
 
 ## Rules for every change
@@ -64,33 +64,46 @@ After a reviewed change that should move a baseline, rewrite it with `--update` 
 4. Record the save name, `loadId` and tick. If tools are missing, check the client's proxy path, the
    mod's **Access** tab and the proxy's `RIMCP_TOOL_GROUPS`/`RIMCP_TOOLS`.
 
-## Pinned fixture replays
+## Pinned live replays
 
-The selector and map-layer replays compare replies with recorded ones. Load **Room planner - paused
-handoff** at tick **150001**, set `RIMCP_URL` and `RIMCP_TOKEN`, and pass the built proxy's path:
+[`tests/Replay/replay.py`](../tests/Replay/replay.py) replays pinned tool calls against the running game,
+through the built stdio proxy, and compares each reply with a recorded one. It covers what the Mono
+harness can't: code that needs a loaded map.
+
+- **Suites** (`tests/Replay/suites/*.json`) name a save, the tick it loads at, and their cases: a tool,
+  its arguments, `mutates` when the case changes the game, and `continues` when it reads what the cases
+  before it changed. Argument values of `"$fresh"` become ids unique to the run, because the bridge
+  remembers request ids across loads.
+- **Goldens** (`tests/Replay/golden/*.json`) hold each reply whole, minus fields that differ between
+  identical reads (`loadId`, `revision`, `build`, timings, and any a suite adds under `volatile`). A
+  difference prints its path with the old and new value.
+- **Reloads**: after a case that changes the game, the save is loaded again before the next case that
+  doesn't continue from it, and once more at the end, so each case starts from the save and the game is
+  left as it was found. Loading discards unsaved changes, so the runner loads only with `--load`;
+  without it, it stops and names the save to load.
+
+The suites use **Replay - Tedshobrad 628831**, a copy of *Tedshobrad - heat wave prisoner* saved with
+the current mod list, so loading it asks no questions. Turn on **Pause on load**: the game then runs one
+tick and pauses, which is why the suites expect tick 628833 for a save made at 628832. The bridge
+address and token come from `RIMCP_URL` and `RIMCP_TOKEN`, or from the repository's `rimcp` MCP server in
+`~/.claude.json`.
 
 ```sh
-python3 -B tests/Selectors/check.py "/path/to/rimcp-proxy"
-python3 -B tests/MapLayers/check.py "/path/to/rimcp-proxy"
+cargo build --release --manifest-path McpProxy/Cargo.toml
+uv run tests/Replay/replay.py list
+uv run tests/Replay/replay.py run dangers --load
+uv run tests/Replay/replay.py run reload_check --load
 ```
 
-Expect 23 selector replies and eight map-layer replies to match. They need that exact save and tick.
+| Suite | Pins |
+|---|---|
+| `dangers` | the reads that report a danger to the colony: turn digest, colony status, threats in full, environment, the work sweep |
+| `selectors` | `list_buildings`, `find_things`, `list_plants` and `check_placement`: paging, filters, nearest and radius, edges and refusals |
+| `map_layers` | `get_map_view` grids: layers, fog and map edges, one cell, limits |
+| `reload_check` | the runner itself: a stockpile made, seen by the case continuing from it, and gone after the reload |
 
-The danger replay, [`tests/Dangers/golden.py`](../tests/Dangers/golden.py), pins the reads that report
-a danger to the colony: `get_turn_digest`, `get_colony_status`, `list_threats` (full detail),
-`get_environment` and the `list_work` sweep. It drops envelope fields that change between identical
-reads (`loadId`, `revision`, `build` and similar). The recorded copy,
-`tests/Dangers/golden/tedshobrad-628831.json`, is the **Tedshobrad** colony paused at tick
-**628831**. Load that save paused, set `RIMCP_URL` and `RIMCP_TOKEN` (or pass `--claude-config` with
-a Claude config whose `rimcp` server has them, and `--project` for its project key), and compare:
-
-```sh
-python3 -B tests/Dangers/golden.py compare tests/Dangers/golden/tedshobrad-628831.json --proxy "/path/to/rimcp-proxy"
-```
-
-It prints `identical`, or each changed field with its old and new value, and exits 1 on a
-difference. `capture` in place of `compare` writes a new golden from the game as it is, for a
-reviewed change or another save.
+`--capture` records a suite's replies as its golden, for a reviewed change or a new suite. The replies
+come from the mod the game loaded, so install the build under test first.
 
 ## Live checks by area
 
