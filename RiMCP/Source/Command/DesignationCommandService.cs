@@ -110,110 +110,58 @@ namespace RiMCP.Command
         public static BridgeResponse Designate(BridgeRequest request, RouteMatch route)
         {
             DesignateBody body = CommandUtil.ReadBody<DesignateBody>(request);
-            DesignationKind kind = Kinds.FirstOrDefault(candidate => string.Equals(candidate.Name, body.Kind == null ? null : body.Kind.Trim(), StringComparison.OrdinalIgnoreCase));
+            DesignationKind kind = RequireKind(body.Kind);
+            bool byIds = RequireOneTargetList(body);
+
+            CommandContext context = CommandUtil.ContextFor(body.MapId);
+            CommandUtil.RequireCurrentMap(context);
+            DesignationRun run = new DesignationRun(kind, kind.Designator(), context.Map);
+            ThingDef defFilter = string.IsNullOrWhiteSpace(body.DefName) ? null : CommandUtil.ResolveDef<ThingDef>(body.DefName, "defName", "Thing");
+
+            AgentLog.About(Designated(kind.Name, null, false));
+            if (byIds)
+            {
+                run.ByIds(body.ThingIds);
+            }
+            else
+            {
+                run.InRects(body.Rects, defFilter);
+            }
+            run.Log();
+            return run.Reply(context);
+        }
+
+        private static DesignationKind RequireKind(string name)
+        {
+            string wanted = name == null ? null : name.Trim();
+            DesignationKind kind = Kinds.FirstOrDefault(candidate => string.Equals(candidate.Name, wanted, StringComparison.OrdinalIgnoreCase));
             if (kind == null)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be one of: " + string.Join(", ", Kinds.Select(candidate => candidate.Name).ToArray()) + ".");
             }
+            return kind;
+        }
+
+        // True when the request names things by id, false when it gives rectangles; an empty list counts as not given.
+        private static bool RequireOneTargetList(DesignateBody body)
+        {
             bool byIds = body.ThingIds != null && body.ThingIds.Length > 0;
             bool byRects = body.Rects != null && body.Rects.Length > 0;
             if (byIds == byRects)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Give either thingIds or rects.");
             }
+            return byIds;
+        }
 
-            CommandContext context = CommandUtil.ContextFor(body.MapId);
-            CommandUtil.RequireCurrentMap(context);
-            Map map = context.Map;
-            Designator designator = kind.Designator();
-            ThingDef defFilter = string.IsNullOrWhiteSpace(body.DefName) ? null : CommandUtil.ResolveDef<ThingDef>(body.DefName, "defName", "Thing");
-
-            AgentLog.About(Designated(kind.Name, null, false));
-            List<object> results = new List<object>();
-            List<Thing> considered = new List<Thing>();
-            List<Thing> designated = new List<Thing>();
-            List<string> refusals = new List<string>();
-            int applied = 0, satisfied = 0, rejected = 0, outside = 0, skipped = 0;
-            Action<string, Thing> record = (id, thing) =>
+        // What the kind's targets are called: its lookup group decides.
+        private static string TargetNoun(DesignationKind kind)
+        {
+            if (kind.Targets == ThingRequestGroup.Plant)
             {
-                string reason = thing == null ? "No such " + (kind.Targets == ThingRequestGroup.Plant ? "plant" : kind.Targets == ThingRequestGroup.HaulableEver ? "item" : "thing") + " on this map." : null;
-                string outcome = thing == null ? "rejected" : Apply(designator, kind, thing, out reason);
-                if (thing != null)
-                {
-                    considered.Add(thing);
-                }
-                if (outcome == "applied")
-                {
-                    designated.Add(thing);
-                }
-                else if (outcome == "rejected")
-                {
-                    CellOutcomes.NoteReason(refusals, reason);
-                }
-                applied += outcome == "applied" ? 1 : 0;
-                satisfied += outcome == "alreadySatisfied" ? 1 : 0;
-                rejected += outcome == "rejected" ? 1 : 0;
-                results.Add(Dto.Obj(
-                    Dto.Field("id", id),
-                    Dto.Field("def", thing == null ? null : SummaryDto.Def(thing.def)),
-                    Dto.Field("outcome", outcome),
-                    Dto.Field("reason", reason)));
-            };
-
-            if (byIds)
-            {
-                List<string> ids = body.ThingIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
-                if (ids.Count > MaxTargets)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "At most " + MaxTargets + " thingIds per call.");
-                }
-                Dictionary<string, Thing> byId = new Dictionary<string, Thing>();
-                HashSet<string> wanted = new HashSet<string>(ids);
-                foreach (Thing thing in map.listerThings.ThingsInGroup(kind.Targets).Where(thing => thing.Spawned && !thing.Position.Fogged(map)))
-                {
-                    if (wanted.Contains(thing.ThingID))
-                    {
-                        byId[thing.ThingID] = thing;
-                    }
-                    else if (wanted.Contains(thing.GetUniqueLoadID()))
-                    {
-                        byId[thing.GetUniqueLoadID()] = thing;
-                    }
-                }
-                foreach (string id in ids)
-                {
-                    Thing thing;
-                    byId.TryGetValue(id, out thing);
-                    record(id, thing);
-                }
+                return "plant";
             }
-            else
-            {
-                // A building covering several cells is listed in each of them, hence Distinct.
-                List<Thing> inCells = CommandCells.FromRects(body.Rects, map, "rects", out outside)
-                    .Where(cell => !cell.Fogged(map))
-                    .SelectMany(cell => cell.GetThingList(map))
-                    .Distinct()
-                    .Where(thing => thing.Spawned && kind.IsCandidate(thing, designator) && (defFilter == null || thing.def == defFilter))
-                    .OrderBy(thing => thing.thingIDNumber)
-                    .ToList();
-                skipped = Math.Max(0, inCells.Count - MaxTargets);
-                foreach (Thing thing in inCells.Take(MaxTargets))
-                {
-                    record(ReadUtil.ThingId(thing), thing);
-                }
-            }
-
-            string what = kind.Targets == ThingRequestGroup.Plant ? "plant" : kind.Targets == ThingRequestGroup.HaulableEver ? "item" : "thing";
-            AgentLog.Counted(Designated(kind.Name, AgentLog.Count(designated, what), true), Designated(kind.Name, considered.Count == 0 ? null : AgentLog.Count(considered, what), false), applied, satisfied, rejected, string.Join("; ", refusals.ToArray()), designated);
-            return CommandEnvelope.Ok(context, applied > 0, Dto.Obj(
-                Dto.Field("kind", kind.Name),
-                Dto.Field("applied", applied),
-                Dto.Field("alreadySatisfied", satisfied),
-                Dto.Field("rejectedCount", rejected),
-                Dto.Field("results", results.ToArray()),
-                Dto.Field("notProcessed", skipped > 0 ? (object)skipped : null),
-                Dto.Field("outsideMap", outside > 0 ? (object)outside : null)));
+            return kind.Targets == ThingRequestGroup.HaulableEver ? "item" : "thing";
         }
 
         private static string Apply(Designator designator, DesignationKind kind, Thing thing, out string reason)
@@ -289,6 +237,152 @@ namespace RiMCP.Command
                 case "mine": return "mining";
                 case "deconstruct": return "deconstruction";
                 default: return kind;
+            }
+        }
+
+        // One designate call on one map: the targets it looked at, what became of each, and the counts for the
+        // reply and the agent log.
+        private sealed class DesignationRun
+        {
+            private readonly DesignationKind kind;
+            private readonly Designator designator;
+            private readonly Map map;
+            private readonly List<object> results = new List<object>();
+            private readonly List<Thing> considered = new List<Thing>();
+            private readonly List<Thing> designated = new List<Thing>();
+            private readonly List<string> refusals = new List<string>();
+            private int applied, satisfied, rejected, outside, skipped;
+
+            public DesignationRun(DesignationKind kind, Designator designator, Map map)
+            {
+                this.kind = kind;
+                this.designator = designator;
+                this.map = map;
+            }
+
+            // Each distinct id once, in the order given; ids not found among the kind's visible targets are rejected.
+            public void ByIds(string[] thingIds)
+            {
+                List<string> ids = thingIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
+                if (ids.Count > MaxTargets)
+                {
+                    throw new CommandException(HttpStatus.BadRequest, "At most " + MaxTargets + " thingIds per call.");
+                }
+                Dictionary<string, Thing> byId = FindByIds(ids);
+                foreach (string id in ids)
+                {
+                    Thing thing;
+                    byId.TryGetValue(id, out thing);
+                    Record(id, thing);
+                }
+            }
+
+            // The kind's spawned, explored targets, keyed by whichever of ThingID or load id was asked for.
+            private Dictionary<string, Thing> FindByIds(List<string> ids)
+            {
+                Dictionary<string, Thing> byId = new Dictionary<string, Thing>();
+                HashSet<string> wanted = new HashSet<string>(ids);
+                IEnumerable<KeyValuePair<string, Thing>> matches = map.listerThings.ThingsInGroup(kind.Targets)
+                    .Where(thing => thing.Spawned && !thing.Position.Fogged(map))
+                    .Select(thing => new KeyValuePair<string, Thing>(MatchedId(thing, wanted), thing))
+                    .Where(match => match.Key != null);
+                foreach (KeyValuePair<string, Thing> match in matches)
+                {
+                    byId[match.Key] = match.Value;
+                }
+                return byId;
+            }
+
+            // The ThingID if it was asked for, else the load id if that was, else null.
+            private static string MatchedId(Thing thing, HashSet<string> wanted)
+            {
+                if (wanted.Contains(thing.ThingID))
+                {
+                    return thing.ThingID;
+                }
+                return wanted.Contains(thing.GetUniqueLoadID()) ? thing.GetUniqueLoadID() : null;
+            }
+
+            // The kind's candidates in the explored cells, oldest first, up to the cap; the rest are counted.
+            public void InRects(CellRectBody[] rects, ThingDef defFilter)
+            {
+                // A building covering several cells is listed in each of them, hence Distinct.
+                List<Thing> inCells = CommandCells.FromRects(rects, map, "rects", out outside)
+                    .Where(cell => !cell.Fogged(map))
+                    .SelectMany(cell => cell.GetThingList(map))
+                    .Distinct()
+                    .Where(thing => IsRectTarget(thing, defFilter))
+                    .OrderBy(thing => thing.thingIDNumber)
+                    .ToList();
+                skipped = Math.Max(0, inCells.Count - MaxTargets);
+                foreach (Thing thing in inCells.Take(MaxTargets))
+                {
+                    Record(ReadUtil.ThingId(thing), thing);
+                }
+            }
+
+            private bool IsRectTarget(Thing thing, ThingDef defFilter)
+            {
+                return thing.Spawned && kind.IsCandidate(thing, designator) && (defFilter == null || thing.def == defFilter);
+            }
+
+            private void Record(string id, Thing thing)
+            {
+                string reason;
+                string outcome = Outcome(thing, out reason);
+                Tally(thing, outcome, reason);
+                results.Add(Dto.Obj(
+                    Dto.Field("id", id),
+                    Dto.Field("def", thing == null ? null : SummaryDto.Def(thing.def)),
+                    Dto.Field("outcome", outcome),
+                    Dto.Field("reason", reason)));
+            }
+
+            private string Outcome(Thing thing, out string reason)
+            {
+                if (thing == null)
+                {
+                    reason = "No such " + TargetNoun(kind) + " on this map.";
+                    return "rejected";
+                }
+                return Apply(designator, kind, thing, out reason);
+            }
+
+            private void Tally(Thing thing, string outcome, string reason)
+            {
+                if (thing != null)
+                {
+                    considered.Add(thing);
+                }
+                if (outcome == "applied")
+                {
+                    designated.Add(thing);
+                }
+                else if (outcome == "rejected")
+                {
+                    CellOutcomes.NoteReason(refusals, reason);
+                }
+                applied += outcome == "applied" ? 1 : 0;
+                satisfied += outcome == "alreadySatisfied" ? 1 : 0;
+                rejected += outcome == "rejected" ? 1 : 0;
+            }
+
+            public void Log()
+            {
+                string what = TargetNoun(kind);
+                AgentLog.Counted(Designated(kind.Name, AgentLog.Count(designated, what), true), Designated(kind.Name, considered.Count == 0 ? null : AgentLog.Count(considered, what), false), applied, satisfied, rejected, string.Join("; ", refusals.ToArray()), designated);
+            }
+
+            public BridgeResponse Reply(CommandContext context)
+            {
+                return CommandEnvelope.Ok(context, applied > 0, Dto.Obj(
+                    Dto.Field("kind", kind.Name),
+                    Dto.Field("applied", applied),
+                    Dto.Field("alreadySatisfied", satisfied),
+                    Dto.Field("rejectedCount", rejected),
+                    Dto.Field("results", results.ToArray()),
+                    Dto.Field("notProcessed", skipped > 0 ? (object)skipped : null),
+                    Dto.Field("outsideMap", outside > 0 ? (object)outside : null)));
             }
         }
 
