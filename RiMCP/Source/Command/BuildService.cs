@@ -142,94 +142,158 @@ namespace RiMCP.Command
 
         private static CommandResult Place(BuildPlacement[] buildings, PlacementBody[] placements, Map map, BuildingPlan plan, bool compact, PlacementBody[] rooms)
         {
-            List<object> results = new List<object>();
-            List<BuildPlacement> placed = new List<BuildPlacement>();
-            int applied = 0, satisfied = 0, rejectedCount = 0;
-            List<Thing> placedThings = new List<Thing>();
-            List<ThingDef> placedKinds = new List<ThingDef>();
-            List<string> refusals = new List<string>();
             List<ThingDef> kinds = buildings.Select(building => building.Def).Distinct().ToList();
             string asked = "Place " + (kinds.Count == 1 ? kinds[0].label : "buildings");
             AgentLog.About(asked);
+            PlaceTally tally = new PlaceTally();
             for (int i = 0; i < buildings.Length; i++)
             {
-                BuildPlacement building = buildings[i];
-                IntVec3 cell = new IntVec3(placements[i].X.Value, 0, placements[i].Z.Value);
-                string outcome;
-                string reason = null;
-                Thing thing = null;
-                if (!cell.InBounds(map))
-                {
-                    outcome = "rejected";
-                    reason = "Outside the map.";
-                }
-                else if (!cell.Fogged(map) && (thing = building.Existing(cell, map)) != null)
-                {
-                    outcome = "alreadySatisfied";
-                }
-                else if ((reason = building.Unavailable(map) ?? building.CannotPlaceAt(cell) ?? plan.DoorBlocker(i, map)) != null)
-                {
-                    outcome = "rejected";
-                }
-                else if ((thing = building.Place(cell, map)) != null)
-                {
-                    outcome = "applied";
-                    // In god mode the build tool builds at once, and nothing blocks a finished building.
-                    if (BuildPlacement.StateOf(thing) != "built")
-                    {
-                        placed.Add(building);
-                    }
-                }
-                else
-                {
-                    outcome = "rejected";
-                    reason = "The game did not place it.";
-                }
-                if (outcome == "applied")
-                {
-                    placedThings.Add(thing);
-                    placedKinds.Add(building.Def);
-                }
-                else if (outcome == "rejected")
-                {
-                    CellOutcomes.NoteReason(refusals, reason);
-                }
-                applied += outcome == "applied" ? 1 : 0;
-                satisfied += outcome == "alreadySatisfied" ? 1 : 0;
-                rejectedCount += outcome == "rejected" ? 1 : 0;
-                if (compact && outcome != "rejected")
-                    continue;
-                results.Add(Dto.Obj(
-                    Dto.Field("def", building.Def.defName),
-                    Dto.Field("stuff", building.Stuff == null ? null : building.Stuff.defName),
-                    Dto.Field("x", cell.x),
-                    Dto.Field("z", cell.z),
-                    Dto.Field("rotation", BuildPlacement.RotationName(building.Rotation)),
-                    Dto.Field("outcome", outcome),
-                    Dto.Field("reason", reason),
-                    Dto.Field("id", thing == null ? null : ReadUtil.ThingId(thing)),
-                    Dto.Field("state", thing == null ? null : BuildPlacement.StateOf(thing)),
-                    Dto.Field("occupies", outcome == "rejected" ? null : building.Occupies(cell))));
+                PlaceOne(tally, buildings[i], placements[i], i, map, plan, compact);
             }
+            LogPlaced(tally, kinds, asked);
+            return new CommandResult(tally.Applied > 0, PlacedReply(tally, buildings, map, plan, rooms));
+        }
 
-            bool built = placedThings.Count > 0 && placedThings.All(thing => BuildPlacement.StateOf(thing) == "built");
-            string made = kinds.Count == 1
-                ? AgentLog.Count(applied, kinds[0].label + (built ? "" : " blueprint"))
-                : AgentLog.Count(applied, built ? "building" : "blueprint") + (applied > 0 ? " (" + Kinds(placedKinds) + ")" : "");
-            AgentLog.Counted((built ? "Built " : "Placed ") + made, asked, applied, satisfied, rejectedCount, string.Join("; ", refusals.ToArray()), placedThings);
+        // Places one building, counts what happened, and lists it unless a compact reply leaves it out.
+        private static void PlaceOne(PlaceTally tally, BuildPlacement building, PlacementBody placement, int index, Map map, BuildingPlan plan, bool compact)
+        {
+            IntVec3 cell = new IntVec3(placement.X.Value, 0, placement.Z.Value);
+            PlaceStep step = PlaceAt(building, cell, index, map, plan, tally.Placed);
+            tally.Count(step, building);
+            if (compact && step.Outcome != "rejected")
+            {
+                return;
+            }
+            tally.Results.Add(PlaceRow(building, cell, step));
+        }
+
+        // The checks in order: on the map, already there (only where the player can see), allowed
+        // here, then the game's own placing.
+        private static PlaceStep PlaceAt(BuildPlacement building, IntVec3 cell, int index, Map map, BuildingPlan plan, List<BuildPlacement> placed)
+        {
+            if (!cell.InBounds(map))
+            {
+                return new PlaceStep("rejected", "Outside the map.", null);
+            }
+            Thing existing = cell.Fogged(map) ? null : building.Existing(cell, map);
+            if (existing != null)
+            {
+                return new PlaceStep("alreadySatisfied", null, existing);
+            }
+            string reason = building.Unavailable(map) ?? building.CannotPlaceAt(cell) ?? plan.DoorBlocker(index, map);
+            if (reason != null)
+            {
+                return new PlaceStep("rejected", reason, null);
+            }
+            Thing thing = building.Place(cell, map);
+            if (thing == null)
+            {
+                return new PlaceStep("rejected", "The game did not place it.", null);
+            }
+            // In god mode the build tool builds at once, and nothing blocks a finished building.
+            if (BuildPlacement.StateOf(thing) != "built")
+            {
+                placed.Add(building);
+            }
+            return new PlaceStep("applied", null, thing);
+        }
+
+        private static Dictionary<string, object> PlaceRow(BuildPlacement building, IntVec3 cell, PlaceStep step)
+        {
+            Thing thing = step.Thing;
+            return Dto.Obj(
+                Dto.Field("def", building.Def.defName),
+                Dto.Field("stuff", building.Stuff == null ? null : building.Stuff.defName),
+                Dto.Field("x", cell.x),
+                Dto.Field("z", cell.z),
+                Dto.Field("rotation", BuildPlacement.RotationName(building.Rotation)),
+                Dto.Field("outcome", step.Outcome),
+                Dto.Field("reason", step.Reason),
+                Dto.Field("id", thing == null ? null : ReadUtil.ThingId(thing)),
+                Dto.Field("state", thing == null ? null : BuildPlacement.StateOf(thing)),
+                Dto.Field("occupies", step.Outcome == "rejected" ? null : building.Occupies(cell)));
+        }
+
+        // The agent log line: built when everything placed was finished at once, else blueprints.
+        private static void LogPlaced(PlaceTally tally, List<ThingDef> kinds, string asked)
+        {
+            bool built = tally.PlacedThings.Count > 0 && tally.PlacedThings.All(thing => BuildPlacement.StateOf(thing) == "built");
+            AgentLog.Counted((built ? "Built " : "Placed ") + PlacedLine(tally, kinds, built), asked, tally.Applied, tally.Satisfied, tally.Rejected,
+                string.Join("; ", tally.Refusals.ToArray()), tally.PlacedThings);
+        }
+
+        // "2 wall blueprints", or "3 blueprints (2 walls, 1 bed)" for several kinds.
+        private static string PlacedLine(PlaceTally tally, List<ThingDef> kinds, bool built)
+        {
+            if (kinds.Count == 1)
+            {
+                return AgentLog.Count(tally.Applied, kinds[0].label + (built ? "" : " blueprint"));
+            }
+            return AgentLog.Count(tally.Applied, built ? "building" : "blueprint") + (tally.Applied > 0 ? " (" + Kinds(tally.PlacedKinds) + ")" : "");
+        }
+
+        private static Dictionary<string, object> PlacedReply(PlaceTally tally, BuildPlacement[] buildings, Map map, BuildingPlan plan, PlacementBody[] rooms)
+        {
             Dictionary<string, object> data = Dto.Obj(
-                Dto.Field("applied", applied),
-                Dto.Field("alreadySatisfied", satisfied),
-                Dto.Field("rejectedCount", rejectedCount),
-                Dto.Field("results", results.ToArray()),
-                Dto.Field("blockers", Blockers.ToArray(BuildPlacement.BuildBlockers(map, placed))));
+                Dto.Field("applied", tally.Applied),
+                Dto.Field("alreadySatisfied", tally.Satisfied),
+                Dto.Field("rejectedCount", tally.Rejected),
+                Dto.Field("results", tally.Results.ToArray()),
+                Dto.Field("blockers", Blockers.ToArray(BuildPlacement.BuildBlockers(map, tally.Placed))));
             if (rooms.Length > 0)
                 data["roofSupport"] = plan.SubmittedRoofCoverage(map, rooms);
             WithNotes(data, buildings);
             List<object> warnings = plan.PlacementWarnings(map);
             if (warnings.Count > 0)
                 data["warnings"] = warnings.ToArray();
-            return new CommandResult(applied > 0, data);
+            return data;
+        }
+
+        // What happened to one placement: applied, alreadySatisfied or rejected, why, and the thing there.
+        private sealed class PlaceStep
+        {
+            public readonly string Outcome;
+            public readonly string Reason;
+            public readonly Thing Thing;
+
+            public PlaceStep(string outcome, string reason, Thing thing)
+            {
+                Outcome = outcome;
+                Reason = reason;
+                Thing = thing;
+            }
+        }
+
+        // What a batch of placements has done so far, for the reply and the agent log.
+        private sealed class PlaceTally
+        {
+            public readonly List<object> Results = new List<object>();
+            // Placed as blueprints or frames, so something still has to build them.
+            public readonly List<BuildPlacement> Placed = new List<BuildPlacement>();
+            public readonly List<Thing> PlacedThings = new List<Thing>();
+            public readonly List<ThingDef> PlacedKinds = new List<ThingDef>();
+            public readonly List<string> Refusals = new List<string>();
+            public int Applied;
+            public int Satisfied;
+            public int Rejected;
+
+            public void Count(PlaceStep step, BuildPlacement building)
+            {
+                if (step.Outcome == "applied")
+                {
+                    PlacedThings.Add(step.Thing);
+                    PlacedKinds.Add(building.Def);
+                    Applied++;
+                    return;
+                }
+                if (step.Outcome == "rejected")
+                {
+                    CellOutcomes.NoteReason(Refusals, step.Reason);
+                    Rejected++;
+                    return;
+                }
+                Satisfied++;
+            }
         }
 
         // Adds what the placements left out instead of refusing, such as an ignored material.
