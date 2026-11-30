@@ -1,0 +1,390 @@
+{
+ "description": "The whole pawn row of get_pawn and list_pawns (PawnReadService.SerializePawn) on the save's pawns: colonists, the prisoner, the pet cat (the only colony animal) and wild animals, at each detail level, and each include on its own at summary so every section's condition is driven both ways. Also: get_pawn with no detail (a normal row while the request itself stays at summary, so includes still decide), thoughts at normal detail (mood at full, needs at normal), work with and without assignments (the schedule is sent once), training on a pet and on a wild animal, projected fields reaching the incapable and thought fields that no detail level adds, a pawn with a queued job and pawns without, a batch read, and list reads that build the same row for each pawn. Read-only; only tick is volatile, as the game stays paused. The save has no drafted, downed, dead or mentally broken pawn, no slave and no tame animal that is not a pet, so those values are pinned only as false or absent. SerializePawn reads ModsConfig for the ideoligion summary, so it cannot run in the offline harness.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X3_colonist_default",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_colonist_summary",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_colonist_normal",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human634",
+    "detail": "normal",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_colonist_full",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "detail": "full",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_prisoner_summary",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human68376",
+    "detail": "summary",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_prisoner_full",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human68376",
+    "detail": "full",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_pet_summary",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Cat8733",
+    "detail": "summary",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_pet_full",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Cat8733",
+    "detail": "full",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_wild_summary",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Tortoise37618",
+    "detail": "summary",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_wild_normal",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Alpaca37611",
+    "detail": "normal",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_wild_full",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Donkey46159",
+    "detail": "full",
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_inspect",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "inspectText"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_needs",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "needs"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_thoughts",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "thoughts"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_normal_thoughts",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "normal",
+    "include": [
+     "thoughts"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_health",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "health"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_skills",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "skills"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_work",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "work"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_normal_work",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human634",
+    "detail": "normal",
+    "include": [
+     "work"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_work_assignments",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "work",
+     "assignments"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_assignments",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "include": [
+     "assignments"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_training",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Cat8733",
+    "detail": "summary",
+    "include": [
+     "training"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_wild_training",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Alpaca37611",
+    "detail": "summary",
+    "include": [
+     "training"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_gear",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "detail": "summary",
+    "include": [
+     "gear"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_include_relations",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "detail": "summary",
+    "include": [
+     "relations"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_projected_fields",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human643",
+    "detail": "summary",
+    "fields": [
+     "id",
+     "role",
+     "needs",
+     "incapable",
+     "thoughts"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_projected_tags",
+   "tool": "get_pawn",
+   "arguments": {
+    "id": "Human625",
+    "fields": [
+     "incapableTags",
+     "mentalState",
+     "queuedJobs",
+     "drafted",
+     "downed"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_batch_ids",
+   "tool": "get_pawn",
+   "arguments": {
+    "ids": [
+     "Human68376",
+     "Cat8733",
+     "Alpaca37611"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_list_summary",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "all",
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_core_normal",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "core",
+    "detail": "normal",
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_wildlife_normal",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "wildlife",
+    "detail": "normal",
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_animals_full",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "colonyAnimals",
+    "detail": "full",
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_list_includes",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "all",
+    "include": [
+     "inspectText",
+     "thoughts",
+     "training"
+    ],
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X3_list_projected",
+   "tool": "list_pawns",
+   "arguments": {
+    "filter": "all",
+    "fields": [
+     "id",
+     "role",
+     "incapable",
+     "thoughts",
+     "work",
+     "schedule"
+    ],
+    "limit": 200,
+    "maxBytes": 32768
+   }
+  }
+ ]
+}
