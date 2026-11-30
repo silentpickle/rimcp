@@ -11,8 +11,10 @@ Each reply is kept whole, minus fields that change between identical reads, in t
 After a case that changes the game, the save is loaded again before the next case that does not continue from it,
 and once more at the end, so each case starts from the save and the game is left as it was found. Loading discards
 unsaved changes, so the runner does that only with --load; without it, a suite that needs a load stops and says
-which save to load. The bridge address and token come from RIMCP_URL and RIMCP_TOKEN, or else from the `rimcp`
-MCP server for this repository in ~/.claude.json.
+which save to load. A button's revision changes on every load, so a use_gizmo or set_building_toggle case gives
+"$revision" for it, and "$gizmo:LABEL" for the id of the button with that label; the runner reads them from
+list_gizmos for the case's thingId just before the call. The bridge address and token come from RIMCP_URL and
+RIMCP_TOKEN, or else from the `rimcp` MCP server for this repository in ~/.claude.json.
 """
 
 from __future__ import annotations
@@ -38,6 +40,10 @@ PROXY_EXIT_SECONDS = 10
 LOAD_WAIT_SECONDS = 30
 LOAD_POLLS = 10
 FRESH = "$fresh"
+# Filled from list_gizmos just before the call: the buttons' revision, and a button's id by its label.
+REVISION = "$revision"
+GIZMO_LABEL = "$gizmo:"
+BUTTONS_BYTES = 32768
 FINISHED = {"succeeded", "failed", "declined", "cancelled", "revoked", "interruptedByChange", "unverified"}
 # A question in game, such as a mod list mismatch: only the player can answer it, so waiting longer cannot help.
 ASKING = "awaitingConfirmation"
@@ -212,6 +218,45 @@ def fresh_ids(arguments: dict[str, Json], run_id: str) -> dict[str, Json]:
     return {key: f"replay-{run_id}-{key}" if value == FRESH else value for key, value in arguments.items()}
 
 
+def wants_buttons(value: Json) -> bool:
+    """Say whether an argument value is filled from the thing's buttons."""
+    return isinstance(value, str) and (value == REVISION or value.startswith(GIZMO_LABEL))
+
+
+def read_buttons(proxy: Proxy, thing_id: Json) -> dict[str, Json]:
+    """Return list_gizmos' data for the thing: its revision and buttons as they are now."""
+    arguments = {"thingId": thing_id, "fields": ["revision", "gizmos"], "maxBytes": BUTTONS_BYTES}
+    result = proxy.tool("list_gizmos", arguments)
+    reply = result["reply"]
+    data = reply.get("data") if isinstance(reply, dict) else None
+    if result["isError"] or not isinstance(data, dict):
+        message = f"list_gizmos {thing_id} failed: {json.dumps(reply, ensure_ascii=False)[:300]}"
+        raise ReplayError(message)
+    return data
+
+
+def button_value(value: Json, buttons: dict[str, Json]) -> Json:
+    """Return the revision or the labelled button's id for a value that asks for one, else the value."""
+    if not wants_buttons(value):
+        return value
+    if value == REVISION:
+        return buttons.get("revision")
+    label = str(value)[len(GIZMO_LABEL) :]
+    ids = [gizmo.get("id") for gizmo in buttons.get("gizmos", []) if gizmo.get("label") == label]
+    if not ids:
+        message = f"no button labelled {label!r}"
+        raise ReplayError(message)
+    return ids[0]
+
+
+def with_buttons(proxy: Proxy, arguments: dict[str, Json]) -> dict[str, Json]:
+    """Fill "$revision" and "$gizmo:LABEL" values from the case's thing, read now since they change on load."""
+    if not any(wants_buttons(value) for value in arguments.values()):
+        return arguments
+    buttons = read_buttons(proxy, arguments.get("thingId"))
+    return {key: button_value(value, buttons) for key, value in arguments.items()}
+
+
 def unfresh(value: Json, run_id: str) -> Json:
     """Put "$fresh" back for this run's ids wherever a reply quotes one, so a reply reads the same on every run."""
     if isinstance(value, str):
@@ -299,7 +344,7 @@ def play(proxy: Proxy, suite: Suite) -> dict[str, Json]:
         if dirty and not case.continues:
             load_save(proxy, suite)
             dirty = False
-        result = proxy.tool(case.tool, fresh_ids(case.arguments, run_id))
+        result = proxy.tool(case.tool, with_buttons(proxy, fresh_ids(case.arguments, run_id)))
         replies[case.name] = unfresh(stable(result, suite.volatile), run_id)
         dirty = dirty or case.mutates
     if dirty:
