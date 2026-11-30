@@ -1,0 +1,102 @@
+{
+ "description": "get_map_view grids: default, combined and repeated layers, fog and map edges, one cell, limits and an unknown layer.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "W1C_default_grid",
+   "tool": "get_map_view",
+   "arguments": {}
+  },
+  {
+   "name": "W1C_combined_layers",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 96,
+    "z": 96,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "roof",
+     "designations"
+    ]
+   }
+  },
+  {
+   "name": "W1C_repeated_layers",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 96,
+    "z": 96,
+    "width": 40,
+    "height": 40,
+    "maxBytes": 32768,
+    "layers": [
+     "DESIGNATIONS",
+     "roof",
+     "designations"
+    ]
+   }
+  },
+  {
+   "name": "W1C_fog_edge",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 0,
+    "z": 0,
+    "width": 4,
+    "height": 3,
+    "layers": [
+     "roof",
+     "designations"
+    ]
+   }
+  },
+  {
+   "name": "W1C_clipped_origin",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 1000,
+    "z": 1000,
+    "width": 4,
+    "height": 3,
+    "layers": [
+     "roof"
+    ]
+   }
+  },
+  {
+   "name": "W1C_single_cell",
+   "tool": "get_map_view",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "width": 1,
+    "height": 1,
+    "layers": [
+     "designations"
+    ]
+   }
+  },
+  {
+   "name": "W1C_width_limit",
+   "tool": "get_map_view",
+   "arguments": {
+    "width": 41
+   }
+  },
+  {
+   "name": "W1C_unknown_layer",
+   "tool": "get_map_view",
+   "arguments": {
+    "layers": [
+     "SelectorMissingLayer"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,939 @@
+{
+ "W1A_building_edge": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "buildings": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_building_filter": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "buildings": [
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46362"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 115,
+       "y": 0,
+       "z": 115
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46363"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 115,
+       "y": 0,
+       "z": 116
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46367"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 114,
+       "y": 0,
+       "z": 117
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46370"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 113,
+       "y": 0,
+       "z": 117
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46397"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 112,
+       "y": 0,
+       "z": 117
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 195,
+      "ids": {
+       "id": "Wall46403"
+      },
+      "label": "Wooden wall",
+      "maxHitPoints": 195,
+      "position": {
+       "x": 115,
+       "y": 0,
+       "z": 117
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     }
+    ],
+    "category": "Wall"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_building_incomplete": {
+  "isError": true,
+  "reply": {
+   "error": "Supply x, z, width and height for the building rectangle."
+  }
+ },
+ "W1A_building_outside": {
+  "isError": true,
+  "reply": {
+   "error": "Supply x, z, width and height for the building rectangle."
+  }
+ },
+ "W1A_building_page": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "buildings": [
+     {
+      "def": {
+       "defName": "Bed",
+       "label": "Bed"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 91,
+      "ids": {
+       "id": "Bed68131"
+      },
+      "label": "Wooden bed (poor)",
+      "maxHitPoints": 91,
+      "position": {
+       "x": 108,
+       "y": 0,
+       "z": 106
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Bed",
+       "label": "Bed"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 91,
+      "ids": {
+       "id": "Bed77739"
+      },
+      "label": "Wooden bed (poor)",
+      "maxHitPoints": 91,
+      "position": {
+       "x": 109,
+       "y": 0,
+       "z": 109
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Bed",
+       "label": "Bed"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 91,
+      "ids": {
+       "id": "Bed77833"
+      },
+      "label": "Wooden bed (poor)",
+      "maxHitPoints": 91,
+      "position": {
+       "x": 111,
+       "y": 0,
+       "z": 109
+      },
+      "stuff": {
+       "defName": "WoodLog",
+       "label": "Wood"
+      }
+     },
+     {
+      "def": {
+       "defName": "Cooler",
+       "label": "Cooler"
+      },
+      "faction": "Unium Individualistic Alliance",
+      "hitPoints": 100,
+      "ids": {
+       "id": "Cooler56196"
+      },
+      "label": "Cooler",
+      "maxHitPoints": 100,
+      "position": {
+       "x": 121,
+       "y": 0,
+       "z": 115
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_building_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown defNames 'SelectorMissingDef'. Use a defName from search_defs."
+  }
+ },
+ "W1A_placement_cell": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "available": true,
+    "building": {
+     "cost": [
+      {
+       "count": 5,
+       "defName": "WoodLog"
+      }
+     ],
+     "def": {
+      "defName": "Wall",
+      "label": "Wall"
+     },
+     "footprintOffset": {
+      "height": 1,
+      "width": 1,
+      "x": 0,
+      "z": 0
+     },
+     "rotation": "north",
+     "stuff": {
+      "defName": "WoodLog",
+      "label": "Wood"
+     },
+     "workToBuild": 94
+    },
+    "fits": [],
+    "fitsCount": 0,
+    "rejected": [
+     {
+      "count": 1,
+      "positions": [
+       {
+        "x": 112,
+        "z": 115
+       }
+      ],
+      "reason": "Space already occupied."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_placement_edge": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "available": true,
+    "building": {
+     "cost": [
+      {
+       "count": 5,
+       "defName": "WoodLog"
+      }
+     ],
+     "def": {
+      "defName": "Wall",
+      "label": "Wall"
+     },
+     "footprintOffset": {
+      "height": 1,
+      "width": 1,
+      "x": 0,
+      "z": 0
+     },
+     "rotation": "north",
+     "stuff": {
+      "defName": "WoodLog",
+      "label": "Wood"
+     },
+     "workToBuild": 94
+    },
+    "fits": [],
+    "fitsCount": 0,
+    "outsideMap": 1,
+    "rejected": [
+     {
+      "count": 10,
+      "positions": [
+       {
+        "x": 9,
+        "z": 90
+       },
+       {
+        "x": 8,
+        "z": 90
+       },
+       {
+        "x": 7,
+        "z": 90
+       },
+       {
+        "x": 6,
+        "z": 90
+       },
+       {
+        "x": 5,
+        "z": 90
+       },
+       {
+        "x": 4,
+        "z": 90
+       },
+       {
+        "x": 3,
+        "z": 90
+       },
+       {
+        "x": 2,
+        "z": 90
+       },
+       {
+        "x": 1,
+        "z": 90
+       },
+       {
+        "x": 0,
+        "z": 90
+       }
+      ],
+      "reason": "Too close to map edge."
+     },
+     {
+      "count": 9,
+      "positions": [
+       {
+        "x": 10,
+        "z": 90
+       },
+       {
+        "x": 11,
+        "z": 90
+       },
+       {
+        "x": 12,
+        "z": 90
+       },
+       {
+        "x": 13,
+        "z": 90
+       },
+       {
+        "x": 14,
+        "z": 90
+       },
+       {
+        "x": 15,
+        "z": 90
+       },
+       {
+        "x": 16,
+        "z": 90
+       },
+       {
+        "x": 17,
+        "z": 90
+       },
+       {
+        "x": 18,
+        "z": 90
+       }
+      ],
+      "reason": "Wall (when made of wood) requires terrain that supports: Light"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_placement_incomplete": {
+  "isError": true,
+  "reply": {
+   "error": "Give x and z: the position to check, or the south-west corner of an area of positions."
+  }
+ },
+ "W1A_placement_rectangle": {
+  "isError": true,
+  "reply": {
+   "error": "Door cannot be rotated; leave out rotation."
+  }
+ },
+ "W1A_placement_toowide": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'width' must be 1 to 20."
+  }
+ },
+ "W1A_plant_filter": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "plants": [
+     {
+      "baseHarvestYield": 1,
+      "canYield": true,
+      "def": "Plant_HealrootWild",
+      "designations": [],
+      "growth": 0.7712925,
+      "harvestProduct": "MedicineHerbal",
+      "harvestable": true,
+      "id": "Plant_HealrootWild27111",
+      "isStump": false,
+      "isTree": false,
+      "label": "Wild healroot",
+      "x": 112,
+      "z": 93
+     },
+     {
+      "baseHarvestYield": 1,
+      "canYield": true,
+      "def": "Plant_HealrootWild",
+      "designations": [],
+      "growth": 1,
+      "harvestProduct": "MedicineHerbal",
+      "harvestable": true,
+      "id": "Plant_HealrootWild29409",
+      "isStump": false,
+      "isTree": false,
+      "label": "Wild healroot",
+      "x": 135,
+      "z": 115
+     },
+     {
+      "baseHarvestYield": 1,
+      "canYield": true,
+      "def": "Plant_HealrootWild",
+      "designations": [],
+      "growth": 0.7675667,
+      "harvestProduct": "MedicineHerbal",
+      "harvestable": true,
+      "id": "Plant_HealrootWild19448",
+      "isStump": false,
+      "isTree": false,
+      "label": "Wild healroot",
+      "x": 133,
+      "z": 129
+     },
+     {
+      "baseHarvestYield": 1,
+      "canYield": true,
+      "def": "Plant_HealrootWild",
+      "designations": [],
+      "growth": 1,
+      "harvestProduct": "MedicineHerbal",
+      "harvestable": true,
+      "id": "Plant_HealrootWild19069",
+      "isStump": false,
+      "isTree": false,
+      "label": "Wild healroot",
+      "x": 135,
+      "z": 126
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_plant_missingcenter": {
+  "isError": true,
+  "reply": {
+   "error": "Give x and z together as a map cell, and use a nonnegative radius only with a cell."
+  }
+ },
+ "W1A_plant_nearest": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "plants": [
+     {
+      "baseHarvestYield": 0,
+      "canYield": false,
+      "def": "Plant_TallGrass",
+      "designations": [],
+      "growth": 1,
+      "harvestable": false,
+      "id": "Plant_TallGrass15503",
+      "isStump": false,
+      "isTree": false,
+      "label": "Tall grass",
+      "x": 113,
+      "z": 118
+     },
+     {
+      "baseHarvestYield": 0,
+      "canYield": false,
+      "def": "Plant_Brambles",
+      "designations": [],
+      "growth": 1,
+      "harvestable": false,
+      "id": "Plant_Brambles11356",
+      "isStump": false,
+      "isTree": false,
+      "label": "Brambles",
+      "x": 112,
+      "z": 111
+     },
+     {
+      "baseHarvestYield": 0,
+      "canYield": false,
+      "def": "Plant_Grass",
+      "designations": [],
+      "growth": 1,
+      "harvestable": false,
+      "id": "Plant_Grass28820",
+      "isStump": false,
+      "isTree": false,
+      "label": "Grass",
+      "x": 111,
+      "z": 111
+     },
+     {
+      "baseHarvestYield": 0,
+      "canYield": false,
+      "def": "Plant_TallGrass",
+      "designations": [],
+      "growth": 0.6981737,
+      "harvestable": false,
+      "id": "Plant_TallGrass67041",
+      "isStump": false,
+      "isTree": false,
+      "label": "Tall grass",
+      "x": 110,
+      "z": 111
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_plant_negative": {
+  "isError": true,
+  "reply": {
+   "error": "Give x and z together as a map cell, and use a nonnegative radius only with a cell."
+  }
+ },
+ "W1A_plant_page": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "plants": [
+     {
+      "baseHarvestYield": 4,
+      "canYield": true,
+      "def": "ChoppedStump",
+      "designations": [],
+      "growth": 0.6026751,
+      "harvestProduct": "WoodLog",
+      "harvestable": true,
+      "id": "ChoppedStump47220",
+      "isStump": true,
+      "isTree": true,
+      "label": "Chopped stump (88%)",
+      "x": 105,
+      "z": 113
+     },
+     {
+      "baseHarvestYield": 4,
+      "canYield": true,
+      "def": "ChoppedStump",
+      "designations": [],
+      "growth": 1,
+      "harvestProduct": "WoodLog",
+      "harvestable": true,
+      "id": "ChoppedStump68083",
+      "isStump": true,
+      "isTree": true,
+      "label": "Chopped stump (18%)",
+      "x": 118,
+      "z": 106
+     },
+     {
+      "baseHarvestYield": 4,
+      "canYield": true,
+      "def": "ChoppedStump",
+      "designations": [],
+      "growth": 0.999189138,
+      "harvestProduct": "WoodLog",
+      "harvestable": true,
+      "id": "ChoppedStump68118",
+      "isStump": true,
+      "isTree": true,
+      "label": "Chopped stump (15%)",
+      "x": 101,
+      "z": 101
+     },
+     {
+      "baseHarvestYield": 4,
+      "canYield": true,
+      "def": "ChoppedStump",
+      "designations": [],
+      "growth": 0.999695539,
+      "harvestProduct": "WoodLog",
+      "harvestable": true,
+      "id": "ChoppedStump77580",
+      "isStump": true,
+      "isTree": true,
+      "label": "Chopped stump (91%)",
+      "x": 111,
+      "z": 94
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_plant_singlecell": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "plants": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_thing_filter": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 1,
+     "totalStackCount": 9
+    },
+    "things": [
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "W1A_thing_halfpair": {
+  "isError": true,
+  "reply": {
+   "error": "Give x and z together; radius needs them too."
+  }
+ },
+ "W1A_thing_missingcenter": {
+  "isError": true,
+  "reply": {
+   "error": "Give x and z together; radius needs them too."
+  }
+ },
+ "W1A_thing_nearest": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 1340,
+     "totalStackCount": 2997
+    },
+    "things": [
+     {
+      "count": 10,
+      "def": "RawRice",
+      "distance": 0,
+      "forbidden": false,
+      "id": "RawRice76933",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 112,
+      "z": 115
+     },
+     {
+      "count": 1,
+      "def": "RawRice",
+      "distance": 5.1,
+      "forbidden": false,
+      "id": "RawRice76957",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 117,
+      "z": 116
+     },
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "distance": 7.1,
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     },
+     {
+      "count": 1,
+      "def": "ChunkLimestone",
+      "distance": 8.5,
+      "forbidden": false,
+      "id": "ChunkLimestone88938",
+      "inStorage": false,
+      "label": "Limestone chunk",
+      "x": 120,
+      "z": 118
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_thing_page": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:0": "Landing supplies"
+    },
+    "summary": {
+     "matches": 1340,
+     "totalStackCount": 2997
+    },
+    "things": [
+     {
+      "count": 1,
+      "def": "Apparel_Pants",
+      "forbidden": false,
+      "id": "Apparel_Pants635",
+      "inStorage": true,
+      "label": "Synthread pants (normal 78%)",
+      "storage": "zone:0:0",
+      "x": 125,
+      "z": 113
+     },
+     {
+      "count": 1,
+      "def": "ChunkGranite",
+      "forbidden": false,
+      "id": "ChunkGranite86239",
+      "inStorage": false,
+      "label": "Granite chunk",
+      "x": 145,
+      "z": 6
+     },
+     {
+      "count": 1,
+      "def": "ChunkGranite",
+      "forbidden": false,
+      "id": "ChunkGranite86240",
+      "inStorage": false,
+      "label": "Granite chunk",
+      "x": 146,
+      "z": 6
+     },
+     {
+      "count": 1,
+      "def": "ChunkGranite",
+      "forbidden": false,
+      "id": "ChunkGranite86258",
+      "inStorage": false,
+      "label": "Granite chunk",
+      "x": 145,
+      "z": 7
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ },
+ "W1A_thing_radius": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "storages": {
+     "zone:0:3": "Cold food"
+    },
+    "summary": {
+     "matches": 435,
+     "totalStackCount": 1823
+    },
+    "things": [
+     {
+      "count": 10,
+      "def": "RawRice",
+      "distance": 0,
+      "forbidden": false,
+      "id": "RawRice76933",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 112,
+      "z": 115
+     },
+     {
+      "count": 1,
+      "def": "RawRice",
+      "distance": 5.1,
+      "forbidden": false,
+      "id": "RawRice76957",
+      "inStorage": false,
+      "label": "Rice",
+      "x": 117,
+      "z": 116
+     },
+     {
+      "count": 9,
+      "def": "MealSimple",
+      "distance": 7.1,
+      "forbidden": false,
+      "id": "MealSimple68391",
+      "inStorage": true,
+      "label": "Simple meal",
+      "storage": "zone:0:3",
+      "x": 119,
+      "z": 114
+     },
+     {
+      "count": 1,
+      "def": "ChunkLimestone",
+      "distance": 8.5,
+      "forbidden": false,
+      "id": "ChunkLimestone88938",
+      "inStorage": false,
+      "label": "Limestone chunk",
+      "x": 120,
+      "z": 118
+     }
+    ]
+   },
+   "mapId": "0",
+   "nextCursor": 4,
+   "schemaVersion": "1",
+   "truncated": true
+  }
+ }
+}

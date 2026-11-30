@@ -1,0 +1,697 @@
+{
+ "Z1_colony_status": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "currentResearch": {
+     "baseCost": 600,
+     "defName": "SolarPanels",
+     "finished": false,
+     "label": "Solar panel",
+     "progress": 247.691147,
+     "tab": "Main",
+     "techLevel": "Industrial"
+    },
+    "environment": {
+     "fires": 0,
+     "freezingRooms": 0,
+     "hotRooms": 2,
+     "outdoorTemperatureC": 52.7704239,
+     "roomsOpenToOutdoors": 1,
+     "weather": "Clear"
+    },
+    "food": {
+     "daysLeft": 2.2,
+     "drainNowPerDay": 6.4,
+     "eatenPerDay": 6.4,
+     "looseAllowedNutrition": {
+      "meals": 0,
+      "raw": 2.4,
+      "total": 2.4
+     },
+     "looseForbiddenNutrition": {
+      "meals": 0,
+      "raw": 0,
+      "total": 0
+     },
+     "medicine": 24,
+     "medicineDays": 40,
+     "prisonCellNutrition": 8.1,
+     "rotsWithin": {
+      "day": 0,
+      "threeDays": 0
+     },
+     "storedNutrition": {
+      "meals": 14.4,
+      "raw": 0,
+      "total": 14.4
+     }
+    },
+    "map": {
+     "biome": {
+      "defName": "TemperateForest",
+      "label": "Temperate forest"
+     },
+     "label": "Tedshobrad",
+     "mapId": "0",
+     "size": {
+      "x": 250,
+      "z": 250
+     },
+     "tile": "27607,0"
+    },
+    "medical": {
+     "bleeding": 0,
+     "downed": 0,
+     "examples": []
+    },
+    "mood": {
+     "average": 0.362199962,
+     "breakRisk": {
+      "major": 1,
+      "minor": 1
+     },
+     "examples": [
+      {
+       "breakRisk": "major",
+       "causes": [
+        "Smokeleaf withdrawal -20",
+        "Sweltering hot -12",
+        "Awful barracks -7"
+       ],
+       "id": "Human643",
+       "mood": 0.185599908,
+       "name": "Satsuki Garrison"
+      },
+      {
+       "breakRisk": "minor",
+       "causes": [
+        "Serious pain -10",
+        "Ate raw food -7",
+        "Awful barracks -4"
+       ],
+       "id": "Human68376",
+       "mood": 0.302000046,
+       "name": "Rrobustgala Peza"
+      }
+     ]
+    },
+    "pawns": {
+     "colonist": 3,
+     "colonyAnimal": 1,
+     "core": 4,
+     "prisoner": 1,
+     "wildAnimal": 10
+    },
+    "power": {
+     "gridCount": 3,
+     "netPowerW": 800,
+     "poweredComponents": 2,
+     "poweredOff": 0,
+     "storedEnergy": 0
+    },
+    "recentEvents": [
+     {
+      "defName": "ThreatSmall",
+      "kind": "letter",
+      "label": "Mad rat",
+      "text": "A local rat has gone mad. It will attack everyone it sees."
+     },
+     {
+      "defName": "PositiveEvent",
+      "kind": "letter",
+      "label": "Psychic soothe: Female",
+      "text": "Every female colonist smiles with contentment!\n\nSome distant engine of happiness is stirring. It is projecting a psychic drone onto this site through an orbital amplifier, tuned to only affect females. For a few days, some people's mood will be quite a bit better."
+     },
+     {
+      "defName": "ThreatBig",
+      "kind": "letter",
+      "label": "Raid: The Smoky Party",
+      "text": "A group of pirates have arrived from nearby.\n\nThey are attacking immediately."
+     },
+     {
+      "defName": "NeutralEvent",
+      "kind": "letter",
+      "label": "Wild woman wanders in",
+      "text": "A person living among wild animals has wandered into the area. She's called <color=#D09B61FF>Rrobustgala</color>.\n\nYou can attempt to tame her."
+     },
+     {
+      "defName": "ThreatSmall",
+      "kind": "letter",
+      "label": "Heat wave",
+      "text": "An unusual heat wave has begun.\n\nHeat waves can induce deadly heatstroke. Stay cool by building either a passive or electric cooler, or by getting deep underground where the rocks are naturally cool."
+     }
+    ],
+    "resources": {
+     "foodTypes": 9,
+     "meals": 25,
+     "medicine": 24,
+     "storedHumanNutrition": 14.4,
+     "trackedTypes": 24
+    },
+    "threats": {
+     "fires": 0,
+     "firesMapWide": 0,
+     "hostiles": 0,
+     "manhunters": 0,
+     "predators": 0,
+     "total": 0
+    },
+    "time": {
+     "dayOfSeason": 11,
+     "hourOfDay": 17,
+     "paused": true,
+     "quadrum": "Aprimay",
+     "season": "Spring",
+     "ticksGame": 628833,
+     "timeSpeed": "Paused"
+    },
+    "topRisks": [
+     {
+      "category": "mood",
+      "code": "breakRisk",
+      "count": 2,
+      "label": "Core pawns are near a mental break by the game's own thresholds for each pawn.",
+      "nextRead": "list_pawns?filter=core&include=needs",
+      "severity": "major"
+     },
+     {
+      "category": "temperature",
+      "code": "temperatureHarm",
+      "count": 4,
+      "label": "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
+      "nextRead": "get_environment",
+      "severity": "major"
+     },
+     {
+      "category": "temperature",
+      "code": "unsafeTemperature",
+      "count": 3,
+      "label": "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.",
+      "nextRead": "get_environment",
+      "severity": "minor"
+     },
+     {
+      "category": "combat",
+      "code": "unarmedFighter",
+      "count": 1,
+      "label": "Colonists set to fight or hunt have no weapon, as after being downed: equip one before they go out.",
+      "nextRead": "list_pawns?filter=core",
+      "severity": "minor"
+     },
+     {
+      "category": "production",
+      "code": "blockedBills",
+      "count": 1,
+      "label": "Active bills cannot be done: missing ingredients, workers, fuel, or power.",
+      "nextRead": "list_production",
+      "severity": "minor"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "Z1_environment_read": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "conditions": [
+     {
+      "defName": "HeatWave",
+      "durationTicks": 171164,
+      "label": "Heat wave",
+      "permanent": false,
+      "scope": "map",
+      "ticksLeft": 89331
+     }
+    ],
+    "hazards": [
+     {
+      "kind": "pollution",
+      "percent": 0
+     }
+    ],
+    "rooms": {
+     "items": [
+      {
+       "cellCount": 20,
+       "id": "room:0:110,113:Kitchen",
+       "openRoofCells": 0,
+       "openToOutdoors": false,
+       "role": "Kitchen",
+       "roofed": true,
+       "temperatureC": 55.3125,
+       "usesOutdoorTemperature": false
+      },
+      {
+       "beds": 6,
+       "cellCount": 55156,
+       "openRoofCells": 55130,
+       "openToOutdoors": true,
+       "role": "None",
+       "roofed": false,
+       "roofedCells": 26,
+       "temperatureC": 52.75,
+       "usesOutdoorTemperature": true
+      },
+      {
+       "cellCount": 20,
+       "id": "room:0:101,113:Laboratory",
+       "openRoofCells": 0,
+       "openToOutdoors": false,
+       "role": "Laboratory",
+       "roofed": true,
+       "temperatureC": 52.6875,
+       "usesOutdoorTemperature": false
+      },
+      {
+       "cellCount": 16,
+       "id": "room:0:117,113:PrisonBarracks",
+       "openRoofCells": 0,
+       "openToOutdoors": false,
+       "role": "PrisonBarracks",
+       "roofed": true,
+       "temperatureC": 16.6875,
+       "usesOutdoorTemperature": false
+      }
+     ],
+     "truncated": false
+    },
+    "summary": {
+     "fires": 0,
+     "freezingRooms": 0,
+     "hotRooms": 2,
+     "outdoorTemperatureC": 52.7704239,
+     "roomsOpenToOutdoors": 1,
+     "weather": "Clear"
+    },
+    "weather": {
+     "current": {
+      "defName": "Clear",
+      "label": "Clear"
+     },
+     "outdoorTemperatureC": 52.7704239,
+     "season": {
+      "dayOfSeason": 11,
+      "hourOfDay": 17,
+      "paused": true,
+      "quadrum": "Aprimay",
+      "season": "Spring",
+      "ticksGame": 628833,
+      "timeSpeed": "Paused"
+     }
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "Z1_threat_list": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "dangers": [
+     {
+      "category": "mood",
+      "code": "breakRisk",
+      "count": 2,
+      "examples": [
+       {
+        "breakRisk": "major",
+        "causes": [
+         "Smokeleaf withdrawal -20",
+         "Sweltering hot -12",
+         "Awful barracks -7"
+        ],
+        "id": "Human643",
+        "name": "Satsuki Garrison"
+       },
+       {
+        "breakRisk": "minor",
+        "causes": [
+         "Serious pain -10",
+         "Ate raw food -7",
+         "Awful barracks -4"
+        ],
+        "id": "Human68376",
+        "name": "Rrobustgala Peza"
+       }
+      ],
+      "label": "Core pawns are near a mental break by the game's own thresholds for each pawn.",
+      "nextRead": "list_pawns?filter=core&include=needs",
+      "severity": "major"
+     },
+     {
+      "category": "temperature",
+      "code": "temperatureHarm",
+      "count": 4,
+      "examples": [
+       {
+        "hediff": "Heatstroke",
+        "id": "Human68376",
+        "name": "Rrobustgala Peza",
+        "severity": 0.45,
+        "stage": "serious"
+       },
+       {
+        "hediff": "Heatstroke",
+        "id": "Human625",
+        "name": "Miriam Randolph",
+        "severity": 0.35,
+        "stage": "minor"
+       },
+       {
+        "hediff": "Heatstroke",
+        "id": "Human634",
+        "name": "Venus 'Unay' David",
+        "severity": 0.35,
+        "stage": "minor"
+       },
+       {
+        "hediff": "Heatstroke",
+        "id": "Human643",
+        "name": "Satsuki Garrison",
+        "severity": 0.3,
+        "stage": "minor"
+       }
+      ],
+      "label": "Core pawns have heatstroke or hypothermia; move them somewhere temperate.",
+      "nextRead": "get_environment",
+      "severity": "major"
+     },
+     {
+      "category": "temperature",
+      "code": "unsafeTemperature",
+      "count": 3,
+      "label": "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.",
+      "nextRead": "get_environment",
+      "severity": "minor"
+     },
+     {
+      "category": "combat",
+      "code": "unarmedFighter",
+      "count": 1,
+      "examples": [
+       {
+        "id": "Human643",
+        "name": "Satsuki Garrison",
+        "why": "hunter"
+       }
+      ],
+      "label": "Colonists set to fight or hunt have no weapon, as after being downed: equip one before they go out.",
+      "nextRead": "list_pawns?filter=core",
+      "severity": "minor"
+     }
+    ],
+    "summary": {
+     "fires": 0,
+     "firesMapWide": 0,
+     "hostiles": 0,
+     "manhunters": 0,
+     "predators": 0,
+     "total": 0
+    },
+    "threats": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "Z1_turn_digest": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockedBy": [],
+    "food": {
+     "daysLeft": 2.2,
+     "looseAllowed": 2.4,
+     "looseForbidden": 0,
+     "low": false,
+     "meals": 14.4,
+     "medicineDays": 40,
+     "raw": 0,
+     "stored": 14.4
+    },
+    "movers": [
+     {
+      "bearing": "N",
+      "count": 4,
+      "distance": 20,
+      "id": "wildlife-37611",
+      "job": "GotoWander",
+      "kind": "wildlife"
+     },
+     {
+      "bearing": "S",
+      "count": 1,
+      "distance": 57,
+      "id": "wildlife-56913",
+      "job": "GotoWander",
+      "kind": "wildlife"
+     },
+     {
+      "bearing": "SE",
+      "count": 1,
+      "distance": 169,
+      "id": "wildlife-46159",
+      "job": "Wait_Wander",
+      "kind": "wildlife"
+     }
+    ],
+    "paused": true,
+    "recentLetters": [
+     {
+      "def": "ThreatSmall",
+      "id": "Letter_4",
+      "label": "Heat wave"
+     },
+     {
+      "def": "NeutralEvent",
+      "id": "Letter_3",
+      "label": "Wild woman wanders in"
+     }
+    ],
+    "risks": {
+     "breakRisk": {
+      "major": 1,
+      "minor": 1
+     },
+     "downed": 0,
+     "more": [
+      {
+       "code": "unarmedFighter",
+       "count": 1,
+       "severity": "minor"
+      }
+     ],
+     "temperature": {
+      "exposed": 3,
+      "harmed": 4,
+      "worst": "Heatstroke serious"
+     },
+     "threats": {
+      "fires": 0,
+      "firesMapWide": 0,
+      "hostiles": 0,
+      "manhunters": 0,
+      "predators": 0,
+      "total": 0
+     },
+     "urgentlyHungry": 0
+    },
+    "speed": "Paused"
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "Z1_work_sweep": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "manualPriorities": true,
+    "pawns": [
+     {
+      "breakRisk": "major",
+      "id": "Human643",
+      "job": {
+       "def": "HaulToContainer",
+       "report": "hauling steel x8 to power conduit (blueprint)."
+      },
+      "name": "Satsuki Garrison",
+      "schedule": [
+       {
+        "assignment": "Work",
+        "from": 6,
+        "to": 19
+       },
+       {
+        "assignment": "Joy",
+        "from": 19,
+        "to": 21
+       },
+       {
+        "assignment": "Anything",
+        "from": 21,
+        "to": 22
+       },
+       {
+        "assignment": "Sleep",
+        "from": 22,
+        "to": 6
+       }
+      ],
+      "work": {
+       "BasicWorker": 3,
+       "Cleaning": 4,
+       "Construction": 1,
+       "Doctor": 2,
+       "FinishingOff": 3,
+       "Firefighter": 1,
+       "Growing": 1,
+       "Hauling": 3,
+       "HaulingUrgent": 3,
+       "Hunting": 2,
+       "Patient": 1,
+       "PatientBedRest": 1,
+       "PlantCutting": 2,
+       "Research": 3
+      }
+     },
+     {
+      "id": "Human625",
+      "job": {
+       "def": "HaulToCell",
+       "report": "hauling wood x68 to Landing supplies."
+      },
+      "name": "Miriam Randolph",
+      "schedule": [
+       {
+        "assignment": "Work",
+        "from": 6,
+        "to": 19
+       },
+       {
+        "assignment": "Joy",
+        "from": 19,
+        "to": 21
+       },
+       {
+        "assignment": "Anything",
+        "from": 21,
+        "to": 22
+       },
+       {
+        "assignment": "Sleep",
+        "from": 22,
+        "to": 6
+       }
+      ],
+      "work": {
+       "BasicWorker": 3,
+       "Cleaning": 4,
+       "Construction": 1,
+       "Crafting": 3,
+       "FinishingOff": 3,
+       "Firefighter": 1,
+       "Growing": 2,
+       "Handling": 1,
+       "Hauling": 3,
+       "HaulingUrgent": 3,
+       "Mining": 4,
+       "Patient": 1,
+       "PatientBedRest": 1,
+       "PlantCutting": 2,
+       "Smithing": 4,
+       "Tailoring": 4
+      }
+     },
+     {
+      "breakRisk": "minor",
+      "id": "Human68376",
+      "job": {
+       "def": "GotoWander",
+       "report": "wandering."
+      },
+      "name": "Rrobustgala Peza",
+      "work": {
+       "Art": 3,
+       "BasicWorker": 3,
+       "Cleaning": 3,
+       "Construction": 3,
+       "FinishingOff": 3,
+       "Firefighter": 3,
+       "Growing": 3,
+       "Handling": 3,
+       "Hauling": 3,
+       "HaulingUrgent": 3,
+       "Patient": 3,
+       "PatientBedRest": 3,
+       "PlantCutting": 3,
+       "Warden": 3
+      }
+     },
+     {
+      "id": "Human634",
+      "job": {
+       "def": "Ingest",
+       "report": "consuming packaged survival meal."
+      },
+      "name": "Venus 'Unay' David",
+      "schedule": [
+       {
+        "assignment": "Work",
+        "from": 6,
+        "to": 19
+       },
+       {
+        "assignment": "Joy",
+        "from": 19,
+        "to": 21
+       },
+       {
+        "assignment": "Anything",
+        "from": 21,
+        "to": 22
+       },
+       {
+        "assignment": "Sleep",
+        "from": 22,
+        "to": 6
+       }
+      ],
+      "work": {
+       "BasicWorker": 3,
+       "Cleaning": 4,
+       "Construction": 1,
+       "Cooking": 1,
+       "Crafting": 3,
+       "Diplomat": 3,
+       "Doctor": 1,
+       "Firefighter": 1,
+       "Growing": 2,
+       "Hauling": 3,
+       "HaulingUrgent": 3,
+       "Patient": 1,
+       "PatientBedRest": 1,
+       "PlantCutting": 3,
+       "Research": 3,
+       "Smithing": 3,
+       "Tailoring": 3,
+       "Warden": 3
+      }
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}

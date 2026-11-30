@@ -1,0 +1,44 @@
+{
+ "description": "The runner's own check that a change is seen by the cases continuing from it and gone for the next case: a stockpile made, listed, and absent after the reload. representativeCell is volatile: it is a zone's first cell, and RimWorld shuffles a zone's cells once per load (Zone.cellsShuffled), so it differs between loads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick",
+  "representativeCell"
+ ],
+ "cases": [
+  {
+   "name": "N2_zones_before",
+   "tool": "list_zones",
+   "arguments": {}
+  },
+  {
+   "name": "N2_stockpile_made",
+   "tool": "set_zone",
+   "arguments": {
+    "kind": "stockpile",
+    "add": [
+     {
+      "x": 120,
+      "z": 125,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "N2_zones_with_stockpile",
+   "tool": "list_zones",
+   "arguments": {},
+   "continues": true
+  },
+  {
+   "name": "N2_zones_after_reload",
+   "tool": "list_zones",
+   "arguments": {}
+  }
+ ]
+}

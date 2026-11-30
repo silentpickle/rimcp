@@ -1,0 +1,235 @@
+{
+ "description": "The four selector reads (list_buildings, find_things, list_plants, check_placement): paging, filters, nearest and radius, edges and refusals.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "W1A_building_page",
+   "tool": "list_buildings",
+   "arguments": {
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_building_filter",
+   "tool": "list_buildings",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "width": 4,
+    "height": 4,
+    "category": "Wall",
+    "defNames": [
+     "Wall",
+     "Door"
+    ],
+    "excludeDefs": [
+     "Door"
+    ],
+    "limit": 8
+   }
+  },
+  {
+   "name": "W1A_building_edge",
+   "tool": "list_buildings",
+   "arguments": {
+    "x": 1000,
+    "z": 90,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "name": "W1A_building_outside",
+   "tool": "list_buildings",
+   "arguments": {
+    "x": 1001,
+    "z": 90,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "name": "W1A_building_incomplete",
+   "tool": "list_buildings",
+   "arguments": {
+    "x": 112,
+    "z": 115
+   }
+  },
+  {
+   "name": "W1A_building_unknown",
+   "tool": "list_buildings",
+   "arguments": {
+    "defNames": [
+     "SelectorMissingDef"
+    ]
+   }
+  },
+  {
+   "name": "W1A_thing_page",
+   "tool": "find_things",
+   "arguments": {
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_thing_nearest",
+   "tool": "find_things",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_thing_radius",
+   "tool": "find_things",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "radius": 75,
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_thing_filter",
+   "tool": "find_things",
+   "arguments": {
+    "def": "MealSimple",
+    "category": "FoodMeals",
+    "excludeCategory": [
+     "ResourcesRaw"
+    ],
+    "query": "meal",
+    "forbidden": false,
+    "inStorage": true,
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_thing_halfpair",
+   "tool": "find_things",
+   "arguments": {
+    "x": 112
+   }
+  },
+  {
+   "name": "W1A_thing_missingcenter",
+   "tool": "find_things",
+   "arguments": {
+    "radius": 9
+   }
+  },
+  {
+   "name": "W1A_plant_page",
+   "tool": "list_plants",
+   "arguments": {
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_plant_nearest",
+   "tool": "list_plants",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_plant_singlecell",
+   "tool": "list_plants",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "radius": 0
+   }
+  },
+  {
+   "name": "W1A_plant_negative",
+   "tool": "list_plants",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "radius": -1
+   }
+  },
+  {
+   "name": "W1A_plant_filter",
+   "tool": "list_plants",
+   "arguments": {
+    "x": 112,
+    "z": 115,
+    "radius": 75,
+    "def": "Plant_HealrootWild",
+    "tree": false,
+    "stump": false,
+    "canYield": true,
+    "harvestable": true,
+    "limit": 4
+   }
+  },
+  {
+   "name": "W1A_plant_missingcenter",
+   "tool": "list_plants",
+   "arguments": {
+    "radius": 9
+   }
+  },
+  {
+   "name": "W1A_placement_cell",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Wall",
+    "x": 112,
+    "z": 115
+   }
+  },
+  {
+   "name": "W1A_placement_rectangle",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Door",
+    "stuff": "WoodLog",
+    "rotation": "South",
+    "x": 112,
+    "z": 115,
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "name": "W1A_placement_edge",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Wall",
+    "x": -1,
+    "z": 90,
+    "width": 20,
+    "height": 1
+   }
+  },
+  {
+   "name": "W1A_placement_toowide",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Wall",
+    "x": 112,
+    "z": 115,
+    "width": 21
+   }
+  },
+  {
+   "name": "W1A_placement_incomplete",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Wall",
+    "x": 112
+   }
+  }
+ ]
+}

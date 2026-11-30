@@ -1,0 +1,39 @@
+{
+ "description": "The reads that report a danger to the colony: turn digest, colony status, threats in full, environment and the work sweep.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "Z1_turn_digest",
+   "tool": "get_turn_digest",
+   "arguments": {}
+  },
+  {
+   "name": "Z1_colony_status",
+   "tool": "get_colony_status",
+   "arguments": {}
+  },
+  {
+   "name": "Z1_threat_list",
+   "tool": "list_threats",
+   "arguments": {
+    "detail": "full"
+   }
+  },
+  {
+   "name": "Z1_environment_read",
+   "tool": "get_environment",
+   "arguments": {}
+  },
+  {
+   "name": "Z1_work_sweep",
+   "tool": "list_work",
+   "arguments": {
+    "sweep": true
+   }
+  }
+ ]
+}
