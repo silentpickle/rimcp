@@ -1,0 +1,2583 @@
+{
+ "X2_conduit_leaks": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 1,
+      "queued": 8,
+      "remaining": 0
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 45,
+      "queued": 0,
+      "remaining": -7
+     }
+    ],
+    "materialEstimate": {
+     "Steel": 1,
+     "WoodLog": 45
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3409,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 61,
+        "z": 101
+       },
+       {
+        "x": 62,
+        "z": 101
+       },
+       {
+        "x": 63,
+        "z": 101
+       },
+       {
+        "x": 61,
+        "z": 102
+       },
+       {
+        "x": 62,
+        "z": 102
+       },
+       {
+        "x": 63,
+        "z": 102
+       },
+       {
+        "x": 61,
+        "z": 103
+       },
+       {
+        "x": 62,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_door_closes": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 70,
+      "queued": 0,
+      "remaining": -32
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 70
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 9,
+      "forageNutritionPerDayToday": 0.07,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_flap_leaks": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 0,
+      "def": "Cloth",
+      "plan": 25,
+      "queued": 0,
+      "remaining": -25
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 45,
+      "queued": 0,
+      "remaining": -7
+     }
+    ],
+    "materialEstimate": {
+     "Cloth": 25,
+     "WoodLog": 45
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3409,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_gap_leaks": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 45,
+      "queued": 0,
+      "remaining": -7
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 45
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3409,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 16,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 61,
+        "z": 101
+       },
+       {
+        "x": 62,
+        "z": 101
+       },
+       {
+        "x": 63,
+        "z": 101
+       },
+       {
+        "x": 61,
+        "z": 102
+       },
+       {
+        "x": 62,
+        "z": 102
+       },
+       {
+        "x": 63,
+        "z": 102
+       },
+       {
+        "x": 61,
+        "z": 103
+       },
+       {
+        "x": 62,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_gate_closes": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 70,
+      "queued": 0,
+      "remaining": -32
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 70
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 9,
+      "forageNutritionPerDayToday": 0.07,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 61,
+        "z": 101
+       },
+       {
+        "x": 62,
+        "z": 101
+       },
+       {
+        "x": 63,
+        "z": 101
+       },
+       {
+        "x": 61,
+        "z": 102
+       },
+       {
+        "x": 62,
+        "z": 102
+       },
+       {
+        "x": 63,
+        "z": 102
+       },
+       {
+        "x": 61,
+        "z": 103
+       },
+       {
+        "x": 62,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_limit_at": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 98,
+     "maxZ": 150,
+     "minX": 37,
+     "minZ": 89
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 274,
+      "queued": 0,
+      "remaining": -236
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 274
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 66,
+       "y": 0,
+       "z": 118
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3582,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 245,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_limit_under": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 98,
+     "maxZ": 150,
+     "minX": 37,
+     "minZ": 89
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 275,
+      "queued": 0,
+      "remaining": -237
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 275
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 66,
+       "y": 0,
+       "z": 118
+      },
+      "cellsVisited": 3599,
+      "enclosed": true,
+      "farmableCells": 3581,
+      "forageNutritionPerDayToday": 26.43,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 246,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_map_edge": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 11,
+     "maxZ": 197,
+     "minX": 11,
+     "minZ": 197
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 30,
+      "queued": 0,
+      "remaining": 8
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 30
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 11,
+       "y": 0,
+       "z": 197
+      },
+      "boundary": "map edge",
+      "cellsVisited": 3600,
+      "enclosed": false,
+      "farmableCells": 2829,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 1,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 11,
+       "y": 0,
+       "z": 197
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_marker_alone": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 62,
+     "maxZ": 102,
+     "minX": 62,
+     "minZ": 102
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 30,
+      "queued": 0,
+      "remaining": 8
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 30
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3413,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 1,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_pen_enclosed": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 46,
+      "queued": 0,
+      "remaining": -8
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 46
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 9,
+      "forageNutritionPerDayToday": 0.07,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 61,
+        "z": 101
+       },
+       {
+        "x": 62,
+        "z": 101
+       },
+       {
+        "x": 63,
+        "z": 101
+       },
+       {
+        "x": 61,
+        "z": 102
+       },
+       {
+        "x": 62,
+        "z": 102
+       },
+       {
+        "x": 63,
+        "z": 102
+       },
+       {
+        "x": 61,
+        "z": 103
+       },
+       {
+        "x": 62,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_pens_two": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 197,
+     "minX": 11,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 76,
+      "queued": 0,
+      "remaining": -38
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 76
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 9,
+      "forageNutritionPerDayToday": 0.07,
+      "growingZoneCells": 0
+     },
+     {
+      "anchor": {
+       "x": 11,
+       "y": 0,
+       "z": 197
+      },
+      "boundary": "map edge",
+      "cellsVisited": 3600,
+      "enclosed": false,
+      "farmableCells": 2829,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 18,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 61,
+        "z": 101
+       },
+       {
+        "x": 62,
+        "z": 101
+       },
+       {
+        "x": 63,
+        "z": 101
+       },
+       {
+        "x": 61,
+        "z": 102
+       },
+       {
+        "x": 62,
+        "z": 102
+       },
+       {
+        "x": 63,
+        "z": 102
+       },
+       {
+        "x": 61,
+        "z": 103
+       },
+       {
+        "x": 62,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 11,
+       "y": 0,
+       "z": 197
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_room_frame": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 109,
+     "maxZ": 107,
+     "minX": 109,
+     "minZ": 107
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 30,
+      "queued": 0,
+      "remaining": 8
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 30
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 109,
+       "y": 0,
+       "z": 107
+      },
+      "cellsVisited": 25,
+      "enclosed": true,
+      "farmableCells": 25,
+      "forageNutritionPerDayToday": 0,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 1,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 109,
+       "y": 0,
+       "z": 107
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_wall_closes": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 64,
+     "maxZ": 104,
+     "minX": 60,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 50,
+      "queued": 0,
+      "remaining": -12
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 50
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 9,
+      "forageNutritionPerDayToday": 0.07,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 61,
+      "z": 101
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 60,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 61,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 63,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 64,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 62,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_wall_fences": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 99,
+     "maxZ": 117,
+     "minX": 96,
+     "minZ": 112
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 42,
+      "queued": 0,
+      "remaining": -4
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 42
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 98,
+       "y": 0,
+       "z": 114
+      },
+      "cellsVisited": 12,
+      "enclosed": true,
+      "farmableCells": 12,
+      "forageNutritionPerDayToday": 0.09,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 13,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 97,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 98,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 99,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 97,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 98,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 99,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 114
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 115
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 96,
+       "y": 0,
+       "z": 116
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 98,
+       "y": 0,
+       "z": 114
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "X2_zone_pen": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 118,
+     "maxZ": 103,
+     "minX": 113,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 50,
+      "queued": 0,
+      "remaining": -12
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 50
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 115,
+       "y": 0,
+       "z": 100
+      },
+      "cellsVisited": 16,
+      "enclosed": true,
+      "farmableCells": 16,
+      "forageNutritionPerDayToday": 0.12,
+      "growingZoneCells": 16
+     }
+    ],
+    "ready": 21,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 4,
+      "interiorWidth": 4,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 114,
+      "z": 99
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 114,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 115,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 116,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 117,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 114,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 115,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 116,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 117,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 118,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 115,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ }
+}

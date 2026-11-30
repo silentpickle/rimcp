@@ -1,0 +1,541 @@
+{
+ "description": "place_blueprint previews with pen markers, which reach PlanEvaluation.PreviewPen and change nothing, so no case mutates. A 5x5 fence pen at 60,100 with its marker at 62,102: closed (enclosed, forage given), with a gap at 62,100 (leaks to the cell limit), and the gap filled by a planned door, fence gate or wall (each closes it), an animal flap (roamers pass, so it leaks) or a power conduit (planned but not blocking, so it leaks); the marker alone on open ground; a marker at 11,197 that reaches the map edge; both pens in one request. Room 107..113 x 104..110 is closed by built walls, its built door at 110,104 and a cooler frame at 113,107 (a frame blocks as the cooler it will be); it is roofed, so its forage is 0. Planned fence lines close a pen against the built west wall of room 100..106 x 112..117. A 6x6 fence pen at 113,98 encloses growing zone cells. The cell limit (3600) edge: fence lines around x 38..97 by z 90..149 (60x60 = 3600 cells, all walkable and explored per get_map_view, every fence cell placeable per check_placement) stop at the cell limit; one more planned fence at 67,120 leaves 3599 and the pen is enclosed. The unexplored boundary is not reachable on this save: every fogged cell lies behind natural rock. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "X2_pen_enclosed",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_gap_leaks",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_marker_alone",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_door_closes",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "Door",
+      "x": 62,
+      "z": 100,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_gate_closes",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "FenceGate",
+      "x": 62,
+      "z": 100,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_flap_leaks",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "AnimalFlap",
+      "x": 62,
+      "z": 100,
+      "stuff": "Cloth"
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_wall_closes",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "Wall",
+      "x": 62,
+      "z": 100,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_conduit_leaks",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5,
+      "openings": [
+       {
+        "x": 62,
+        "z": 100
+       }
+      ]
+     },
+     {
+      "def": "PowerConduit",
+      "x": 62,
+      "z": 100
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_map_edge",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 11,
+      "z": 197
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_pens_two",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 60,
+      "z": 100,
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 62,
+      "z": 102
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 11,
+      "z": 197
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_room_frame",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 109,
+      "z": 107
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_wall_fences",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 96,
+      "z": 112,
+      "shape": "line",
+      "width": 4
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 96,
+      "z": 117,
+      "shape": "line",
+      "width": 4
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 96,
+      "z": 113,
+      "shape": "line",
+      "height": 4
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 98,
+      "z": 114
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_zone_pen",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 113,
+      "z": 98,
+      "shape": "perimeter",
+      "width": 6,
+      "height": 6
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 115,
+      "z": 100
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_limit_under",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 89,
+      "shape": "line",
+      "width": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 97,
+      "z": 89,
+      "shape": "line",
+      "width": 2
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 150,
+      "shape": "line",
+      "width": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 97,
+      "z": 150,
+      "shape": "line",
+      "width": 2
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 90,
+      "shape": "line",
+      "height": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 98,
+      "z": 90,
+      "shape": "line",
+      "height": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 67,
+      "z": 120
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 66,
+      "z": 118
+     }
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "X2_limit_at",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 89,
+      "shape": "line",
+      "width": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 97,
+      "z": 89,
+      "shape": "line",
+      "width": 2
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 150,
+      "shape": "line",
+      "width": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 97,
+      "z": 150,
+      "shape": "line",
+      "width": 2
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 37,
+      "z": 90,
+      "shape": "line",
+      "height": 60
+     },
+     {
+      "def": "Fence",
+      "stuff": "WoodLog",
+      "x": 98,
+      "z": 90,
+      "shape": "line",
+      "height": 60
+     },
+     {
+      "def": "PenMarker",
+      "stuff": "WoodLog",
+      "x": 66,
+      "z": 118
+     }
+    ],
+    "maxBytes": 32768
+   }
+  }
+ ]
+}
