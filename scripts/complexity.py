@@ -71,23 +71,23 @@ def load_limits() -> Limits:
     )
 
 
-def tracked_files(sources: tuple[str, ...]) -> list[str]:
-    """List the tracked C# and Rust files under the source folders."""
+def source_files(sources: tuple[str, ...]) -> list[str]:
+    """List the C# and Rust files under the source folders: tracked ones, and new ones git does not ignore."""
     listed = subprocess.run(  # noqa: S603 - fixed git arguments; the sources come from config.toml
-        ["git", "ls-files", "--", *sources],  # noqa: S607 - git is a required tool here
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", *sources],  # noqa: S607 - git is a required tool here
         cwd=ROOT,
         check=True,
         capture_output=True,
         text=True,
     ).stdout.splitlines()
-    return sorted(path for path in listed if path.endswith(EXTENSIONS))
+    return sorted({path for path in listed if path.endswith(EXTENSIONS) and (ROOT / path).is_file()})
 
 
 def measure(sources: tuple[str, ...]) -> Scores:
     """Score every function in the tracked source files."""
     scores: Scores = defaultdict(list)
     extensions = lizard.get_extensions([NESTING_EXTENSION])
-    for path in tracked_files(sources):
+    for path in source_files(sources):
         result = lizard.FileAnalyzer(extensions).analyze_source_code(path, (ROOT / path).read_text(encoding="utf-8"))
         for function in result.function_list:
             key = path + "::" + function.name

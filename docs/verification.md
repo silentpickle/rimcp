@@ -37,9 +37,16 @@ Rebuild the proxy as well as the DLL whenever the manifest changes.
 
 ## Static analysis
 
-[`scripts/static-checks.sh`](../scripts/static-checks.sh) is a CI job, where a failure in any check fails the
-build. The pre-commit hook (`git config core.hooksPath .githooks`) runs the same checks as advice: it reports
-problems and commits anyway. It runs:
+[`scripts/static-checks.sh`](../scripts/static-checks.sh) is the first step of `scripts/check-rimcp.sh`, which is
+the gate: run it before landing work. It is also a CI job, but CI is not enabled on this fork. The pre-commit hook
+(`git config core.hooksPath .githooks`) runs the same checks as advice: it reports problems and commits anyway.
+
+Claude Code agents get the complexity ratchet as they work: a `PostToolUse` hook in
+[`.claude/settings.json`](../.claude/settings.json) runs
+[`.claude/hooks/complexity-check.sh`](../.claude/hooks/complexity-check.sh) after every edit to a C# or Rust file,
+tells the agent at once when the edit breaks a limit, and passes warnings along. It never blocks a commit.
+
+The static checks run:
 
 - the complexity ratchet, [`scripts/complexity.py`](../scripts/complexity.py): lizard's cyclomatic complexity and
   nesting for every C# and Rust function. A new function fails over 20 and warns over 15 or nesting deeper than 2;
