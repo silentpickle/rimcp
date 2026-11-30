@@ -1,0 +1,1114 @@
+{
+ "description": "designate (DesignationCommandService.Designate): every kind by thingIds and by rects, with applied, alreadySatisfied and rejected outcomes, the per-group 'No such' reasons, duplicate and blank ids, load ids, fog, a two-cell building counted once, the defName filter (and its being ignored with thingIds), cells outside the map, the 300-target cap on rects (notProcessed) and on thingIds (300 accepted, 301 refused), and each refusal. Every case that can apply a designation is marked mutates. Only tick is volatile: the reply has no other field that changes between identical calls of the paused save.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M6_kind_unknown",
+   "tool": "designate",
+   "arguments": {
+    "kind": "hunt",
+    "thingIds": [
+     "Steel8764"
+    ]
+   }
+  },
+  {
+   "name": "M6_targets_both",
+   "tool": "designate",
+   "arguments": {
+    "kind": "forbid",
+    "thingIds": [
+     "Steel8764"
+    ],
+    "rects": [
+     {
+      "x": 72,
+      "z": 144
+     }
+    ]
+   }
+  },
+  {
+   "name": "M6_targets_neither",
+   "tool": "designate",
+   "arguments": {
+    "kind": "forbid"
+   }
+  },
+  {
+   "name": "M6_map_unknown",
+   "tool": "designate",
+   "arguments": {
+    "kind": "forbid",
+    "mapId": "5",
+    "thingIds": [
+     "Steel8764"
+    ]
+   }
+  },
+  {
+   "name": "M6_def_unknown",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 118,
+      "z": 119,
+      "width": 3,
+      "height": 3
+     }
+    ],
+    "defName": "Plant_NoSuchPlant"
+   }
+  },
+  {
+   "name": "M6_ids_over",
+   "tool": "designate",
+   "arguments": {
+    "kind": "mine",
+    "thingIds": [
+     "Missing1",
+     "Missing2",
+     "Missing3",
+     "Missing4",
+     "Missing5",
+     "Missing6",
+     "Missing7",
+     "Missing8",
+     "Missing9",
+     "Missing10",
+     "Missing11",
+     "Missing12",
+     "Missing13",
+     "Missing14",
+     "Missing15",
+     "Missing16",
+     "Missing17",
+     "Missing18",
+     "Missing19",
+     "Missing20",
+     "Missing21",
+     "Missing22",
+     "Missing23",
+     "Missing24",
+     "Missing25",
+     "Missing26",
+     "Missing27",
+     "Missing28",
+     "Missing29",
+     "Missing30",
+     "Missing31",
+     "Missing32",
+     "Missing33",
+     "Missing34",
+     "Missing35",
+     "Missing36",
+     "Missing37",
+     "Missing38",
+     "Missing39",
+     "Missing40",
+     "Missing41",
+     "Missing42",
+     "Missing43",
+     "Missing44",
+     "Missing45",
+     "Missing46",
+     "Missing47",
+     "Missing48",
+     "Missing49",
+     "Missing50",
+     "Missing51",
+     "Missing52",
+     "Missing53",
+     "Missing54",
+     "Missing55",
+     "Missing56",
+     "Missing57",
+     "Missing58",
+     "Missing59",
+     "Missing60",
+     "Missing61",
+     "Missing62",
+     "Missing63",
+     "Missing64",
+     "Missing65",
+     "Missing66",
+     "Missing67",
+     "Missing68",
+     "Missing69",
+     "Missing70",
+     "Missing71",
+     "Missing72",
+     "Missing73",
+     "Missing74",
+     "Missing75",
+     "Missing76",
+     "Missing77",
+     "Missing78",
+     "Missing79",
+     "Missing80",
+     "Missing81",
+     "Missing82",
+     "Missing83",
+     "Missing84",
+     "Missing85",
+     "Missing86",
+     "Missing87",
+     "Missing88",
+     "Missing89",
+     "Missing90",
+     "Missing91",
+     "Missing92",
+     "Missing93",
+     "Missing94",
+     "Missing95",
+     "Missing96",
+     "Missing97",
+     "Missing98",
+     "Missing99",
+     "Missing100",
+     "Missing101",
+     "Missing102",
+     "Missing103",
+     "Missing104",
+     "Missing105",
+     "Missing106",
+     "Missing107",
+     "Missing108",
+     "Missing109",
+     "Missing110",
+     "Missing111",
+     "Missing112",
+     "Missing113",
+     "Missing114",
+     "Missing115",
+     "Missing116",
+     "Missing117",
+     "Missing118",
+     "Missing119",
+     "Missing120",
+     "Missing121",
+     "Missing122",
+     "Missing123",
+     "Missing124",
+     "Missing125",
+     "Missing126",
+     "Missing127",
+     "Missing128",
+     "Missing129",
+     "Missing130",
+     "Missing131",
+     "Missing132",
+     "Missing133",
+     "Missing134",
+     "Missing135",
+     "Missing136",
+     "Missing137",
+     "Missing138",
+     "Missing139",
+     "Missing140",
+     "Missing141",
+     "Missing142",
+     "Missing143",
+     "Missing144",
+     "Missing145",
+     "Missing146",
+     "Missing147",
+     "Missing148",
+     "Missing149",
+     "Missing150",
+     "Missing151",
+     "Missing152",
+     "Missing153",
+     "Missing154",
+     "Missing155",
+     "Missing156",
+     "Missing157",
+     "Missing158",
+     "Missing159",
+     "Missing160",
+     "Missing161",
+     "Missing162",
+     "Missing163",
+     "Missing164",
+     "Missing165",
+     "Missing166",
+     "Missing167",
+     "Missing168",
+     "Missing169",
+     "Missing170",
+     "Missing171",
+     "Missing172",
+     "Missing173",
+     "Missing174",
+     "Missing175",
+     "Missing176",
+     "Missing177",
+     "Missing178",
+     "Missing179",
+     "Missing180",
+     "Missing181",
+     "Missing182",
+     "Missing183",
+     "Missing184",
+     "Missing185",
+     "Missing186",
+     "Missing187",
+     "Missing188",
+     "Missing189",
+     "Missing190",
+     "Missing191",
+     "Missing192",
+     "Missing193",
+     "Missing194",
+     "Missing195",
+     "Missing196",
+     "Missing197",
+     "Missing198",
+     "Missing199",
+     "Missing200",
+     "Missing201",
+     "Missing202",
+     "Missing203",
+     "Missing204",
+     "Missing205",
+     "Missing206",
+     "Missing207",
+     "Missing208",
+     "Missing209",
+     "Missing210",
+     "Missing211",
+     "Missing212",
+     "Missing213",
+     "Missing214",
+     "Missing215",
+     "Missing216",
+     "Missing217",
+     "Missing218",
+     "Missing219",
+     "Missing220",
+     "Missing221",
+     "Missing222",
+     "Missing223",
+     "Missing224",
+     "Missing225",
+     "Missing226",
+     "Missing227",
+     "Missing228",
+     "Missing229",
+     "Missing230",
+     "Missing231",
+     "Missing232",
+     "Missing233",
+     "Missing234",
+     "Missing235",
+     "Missing236",
+     "Missing237",
+     "Missing238",
+     "Missing239",
+     "Missing240",
+     "Missing241",
+     "Missing242",
+     "Missing243",
+     "Missing244",
+     "Missing245",
+     "Missing246",
+     "Missing247",
+     "Missing248",
+     "Missing249",
+     "Missing250",
+     "Missing251",
+     "Missing252",
+     "Missing253",
+     "Missing254",
+     "Missing255",
+     "Missing256",
+     "Missing257",
+     "Missing258",
+     "Missing259",
+     "Missing260",
+     "Missing261",
+     "Missing262",
+     "Missing263",
+     "Missing264",
+     "Missing265",
+     "Missing266",
+     "Missing267",
+     "Missing268",
+     "Missing269",
+     "Missing270",
+     "Missing271",
+     "Missing272",
+     "Missing273",
+     "Missing274",
+     "Missing275",
+     "Missing276",
+     "Missing277",
+     "Missing278",
+     "Missing279",
+     "Missing280",
+     "Missing281",
+     "Missing282",
+     "Missing283",
+     "Missing284",
+     "Missing285",
+     "Missing286",
+     "Missing287",
+     "Missing288",
+     "Missing289",
+     "Missing290",
+     "Missing291",
+     "Missing292",
+     "Missing293",
+     "Missing294",
+     "Missing295",
+     "Missing296",
+     "Missing297",
+     "Missing298",
+     "Missing299",
+     "Missing300",
+     "Missing301"
+    ]
+   }
+  },
+  {
+   "name": "M6_ids_limit",
+   "tool": "designate",
+   "arguments": {
+    "kind": "mine",
+    "thingIds": [
+     "Missing1",
+     "Missing2",
+     "Missing3",
+     "Missing4",
+     "Missing5",
+     "Missing6",
+     "Missing7",
+     "Missing8",
+     "Missing9",
+     "Missing10",
+     "Missing11",
+     "Missing12",
+     "Missing13",
+     "Missing14",
+     "Missing15",
+     "Missing16",
+     "Missing17",
+     "Missing18",
+     "Missing19",
+     "Missing20",
+     "Missing21",
+     "Missing22",
+     "Missing23",
+     "Missing24",
+     "Missing25",
+     "Missing26",
+     "Missing27",
+     "Missing28",
+     "Missing29",
+     "Missing30",
+     "Missing31",
+     "Missing32",
+     "Missing33",
+     "Missing34",
+     "Missing35",
+     "Missing36",
+     "Missing37",
+     "Missing38",
+     "Missing39",
+     "Missing40",
+     "Missing41",
+     "Missing42",
+     "Missing43",
+     "Missing44",
+     "Missing45",
+     "Missing46",
+     "Missing47",
+     "Missing48",
+     "Missing49",
+     "Missing50",
+     "Missing51",
+     "Missing52",
+     "Missing53",
+     "Missing54",
+     "Missing55",
+     "Missing56",
+     "Missing57",
+     "Missing58",
+     "Missing59",
+     "Missing60",
+     "Missing61",
+     "Missing62",
+     "Missing63",
+     "Missing64",
+     "Missing65",
+     "Missing66",
+     "Missing67",
+     "Missing68",
+     "Missing69",
+     "Missing70",
+     "Missing71",
+     "Missing72",
+     "Missing73",
+     "Missing74",
+     "Missing75",
+     "Missing76",
+     "Missing77",
+     "Missing78",
+     "Missing79",
+     "Missing80",
+     "Missing81",
+     "Missing82",
+     "Missing83",
+     "Missing84",
+     "Missing85",
+     "Missing86",
+     "Missing87",
+     "Missing88",
+     "Missing89",
+     "Missing90",
+     "Missing91",
+     "Missing92",
+     "Missing93",
+     "Missing94",
+     "Missing95",
+     "Missing96",
+     "Missing97",
+     "Missing98",
+     "Missing99",
+     "Missing100",
+     "Missing101",
+     "Missing102",
+     "Missing103",
+     "Missing104",
+     "Missing105",
+     "Missing106",
+     "Missing107",
+     "Missing108",
+     "Missing109",
+     "Missing110",
+     "Missing111",
+     "Missing112",
+     "Missing113",
+     "Missing114",
+     "Missing115",
+     "Missing116",
+     "Missing117",
+     "Missing118",
+     "Missing119",
+     "Missing120",
+     "Missing121",
+     "Missing122",
+     "Missing123",
+     "Missing124",
+     "Missing125",
+     "Missing126",
+     "Missing127",
+     "Missing128",
+     "Missing129",
+     "Missing130",
+     "Missing131",
+     "Missing132",
+     "Missing133",
+     "Missing134",
+     "Missing135",
+     "Missing136",
+     "Missing137",
+     "Missing138",
+     "Missing139",
+     "Missing140",
+     "Missing141",
+     "Missing142",
+     "Missing143",
+     "Missing144",
+     "Missing145",
+     "Missing146",
+     "Missing147",
+     "Missing148",
+     "Missing149",
+     "Missing150",
+     "Missing151",
+     "Missing152",
+     "Missing153",
+     "Missing154",
+     "Missing155",
+     "Missing156",
+     "Missing157",
+     "Missing158",
+     "Missing159",
+     "Missing160",
+     "Missing161",
+     "Missing162",
+     "Missing163",
+     "Missing164",
+     "Missing165",
+     "Missing166",
+     "Missing167",
+     "Missing168",
+     "Missing169",
+     "Missing170",
+     "Missing171",
+     "Missing172",
+     "Missing173",
+     "Missing174",
+     "Missing175",
+     "Missing176",
+     "Missing177",
+     "Missing178",
+     "Missing179",
+     "Missing180",
+     "Missing181",
+     "Missing182",
+     "Missing183",
+     "Missing184",
+     "Missing185",
+     "Missing186",
+     "Missing187",
+     "Missing188",
+     "Missing189",
+     "Missing190",
+     "Missing191",
+     "Missing192",
+     "Missing193",
+     "Missing194",
+     "Missing195",
+     "Missing196",
+     "Missing197",
+     "Missing198",
+     "Missing199",
+     "Missing200",
+     "Missing201",
+     "Missing202",
+     "Missing203",
+     "Missing204",
+     "Missing205",
+     "Missing206",
+     "Missing207",
+     "Missing208",
+     "Missing209",
+     "Missing210",
+     "Missing211",
+     "Missing212",
+     "Missing213",
+     "Missing214",
+     "Missing215",
+     "Missing216",
+     "Missing217",
+     "Missing218",
+     "Missing219",
+     "Missing220",
+     "Missing221",
+     "Missing222",
+     "Missing223",
+     "Missing224",
+     "Missing225",
+     "Missing226",
+     "Missing227",
+     "Missing228",
+     "Missing229",
+     "Missing230",
+     "Missing231",
+     "Missing232",
+     "Missing233",
+     "Missing234",
+     "Missing235",
+     "Missing236",
+     "Missing237",
+     "Missing238",
+     "Missing239",
+     "Missing240",
+     "Missing241",
+     "Missing242",
+     "Missing243",
+     "Missing244",
+     "Missing245",
+     "Missing246",
+     "Missing247",
+     "Missing248",
+     "Missing249",
+     "Missing250",
+     "Missing251",
+     "Missing252",
+     "Missing253",
+     "Missing254",
+     "Missing255",
+     "Missing256",
+     "Missing257",
+     "Missing258",
+     "Missing259",
+     "Missing260",
+     "Missing261",
+     "Missing262",
+     "Missing263",
+     "Missing264",
+     "Missing265",
+     "Missing266",
+     "Missing267",
+     "Missing268",
+     "Missing269",
+     "Missing270",
+     "Missing271",
+     "Missing272",
+     "Missing273",
+     "Missing274",
+     "Missing275",
+     "Missing276",
+     "Missing277",
+     "Missing278",
+     "Missing279",
+     "Missing280",
+     "Missing281",
+     "Missing282",
+     "Missing283",
+     "Missing284",
+     "Missing285",
+     "Missing286",
+     "Missing287",
+     "Missing288",
+     "Missing289",
+     "Missing290",
+     "Missing291",
+     "Missing292",
+     "Missing293",
+     "Missing294",
+     "Missing295",
+     "Missing296",
+     "Missing297",
+     "Missing298",
+     "Missing299",
+     "Missing300"
+    ]
+   }
+  },
+  {
+   "name": "M6_rect_incomplete",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 118
+     }
+    ]
+   }
+  },
+  {
+   "name": "M6_rect_wide",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 10,
+      "z": 10,
+      "width": 61,
+      "height": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "M6_ids_unmatched",
+   "tool": "designate",
+   "arguments": {
+    "kind": "mine",
+    "thingIds": [
+     "NoSuchThing1",
+     "Wall46360",
+     "  ",
+     "NoSuchThing1"
+    ]
+   }
+  },
+  {
+   "name": "M6_plant_missing",
+   "tool": "designate",
+   "arguments": {
+    "kind": "harvest",
+    "thingIds": [
+     "Wall46360",
+     "Steel8764"
+    ]
+   }
+  },
+  {
+   "name": "M6_item_missing",
+   "tool": "designate",
+   "arguments": {
+    "kind": "haul",
+    "thingIds": [
+     "Wall46360",
+     "Plant_Grass55840"
+    ]
+   }
+  },
+  {
+   "name": "M6_deconstruct_rock",
+   "tool": "designate",
+   "arguments": {
+    "kind": "deconstruct",
+    "thingIds": [
+     "Limestone90239"
+    ]
+   }
+  },
+  {
+   "name": "M6_rect_outside",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 300,
+      "z": 300,
+      "width": 10,
+      "height": 10
+     }
+    ]
+   }
+  },
+  {
+   "name": "M6_rect_empty",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cancel",
+    "rects": [
+     {
+      "x": 117,
+      "z": 113,
+      "width": 2,
+      "height": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "M6_forbid_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "forbid",
+    "thingIds": [
+     "ChunkGranite86240",
+     "Steel8764",
+     "Corpse_Donkey55854"
+    ],
+    "defName": "Steel"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_unforbid_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "unforbid",
+    "thingIds": [
+     "Steel8764",
+     "ChunkGranite86240"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_haul_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "haul",
+    "thingIds": [
+     "ChunkGranite86239",
+     "Apparel_Pants635"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_cut_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "thingIds": [
+     "Plant_Grass55840",
+     "Plant_TreeOak25554",
+     "SmashedStump55888"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_harvest_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "harvest",
+    "thingIds": [
+     "Plant_HealrootWild29409",
+     "Plant_Grass55840",
+     "Plant_TreeOak28487"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_chop_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "chopWood",
+    "thingIds": [
+     "Plant_TreeOak25554",
+     "Plant_TreeOak28487",
+     "Plant_Grass55840"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_mine_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "mine",
+    "thingIds": [
+     "Limestone90239",
+     "Thing_Limestone90240",
+     "MineableComponentsIndustrial90243",
+     "Limestone90239"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_deconstruct_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "deconstruct",
+    "thingIds": [
+     "Wall46360",
+     "SleepingSpot77903"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_cancel_ids",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cancel",
+    "thingIds": [
+     "Plant_TreeOak28487",
+     "Blueprint_PowerConduit77746",
+     "Plant_Grass55840"
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_forbid_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "forbid",
+    "rects": [
+     {
+      "x": 123,
+      "z": 108,
+      "width": 3,
+      "height": 1
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_unforbid_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "unforbid",
+    "rects": [
+     {
+      "x": 123,
+      "z": 108,
+      "width": 3,
+      "height": 1
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_haul_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "haul",
+    "rects": [
+     {
+      "x": 145,
+      "z": 6,
+      "width": 3,
+      "height": 3
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_cut_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 121,
+      "z": 116,
+      "width": 4,
+      "height": 9
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_cut_def",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 115,
+      "z": 115,
+      "width": 10,
+      "height": 10
+     }
+    ],
+    "defName": "Plant_Dandelion"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_harvest_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "harvest",
+    "rects": [
+     {
+      "x": 133,
+      "z": 126,
+      "width": 6,
+      "height": 4
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_chop_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "chopWood",
+    "rects": [
+     {
+      "x": 121,
+      "z": 116,
+      "width": 4,
+      "height": 9
+     },
+     {
+      "x": 104,
+      "z": 126
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_mine_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "mine",
+    "rects": [
+     {
+      "x": 157,
+      "z": 167,
+      "width": 10,
+      "height": 1
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_deconstruct_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "deconstruct",
+    "rects": [
+     {
+      "x": 117,
+      "z": 115,
+      "width": 1,
+      "height": 2
+     },
+     {
+      "x": 115,
+      "z": 113,
+      "width": 2,
+      "height": 2
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_cancel_rect",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cancel",
+    "rects": [
+     {
+      "x": 114,
+      "z": 113,
+      "width": 1,
+      "height": 4
+     },
+     {
+      "x": 104,
+      "z": 126
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_rect_edge",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 240,
+      "z": 240,
+      "width": 15,
+      "height": 15
+     }
+    ]
+   },
+   "mutates": true
+  },
+  {
+   "name": "M6_rect_cap",
+   "tool": "designate",
+   "arguments": {
+    "kind": "cut",
+    "rects": [
+     {
+      "x": 40,
+      "z": 40,
+      "width": 60,
+      "height": 60
+     }
+    ]
+   },
+   "mutates": true
+  }
+ ]
+}

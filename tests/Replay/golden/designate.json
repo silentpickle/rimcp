@@ -1,0 +1,1115 @@
+{
+ "M6_cancel_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 1,
+    "applied": 2,
+    "kind": "cancel",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak28487",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Blueprint_PowerConduit",
+       "label": "Power conduit (blueprint)"
+      },
+      "id": "Blueprint_PowerConduit77746",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass55840",
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_cancel_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 5,
+    "kind": "cancel",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak28487",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Blueprint_PowerConduit",
+       "label": "Power conduit (blueprint)"
+      },
+      "id": "Blueprint_PowerConduit77746",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Blueprint_PowerConduit",
+       "label": "Power conduit (blueprint)"
+      },
+      "id": "Blueprint_PowerConduit77747",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Blueprint_PowerConduit",
+       "label": "Power conduit (blueprint)"
+      },
+      "id": "Blueprint_PowerConduit77748",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Blueprint_PowerConduit",
+       "label": "Power conduit (blueprint)"
+      },
+      "id": "Blueprint_PowerConduit77749",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_chop_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 1,
+    "applied": 1,
+    "kind": "chopWood",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak25554",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak28487",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass55840",
+      "outcome": "rejected",
+      "reason": "Must designate wood-yielding, sufficiently-grown plants."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_chop_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 1,
+    "applied": 2,
+    "kind": "chopWood",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak25554",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak28487",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "def": {
+       "defName": "SmashedStump",
+       "label": "Smashed stump"
+      },
+      "id": "SmashedStump55888",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_cut_def": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 3,
+    "kind": "cut",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_Dandelion",
+       "label": "Dandelions"
+      },
+      "id": "Plant_Dandelion27009",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Dandelion",
+       "label": "Dandelions"
+      },
+      "id": "Plant_Dandelion57463",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Dandelion",
+       "label": "Dandelions"
+      },
+      "id": "Plant_Dandelion66604",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_cut_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "kind": "cut",
+    "rejectedCount": 2,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass55840",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak25554",
+      "outcome": "rejected",
+      "reason": "Grown trees are chopped for wood: use chopWood."
+     },
+     {
+      "def": {
+       "defName": "SmashedStump",
+       "label": "Smashed stump"
+      },
+      "id": "SmashedStump55888",
+      "outcome": "rejected",
+      "reason": "Grown trees are chopped for wood: use chopWood."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_cut_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 9,
+    "kind": "cut",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass11723",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass12801",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TallGrass",
+       "label": "Tall grass"
+      },
+      "id": "Plant_TallGrass20146",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TallGrass",
+       "label": "Tall grass"
+      },
+      "id": "Plant_TallGrass21647",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Bush",
+       "label": "Bush"
+      },
+      "id": "Plant_Bush26853",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass46668",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_TallGrass",
+       "label": "Tall grass"
+      },
+      "id": "Plant_TallGrass67301",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass67510",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass77004",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_deconstruct_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 2,
+    "kind": "deconstruct",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall46360",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "SleepingSpot",
+       "label": "Sleeping spot"
+      },
+      "id": "SleepingSpot77903",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_deconstruct_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 5,
+    "kind": "deconstruct",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall46360",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall46361",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall56109",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall56127",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "SleepingSpot",
+       "label": "Sleeping spot"
+      },
+      "id": "SleepingSpot77903",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_deconstruct_rock": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "deconstruct",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "id": "Limestone90239",
+      "outcome": "rejected",
+      "reason": "No such thing on this map."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_def_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Thing not found."
+  }
+ },
+ "M6_forbid_ids": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 2,
+    "applied": 0,
+    "kind": "forbid",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86240",
+      "outcome": "rejected",
+      "reason": "This item cannot be forbidden."
+     },
+     {
+      "def": {
+       "defName": "Steel",
+       "label": "Steel"
+      },
+      "id": "Steel8764",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "def": {
+       "defName": "Corpse_Donkey",
+       "label": "Donkey corpse"
+      },
+      "id": "Corpse_Donkey55854",
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_forbid_rect": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 2,
+    "applied": 0,
+    "kind": "forbid",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Gun_Revolver",
+       "label": "Revolver"
+      },
+      "id": "Gun_Revolver8728",
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "def": {
+       "defName": "Gun_BoltActionRifle",
+       "label": "Bolt-action rifle"
+      },
+      "id": "Gun_BoltActionRifle8734",
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_harvest_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "kind": "harvest",
+    "rejectedCount": 2,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_HealrootWild",
+       "label": "Wild healroot"
+      },
+      "id": "Plant_HealrootWild29409",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_Grass",
+       "label": "Grass"
+      },
+      "id": "Plant_Grass55840",
+      "outcome": "rejected",
+      "reason": "Must designate harvestable sufficiently-grown plants."
+     },
+     {
+      "def": {
+       "defName": "Plant_TreeOak",
+       "label": "Oak tree"
+      },
+      "id": "Plant_TreeOak28487",
+      "outcome": "rejected",
+      "reason": "This plant cannot be harvested now."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_harvest_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 4,
+    "kind": "harvest",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Plant_HealrootWild",
+       "label": "Wild healroot"
+      },
+      "id": "Plant_HealrootWild19069",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_HealrootWild",
+       "label": "Wild healroot"
+      },
+      "id": "Plant_HealrootWild19448",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_HealrootWild",
+       "label": "Wild healroot"
+      },
+      "id": "Plant_HealrootWild19549",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Plant_HealrootWild",
+       "label": "Wild healroot"
+      },
+      "id": "Plant_HealrootWild19914",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_haul_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "kind": "haul",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86239",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Apparel_Pants",
+       "label": "Pants"
+      },
+      "id": "Apparel_Pants635",
+      "outcome": "rejected",
+      "reason": "Hauled automatically once it is unforbidden and a stockpile accepts it."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_haul_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 6,
+    "kind": "haul",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86239",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86240",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86258",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86259",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86275",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86276",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_ids_limit": {
+  "isError": false,
+  "reply": {
+   "budget": {
+    "hint": "The bridge accepted the command and its details exceeded maxBytes. If safe retries are supported, use the same requestId and a larger maxBytes. Otherwise check game or operation status before repeating.",
+    "maxBytes": 4096,
+    "omittedFields": [
+     "kind",
+     "results"
+    ],
+    "scope": "reply"
+   },
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "rejectedCount": 300
+   },
+   "truncated": true
+  }
+ },
+ "M6_ids_over": {
+  "isError": true,
+  "reply": {
+   "error": "At most 300 thingIds per call."
+  }
+ },
+ "M6_ids_unmatched": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "mine",
+    "rejectedCount": 2,
+    "results": [
+     {
+      "id": "NoSuchThing1",
+      "outcome": "rejected",
+      "reason": "No such thing on this map."
+     },
+     {
+      "def": {
+       "defName": "Wall",
+       "label": "Wall"
+      },
+      "id": "Wall46360",
+      "outcome": "rejected",
+      "reason": "Only rock and ore can be mined."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_item_missing": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "haul",
+    "rejectedCount": 2,
+    "results": [
+     {
+      "id": "Wall46360",
+      "outcome": "rejected",
+      "reason": "No such item on this map."
+     },
+     {
+      "id": "Plant_Grass55840",
+      "outcome": "rejected",
+      "reason": "No such item on this map."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_kind_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, cancel."
+  }
+ },
+ "M6_map_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "No map '5'; the maps are 0."
+  }
+ },
+ "M6_mine_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 3,
+    "kind": "mine",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90239",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Thing_Limestone90240",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "MineableComponentsIndustrial",
+       "label": "Compacted machinery"
+      },
+      "id": "MineableComponentsIndustrial90243",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_mine_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 7,
+    "kind": "mine",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90239",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90240",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90241",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90242",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "MineableComponentsIndustrial",
+       "label": "Compacted machinery"
+      },
+      "id": "MineableComponentsIndustrial90243",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "MineableComponentsIndustrial",
+       "label": "Compacted machinery"
+      },
+      "id": "MineableComponentsIndustrial90244",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Limestone",
+       "label": "Limestone"
+      },
+      "id": "Limestone90245",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_plant_missing": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "harvest",
+    "rejectedCount": 2,
+    "results": [
+     {
+      "id": "Wall46360",
+      "outcome": "rejected",
+      "reason": "No such plant on this map."
+     },
+     {
+      "id": "Steel8764",
+      "outcome": "rejected",
+      "reason": "No such plant on this map."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_rect_cap": {
+  "isError": false,
+  "reply": {
+   "budget": {
+    "hint": "The bridge accepted the command and its details exceeded maxBytes. If safe retries are supported, use the same requestId and a larger maxBytes. Otherwise check game or operation status before repeating.",
+    "maxBytes": 4096,
+    "omittedFields": [
+     "kind",
+     "notProcessed",
+     "results"
+    ],
+    "scope": "reply"
+   },
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 300,
+    "rejectedCount": 0
+   },
+   "truncated": true
+  }
+ },
+ "M6_rect_edge": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "cut",
+    "outsideMap": 125,
+    "rejectedCount": 0,
+    "results": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_rect_empty": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "cancel",
+    "rejectedCount": 0,
+    "results": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_rect_incomplete": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'rects[0]' needs x and z."
+  }
+ },
+ "M6_rect_outside": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "cut",
+    "outsideMap": 100,
+    "rejectedCount": 0,
+    "results": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_rect_wide": {
+  "isError": true,
+  "reply": {
+   "error": "Field 'rects[0]' width and height must be 1 to 60."
+  }
+ },
+ "M6_targets_both": {
+  "isError": true,
+  "reply": {
+   "error": "Give either thingIds or rects."
+  }
+ },
+ "M6_targets_neither": {
+  "isError": true,
+  "reply": {
+   "error": "Give either thingIds or rects."
+  }
+ },
+ "M6_unforbid_ids": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "kind": "unforbid",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": {
+       "defName": "Steel",
+       "label": "Steel"
+      },
+      "id": "Steel8764",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "ChunkGranite",
+       "label": "Granite chunk"
+      },
+      "id": "ChunkGranite86240",
+      "outcome": "rejected",
+      "reason": "This item cannot be forbidden."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M6_unforbid_rect": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 2,
+    "kind": "unforbid",
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": {
+       "defName": "Gun_Revolver",
+       "label": "Revolver"
+      },
+      "id": "Gun_Revolver8728",
+      "outcome": "applied"
+     },
+     {
+      "def": {
+       "defName": "Gun_BoltActionRifle",
+       "label": "Bolt-action rifle"
+      },
+      "id": "Gun_BoltActionRifle8734",
+      "outcome": "applied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ }
+}
