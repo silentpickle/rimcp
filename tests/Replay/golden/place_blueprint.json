@@ -1,0 +1,570 @@
+{
+ "M8_compact_line": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 1,
+    "applied": 4,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Autodoor",
+      "outcome": "rejected",
+      "reason": "Autodoor needs research first: Autodoor.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 132,
+      "z": 132
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 132
+      },
+      "entryIndex": 2,
+      "outcome": "noPowerConnection",
+      "reason": "No conduit or powered building within 6 cells, so it will not connect to power. Plan a conduit from the grid to it."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_cooler_warning": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 3,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 133,
+       "z": 132
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 133,
+      "z": 132
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94170",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 135,
+       "z": 132
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 135,
+      "z": 132
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94171",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 134,
+       "z": 133
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 134,
+      "z": 133
+     },
+     {
+      "def": "Cooler",
+      "outcome": "rejected",
+      "reason": "Both the hot and cold sides of the cooler must be exposed.",
+      "rotation": "north",
+      "x": 134,
+      "z": 132
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 132
+      },
+      "entryIndex": 3,
+      "outcome": "coolerSideBlocked",
+      "reason": "The cooler's exhaust side 134,133 is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear."
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 132
+      },
+      "entryIndex": 3,
+      "outcome": "noPowerConnection",
+      "reason": "No conduit or powered building within 6 cells, so it will not connect to power. Plan a conduit from the grid to it."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_default_stuff": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 134,
+       "z": 132
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 134,
+      "z": 132
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_door_blocked": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 3,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Door",
+      "outcome": "rejected",
+      "reason": "This plan leaves the door fewer than two walkable approaches. Blocked or unavailable: 135,131 / 134,130 / 133,131.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 134,
+      "z": 131
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 133,
+       "z": 131
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 133,
+      "z": 131
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94170",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 135,
+       "z": 131
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 135,
+      "z": 131
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94171",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 134,
+       "z": 130
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 134,
+      "z": 130
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_edge_refusals": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "rejectedCount": 6,
+    "results": [
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Too close to map edge.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 249,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Outside the map.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 250,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Outside the map.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 100,
+      "z": 250
+     },
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Cannot place in undiscovered areas.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 10,
+      "z": 225
+     },
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Wall (when made of wood) requires terrain that supports: Light",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 230,
+      "z": 237
+     },
+     {
+      "def": "Wall",
+      "outcome": "rejected",
+      "reason": "Space already occupied.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 108,
+      "z": 106
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_kinds_mixed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 4,
+    "blockers": [
+     {
+      "available": 38,
+      "defName": "WoodLog",
+      "kind": "missingMaterial",
+      "message": "Needs 55 wood; 38 available.",
+      "needed": 55
+     }
+    ],
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 133,
+       "z": 131
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 133,
+      "z": 131
+     },
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94170",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 135,
+       "z": 131
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 135,
+      "z": 131
+     },
+     {
+      "def": "Bed",
+      "id": "Blueprint_Bed94171",
+      "occupies": {
+       "height": 1,
+       "width": 2,
+       "x": 131,
+       "z": 134
+      },
+      "outcome": "applied",
+      "rotation": "east",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 131,
+      "z": 134
+     },
+     {
+      "def": "ButcherSpot",
+      "id": "ButcherSpot94172",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 136,
+       "z": 133
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "built",
+      "x": 136,
+      "z": 133
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_perimeter_room": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 16,
+    "blockers": [
+     {
+      "available": 38,
+      "defName": "WoodLog",
+      "kind": "missingMaterial",
+      "message": "Needs 80 wood; 38 available.",
+      "needed": 80
+     }
+    ],
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 131,
+      "z": 129
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_research_missing": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Autodoor",
+      "outcome": "rejected",
+      "reason": "Autodoor needs research first: Autodoor.",
+      "rotation": "north",
+      "stuff": "WoodLog",
+      "x": 132,
+      "z": 132
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 132
+      },
+      "entryIndex": 0,
+      "outcome": "noPowerConnection",
+      "reason": "No conduit or powered building within 6 cells, so it will not connect to power. Plan a conduit from the grid to it."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_rotated_bed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "blockers": [
+     {
+      "available": 38,
+      "defName": "WoodLog",
+      "kind": "missingMaterial",
+      "message": "Needs 45 wood; 38 available.",
+      "needed": 45
+     }
+    ],
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "Bed",
+      "id": "Blueprint_Bed94169",
+      "occupies": {
+       "height": 1,
+       "width": 2,
+       "x": 131,
+       "z": 134
+      },
+      "outcome": "applied",
+      "rotation": "east",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 131,
+      "z": 134
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_satisfied_existing": {
+  "isError": true,
+  "reply": {
+   "error": "Door cannot be rotated; leave out placements[1].rotation."
+  }
+ },
+ "M8_spot_built": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "notes": [
+     "Butcher spot is not made from a material, so placements[0].stuff 'WoodLog' was ignored."
+    ],
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "ButcherSpot",
+      "id": "ButcherSpot94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 134,
+       "z": 132
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "built",
+      "x": 134,
+      "z": 132
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M8_wall_placed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "Wall",
+      "id": "Blueprint_Wall94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 134,
+       "z": 132
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "blueprint",
+      "stuff": "WoodLog",
+      "x": 134,
+      "z": 132
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ }
+}

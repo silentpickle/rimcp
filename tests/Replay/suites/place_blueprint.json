@@ -1,0 +1,111 @@
+{
+ "description": "place_blueprint's Place loop on the live map, which the offline M8 checks cannot reach: blueprints placed with a given and a default material, a rotated bed, a spot built at once, several kinds, a door this plan leaves without approaches, a missing research, the edge cell next to one off the map, fog, water and an occupied cell, buildings already there, a compact line and a perimeter room, and a cooler with a blocked exhaust. Cells 130-137 x 128-135 are open soil in this save. Every case is marked mutating so the save is loaded after it, even the all-refused ones, so a wrong placement cannot leak into the next case. Only tick is volatile: thing ids come from the save's id counter, so they repeat after each load.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M8_wall_placed",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "Wall", "stuff": "WoodLog", "x": 134, "z": 132}], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_default_stuff",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "Wall", "x": 134, "z": 132}], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_rotated_bed",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "Bed", "stuff": "WoodLog", "rotation": "east", "x": 131, "z": 134}], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_spot_built",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "ButcherSpot", "stuff": "WoodLog", "x": 134, "z": 132}], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_kinds_mixed",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Wall", "stuff": "WoodLog", "x": 133, "z": 131},
+    {"def": "Wall", "stuff": "WoodLog", "x": 135, "z": 131},
+    {"def": "Bed", "stuff": "WoodLog", "rotation": "east", "x": 131, "z": 134},
+    {"def": "ButcherSpot", "x": 136, "z": 133}
+   ], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_edge_refusals",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Wall", "stuff": "WoodLog", "x": 249, "z": 100},
+    {"def": "Wall", "stuff": "WoodLog", "x": 250, "z": 100},
+    {"def": "Wall", "stuff": "WoodLog", "x": 100, "z": 250},
+    {"def": "Wall", "stuff": "WoodLog", "x": 10, "z": 225},
+    {"def": "Wall", "stuff": "WoodLog", "x": 230, "z": 237},
+    {"def": "Wall", "stuff": "WoodLog", "x": 108, "z": 106}
+   ], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_satisfied_existing",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Wall", "stuff": "WoodLog", "x": 113, "z": 106},
+    {"def": "Door", "stuff": "WoodLog", "rotation": "east", "x": 110, "z": 104}
+   ], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_research_missing",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "Autodoor", "stuff": "WoodLog", "x": 132, "z": 132}], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_door_blocked",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Door", "stuff": "WoodLog", "x": 134, "z": 131},
+    {"def": "Wall", "stuff": "WoodLog", "x": 133, "z": 131},
+    {"def": "Wall", "stuff": "WoodLog", "x": 135, "z": 131},
+    {"def": "Wall", "stuff": "WoodLog", "x": 134, "z": 130}
+   ], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_compact_line",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Wall", "stuff": "WoodLog", "shape": "line", "width": 4, "height": 1, "x": 130, "z": 135},
+    {"def": "Wall", "stuff": "WoodLog", "x": 113, "z": 106},
+    {"def": "Autodoor", "stuff": "WoodLog", "x": 132, "z": 132}
+   ], "requestId": "$fresh"},
+   "mutates": true
+  },
+  {
+   "name": "M8_perimeter_room",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [{"def": "Wall", "stuff": "WoodLog", "shape": "perimeter", "width": 5, "height": 5, "x": 130, "z": 128}], "requestId": "$fresh", "maxBytes": 16384},
+   "mutates": true
+  },
+  {
+   "name": "M8_cooler_warning",
+   "tool": "place_blueprint",
+   "arguments": {"placements": [
+    {"def": "Wall", "stuff": "WoodLog", "x": 133, "z": 132},
+    {"def": "Wall", "stuff": "WoodLog", "x": 135, "z": 132},
+    {"def": "Wall", "stuff": "WoodLog", "x": 134, "z": 133},
+    {"def": "Cooler", "rotation": "north", "x": 134, "z": 132}
+   ], "requestId": "$fresh", "maxBytes": 16384},
+   "mutates": true
+  }
+ ]
+}
