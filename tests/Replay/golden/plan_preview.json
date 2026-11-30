@@ -1,0 +1,3666 @@
+{
+ "M3_cooler_power": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "coolers": [
+     {
+      "cooledCell": {
+       "x": 135,
+       "z": 98
+      },
+      "exhaustCell": {
+       "x": 137,
+       "z": 98
+      },
+      "rotation": "east",
+      "x": 136,
+      "z": 98
+     }
+    ],
+    "footprint": {
+     "maxX": 137,
+     "maxZ": 108,
+     "minX": 117,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 24,
+      "def": "ComponentIndustrial",
+      "plan": 3,
+      "queued": 3,
+      "remaining": 18
+     },
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 131,
+      "queued": 8,
+      "remaining": -130
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 5,
+      "queued": 0,
+      "remaining": 33
+     }
+    ],
+    "materialEstimate": {
+     "ComponentIndustrial": 3,
+     "Steel": 131,
+     "WoodLog": 5
+    },
+    "ready": 5,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 137,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 117,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 4,
+      "outcome": "ready"
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "coolerSideBlocked",
+      "reason": "The cooler's exhaust side 137,98 is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear."
+     },
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "noPowerConnection",
+      "reason": "No conduit or powered building within 6 cells, so it will not connect to power. Plan a conduit from the grid to it."
+     },
+     {
+      "cell": {
+       "x": 117,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 2,
+      "outcome": "noPowerConnection",
+      "reason": "Its nearest conduit, at 114,108, is on a grid with no generator or battery, so it will have no power."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_door_cornered": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 131,
+     "maxZ": 101,
+     "minX": 129,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 15,
+      "queued": 0,
+      "remaining": 23
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 15
+    },
+    "ready": 3,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Door",
+      "entryIndex": 3,
+      "reason": "This plan leaves the door fewer than two walkable approaches. Blocked or unavailable: 130,101 / 131,100 / 129,100.",
+      "x": 130,
+      "z": 100
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 3,
+      "outcome": "rejected",
+      "reason": "This plan leaves the door fewer than two walkable approaches. Blocked or unavailable: 130,101 / 131,100 / 129,100."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_door_existing": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 115,
+     "maxZ": 106,
+     "minX": 114,
+     "minZ": 105
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 10,
+      "queued": 0,
+      "remaining": 28
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 10
+    },
+    "ready": 2,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "Door",
+      "entryIndex": 2,
+      "reason": "This plan leaves the door fewer than two walkable approaches. Blocked or unavailable: 114,106 / 115,105 / 113,105.",
+      "x": 114,
+      "z": 105
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 114,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 115,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 114,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 2,
+      "outcome": "rejected",
+      "reason": "This plan leaves the door fewer than two walkable approaches. Blocked or unavailable: 114,106 / 115,105 / 113,105."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_door_passage": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 131,
+     "maxZ": 100,
+     "minX": 129,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 35,
+      "queued": 0,
+      "remaining": 3
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 35
+    },
+    "ready": 3,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_effects_five": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "effects": [
+     {
+      "anchor": {
+       "x": 126,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          123,
+          7
+         ],
+         [
+          98,
+          121,
+          11
+         ],
+         [
+          99,
+          120,
+          13
+         ],
+         [
+          100,
+          120,
+          13
+         ],
+         [
+          101,
+          119,
+          15
+         ],
+         [
+          102,
+          119,
+          15
+         ],
+         [
+          103,
+          119,
+          15
+         ],
+         [
+          104,
+          119,
+          15
+         ],
+         [
+          105,
+          119,
+          15
+         ],
+         [
+          106,
+          119,
+          15
+         ],
+         [
+          107,
+          119,
+          15
+         ],
+         [
+          108,
+          120,
+          13
+         ],
+         [
+          109,
+          120,
+          13
+         ],
+         [
+          110,
+          121,
+          11
+         ],
+         [
+          111,
+          123,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 127,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 1,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          124,
+          7
+         ],
+         [
+          98,
+          122,
+          11
+         ],
+         [
+          99,
+          121,
+          13
+         ],
+         [
+          100,
+          121,
+          13
+         ],
+         [
+          101,
+          120,
+          15
+         ],
+         [
+          102,
+          120,
+          15
+         ],
+         [
+          103,
+          120,
+          15
+         ],
+         [
+          104,
+          120,
+          15
+         ],
+         [
+          105,
+          120,
+          15
+         ],
+         [
+          106,
+          120,
+          15
+         ],
+         [
+          107,
+          120,
+          15
+         ],
+         [
+          108,
+          121,
+          13
+         ],
+         [
+          109,
+          121,
+          13
+         ],
+         [
+          110,
+          122,
+          11
+         ],
+         [
+          111,
+          124,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 128,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 2,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          125,
+          7
+         ],
+         [
+          98,
+          123,
+          11
+         ],
+         [
+          99,
+          122,
+          13
+         ],
+         [
+          100,
+          122,
+          13
+         ],
+         [
+          101,
+          121,
+          15
+         ],
+         [
+          102,
+          121,
+          15
+         ],
+         [
+          103,
+          121,
+          15
+         ],
+         [
+          104,
+          121,
+          15
+         ],
+         [
+          105,
+          121,
+          15
+         ],
+         [
+          106,
+          121,
+          15
+         ],
+         [
+          107,
+          121,
+          15
+         ],
+         [
+          108,
+          122,
+          13
+         ],
+         [
+          109,
+          122,
+          13
+         ],
+         [
+          110,
+          123,
+          11
+         ],
+         [
+          111,
+          125,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 129,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 3,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          126,
+          7
+         ],
+         [
+          98,
+          124,
+          11
+         ],
+         [
+          99,
+          123,
+          13
+         ],
+         [
+          100,
+          123,
+          13
+         ],
+         [
+          101,
+          122,
+          15
+         ],
+         [
+          102,
+          122,
+          15
+         ],
+         [
+          103,
+          122,
+          15
+         ],
+         [
+          104,
+          122,
+          15
+         ],
+         [
+          105,
+          122,
+          15
+         ],
+         [
+          106,
+          122,
+          15
+         ],
+         [
+          107,
+          122,
+          15
+         ],
+         [
+          108,
+          123,
+          13
+         ],
+         [
+          109,
+          123,
+          13
+         ],
+         [
+          110,
+          124,
+          11
+         ],
+         [
+          111,
+          126,
+          7
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "footprint": {
+     "maxX": 130,
+     "maxZ": 104,
+     "minX": 126,
+     "minZ": 104
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 100,
+      "queued": 0,
+      "remaining": -62
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 100
+    },
+    "omittedEffectPlacements": 1,
+    "ready": 5,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 4,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_effects_four": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "effects": [
+     {
+      "anchor": {
+       "x": 126,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          123,
+          7
+         ],
+         [
+          98,
+          121,
+          11
+         ],
+         [
+          99,
+          120,
+          13
+         ],
+         [
+          100,
+          120,
+          13
+         ],
+         [
+          101,
+          119,
+          15
+         ],
+         [
+          102,
+          119,
+          15
+         ],
+         [
+          103,
+          119,
+          15
+         ],
+         [
+          104,
+          119,
+          15
+         ],
+         [
+          105,
+          119,
+          15
+         ],
+         [
+          106,
+          119,
+          15
+         ],
+         [
+          107,
+          119,
+          15
+         ],
+         [
+          108,
+          120,
+          13
+         ],
+         [
+          109,
+          120,
+          13
+         ],
+         [
+          110,
+          121,
+          11
+         ],
+         [
+          111,
+          123,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 127,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 1,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          124,
+          7
+         ],
+         [
+          98,
+          122,
+          11
+         ],
+         [
+          99,
+          121,
+          13
+         ],
+         [
+          100,
+          121,
+          13
+         ],
+         [
+          101,
+          120,
+          15
+         ],
+         [
+          102,
+          120,
+          15
+         ],
+         [
+          103,
+          120,
+          15
+         ],
+         [
+          104,
+          120,
+          15
+         ],
+         [
+          105,
+          120,
+          15
+         ],
+         [
+          106,
+          120,
+          15
+         ],
+         [
+          107,
+          120,
+          15
+         ],
+         [
+          108,
+          121,
+          13
+         ],
+         [
+          109,
+          121,
+          13
+         ],
+         [
+          110,
+          122,
+          11
+         ],
+         [
+          111,
+          124,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 128,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 2,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          125,
+          7
+         ],
+         [
+          98,
+          123,
+          11
+         ],
+         [
+          99,
+          122,
+          13
+         ],
+         [
+          100,
+          122,
+          13
+         ],
+         [
+          101,
+          121,
+          15
+         ],
+         [
+          102,
+          121,
+          15
+         ],
+         [
+          103,
+          121,
+          15
+         ],
+         [
+          104,
+          121,
+          15
+         ],
+         [
+          105,
+          121,
+          15
+         ],
+         [
+          106,
+          121,
+          15
+         ],
+         [
+          107,
+          121,
+          15
+         ],
+         [
+          108,
+          122,
+          13
+         ],
+         [
+          109,
+          122,
+          13
+         ],
+         [
+          110,
+          123,
+          11
+         ],
+         [
+          111,
+          125,
+          7
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "x": 129,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 3,
+      "groups": [
+       {
+        "cellCount": 193,
+        "color": "#CCCC66FF",
+        "label": "light radius",
+        "runs": [
+         [
+          97,
+          126,
+          7
+         ],
+         [
+          98,
+          124,
+          11
+         ],
+         [
+          99,
+          123,
+          13
+         ],
+         [
+          100,
+          123,
+          13
+         ],
+         [
+          101,
+          122,
+          15
+         ],
+         [
+          102,
+          122,
+          15
+         ],
+         [
+          103,
+          122,
+          15
+         ],
+         [
+          104,
+          122,
+          15
+         ],
+         [
+          105,
+          122,
+          15
+         ],
+         [
+          106,
+          122,
+          15
+         ],
+         [
+          107,
+          122,
+          15
+         ],
+         [
+          108,
+          123,
+          13
+         ],
+         [
+          109,
+          123,
+          13
+         ],
+         [
+          110,
+          124,
+          11
+         ],
+         [
+          111,
+          126,
+          7
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "footprint": {
+     "maxX": 129,
+     "maxZ": 104,
+     "minX": 126,
+     "minZ": 104
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 80,
+      "queued": 0,
+      "remaining": -42
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 80
+    },
+    "ready": 4,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_existing_blueprint": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 1,
+    "columns": [],
+    "footprint": {
+     "maxX": 114,
+     "maxZ": 113,
+     "minX": 114,
+     "minZ": 113
+    },
+    "materialBudget": [],
+    "materialEstimate": {},
+    "ready": 0,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 114,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_existing_room": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 21,
+    "columns": [],
+    "footprint": {
+     "maxX": 106,
+     "maxZ": 117,
+     "minX": 100,
+     "minZ": 112
+    },
+    "materialBudget": [],
+    "materialEstimate": {},
+    "ready": 0,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 4,
+      "interiorWidth": 5,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 101,
+      "z": 113
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 101,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 102,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 104,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 105,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 112
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 114
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 114
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 115
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 115
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 116
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 116
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 101,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 102,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 103,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 104,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 105,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     },
+     {
+      "cell": {
+       "x": 106,
+       "y": 0,
+       "z": 117
+      },
+      "entryIndex": 0,
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_needs_research": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 130,
+     "maxZ": 100,
+     "minX": 127,
+     "minZ": 100
+    },
+    "materialBudget": [],
+    "materialEstimate": {},
+    "ready": 0,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "HydroponicsBasin",
+      "entryIndex": 0,
+      "reason": "Hydroponics basin needs research first: Hydroponics.",
+      "x": 128,
+      "z": 100
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "rejected",
+      "reason": "Hydroponics basin needs research first: Hydroponics."
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "noPowerConnection",
+      "reason": "No conduit or powered building within 6 cells, so it will not connect to power. Plan a conduit from the grid to it."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_outside_fog": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 300,
+     "maxZ": 230,
+     "minX": 20,
+     "minZ": 100
+    },
+    "materialBudget": [],
+    "materialEstimate": {},
+    "ready": 0,
+    "rejectedCount": 2,
+    "results": [
+     {
+      "def": "Wall",
+      "entryIndex": 0,
+      "reason": "Outside the map.",
+      "x": 300,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "entryIndex": 1,
+      "reason": "Cannot place in undiscovered areas.",
+      "x": 20,
+      "z": 230
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 300,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "rejected",
+      "reason": "Outside the map."
+     },
+     {
+      "cell": {
+       "x": 20,
+       "y": 0,
+       "z": 230
+      },
+      "entryIndex": 1,
+      "outcome": "rejected",
+      "reason": "Cannot place in undiscovered areas."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_overlap_earlier": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 132,
+     "maxZ": 100,
+     "minX": 132,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 5,
+      "queued": 8,
+      "remaining": -4
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 5,
+      "queued": 0,
+      "remaining": 33
+     }
+    ],
+    "materialEstimate": {
+     "Steel": 5,
+     "WoodLog": 5
+    },
+    "ready": 2,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "TorchLamp",
+      "entryIndex": 1,
+      "reason": "Overlaps an earlier placement in this request.",
+      "x": 132,
+      "z": 100
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "rejected",
+      "reason": "Overlaps an earlier placement in this request."
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_pen_duplicate": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 1,
+    "columns": [],
+    "footprint": {
+     "maxX": 130,
+     "maxZ": 102,
+     "minX": 126,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 46,
+      "queued": 0,
+      "remaining": -8
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 46
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "cellsVisited": 9,
+      "enclosed": true,
+      "farmableCells": 7,
+      "forageNutritionPerDayToday": 0.05,
+      "growingZoneCells": 0
+     }
+    ],
+    "ready": 17,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 127,
+        "z": 99
+       },
+       {
+        "x": 128,
+        "z": 99
+       },
+       {
+        "x": 129,
+        "z": 99
+       },
+       {
+        "x": 127,
+        "z": 100
+       },
+       {
+        "x": 128,
+        "z": 100
+       },
+       {
+        "x": 129,
+        "z": 100
+       },
+       {
+        "x": 127,
+        "z": 101
+       },
+       {
+        "x": 128,
+        "z": 101
+       }
+      ],
+      "interiorHeight": 3,
+      "interiorWidth": 3,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 9,
+      "x": 127,
+      "z": 99
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 2,
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_pens_five": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 134,
+     "maxZ": 98,
+     "minX": 126,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 150,
+      "queued": 0,
+      "remaining": -112
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 150
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3039,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2970,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 130,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2906,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 132,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2846,
+      "growingZoneCells": 70
+     }
+    ],
+    "ready": 5,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 4,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_pens_four": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 132,
+     "maxZ": 98,
+     "minX": 126,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 120,
+      "queued": 0,
+      "remaining": -82
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 120
+    },
+    "pens": [
+     {
+      "anchor": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 3039,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2970,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 130,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2906,
+      "growingZoneCells": 70
+     },
+     {
+      "anchor": {
+       "x": 132,
+       "y": 0,
+       "z": 98
+      },
+      "boundary": "cell limit",
+      "cellsVisited": 3600,
+      "farmableCells": 2846,
+      "growingZoneCells": 70
+     }
+    ],
+    "ready": 4,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 3,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_plan_duplicate": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 1,
+    "columns": [],
+    "footprint": {
+     "maxX": 130,
+     "maxZ": 100,
+     "minX": 130,
+     "minZ": 100
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 5,
+      "queued": 0,
+      "remaining": 33
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 5
+    },
+    "ready": 1,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "alreadySatisfied"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_quiet_switches": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 129,
+     "maxZ": 102,
+     "minX": 126,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 1,
+      "queued": 8,
+      "remaining": 0
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 40,
+      "queued": 0,
+      "remaining": -2
+     }
+    ],
+    "materialEstimate": {
+     "Steel": 1,
+     "WoodLog": 40
+    },
+    "ready": 6,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": []
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_ready_costs": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 129,
+     "maxZ": 102,
+     "minX": 126,
+     "minZ": 98
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 1,
+      "queued": 8,
+      "remaining": 0
+     },
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 40,
+      "queued": 0,
+      "remaining": -2
+     }
+    ],
+    "materialEstimate": {
+     "Steel": 1,
+     "WoodLog": 40
+    },
+    "ready": 6,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 1,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 2,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_room_columns": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [
+     {
+      "x": 128,
+      "z": 100
+     },
+     {
+      "x": 128,
+      "z": 106
+     },
+     {
+      "x": 134,
+      "z": 100
+     },
+     {
+      "x": 134,
+      "z": 106
+     }
+    ],
+    "footprint": {
+     "maxX": 138,
+     "maxZ": 110,
+     "minX": 124,
+     "minZ": 96
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 360,
+      "queued": 0,
+      "remaining": -322
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 360
+    },
+    "ready": 60,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [],
+      "interiorHeight": 13,
+      "interiorWidth": 13,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 0,
+      "x": 125,
+      "z": 97
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 125,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 133,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 135,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 137,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 97
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 97
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 107
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 107
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 109
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 109
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 125,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 133,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 135,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 137,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_room_uncovered": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 138,
+     "maxZ": 110,
+     "minX": 124,
+     "minZ": 96
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 38,
+      "def": "WoodLog",
+      "plan": 280,
+      "queued": 0,
+      "remaining": -242
+     }
+    ],
+    "materialEstimate": {
+     "WoodLog": 280
+    },
+    "ready": 56,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [
+     {
+      "examples": [
+       {
+        "x": 131,
+        "z": 103
+       }
+      ],
+      "interiorHeight": 13,
+      "interiorWidth": 13,
+      "note": "Projected after construction. Finish supports before roofing; roof connectivity and build order still matter.",
+      "outsideSupportRadius": 1,
+      "x": 125,
+      "z": 97
+     }
+    ],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 125,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 133,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 135,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 137,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 96
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 97
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 97
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 98
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 99
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 100
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 101
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 102
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 103
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 104
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 106
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 107
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 107
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 108
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 109
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 109
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 124,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 125,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 126,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 127,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 128,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 129,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 130,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 131,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 132,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 133,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 134,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 135,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 136,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 137,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     },
+     {
+      "cell": {
+       "x": 138,
+       "y": 0,
+       "z": 110
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_space_occupied": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 113,
+     "maxZ": 105,
+     "minX": 113,
+     "minZ": 105
+    },
+    "materialBudget": [],
+    "materialEstimate": {},
+    "ready": 0,
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": "TorchLamp",
+      "entryIndex": 0,
+      "reason": "Space already occupied.",
+      "x": 113,
+      "z": 105
+     }
+    ],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 113,
+       "y": 0,
+       "z": 105
+      },
+      "entryIndex": 0,
+      "outcome": "rejected",
+      "reason": "Space already occupied."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M3_wall_material": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "columns": [],
+    "footprint": {
+     "maxX": 100,
+     "maxZ": 113,
+     "minX": 100,
+     "minZ": 113
+    },
+    "materialBudget": [
+     {
+      "allowedOnMap": 9,
+      "def": "Steel",
+      "plan": 5,
+      "queued": 8,
+      "remaining": -4
+     }
+    ],
+    "materialEstimate": {
+     "Steel": 5
+    },
+    "ready": 1,
+    "rejectedCount": 0,
+    "results": [],
+    "roofSupport": [],
+    "verdicts": [
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 0,
+      "outcome": "ready"
+     }
+    ],
+    "warnings": [
+     {
+      "cell": {
+       "x": 100,
+       "y": 0,
+       "z": 113
+      },
+      "entryIndex": 0,
+      "outcome": "differentWallMaterial",
+      "reason": "Existing wooden wall uses another material."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ }
+}

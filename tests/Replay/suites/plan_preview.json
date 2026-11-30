@@ -1,0 +1,562 @@
+{
+ "description": "place_blueprint previews (BuildingPlan.Preview), which change nothing, so no case mutates: ready placements and material costs, verdicts and effects on and off, satisfied by built walls, a blueprint or an earlier entry, another wall material, the game's refusals (occupied, research, outside the map, unexplored), overlaps, door approaches at the two-approach edge, effects and pens at the four-item edge, roof columns and coverage, and cooler and power warnings. Only tick is volatile: everything else is read from the paused save.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M3_ready_costs",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 126,
+      "z": 98,
+      "shape": "line",
+      "width": 4
+     },
+     {
+      "def": "PowerConduit",
+      "x": 126,
+      "z": 100
+     },
+     {
+      "def": "TorchLamp",
+      "x": 128,
+      "z": 102
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_quiet_switches",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 126,
+      "z": 98,
+      "shape": "line",
+      "width": 4
+     },
+     {
+      "def": "PowerConduit",
+      "x": 126,
+      "z": 100
+     },
+     {
+      "def": "TorchLamp",
+      "x": 128,
+      "z": 102
+     }
+    ]
+   }
+  },
+  {
+   "name": "M3_existing_room",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 100,
+      "z": 112,
+      "shape": "perimeter",
+      "width": 7,
+      "height": 6,
+      "openings": [
+       {
+        "x": 103,
+        "z": 112
+       }
+      ]
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_existing_blueprint",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PowerConduit",
+      "x": 114,
+      "z": 113
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_wall_material",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "Steel",
+      "x": 100,
+      "z": 113
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_space_occupied",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "TorchLamp",
+      "x": 113,
+      "z": 105
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_needs_research",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "HydroponicsBasin",
+      "x": 128,
+      "z": 100
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_outside_fog",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 300,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 20,
+      "z": 230
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_plan_duplicate",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 130,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 130,
+      "z": 100
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_overlap_earlier",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 132,
+      "z": 100
+     },
+     {
+      "def": "TorchLamp",
+      "x": 132,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "Steel",
+      "x": 132,
+      "z": 100
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_door_cornered",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 129,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 131,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 130,
+      "z": 101
+     },
+     {
+      "def": "Door",
+      "x": 130,
+      "z": 100,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_door_passage",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 129,
+      "z": 100
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 131,
+      "z": 100
+     },
+     {
+      "def": "Door",
+      "x": 130,
+      "z": 100,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_door_existing",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 114,
+      "z": 106
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 115,
+      "z": 105
+     },
+     {
+      "def": "Door",
+      "x": 114,
+      "z": 105,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_effects_four",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "TorchLamp",
+      "x": 126,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 127,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 128,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 129,
+      "z": 104
+     }
+    ],
+    "verdicts": true,
+    "effects": true
+   }
+  },
+  {
+   "name": "M3_effects_five",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "TorchLamp",
+      "x": 126,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 127,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 128,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 129,
+      "z": 104
+     },
+     {
+      "def": "TorchLamp",
+      "x": 130,
+      "z": 104
+     }
+    ],
+    "verdicts": true,
+    "effects": true
+   }
+  },
+  {
+   "name": "M3_pen_duplicate",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Fence",
+      "x": 126,
+      "z": 98,
+      "stuff": "WoodLog",
+      "shape": "perimeter",
+      "width": 5,
+      "height": 5
+     },
+     {
+      "def": "PenMarker",
+      "x": 128,
+      "z": 100,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 128,
+      "z": 100,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_pens_four",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PenMarker",
+      "x": 126,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 128,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 130,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 132,
+      "z": 98,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_pens_five",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "PenMarker",
+      "x": 126,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 128,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 130,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 132,
+      "z": 98,
+      "stuff": "WoodLog"
+     },
+     {
+      "def": "PenMarker",
+      "x": 134,
+      "z": 98,
+      "stuff": "WoodLog"
+     }
+    ],
+    "verdicts": true
+   }
+  },
+  {
+   "name": "M3_room_columns",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 124,
+      "z": 96,
+      "shape": "perimeter",
+      "width": 15,
+      "height": 15,
+      "columns": true
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M3_room_uncovered",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 124,
+      "z": 96,
+      "shape": "perimeter",
+      "width": 15,
+      "height": 15
+     }
+    ],
+    "verdicts": true,
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M3_cooler_power",
+   "tool": "place_blueprint",
+   "arguments": {
+    "preview": true,
+    "placements": [
+     {
+      "def": "Cooler",
+      "x": 136,
+      "z": 98,
+      "rotation": "east"
+     },
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": 137,
+      "z": 98
+     },
+     {
+      "def": "StandingLamp",
+      "x": 117,
+      "z": 108
+     },
+     {
+      "def": "StandingLamp",
+      "x": 126,
+      "z": 108
+     },
+     {
+      "def": "PowerConduit",
+      "x": 127,
+      "z": 108
+     }
+    ],
+    "verdicts": true
+   }
+  }
+ ]
+}
