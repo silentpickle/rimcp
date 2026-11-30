@@ -335,12 +335,6 @@
    3
   ]
  ],
- "RiMCP/Source/Command/ProductionCommandService.cs::ProductionCommandService::ResolveBillSettings": [
-  [
-   21,
-   2
-  ]
- ],
  "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::ApplyCast": [
   [
    19,
@@ -615,12 +609,6 @@
   [
    4,
    3
-  ]
- ],
- "RiMCP/Source/Read/ThingReadService.cs::ThingReadService::FindThings": [
-  [
-   22,
-   0
   ]
  ],
  "RiMCP/Source/RiMCPMod.cs::RiMCPMod::DoConnectionTab": [

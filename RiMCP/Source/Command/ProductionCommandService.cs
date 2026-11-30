@@ -12,6 +12,8 @@ namespace RiMCP.Command
     {
         private const float MinIngredientSearchRadius = 3f;
         private const float UnlimitedIngredientSearchRadius = 100f;
+        // The highest skill level, the top of Dialog_BillConfig's skill range slider.
+        private const int MaxAllowedSkill = 20;
 
         public static BridgeResponse SetBill(BridgeRequest request, RouteMatch route)
         {
@@ -117,65 +119,95 @@ namespace RiMCP.Command
                 Dto.Field("workshop", SummaryDto.ThingWithPosition(workshop.Workbench))));
         }
 
+        // Checks every field first, in this order, so a refused body changes nothing.
         private static ResolvedBillSettings ResolveBillSettings(Bill bill, BillSettingsBody body, Map map)
         {
             ResolvedBillSettings settings = new ResolvedBillSettings();
-            if (body.Suspended.HasValue)
+            ResolveSuspended(body, settings);
+            ResolveIngredientSearchRadius(body, settings);
+            ResolveAllowedSkillRange(body, settings);
+            ResolveStore(bill, body, map, settings);
+            ResolveProductionFields(bill, body, settings);
+            return settings;
+        }
+
+        private static void ResolveSuspended(BillSettingsBody body, ResolvedBillSettings settings)
+        {
+            if (!body.Suspended.HasValue)
             {
-                settings.HasSuspended = true;
-                settings.Suspended = body.Suspended.Value;
+                return;
             }
-            if (body.IngredientSearchRadius.HasValue)
+            settings.HasSuspended = true;
+            settings.Suspended = body.Suspended.Value;
+        }
+
+        private static void ResolveIngredientSearchRadius(BillSettingsBody body, ResolvedBillSettings settings)
+        {
+            if (!body.IngredientSearchRadius.HasValue)
             {
-                float radius = body.IngredientSearchRadius.Value;
-                if (float.IsNaN(radius) || float.IsInfinity(radius) || radius < MinIngredientSearchRadius || radius > Bill.MaxIngredientSearchRadius)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Ingredient search radius must be between " + MinIngredientSearchRadius + " and " + Bill.MaxIngredientSearchRadius + "; " + UnlimitedIngredientSearchRadius + " or more means unlimited.");
-                }
-                // Dialog_BillConfig's slider stops at 100 and stores anything from there up as unlimited.
-                if (radius >= UnlimitedIngredientSearchRadius)
-                {
-                    radius = Bill.MaxIngredientSearchRadius;
-                }
-                settings.HasIngredientSearchRadius = true;
-                settings.IngredientSearchRadius = radius;
+                return;
             }
-            if (body.AllowedSkillMin.HasValue || body.AllowedSkillMax.HasValue)
+            float radius = body.IngredientSearchRadius.Value;
+            if (float.IsNaN(radius) || float.IsInfinity(radius) || radius < MinIngredientSearchRadius || radius > Bill.MaxIngredientSearchRadius)
             {
-                if (!body.AllowedSkillMin.HasValue || !body.AllowedSkillMax.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together.");
-                }
-                int min = body.AllowedSkillMin.Value;
-                int max = body.AllowedSkillMax.Value;
-                if (min < 0 || min > 20 || max < 0 || max > 20 || min > max)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Allowed skill range must be within 0..20 and min must be less than or equal to max.");
-                }
-                settings.HasAllowedSkillRange = true;
-                settings.AllowedSkillMin = min;
-                settings.AllowedSkillMax = max;
+                throw new CommandException(HttpStatus.BadRequest, "Ingredient search radius must be between " + MinIngredientSearchRadius + " and " + Bill.MaxIngredientSearchRadius + "; " + UnlimitedIngredientSearchRadius + " or more means unlimited.");
             }
+            // Dialog_BillConfig's slider stops at 100 and stores anything from there up as unlimited.
+            if (radius >= UnlimitedIngredientSearchRadius)
+            {
+                radius = Bill.MaxIngredientSearchRadius;
+            }
+            settings.HasIngredientSearchRadius = true;
+            settings.IngredientSearchRadius = radius;
+        }
+
+        private static void ResolveAllowedSkillRange(BillSettingsBody body, ResolvedBillSettings settings)
+        {
+            if (!body.AllowedSkillMin.HasValue && !body.AllowedSkillMax.HasValue)
+            {
+                return;
+            }
+            if (!body.AllowedSkillMin.HasValue || !body.AllowedSkillMax.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Fields 'allowedSkillMin' and 'allowedSkillMax' must be supplied together.");
+            }
+            int min = body.AllowedSkillMin.Value;
+            int max = body.AllowedSkillMax.Value;
+            if (min < 0 || min > MaxAllowedSkill || max < 0 || max > MaxAllowedSkill || min > max)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Allowed skill range must be within 0..20 and min must be less than or equal to max.");
+            }
+            settings.HasAllowedSkillRange = true;
+            settings.AllowedSkillMin = min;
+            settings.AllowedSkillMax = max;
+        }
+
+        private static void ResolveStore(Bill bill, BillSettingsBody body, Map map, ResolvedBillSettings settings)
+        {
             if (!string.IsNullOrWhiteSpace(body.StoreModeDefName))
             {
                 settings.StoreMode = ResolveStoreMode(body.StoreModeDefName);
                 settings.StoreZone = ResolveStoreZone(bill, map, settings.StoreMode, body.StoreZoneId);
+                return;
             }
-            else if (!string.IsNullOrWhiteSpace(body.StoreZoneId))
+            if (!string.IsNullOrWhiteSpace(body.StoreZoneId))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'storeZoneId' requires storeModeDefName SpecificStockpile.");
             }
+        }
 
-            if (HasProductionFields(body))
+        private static void ResolveProductionFields(Bill bill, BillSettingsBody body, ResolvedBillSettings settings)
+        {
+            if (!HasProductionFields(body))
             {
-                Bill_Production production = bill as Bill_Production;
-                if (production == null)
-                {
-                    throw new CommandException(HttpStatus.Conflict, "Production-only fields require a production bill.");
-                }
-                ResolveProductionSettings(production, body, settings);
+                return;
             }
-            return settings;
+            Bill_Production production = bill as Bill_Production;
+            if (production == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "Production-only fields require a production bill.");
+            }
+            ResolveProductionSettings(production, body, settings);
         }
 
         private static void ResolveProductionSettings(Bill_Production bill, BillSettingsBody body, ResolvedBillSettings settings)
