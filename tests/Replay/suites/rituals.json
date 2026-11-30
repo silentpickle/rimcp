@@ -1,0 +1,456 @@
+{
+ "description": "preview_ritual and start_ritual, which share RitualCommandService.Prepare: ritual and target refusals, each target blocker, the role change refusals, cast overrides and spectators, the full cast at a ritual spot, and a started role change. The save has no ritual spot, so M4_spot_placed builds one (a spot needs no work, so the build tool makes it at once) and the cases after it continue from that; RitualSpot94169 is the id the save's next thing id (86096) gives it, and M4_spot_listed records the real one. M4_funeral_error pins today's NullReferenceException for a funeral with no obligation. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "save": "Replay - Tedshobrad 628831",
+ "tick": 628833,
+ "volatile": [
+  "tick"
+ ],
+ "cases": [
+  {
+   "name": "M4_unknown_ritual",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_999999",
+    "x": 110,
+    "z": 114
+   }
+  },
+  {
+   "name": "M4_missing_target",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396"
+   }
+  },
+  {
+   "name": "M4_half_cell",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "x": 110
+   }
+  },
+  {
+   "name": "M4_double_target",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "targetId": "Table2x2c37937",
+    "x": 110,
+    "z": 114
+   }
+  },
+  {
+   "name": "M4_unknown_target",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "targetId": "Table2x2c99999999"
+   }
+  },
+  {
+   "name": "M4_offmap_cell",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "x": 300,
+    "z": 300
+   }
+  },
+  {
+   "name": "M4_other_flow",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_398",
+    "targetId": "Table2x2c37937"
+   }
+  },
+  {
+   "name": "M4_no_obligation",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_395",
+    "targetId": "Table2x2c37937"
+   }
+  },
+  {
+   "name": "M4_target_refused",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "x": 110,
+    "z": 114
+   }
+  },
+  {
+   "name": "M4_leader_missing",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_397",
+    "targetId": "Table2x2c37937"
+   }
+  },
+  {
+   "name": "M4_execution_table",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_402",
+    "targetId": "Table2x2c37937"
+   }
+  },
+  {
+   "name": "M4_funeral_error",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_393",
+    "x": 110,
+    "z": 114
+   }
+  },
+  {
+   "name": "M4_early_blocked",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "Table2x2c37937",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   }
+  },
+  {
+   "name": "M4_args_unchecked",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "x": 110,
+    "z": 114,
+    "pawnId": "Human643"
+   }
+  },
+  {
+   "name": "M4_start_unknown",
+   "tool": "start_ritual",
+   "arguments": {
+    "ritualId": "Precept_999999",
+    "x": 110,
+    "z": 114,
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M4_start_blocked",
+   "tool": "start_ritual",
+   "arguments": {
+    "ritualId": "Precept_396",
+    "x": 110,
+    "z": 114,
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M4_spot_placed",
+   "tool": "place_blueprint",
+   "arguments": {
+    "placements": [
+     {
+      "def": "RitualSpot",
+      "x": 115,
+      "z": 122
+     }
+    ],
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  },
+  {
+   "name": "M4_spot_listed",
+   "tool": "list_buildings",
+   "arguments": {
+    "defNames": [
+     "RitualSpot"
+    ],
+    "fields": [
+     "id",
+     "def",
+     "cell"
+    ]
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_spot_cell",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "x": 115,
+    "z": 122,
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_preview",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_none",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "none",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_unpaired",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_unknown",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_999999"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_prisoner",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human68376",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_pawn_unknown",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human999999",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_role_spectators",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "spectatorIds": [
+     "Human625",
+     "Human634"
+    ],
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_animal_spectator",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "spectatorIds": [
+     "Cat8733"
+    ],
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_prisoner_spectator",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "spectatorIds": [
+     "Human68376"
+    ],
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_wild_spectator",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "spectatorIds": [
+     "Alpaca37611"
+    ],
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_bad_pair",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "rolePawns": [
+     "role_changer"
+    ],
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_fixed_role",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "rolePawns": [
+     "role_changer=Human625"
+    ],
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_unknown_role",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "rolePawns": [
+     "nobody=Human625"
+    ],
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_execution_spot",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_402",
+    "targetId": "RitualSpot94169",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_execution_cast",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_402",
+    "targetId": "RitualSpot94169",
+    "rolePawns": [
+     "executioner=Human625",
+     "prisoner=Human68376"
+    ],
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_execution_twice",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_402",
+    "targetId": "RitualSpot94169",
+    "rolePawns": [
+     "executioner=Human625",
+     "prisoner=Human625"
+    ]
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_execution_args",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_402",
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643"
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_speech_spot",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_397",
+    "targetId": "RitualSpot94169",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_drum_spot",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "Precept_395",
+    "targetId": "RitualSpot94169",
+    "maxBytes": 32768
+   },
+   "continues": true
+  },
+  {
+   "name": "M4_start_role",
+   "tool": "start_ritual",
+   "arguments": {
+    "ritualId": "Precept_403",
+    "maxBytes": 32768,
+    "targetId": "RitualSpot94169",
+    "pawnId": "Human643",
+    "roleId": "Precept_404",
+    "requestId": "$fresh"
+   },
+   "mutates": true,
+   "continues": true
+  },
+  {
+   "name": "M4_role_started",
+   "tool": "get_ideoligion",
+   "arguments": {
+    "id": "Ideo_8",
+    "view": "rituals",
+    "maxBytes": 32768
+   },
+   "continues": true
+  }
+ ]
+}

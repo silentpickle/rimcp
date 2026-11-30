@@ -1,0 +1,942 @@
+{
+ "M4_animal_spectator": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "Cutter cannot spectate this ritual with the selected cast.",
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_args_unchecked": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "dance party",
+    "ready": false,
+    "ritualId": "Precept_396",
+    "status": "blocked",
+    "target": {
+     "x": 110,
+     "y": 0,
+     "z": 114
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_bad_pair": {
+  "isError": true,
+  "reply": {
+   "error": "Each rolePawns entry must be a roleId=pawnId pair."
+  }
+ },
+ "M4_double_target": {
+  "isError": true,
+  "reply": {
+   "error": "Give targetId or a cell, not both."
+  }
+ },
+ "M4_drum_spot": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "This ritual has no eligible obligation at this target.",
+     "No nearby drum."
+    ],
+    "label": "drum party",
+    "ready": false,
+    "ritualId": "Precept_395",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_early_blocked": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "status": "blocked",
+    "target": {
+     "id": "Table2x2c37937",
+     "label": "Wooden table (2x2) (normal)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_execution_args": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You need an executioner to start the public execution."
+    ],
+    "label": "public execution",
+    "ready": false,
+    "ritualId": "Precept_402",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_execution_cast": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You need an executioner to start the public execution."
+    ],
+    "label": "public execution",
+    "ready": false,
+    "ritualId": "Precept_402",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_execution_spot": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You need an executioner to start the public execution."
+    ],
+    "label": "public execution",
+    "ready": false,
+    "ritualId": "Precept_402",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_execution_table": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target.",
+     "You need an executioner to start the public execution."
+    ],
+    "label": "public execution",
+    "ready": false,
+    "ritualId": "Precept_402",
+    "status": "blocked",
+    "target": {
+     "id": "Table2x2c37937",
+     "label": "Wooden table (2x2) (normal)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_execution_twice": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You need an executioner to start the public execution."
+    ],
+    "label": "public execution",
+    "ready": false,
+    "ritualId": "Precept_402",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_fixed_role": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown or fixed ritual role 'role_changer'."
+  }
+ },
+ "M4_funeral_error": {
+  "isError": true,
+  "reply": {
+   "error": "NullReferenceException: Object reference not set to an instance of an object."
+  }
+ },
+ "M4_half_cell": {
+  "isError": true,
+  "reply": {
+   "error": "Give both x and z for a cell."
+  }
+ },
+ "M4_leader_missing": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You must assign the role of Leader in order to start this ritual."
+    ],
+    "label": "leader speech",
+    "ready": false,
+    "ritualId": "Precept_397",
+    "status": "blocked",
+    "target": {
+     "id": "Table2x2c37937",
+     "label": "Wooden table (2x2) (normal)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_missing_target": {
+  "isError": true,
+  "reply": {
+   "error": "Give targetId or both x and z."
+  }
+ },
+ "M4_no_obligation": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "This ritual has no eligible obligation at this target.",
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "drum party",
+    "ready": false,
+    "ritualId": "Precept_395",
+    "status": "blocked",
+    "target": {
+     "id": "Table2x2c37937",
+     "label": "Wooden table (2x2) (normal)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_offmap_cell": {
+  "isError": true,
+  "reply": {
+   "error": "That cell is off the map."
+  }
+ },
+ "M4_other_flow": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "This ritual uses a different start flow."
+    ],
+    "label": "trial",
+    "ready": false,
+    "ritualId": "Precept_398",
+    "status": "blocked",
+    "target": {
+     "id": "Table2x2c37937",
+     "label": "Wooden table (2x2) (normal)"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_pawn_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "No living visible pawn 'Human999999' on this map."
+  }
+ },
+ "M4_prisoner_spectator": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "Rrobustgala Peza cannot spectate this ritual with the selected cast.",
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_none": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change.",
+     "You must choose a role."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "none"
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_preview": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_prisoner": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The role change needs an available free colonist from this ideoligion."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_spectators": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "Miriam Randolph cannot spectate this ritual with the selected cast.",
+     "Venus 'Unay' David cannot spectate this ritual with the selected cast.",
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_started": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "activeRituals": [],
+    "id": "Ideo_8",
+    "name": "Astropolitan",
+    "rituals": [
+     {
+      "anytime": false,
+      "def": "Funeral",
+      "id": "Precept_393",
+      "label": "funeral",
+      "roleChange": false
+     },
+     {
+      "anytime": false,
+      "def": "FuneralNoCorpse",
+      "id": "Precept_394",
+      "label": "funeral",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
+      "def": "Classic_DanceParty",
+      "id": "Precept_396",
+      "label": "dance party",
+      "roleChange": false
+     },
+     {
+      "anytime": false,
+      "def": "Classic_DrumParty",
+      "id": "Precept_395",
+      "label": "drum party",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
+      "def": "Execution",
+      "id": "Precept_402",
+      "label": "public execution",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
+      "def": "LeaderSpeech",
+      "id": "Precept_397",
+      "label": "leader speech",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
+      "def": "RoleChange",
+      "id": "Precept_403",
+      "label": "role change",
+      "roleChange": true
+     },
+     {
+      "anytime": true,
+      "def": "TreeConnection",
+      "id": "Precept_401",
+      "label": "tree connection ritual",
+      "roleChange": false
+     },
+     {
+      "anytime": false,
+      "def": "Trial",
+      "id": "Precept_398",
+      "label": "trial",
+      "roleChange": false
+     },
+     {
+      "anytime": false,
+      "def": "TrialMentalState",
+      "id": "Precept_400",
+      "label": "trial",
+      "roleChange": false
+     },
+     {
+      "anytime": false,
+      "def": "TrialPrisoner",
+      "id": "Precept_399",
+      "label": "trial",
+      "roleChange": false
+     }
+    ],
+    "roles": [
+     {
+      "active": true,
+      "holders": [],
+      "id": "Precept_404",
+      "label": "leader",
+      "leader": true
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_role_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "That role is not available to this pawn's ideoligion."
+  }
+ },
+ "M4_role_unpaired": {
+  "isError": true,
+  "reply": {
+   "error": "A role change needs pawnId and roleId. Use roleId none to remove a role."
+  }
+ },
+ "M4_speech_spot": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "You must assign the role of Leader in order to start this ritual."
+    ],
+    "label": "leader speech",
+    "ready": false,
+    "ritualId": "Precept_397",
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_spot_cell": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "status": "blocked",
+    "target": {
+     "x": 115,
+     "y": 0,
+     "z": 122
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_spot_listed": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "buildings": [
+     {
+      "cell": {
+       "x": 115,
+       "z": 122
+      },
+      "def": "RitualSpot",
+      "id": "RitualSpot94169"
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_spot_placed": {
+  "isError": false,
+  "reply": {
+   "changed": true,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 1,
+    "rejectedCount": 0,
+    "results": [
+     {
+      "def": "RitualSpot",
+      "id": "RitualSpot94169",
+      "occupies": {
+       "height": 1,
+       "width": 1,
+       "x": 115,
+       "z": 122
+      },
+      "outcome": "applied",
+      "rotation": "north",
+      "state": "built",
+      "x": 115,
+      "z": 122
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M4_start_blocked": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "dance party",
+    "ready": false,
+    "ritualId": "Precept_396",
+    "status": "blocked",
+    "target": {
+     "x": 110,
+     "y": 0,
+     "z": 114
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M4_start_role": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "blockers": [
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
+ "M4_start_unknown": {
+  "isError": true,
+  "reply": {
+   "error": "Player ideoligion ritual not found."
+  }
+ },
+ "M4_target_refused": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "The game does not allow this ritual at that target."
+    ],
+    "label": "dance party",
+    "ready": false,
+    "ritualId": "Precept_396",
+    "status": "blocked",
+    "target": {
+     "x": 110,
+     "y": 0,
+     "z": 114
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ },
+ "M4_unknown_ritual": {
+  "isError": true,
+  "reply": {
+   "error": "Player ideoligion ritual not found."
+  }
+ },
+ "M4_unknown_role": {
+  "isError": true,
+  "reply": {
+   "error": "Unknown or fixed ritual role 'nobody'."
+  }
+ },
+ "M4_unknown_target": {
+  "isError": true,
+  "reply": {
+   "error": "No thing 'Table2x2c99999999' on this map."
+  }
+ },
+ "M4_wild_spectator": {
+  "isError": false,
+  "reply": {
+   "data": {
+    "blockers": [
+     "Alpaca cannot spectate this ritual with the selected cast.",
+     "One or more participants can't join due to extreme temperature.",
+     "Garrison won't attend due to extreme temperature in the ritual area.",
+     "At least 1 spectator(s) are required to start the role change."
+    ],
+    "label": "role change",
+    "ready": false,
+    "ritualId": "Precept_403",
+    "roleChange": {
+     "pawn": {
+      "ids": {
+       "id": "Human643"
+      },
+      "label": "Garrison",
+      "name": "Satsuki Garrison"
+     },
+     "toRoleId": "Precept_404",
+     "warning": "Garrison will gain the following abilities: \n  - Leader speech\n  - Work drive\n  - Combat command\n  - Trial\n\nIt can sometimes be better to wait until your colony is more established before you assign roles."
+    },
+    "roles": [
+     {
+      "id": "role_changer",
+      "label": "role changer",
+      "pawns": [
+       {
+        "ids": {
+         "id": "Human643"
+        },
+        "label": "Garrison",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "required": true
+     }
+    ],
+    "spectators": [],
+    "status": "blocked",
+    "target": {
+     "id": "RitualSpot94169",
+     "label": "Ritual spot"
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
+  }
+ }
+}
