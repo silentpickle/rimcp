@@ -183,6 +183,10 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "No game is loaded; the camera moves on a map in game.");
             }
+            if (IsCloseOnly(body))
+            {
+                return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, CloseOnly());
+            }
             float? hold = CameraWatch.HoldRemaining(Time.realtimeSinceStartup);
             if (hold.HasValue)
             {
@@ -199,8 +203,25 @@ namespace RiMCP.Command
             return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, reply);
         }
 
+        // inspect none with nothing to look at: close the pane, camera untouched.
+        // It ignores the player's hold, since the camera does not move.
+        internal static bool IsCloseOnly(FocusCameraBody body)
+        {
+            return body.Inspect == CameraInspect.None && string.IsNullOrEmpty(body.TargetId)
+                && !body.X.HasValue && !body.Z.HasValue;
+        }
+
+        private static Dictionary<string, object> CloseOnly()
+        {
+            return Dto.Obj(Dto.Field("moved", false), Dto.Field("inspect", CameraInspect.Close()));
+        }
+
         internal static void Validate(FocusCameraBody body)
         {
+            if (IsCloseOnly(body))
+            {
+                return;
+            }
             bool hasCell = body.X.HasValue || body.Z.HasValue;
             if (body.X.HasValue != body.Z.HasValue)
             {

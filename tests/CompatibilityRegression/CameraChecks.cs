@@ -158,6 +158,13 @@ internal static partial class Program
         Check(Moved(start, View(MapB, StartX, StartZ, StartSize)), "another map moved");
     }
 
+    private static object CloseBody(string targetId)
+    {
+        object made = FocusBody(targetId, null, null, null, null, null);
+        made.GetType().GetProperty("Inspect").SetValue(made, "none");
+        return made;
+    }
+
     private static object FocusBody(string targetId, int? x, int? z, string zoom, string motion, float? seconds)
     {
         Type body = CameraType("CameraCommandService").GetNestedType("FocusCameraBody", BindingFlags.NonPublic | BindingFlags.Public);
@@ -191,6 +198,8 @@ internal static partial class Program
         Check(FocusRefusal(FocusBody(null, 10, 20, null, "cut", null)) == null, "a cell passes");
         Check(FocusRefusal(FocusBody(null, null, 20, null, null, null)) != null, "z alone is refused");
         Check(FocusRefusal(FocusBody(null, null, null, null, null, null)) != null, "nothing to look at is refused");
+        Check(FocusRefusal(CloseBody(null)) == null, "closing the pane alone passes");
+        Check(FocusRefusal(CloseBody("Human12")) == null, "closing the pane on a target passes");
         Check(FocusRefusal(FocusBody("Human12", 10, 20, null, null, null)) != null, "a target and a cell together are refused");
         Check(FocusRefusal(FocusBody("Human12", null, null, "nearest", null, null)) != null, "an unknown zoom is refused");
         Check(FocusRefusal(FocusBody("Human12", null, null, null, "dolly", null)) != null, "an unknown motion is refused");

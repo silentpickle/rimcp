@@ -36,15 +36,22 @@ namespace RiMCP.Command
             }
         }
 
+        // Clears the selection, which closes the inspect pane.
+        public static string Close()
+        {
+            Find.Selector.ClearSelection();
+            Find.MainTabsRoot.EscapeCurrentTab(false);
+            return None;
+        }
+
         // Returns the tab now open, or none.
         public static string Show(Thing thing, string inspect)
         {
-            Find.Selector.ClearSelection();
             if (inspect == None)
             {
-                Find.MainTabsRoot.EscapeCurrentTab(false);
-                return None;
+                return Close();
             }
+            Find.Selector.ClearSelection();
             if (!(thing is Pawn))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' opens a pawn's tabs; the target is not a pawn.");
