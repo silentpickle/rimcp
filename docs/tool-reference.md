@@ -95,7 +95,7 @@ something.
 | Administration | [`set_growing_zone`](#set_growing_zone) | Set a growing zone's crop (one the game's crop menu offers) and whether to sow it and cut other plants. |
 | Administration | [`set_area`](#set_area) | Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId). |
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
-| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, or attack an already-hostile settlement on the same surface layer. |
+| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. |
 | Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
 | Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles (optionally one defName): forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
@@ -749,7 +749,7 @@ Preview the party, supply counts, carry capacity, and route estimates using the 
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply group id from get_caravan_candidates. |
 | `supplies[].count` | integer; 0–2147483647 | yes | Units to pack. |
-| `targetId` | integer; 0–2147483647 |  | Destination world object from list_world. Omit on reform to retain the previous route. |
+| `targetId` | integer; 0–2147483647 |  | Destination world object from list_world: a settlement, site, home, or peace talks. The caravan only travels there; give it an arrival action with set_caravan_route once it is on the world map. Omit on reform to retain the previous route. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `preview_caravan_route`
@@ -762,7 +762,7 @@ Check an existing caravan's route to a world object. Returns game acceptance and
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
 | `targetId` | integer; 0–2147483647 | yes | World object id from list_world. |
-| `action` | string; one of `enter`, `visit`, `visitSite`, `attack` | yes | What the caravan should do on arrival. |
+| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. |
 
 ### `search_defs`
 
@@ -1371,7 +1371,7 @@ Commit the previewed form or reform selection. The home map starts native packin
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply group id from get_caravan_candidates. |
 | `supplies[].count` | integer; 0–2147483647 | yes | Units to pack. |
-| `targetId` | integer; 0–2147483647 |  | Destination world object from list_world. Omit on reform to retain the previous route. |
+| `targetId` | integer; 0–2147483647 |  | Destination world object from list_world: a settlement, site, home, or peace talks. The caravan only travels there; give it an arrival action with set_caravan_route once it is on the world map. Omit on reform to retain the previous route. |
 | `expectedRevision` | string | yes | Revision from preview_caravan_draft. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
@@ -1380,13 +1380,13 @@ Commit the previewed form or reform selection. The home map starts native packin
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order an existing caravan to enter a loaded map, visit a settlement or site, or attack an already-hostile settlement on the same surface layer. Rechecks the route. Pass requestId for safe retries.
+Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
 | `targetId` | integer; 0–2147483647 | yes | World object id from list_world. |
-| `action` | string; one of `enter`, `visit`, `visitSite`, `attack` | yes | What the caravan should do on arrival. |
+| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 
@@ -1979,7 +1979,7 @@ Access group `presentation`. Move the camera to show viewers what agents are doi
 
 *Presentation · changes the game, retry-safe*
 
-Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. inspect selects the target pawn and opens one of its inspect tabs (needs, health, gear, social, character), as clicking it does; inspect none closes the pane. Not shown in the agent log.
+Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. inspect selects the target pawn and opens one of its inspect tabs (needs, health, gear, social, character), as clicking it does; inspect none closes the pane; inspect none alone (no targetId or cell) closes it without moving the camera, even during the hold. Not shown in the agent log.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1990,5 +1990,5 @@ Move the game's camera to a thing (targetId: a pawn, building or item) or a cell
 | `zoom` | string; one of `closest`, `close`, `middle`, `far`, `furthest` |  | The game's zoom level; omit to keep the current zoom. |
 | `motion` | string; one of `pan`, `cut` |  | pan (default) moves smoothly; cut jumps at once. |
 | `seconds` | number; 0–5 |  | Pan duration in seconds for a move of 70 cells or more; shorter moves are quicker, as in game. Default 1. |
-| `inspect` | string; one of `needs`, `health`, `gear`, `social`, `character`, `none` |  | With a pawn targetId: select it and open this inspect tab for viewers. none clears the selection and closes the pane. |
+| `inspect` | string; one of `needs`, `health`, `gear`, `social`, `character`, `none` |  | With a pawn targetId: select it and open this inspect tab for viewers. none clears the selection and closes the pane; with no targetId or cell it leaves the camera where it is. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |

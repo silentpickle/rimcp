@@ -209,7 +209,7 @@ namespace RiMCP.Command
                 {
                     return;
                 }
-                target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == targetId.Value && each.Spawned && each is MapParent);
+                target = CaravanService.Destination(targetId.Value);
                 if (target == null)
                 {
                     throw new CommandException(HttpStatus.NotFound, "No spawned destination with that id. Use list_world.");

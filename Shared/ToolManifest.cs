@@ -356,7 +356,7 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Observe, "preview-caravan-draft", "preview_caravan_draft", "Preview the party, supply counts, carry capacity, and route estimates using the native form or reform dialog's data. Reuse the submitted selection and returned revision to commit.", "/v1/caravans/draft/preview", CaravanDraftInput(false), ReadOnly(), Body("mapId", "pawnIds", "supplies", "targetId")),
                 Post(ToolGroups.Orders, "commit-caravan-draft", "commit_caravan_draft", "Commit the previewed form or reform selection. The home map starts native packing jobs. On an encounter map RimWorld reforms directly when allowed. Supply and route estimates are approximate. Use requestId for safe retries.", "/v1/caravans/draft", CaravanDraftInput(true), Mutation(true, true), Body("mapId", "pawnIds", "supplies", "targetId", "expectedRevision", "requestId")),
                 Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object. Returns game acceptance and estimated travel ticks from the current tile.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action"),
-                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, or attack an already-hostile settlement on the same surface layer. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "requestId")),
+                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "requestId")),
                 Get(ToolGroups.Observe, "defs-search", "search_defs", "Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. sourceMod is the defining mod, not later patchers.", "/v1/defs/search", Input(Limit(), Cursor(), Prop("kind",DefKind()), Prop("query", Str("Search text for defName, label, or description.")), Prop("category", Str("Optional category filter."))), "kind", "query", "category"),
                 Get(ToolGroups.Observe, "info", "get_info", "Info-card stats for a visible thing or a definition, with research prerequisites and component classes. Filter stats by label or stat defName with query. include=[\"explanations\"] adds the game's stat reports.", "/v1/info",
                     Input(MapId(), Include("explanations", "inspectText", "buttons"), Limit(), Cursor(), Prop("thingId", Str("Visible thing ID.")), Prop("defName", Str("Def name from search_defs.")),
@@ -1344,7 +1344,7 @@ namespace RiMCP.Shared
             props["supplies"] = J(F("type", "array"), F("maxItems", 100),
                 F("items", ObjectSchema(J(F("id", Str("Supply group id from get_caravan_candidates.")),
                     F("count", Int("Units to pack.", 0, int.MaxValue))), "id", "count")));
-            props["targetId"] = Int("Destination world object from list_world. Omit on reform to retain the previous route.", 0, int.MaxValue);
+            props["targetId"] = Int("Destination world object from list_world: a settlement, site, home, or peace talks. The caravan only travels there; give it an arrival action with set_caravan_route once it is on the world map. Omit on reform to retain the previous route.", 0, int.MaxValue);
             if (write)
             {
                 props["expectedRevision"] = Str("Revision from preview_caravan_draft.");
@@ -1359,7 +1359,7 @@ namespace RiMCP.Shared
             var schema = Input(required,
                 Prop("id", Int("Caravan id from list_caravans.", 0, int.MaxValue)),
                 Prop("targetId", Int("World object id from list_world.", 0, int.MaxValue)),
-                Prop("action", EnumString("What the caravan should do on arrival.", "enter", "visit", "visitSite", "attack")));
+                Prop("action", EnumString("What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush.", "enter", "visit", "visitSite", "attack", "peaceTalks")));
             if (write)
             {
                 ((Dictionary<string, object>)schema["properties"])["requestId"] = SafeRetry();

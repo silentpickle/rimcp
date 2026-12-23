@@ -17,10 +17,11 @@ namespace RiMCP.Read
         private static readonly Dictionary<string, Func<WorldObject, CaravanArrivalAction>> Arrivals =
             new Dictionary<string, Func<WorldObject, CaravanArrivalAction>>(StringComparer.Ordinal)
             {
-                { "enter", target => new CaravanArrivalAction_Enter((MapParent)target) },
+                { "enter", target => target is MapParent parent ? new CaravanArrivalAction_Enter(parent) : null },
                 { "visit", target => target is Settlement settlement ? new CaravanArrivalAction_VisitSettlement(settlement) : null },
                 { "visitSite", target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
                 { "attack", target => IsHostileSettlement(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
+                { "peaceTalks", target => target is PeaceTalks talks ? new CaravanArrivalAction_VisitPeaceTalks(talks) : null },
             };
 
         public static BridgeResponse List(BridgeRequest request, RouteMatch route)
@@ -103,16 +104,26 @@ namespace RiMCP.Read
             {
                 throw new BridgeException(HttpStatus.BadRequest, "Give a targetId from list_world.");
             }
-            WorldObject target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each =>
-                each.ID == id.Value && each.Spawned && (each is MapParent));
-            return target ?? throw new BridgeException(HttpStatus.NotFound, "No spawned map destination with that id.");
+            return Destination(id.Value) ?? throw new BridgeException(HttpStatus.NotFound, "No spawned caravan destination with that id. Use list_world.");
+        }
+
+        // The spawned world object with this id, if a caravan can be sent to it, or null.
+        internal static WorldObject Destination(int id)
+        {
+            return Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == id && each.Spawned && IsDestination(each));
+        }
+
+        // Peace talks are the one destination without a map.
+        private static bool IsDestination(WorldObject target)
+        {
+            return target is MapParent || target is PeaceTalks;
         }
 
         private static CaravanArrivalAction Arrival(Caravan caravan, WorldObject target, string action, out string reason)
         {
             if (action == null || !Arrivals.TryGetValue(action, out Func<WorldObject, CaravanArrivalAction> arrive))
             {
-                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, or attack.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, or peaceTalks.");
             }
             CaravanArrivalAction arrival = arrive(target);
             if (arrival == null)

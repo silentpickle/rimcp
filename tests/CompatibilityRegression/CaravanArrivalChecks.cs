@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld.Planet;
@@ -15,6 +16,8 @@ internal static partial class Program
     {
         Test("CV1_unsupported_target", CheckUnsupportedArrivals);
         Test("CV2_unknown_action", CheckUnknownArrival);
+        Test("CV3_peace_talks", CheckPeaceTalksArrival);
+        Test("CV4_destination_kinds", CheckDestinationKinds);
     }
 
     private static T Loose<T>()
@@ -49,7 +52,29 @@ internal static partial class Program
             try { ArrivalRefusal(Loose<Site>(), action); }
             catch (TargetInvocationException e) { refusal = Unwrap(e); }
             Check(refusal?.GetType().Name == "BridgeException", "'" + action + "' must be refused");
-            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, or attack.", "the refusal lists the actions: " + refusal.Message);
+            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, or peaceTalks.", "the refusal lists the actions: " + refusal.Message);
         }
+    }
+
+    // A peace talks site takes peaceTalks and nothing else, and nothing else takes peaceTalks.
+    private static void CheckPeaceTalksArrival()
+    {
+        PeaceTalks talks = Loose<PeaceTalks>();
+        var arrivals = (Dictionary<string, Func<WorldObject, CaravanArrivalAction>>)ReadType("CaravanService")
+            .GetField("Arrivals", Static).GetValue(null);
+        Check(arrivals["peaceTalks"](talks) is CaravanArrivalAction_VisitPeaceTalks, "the game's own arrival for peace talks");
+        foreach (string action in new[] { "enter", "visit", "visitSite" })
+            Check(ArrivalRefusal(talks, action) == UnsupportedArrival, "peace talks do not take " + action);
+        Check(ArrivalRefusal(talks, "attack") == PeacefulTarget, "peace talks are not attacked");
+        Check(ArrivalRefusal(Loose<Site>(), "peaceTalks") == UnsupportedArrival, "a site has no peace talks");
+        Check(ArrivalRefusal(Loose<Settlement>(), "peaceTalks") == UnsupportedArrival, "a settlement has no peace talks");
+    }
+
+    private static void CheckDestinationKinds()
+    {
+        MethodInfo isDestination = ReadType("CaravanService").GetMethod("IsDestination", Static);
+        Func<WorldObject, bool> accepted = target => (bool)isDestination.Invoke(null, new object[] { target });
+        Check(accepted(Loose<Site>()) && accepted(Loose<Settlement>()) && accepted(Loose<PeaceTalks>()), "sites, settlements and peace talks are destinations");
+        Check(!accepted(Loose<Caravan>()), "another caravan is not a destination");
     }
 }
