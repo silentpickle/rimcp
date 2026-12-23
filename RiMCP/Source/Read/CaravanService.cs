@@ -13,6 +13,16 @@ namespace RiMCP.Read
 {
     internal static class CaravanService
     {
+        // The game's arrival for each action, or null when the target does not take that action.
+        private static readonly Dictionary<string, Func<WorldObject, CaravanArrivalAction>> Arrivals =
+            new Dictionary<string, Func<WorldObject, CaravanArrivalAction>>(StringComparer.Ordinal)
+            {
+                { "enter", target => new CaravanArrivalAction_Enter((MapParent)target) },
+                { "visit", target => target is Settlement settlement ? new CaravanArrivalAction_VisitSettlement(settlement) : null },
+                { "visitSite", target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
+                { "attack", target => IsHostileSettlement(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
+            };
+
         public static BridgeResponse List(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
@@ -100,26 +110,11 @@ namespace RiMCP.Read
 
         private static CaravanArrivalAction Arrival(Caravan caravan, WorldObject target, string action, out string reason)
         {
-            Settlement settlement = target as Settlement;
-            CaravanArrivalAction arrival;
-            switch (action)
+            if (action == null || !Arrivals.TryGetValue(action, out Func<WorldObject, CaravanArrivalAction> arrive))
             {
-                case "enter":
-                    arrival = new CaravanArrivalAction_Enter((MapParent)target);
-                    break;
-                case "visit":
-                    arrival = settlement == null ? null : new CaravanArrivalAction_VisitSettlement(settlement);
-                    break;
-                case "visitSite":
-                    arrival = target is Site site ? new CaravanArrivalAction_VisitSite(site) : null;
-                    break;
-                case "attack":
-                    arrival = settlement?.Faction?.HostileTo(Faction.OfPlayer) == true
-                        ? new CaravanArrivalAction_AttackSettlement(settlement) : null;
-                    break;
-                default:
-                    throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, or attack.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, or attack.");
             }
+            CaravanArrivalAction arrival = arrive(target);
             if (arrival == null)
             {
                 reason = action == "attack" ? "Attack requires an already-hostile settlement." : "This destination does not support that action.";
@@ -128,6 +123,11 @@ namespace RiMCP.Read
             FloatMenuAcceptanceReport acceptance = arrival.StillValid(caravan, target.Tile);
             reason = acceptance.Accepted ? null : acceptance.FailReason ?? acceptance.FailMessage ?? "The game does not offer that action here.";
             return arrival;
+        }
+
+        private static bool IsHostileSettlement(WorldObject target)
+        {
+            return target is Settlement && target.Faction?.HostileTo(Faction.OfPlayer) == true;
         }
 
         internal static IEnumerable<Verse.AI.Group.Lord> Formations()
