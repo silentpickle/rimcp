@@ -25,6 +25,10 @@ All notable changes to this project are documented in this file.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.
 
+### Fixed
+
+- `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as a captive's resentment of a faction leader who no longer exists. The thought is named by its def.
+
 ## [2.0.0] - 2026-11-28
 
 ### Changed

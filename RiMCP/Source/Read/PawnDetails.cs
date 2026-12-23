@@ -57,12 +57,28 @@ namespace RiMCP.Read
             var thought = new MoodThought
             {
                 DefName = group.def?.defName,
-                Label = group.LabelCap.ToString().StripTags(),
+                Label = LabelOr(() => group.LabelCap.StripTags(), group.def?.defName),
                 Mood = (float)Math.Round(thoughts.MoodOffsetOfGroup(group), MoodDigits),
                 Count = members.Count
             };
             members.Clear();
             return thought;
+        }
+
+        // The game's label, or the fallback when it has none. The label getter is game or mod code that can also
+        // throw: resentment of a leader names the leader, and a captive's beaten faction may have no leader.
+        private static string LabelOr(Func<string> label, string fallback)
+        {
+            string text;
+            try
+            {
+                text = label();
+            }
+            catch (NullReferenceException)
+            {
+                return fallback;
+            }
+            return string.IsNullOrEmpty(text) ? fallback : text;
         }
 
         // The biggest mood penalties, for saying why a pawn is near a break.
