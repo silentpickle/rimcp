@@ -28,7 +28,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
-- `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as a captive's resentment of a faction leader who no longer exists. The thought is named by its def.
+- `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28
 
