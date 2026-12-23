@@ -125,7 +125,9 @@ namespace RiMCP.Bridge
             { "spawn-test-incident", TestIncidentService.Spawn },
             { "preview-trade", TradeService.Preview },
             { "commit-trade", TradeService.Commit },
-            { "preview-fight", FightPlanService.PreviewFight }
+            { "preview-fight", FightPlanService.PreviewFight },
+            { "mech-groups", MechGroupService.List },
+            { "set-mech-group", MechGroupService.Set }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these

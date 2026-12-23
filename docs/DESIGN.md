@@ -18,3 +18,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   and a hostile one can't be visited. The game's own gift arrival opens a window that waits for a
   person, so `giveGifts` sends the caravan there without that arrival, and `commit_trade` gives the
   gift once it stands on the tile.
+
+## Mech control groups
+
+- **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no
+  single action to press, so `list_gizmos` and `use_gizmo` can't carry it. `list_gizmos` points at
+  `list_mech_groups` when it leaves the groups out.
+- **Mechs move before the mode changes.** Setting Escort while the mechanitor is forming a caravan
+  adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
+- **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
+  the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.

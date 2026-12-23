@@ -415,6 +415,14 @@ they can't be recruited. A captured wild person's `get_pawn` prisoner block has 
 and `tameDesignated`. `set_animal_training` sets training flags. `get_building` reads a pen's
 enclosure and nutrition.
 
+### Mechs
+
+`list_mech_groups` gives each mechanitor's bandwidth and control groups: the `group` number, its
+`workMode` and its mechs, plus every `workModes` name the game has. `cannotControl` says why a
+mechanitor can't change them now. `set_mech_group` sets a group's `workMode`, moves up to 50 mechs
+into it with `mechIds`, or both; the reply gives `previousWorkMode` and `moved`. Only mechs in a
+group set to Escort leave with their mechanitor's caravan.
+
 ### Research
 
 `get_research` shows the current project and what blocks it. `set_research_project` chooses one by

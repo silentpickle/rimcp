@@ -208,6 +208,13 @@ namespace RiMCP.Shared
         public const int DefaultTargets = 6;
     }
 
+    // set_mech_group's caps, shared by the manifest's schema and the bridge's checks.
+    internal static class MechGroupShape
+    {
+        public const int MaxGroups = 50;
+        public const int MaxMechs = 50;
+    }
+
     internal static class ReplyLimits
     {
         public const string Argument = "maxBytes";
@@ -222,6 +229,9 @@ namespace RiMCP.Shared
 
         public static readonly string[] SharedReadKeys = { "mapId", "detail", "include", "limit", "cursor", "idsOnly" };
 
+        private static readonly string[] MechGroupKeys = { "mechanitorId", "group" };
+
+        // Fields the specs read must be declared above this line.
         private static readonly ToolSpec[] specs = Create();
 
         public static IEnumerable<ToolSpec> All
@@ -339,10 +349,12 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Administration, "assign-owner", "assign_owner", "Assign a pawn to a bed, throne, or other building with owners, or unassign one, with the Assign dialog's checks (who it takes, bed size and kind, ideoligion). Assigning to a full bed replaces an owner, as in game; unassigned lists who lost it.", "/v1/buildings/{buildingId}/owners", AssignOwnerInput(), Mutation(false, true), Body("mapId", "pawnId", "action", "requestId")),
                 Get(ToolGroups.Observe, "pawn-actions", "list_pawn_actions", "The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.", "/v1/pawns/{pawnId}/actions", InputWithOptionalMap(true, new[] { "pawnId" }, Prop("pawnId", Str("Pawn ThingID or load id.")), Prop("targetId", Str("A thing's or pawn's ThingID or load id.")), Prop("x", Int("Cell x.", 0, 1000)), Prop("z", Int("Cell z.", 0, 1000))), "targetId", "x", "z"),
                 Post(ToolGroups.PawnControl, "choose-pawn-action", "choose_pawn_action", "Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. A mod's option that asks for a target takes aimId, or aimX and aimZ, checked against the mod's own rules; without one its targeting is cancelled. dialogs has any question that follows, for answer_dialog.", "/v1/pawns/{pawnId}/actions", ChoosePawnActionInput(), Mutation(false, true), Body("mapId", "targetId", "x", "z", "revision", "option", "aimId", "aimX", "aimZ", "requestId")),
-                Get(ToolGroups.Observe, "gizmos", "list_gizmos", "The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), disabledReason, origin, unsupported with why, and the tool that presses it. detail=normal adds descriptions.", "/v1/things/{thingId}/gizmos", InputWithOptionalMap(true, new[] { "thingId" }, Prop("thingId", Str("The building's or pawn's ThingID or load id.")), Prop("detail", EnumString("Defaults to summary.", "summary", "normal", "full")))),
+                Get(ToolGroups.Observe, "gizmos", "list_gizmos", "The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), disabledReason, origin, unsupported with why, and the tool that presses it. A mechanitor's control groups are in list_mech_groups instead. detail=normal adds descriptions.", "/v1/things/{thingId}/gizmos", InputWithOptionalMap(true, new[] { "thingId" }, Prop("thingId", Str("The building's or pawn's ThingID or load id.")), Prop("detail", EnumString("Defaults to summary.", "summary", "normal", "full")))),
                 Post(ToolGroups.Administration, "set-building-toggle", "set_building_toggle", "Turn one of the game's building toggles on or off (gizmo and revision from list_gizmos), such as a power switch, a door held open, a medical bed, or a turret's hold fire. A power switch changes once a colonist flicks it; pending says so.", "/v1/buildings/{buildingId}/toggles", SetBuildingToggleInput(), IdempotentMutation(), Body("mapId", "gizmo", "revision", "on", "requestId")),
                 Put(ToolGroups.Administration, "set-building-toggles", "set_building_toggles", "Set one toggle, named by its label from list_gizmos (such as For guests or For prisoners), on up to 50 buildings in one call, without reading each building's gizmos first. The game's toggles are set as set_building_toggle does and a mod's are pressed as use_gizmo does. Each building reports on, alreadySatisfied, or refused with the reason. When a mod replaces the building to apply it, replacedBy gives the new building and its toggle state.", "/v1/batch/building-toggles", BuildingTogglesInput(), IdempotentMutation(), Body("mapId", "buildingIds", "toggle", "on", "requestId")),
                 Put(ToolGroups.Administration, "set-target-temperature", "set_target_temperature", "Set a heater's, cooler's or other thermostat's target temperature in °C directly, as its gizmos would step to it. get_building shows temperatureControl: the target and, for a cooler, its cooledCell and exhaustCell with their current temperatures.", "/v1/buildings/{buildingId}/temperature", RequiredWithMap(Prop("buildingId", Str("Building ThingID or load id from list_buildings.")), Prop("targetC", J(F("type", "number"), F("minimum", -273.15), F("maximum", 1000), F("description", "Target temperature in degrees Celsius."))), Prop("requestId", SafeRetry())), IdempotentMutation(), Body("mapId", "targetC", "requestId")),
+                Get(ToolGroups.Observe, "mech-groups", "list_mech_groups", "Each mechanitor on the map with bandwidth, cannotControl (why, when it cannot give orders now), and its control groups: number, workMode and mechs. workModes lists the modes a group can take.", "/v1/mech-groups", Input(MapId())),
+                Put(ToolGroups.PawnControl, "set-mech-group", "set_mech_group", "Set a mechanitor's control group: its workMode, mechs to move into it (mechIds, from any of its other groups), or both; mechs move first. Only mechs in an Escort group follow their mechanitor or leave with it in a caravan. Refused when the mechanitor is downed, a prisoner, or in a mental state.", "/v1/mechanitors/{mechanitorId}/groups/{group}", SetMechGroupInput(), IdempotentMutation(), Body("mapId", "workMode", "mechIds")),
                 Post(ToolGroups.PawnControl, "set-stepper", "set_stepper", "Set a discovered stepper to a numeric target in its displayed units. Uses the fewest available signed button presses up to 20 and checks the inspect value after every press.", "/v1/things/{thingId}/stepper", StepperInput(), IdempotentMutation(), Body("mapId", "revision", "stepper", "target", "inspectLabel", "requestId")),
                 Post(ToolGroups.PawnControl, "use-gizmo", "use_gizmo", "Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or a target button with targetId or x and z, and destinationX and destinationZ for a two-step ability, checked with the button's own rules before it is given. Use times to repeat an untargeted action up to 20 times and return its inspect text. dialogs has any question that follows, for answer_dialog.", "/v1/things/{thingId}/gizmos", UseGizmoInput(), Mutation(false, true), Body("mapId", "gizmo", "revision", "on", "targetId", "x", "z", "destinationX", "destinationZ", "times", "requestId")),
                 Get(ToolGroups.Observe, "events", "get_events", "What the game is telling the player: alerts (with culprits: the pawns, things, or places they concern, up to 10 of culpritCount), letters waiting (text, expiry, quest, and a choice letter's options), and the History tab's letters and messages. Without since, history has the latest entries; with since (history.cursor from the last call), the entries after it, oldest first, with more if another page follows. repeated lists messages the game repeated since; reset means since was from another load, and incomplete that some entries may have been dropped. detail=normal adds alert explanations and letter texts in history.", "/v1/events", ObjectSchema(J(F("since", Str("history.cursor from the previous call.")), F("limit", Int("History entries; defaults to 20.", 1, 100)), F("detail", EnumString("Defaults to summary.", "summary", "normal", "full")))), "since"),
@@ -447,6 +459,15 @@ namespace RiMCP.Shared
                 Prop("pawnIds", StringItems("Colonist ThingID or load id. Defaults to the drafted colonists, else every core colonist able to fight now, not downed or in a mental state.", FightPlanShape.MaxPawns)),
                 Prop("cells", StringItems("Candidate cell as x:z, such as 120:85, to check besides where each pawn stands.", FightPlanShape.MaxCells)),
                 Prop("targetIds", StringItems("Target ThingID or load id. Defaults to the " + FightPlanShape.DefaultTargets + " nearest visible hostiles still standing.", FightPlanShape.MaxTargets)));
+        }
+
+        private static Dictionary<string, object> SetMechGroupInput()
+        {
+            return InputWithOptionalMap(true, MechGroupKeys,
+                Prop("mechanitorId", Str("The mechanitor's ThingID or load id.")),
+                Prop("group", Int("The group's number from list_mech_groups, from 1.", 1, MechGroupShape.MaxGroups)),
+                Prop("workMode", Str("MechWorkModeDef name from list_mech_groups, such as Work, Escort, Recharge or SelfShutdown.")),
+                Prop("mechIds", StringItems("ThingID or load id of a mech this mechanitor oversees.", MechGroupShape.MaxMechs)));
         }
 
         private static Dictionary<string, object> StringItems(string itemDescription, int maxItems)

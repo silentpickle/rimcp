@@ -121,6 +121,7 @@ internal static partial class Program
         RegisterTradePreviewChecks();
         RegisterTradeCommitChecks();
         RegisterTradeGiftChecks();
+        RegisterMechGroupChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();
@@ -152,6 +153,7 @@ internal static partial class Program
         Test("get_advance only defaults to a run from the loaded game", CheckGetAdvanceOnlyDefaultsToA);
         Test("load ids change with every loaded game and guard commands", CheckLoadGuard);
         Test("every tool has an access group, and the groups match the plan", CheckEveryToolHasAnAccessGroup);
+        Test("TM1_required_fields", CheckRequiredFieldsExist);
         Test("presets choose groups, and settings saved before presets migrate", CheckAccessPresets);
         Test("operations run one at a time, a step per frame, and stop at a safe step when cancelled or revoked", CheckOperationRunner);
         Test("operation retries return the original operation or an expired answer, for the last 1,000 requests", CheckOperationRetries);
@@ -382,10 +384,25 @@ internal static partial class Program
     {
         IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
         Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
-        var expected = new Dictionary<string, int> { { "observe", 52 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 6 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
+        var expected = new Dictionary<string, int> { { "observe", 53 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 7 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
         int count;
         Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
             "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));
+    }
+
+    // A list built from a static field declared after the manifest comes out null.
+    private static void CheckRequiredFieldsExist()
+    {
+        IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
+        foreach (object tool in tools)
+        {
+            var schema = Field<Dictionary<string, object>>(tool, "InputSchema");
+            object required;
+            if (!schema.TryGetValue("required", out required)) continue;
+            var properties = (Dictionary<string, object>)schema["properties"];
+            var names = required as string[];
+            Check(names != null && names.All(properties.ContainsKey), Field<string>(tool, "Name") + " requires fields it does not list");
+        }
     }
 
     private static void CheckRejectedCellsAreAllCountedBut()

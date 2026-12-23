@@ -49,7 +49,13 @@ namespace RiMCP.Command
                 Dto.Field("thing", SummaryDto.Thing(thing)),
                 Dto.Field("revision", Revision(thing, gizmos)),
                 Dto.Field("steppers", steppers.Length == 0 ? null : steppers),
+                Dto.Field("mechGroups", HasMechGroups(thing) ? "list_mech_groups has this mechanitor's control groups, which are not buttons." : null),
                 Dto.Field("gizmos", gizmos.Select(entry => Describe(thing, entry, detail != ReadDetail.Summary)).ToArray()));
+        }
+
+        private static bool HasMechGroups(Thing thing)
+        {
+            return thing is Pawn pawn && MechanitorUtility.IsMechanitor(pawn);
         }
 
         public static BridgeResponse SetBuildingToggle(BridgeRequest request, RouteMatch route)
