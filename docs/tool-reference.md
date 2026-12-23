@@ -703,7 +703,7 @@ Visible plants with cell, growth, harvestability, yield availability, base yield
 
 *Observe · read-only*
 
-List factions and world objects. Filter objects by kind for campaign planning.
+List factions and world objects. Each faction gives its goodwill toward the colony (left out for hidden and temporary factions) and whether it is defeated (no bases left). Each object gives tilesFromHome, the straight-line distance to the nearest home map; preview_caravan_route gives travel time. Filter objects by kind for campaign planning.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -227,6 +227,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   refused plans and the expansion limit, partitions and line openings.
 - `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
   duration and the map edge.
+- `CaravanArrivalChecks.cs`: which arrival each caravan action makes at a target, peace talks included, the
+  refusals, and what counts as a destination.
 - `ConstructionChecks.cs`: cooler sides, power reach and powered kinds, blocked builders and
   open rooms.
 - `DangerChecks.cs`, `DangerRowChecks.cs` and `DangerProbeChecks.cs`: mental break and harm
@@ -240,9 +242,11 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
 - `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
   their arguments, and a wanderer joining.
+- `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
   refusals.
+- `WorldDistanceChecks.cs`: the nearest home's distance, and none without a home.
 - `ZonePinChecks.cs`: `set_zone`'s refusals and their order, what the agent log is told a call is about, its
   receipts' keys, and every outcome of a storage entry, on a game made without its constructor.
 

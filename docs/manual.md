@@ -442,7 +442,8 @@ dismisses or restores one.
 ### Caravans
 
 1. Plan home food, medicine and defense for while the party is away. `list_world` gives the
-   destination's world object ID, used as `targetId` below.
+   destination's world object ID, used as `targetId` below, its `tilesFromHome`, and each faction's
+   `goodwill` and `defeated`.
 2. `get_caravan_candidates` with `view: "supplies"` gives transfer group IDs and counts.
 3. `preview_caravan_draft` with `pawnIds`, `targetId` and `supplies`; check `accepted`, the carry
    limit and the outbound and return food estimates.

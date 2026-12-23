@@ -511,6 +511,12 @@ namespace RiMCP.Read
             }
             dto["isPlayer"] = faction == Faction.OfPlayer;
             dto["hostileToPlayer"] = faction.HostileTo(Faction.OfPlayer);
+            dto["defeated"] = faction.defeated;
+            // The player has no goodwill with itself, and hidden and temporary factions keep none.
+            if (faction != Faction.OfPlayer && faction.HasGoodwill)
+            {
+                dto["goodwill"] = faction.PlayerGoodwill;
+            }
             return dto;
         }
 

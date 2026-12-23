@@ -11,6 +11,7 @@ namespace RiMCP.Read
     internal static class QuestWorldReadService
     {
         private static readonly string[] QuestTabs = { "available", "active", "historical" };
+        private const int DistanceDigits = 1;
 
         public static BridgeResponse ListQuests(BridgeRequest request, RouteMatch route)
         {
@@ -247,7 +248,7 @@ namespace RiMCP.Read
                 case null: matches = obj => true; break;
                 case "settlement": matches = obj => obj is Settlement; break;
                 case "hostileSettlement": matches = obj => obj is Settlement && obj.Faction?.HostileTo(Faction.OfPlayer) == true; break;
-                case "home": matches = obj => obj is MapParent parent && parent.HasMap && parent.Map.IsPlayerHome; break;
+                case "home": matches = IsHome; break;
                 case "site": matches = obj => obj is Site; break;
                 default: throw new BridgeException(HttpStatus.BadRequest, "Field 'kind' must be settlement, hostileSettlement, home, or site.");
             }
@@ -260,19 +261,42 @@ namespace RiMCP.Read
                 .OrderBy(obj => obj.def == null ? "" : obj.def.defName, StringComparer.Ordinal)
                 .ThenBy(obj => obj.ID);
             Page<WorldObject> page = new Page<WorldObject>(source, request);
+            List<PlanetTile> homes = Find.WorldObjects.AllWorldObjects.Where(IsHome).Select(home => home.Tile).ToList();
             return Dto.Obj(
                 Dto.Field("truncated", page.Truncated),
                 Dto.Field("nextCursor", page.NextCursor),
-                Dto.Field("items", page.Items.Select(SerializeWorldObject).ToArray()));
+                Dto.Field("items", page.Items.Select(obj => SerializeWorldObject(obj, homes)).ToArray()));
         }
 
-        private static object SerializeWorldObject(WorldObject worldObject)
+        private static bool IsHome(WorldObject worldObject)
+        {
+            return worldObject is MapParent parent && parent.HasMap && parent.Map.IsPlayerHome;
+        }
+
+        // Straight-line tiles to the nearest home on the same planet layer; none without such a home.
+        private static double? TilesFromHome(PlanetTile tile, List<PlanetTile> homes)
+        {
+            if (!tile.Valid)
+            {
+                return null;
+            }
+            return Nearest(homes.Where(home => home.Valid && home.Layer == tile.Layer)
+                .Select(home => Find.WorldGrid.ApproxDistanceInTiles(home, tile)).ToList());
+        }
+
+        private static double? Nearest(List<float> distances)
+        {
+            return distances.Count == 0 ? (double?)null : Math.Round(distances.Min(), DistanceDigits);
+        }
+
+        private static Dictionary<string, object> SerializeWorldObject(WorldObject worldObject, List<PlanetTile> homes)
         {
             return Dto.Obj(
                 Dto.Field("id", worldObject.ID),
                 Dto.Field("def", ReadUtil.Def(worldObject.def)),
                 Dto.Field("label", worldObject.LabelCap),
                 Dto.Field("tile", ReadUtil.TileId(worldObject.Tile)),
+                Dto.Field("tilesFromHome", TilesFromHome(worldObject.Tile, homes)),
                 Dto.Field("faction", worldObject.Faction == null ? null : worldObject.Faction.Name),
                 Dto.Field("hostileToPlayer", worldObject.Faction?.HostileTo(Faction.OfPlayer)),
                 Dto.Field("hasMap", (worldObject as MapParent)?.HasMap));
