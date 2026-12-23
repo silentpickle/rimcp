@@ -22,7 +22,19 @@ namespace RiMCP.Read
                 { "visitSite", target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
                 { "attack", target => IsHostileSettlement(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
                 { "peaceTalks", target => target is PeaceTalks talks ? new CaravanArrivalAction_VisitPeaceTalks(talks) : null },
+                { GiveGifts, target => IsHostileSettlement(target) ? new CaravanArrivalAction_OfferGifts((Settlement)target) : null },
             };
+
+        // A caravan sent to give gifts only stops there, and commit_trade gives them: the game's
+        // own arrival opens the gift window. Why: docs/DESIGN.md#gifts
+        private const string GiveGifts = "giveGifts";
+
+        // Why a target does not take an action, where "not supported" would not say enough.
+        private static readonly Dictionary<string, string> Unsupported = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "attack", "Attack requires an already-hostile settlement." },
+            { GiveGifts, "giveGifts is for a hostile settlement. Visit one that is not hostile, then give with commit_trade." },
+        };
 
         public static BridgeResponse List(BridgeRequest request, RouteMatch route)
         {
@@ -78,7 +90,7 @@ namespace RiMCP.Read
             }
             var result = RouteResult(caravan, target, body.Action, outcome, null);
             string log = "Ordered " + caravan.LabelCap + " to " + arrival.Label;
-            if (!caravan.pather.StartPath(target.Tile, arrival, repathImmediately: true))
+            if (!caravan.pather.StartPath(target.Tile, body.Action == GiveGifts ? null : arrival, repathImmediately: true))
             {
                 throw new CommandException(HttpStatus.Conflict, "The game declined the caravan route.");
             }
@@ -123,12 +135,12 @@ namespace RiMCP.Read
         {
             if (action == null || !Arrivals.TryGetValue(action, out Func<WorldObject, CaravanArrivalAction> arrive))
             {
-                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, or peaceTalks.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.");
             }
             CaravanArrivalAction arrival = arrive(target);
             if (arrival == null)
             {
-                reason = action == "attack" ? "Attack requires an already-hostile settlement." : "This destination does not support that action.";
+                reason = Unsupported.TryGetValue(action, out string why) ? why : "This destination does not support that action.";
                 return null;
             }
             FloatMenuAcceptanceReport acceptance = arrival.StillValid(caravan, target.Tile);

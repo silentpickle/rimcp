@@ -451,7 +451,8 @@ dismisses or restores one.
    `requestId`. The result is `packing`; follow `list_caravans` until the caravan forms.
 5. Route with `preview_caravan_route` then `set_caravan_route` (`action: "enter"` with the home
    object's ID to return; `"attack"` against a hostile settlement; `"peaceTalks"` at a peace talks
-   site, which settles the talks on arrival and sends a letter with the outcome).
+   site, which settles the talks on arrival and sends a letter with the outcome; `"giveGifts"` to
+   wait at a hostile settlement, then [give a gift](#gifts)).
 6. Travel with `advance_time` and caravan stops: `caravanHungry`, `caravanImmobilized`,
    `caravanDepartureBlocked`, `caravanRouteEnded`, `caravanArrived`. Read the home map with
    `get_colony_status(mapId: …)` meanwhile.
@@ -481,7 +482,23 @@ prices and silver as the window shows.
 The negotiator does not walk to the console or trader; the trade happens at once. Goods bought from
 a ship arrive by drop pod near the trade beacons, and goods sold must be beside a powered beacon. A
 trader pawn's goods are placed beside it; a caravan's go into its inventory. Traders that take royal
-favor, and gifts, are not supported.
+favor are not supported.
+
+#### Gifts
+
+A gift raises goodwill with the trader's faction. It goes to a trader pawn, a ship or a settlement a
+caravan is visiting, or to a hostile settlement a caravan waits at.
+
+1. `preview_trade` with `gift: true` lists who can be given to and what blocks each. With a
+   `traderId` it gives the faction's `standing` and the `giveable` rows, silver included:
+   `colonyCount`, `valueEach` and `willTake`.
+2. `commit_trade` with `gift: true` and the same fields as a trade. Every `count` is positive. The
+   reply lists what was given, `goodwillBefore` and the new `standing`.
+
+The game gives about 1 goodwill per 40 silver of value, and less as goodwill rises, down to a quarter
+of that from 75. A gift is refused when it is worth less than 1 goodwill, when goodwill is already
+100, when it can't rise now (a quest, or an attack on their settlement), and for a permanent enemy or
+a trader with no faction to please.
 
 ### Saves, loads and leaving
 

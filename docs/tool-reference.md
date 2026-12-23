@@ -95,7 +95,7 @@ something.
 | Administration | [`set_growing_zone`](#set_growing_zone) | Set a growing zone's crop (one the game's crop menu offers) and whether to sow it and cut other plants. |
 | Administration | [`set_area`](#set_area) | Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId). |
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
-| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. |
+| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. |
 | Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
 | Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles (optionally one defName): forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
@@ -762,7 +762,7 @@ Check an existing caravan's route to a world object. Returns game acceptance and
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
 | `targetId` | integer; 0–2147483647 | yes | World object id from list_world. |
-| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. |
+| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks`, `giveGifts` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true. |
 
 ### `search_defs`
 
@@ -927,7 +927,7 @@ Plan a fight on the shown map. For each colonist (pawnIds; default the drafted o
 
 *Observe · read-only*
 
-Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. Opens no window; use commit_trade to trade.
+Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. With gift true it lists who can take a gift instead, including a hostile settlement a caravan waits at, and with traderId the faction's goodwill and what the colony can give, with the value of each. Opens no window; use commit_trade to trade or give.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -937,6 +937,7 @@ Preview trading with a ship in orbit (needs a powered comms console and orbital 
 | `traderId` | string |  | Trader from preview_trade's list: a ship's id (PassingShip_N) or name, a trader pawn's id, or a visited settlement's id (WorldObject_N). Omit to list traders. |
 | `negotiatorId` | string |  | Optional colonist id to negotiate; defaults to the best able colonist by trade price improvement. |
 | `query` | string |  | Optional text matched against tradeable defName and label. |
+| `gift` | boolean |  | True to preview giving goods for goodwill instead of trading. |
 
 ## Diagnostics
 
@@ -1380,13 +1381,13 @@ Commit the previewed form or reform selection. The home map starts native packin
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.
+Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
 | `targetId` | integer; 0–2147483647 | yes | World object id from list_world. |
-| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. |
+| `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks`, `giveGifts` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 
@@ -1525,7 +1526,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 
 *Orders · changes the game, destructive*
 
-Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). Use requestId for safe retries.
+Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1534,7 +1535,8 @@ Trade with a trader from preview_trade, at once and without the trade window: ea
 | `negotiatorId` | string |  | Optional colonist id to negotiate; defaults to the best able colonist, as preview_trade reports. |
 | `lines` | array of object; 1–50 items | yes |  |
 | `lines[].thing` | string | yes | A tradeable's def, or its id when several share a def, from preview_trade. |
-| `lines[].count` | integer | yes | Positive buys from the trader; negative sells to it; never 0. |
+| `lines[].count` | integer | yes | Positive buys from the trader; negative sells to it; never 0. In a gift, the positive number to give. |
+| `gift` | boolean |  | True to give the lines away for goodwill, with nothing in return. Silver can be given. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 

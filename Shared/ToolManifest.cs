@@ -356,7 +356,7 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Observe, "preview-caravan-draft", "preview_caravan_draft", "Preview the party, supply counts, carry capacity, and route estimates using the native form or reform dialog's data. Reuse the submitted selection and returned revision to commit.", "/v1/caravans/draft/preview", CaravanDraftInput(false), ReadOnly(), Body("mapId", "pawnIds", "supplies", "targetId")),
                 Post(ToolGroups.Orders, "commit-caravan-draft", "commit_caravan_draft", "Commit the previewed form or reform selection. The home map starts native packing jobs. On an encounter map RimWorld reforms directly when allowed. Supply and route estimates are approximate. Use requestId for safe retries.", "/v1/caravans/draft", CaravanDraftInput(true), Mutation(true, true), Body("mapId", "pawnIds", "supplies", "targetId", "expectedRevision", "requestId")),
                 Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object. Returns game acceptance and estimated travel ticks from the current tile.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action"),
-                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "requestId")),
+                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "requestId")),
                 Get(ToolGroups.Observe, "defs-search", "search_defs", "Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. sourceMod is the defining mod, not later patchers.", "/v1/defs/search", Input(Limit(), Cursor(), Prop("kind",DefKind()), Prop("query", Str("Search text for defName, label, or description.")), Prop("category", Str("Optional category filter."))), "kind", "query", "category"),
                 Get(ToolGroups.Observe, "info", "get_info", "Info-card stats for a visible thing or a definition, with research prerequisites and component classes. Filter stats by label or stat defName with query. include=[\"explanations\"] adds the game's stat reports.", "/v1/info",
                     Input(MapId(), Include("explanations", "inspectText", "buttons"), Limit(), Cursor(), Prop("thingId", Str("Visible thing ID.")), Prop("defName", Str("Def name from search_defs.")),
@@ -410,8 +410,8 @@ namespace RiMCP.Shared
                 RouteOnly("access", "GET", "/v1/access"),
                 RouteOnly("agent-log", "GET", "/v1/agent-log"),
                 Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, or wandererJoin (a joiner's choice letter, for the choiceLetter stop). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId")),
-                Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. Opens no window; use commit_trade to trade.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query"),
-                Post(ToolGroups.Orders, "commit-trade", "commit_trade", "Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). Use requestId for safe retries.", "/v1/trade", TradeCommitInput(), Mutation(false, true), Body("mapId", "traderId", "negotiatorId", "lines", "requestId"))
+                Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. With gift true it lists who can take a gift instead, including a hostile settlement a caravan waits at, and with traderId the faction's goodwill and what the colony can give, with the value of each. Opens no window; use commit_trade to trade or give.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query", "gift"),
+                Post(ToolGroups.Orders, "commit-trade", "commit_trade", "Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.", "/v1/trade", TradeCommitInput(), Mutation(false, true), Body("mapId", "traderId", "negotiatorId", "lines", "gift", "requestId"))
             };
         }
 
@@ -1359,7 +1359,7 @@ namespace RiMCP.Shared
             var schema = Input(required,
                 Prop("id", Int("Caravan id from list_caravans.", 0, int.MaxValue)),
                 Prop("targetId", Int("World object id from list_world.", 0, int.MaxValue)),
-                Prop("action", EnumString("What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush.", "enter", "visit", "visitSite", "attack", "peaceTalks")));
+                Prop("action", EnumString("What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true.", "enter", "visit", "visitSite", "attack", "peaceTalks", "giveGifts")));
             if (write)
             {
                 ((Dictionary<string, object>)schema["properties"])["requestId"] = SafeRetry();
@@ -1607,7 +1607,8 @@ namespace RiMCP.Shared
             return Input(MapId(), Limit(), Cursor(),
                 Prop("traderId", Str("Trader from preview_trade's list: a ship's id (PassingShip_N) or name, a trader pawn's id, or a visited settlement's id (WorldObject_N). Omit to list traders.")),
                 Prop("negotiatorId", Str("Optional colonist id to negotiate; defaults to the best able colonist by trade price improvement.")),
-                Prop("query", Str("Optional text matched against tradeable defName and label.")));
+                Prop("query", Str("Optional text matched against tradeable defName and label.")),
+                Prop("gift", Bool("True to preview giving goods for goodwill instead of trading.")));
         }
 
         // The most lines commit_trade takes: TradeDeals.MaxLines.
@@ -1621,7 +1622,8 @@ namespace RiMCP.Shared
             props["lines"] = J(F("type", "array"), F("minItems", 1), F("maxItems", MaxTradeLines),
                 F("items", ObjectSchema(J(
                     F("thing", Str("A tradeable's def, or its id when several share a def, from preview_trade.")),
-                    F("count", J(F("type", "integer"), F("description", "Positive buys from the trader; negative sells to it; never 0.")))), "thing", "count")));
+                    F("count", J(F("type", "integer"), F("description", "Positive buys from the trader; negative sells to it; never 0. In a gift, the positive number to give.")))), "thing", "count")));
+            props["gift"] = Bool("True to give the lines away for goodwill, with nothing in return. Silver can be given.");
             props["requestId"] = SafeRetry();
             return ObjectSchema(props, "traderId", "lines", "expectedLoadId");
         }

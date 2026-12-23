@@ -166,7 +166,7 @@ namespace RiMCP.Command
             { "Settlement", WorldTarget },
             { "WorldGizmoUtility", WorldTarget },
             { "AnomalyUtility", "It opens the entity codex, which agents cannot use." },
-            { "FactionGiftUtility", "It opens the gift window, which agents cannot use yet." },
+            { "FactionGiftUtility", "It opens the gift window. Use commit_trade with gift true to give goods instead." },
             { "CompAssignableToPawn", "It opens the owner window; use assign_owner instead." },
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
         };

@@ -11,8 +11,8 @@ using Verse;
 namespace RiMCP.Command
 {
     // preview_trade and commit_trade: trade with a ship in orbit, a trader pawn, or a settlement a
-    // caravan visits, through the game's own trade deal. The negotiator does not walk to the
-    // console or trader; they must be able to, as the game's menus require.
+    // caravan visits, through the game's own trade deal; or, with gift, give goods to them. The
+    // negotiator does not walk to the console or trader; they must be able to, as the game's menus require.
     internal static class TradeService
     {
         private const string CommitTool = "commit_trade";
@@ -21,27 +21,51 @@ namespace RiMCP.Command
         {
             ReadContext context = ReadContext.From(request);
             RequireGame();
+            bool gift = context.Request.OptionalBool("gift") == true;
             string traderId = context.Request.Get("traderId");
             if (string.IsNullOrWhiteSpace(traderId))
             {
-                return ListTraders(context);
+                return ListTraders(context, gift);
             }
-            TradePartner partner = Ready(context.Map, traderId);
+            TradePartner partner = Ready(context.Map, traderId, gift);
             string negotiatorId = context.Request.Get("negotiatorId");
             NegotiatorOption negotiator = TradePartners.Negotiator(partner, negotiatorId);
+            object chosen = negotiator.Describe(!string.IsNullOrWhiteSpace(negotiatorId));
+            return gift
+                ? TradeDeals.WithGift(partner.Trader, negotiator.Pawn, deal => PreviewGift(context, partner, chosen, deal))
+                : TradeDeals.With(partner.Trader, negotiator.Pawn, deal => PreviewDeal(context, partner, chosen, deal));
+        }
+
+        private static BridgeResponse PreviewDeal(ReadContext context, TradePartner partner, object negotiator, TradeDeal deal)
+        {
+            Page<Tradeable> page = PageOf(context, TradeDeals.Listed(deal));
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("trader", partner.Describe()),
+                Dto.Field("negotiator", negotiator),
+                Dto.Field("silver", TradeDeals.Funds(deal)),
+                Dto.Field("cannotSellReasons", deal.cannotSellReasons.ToArray()),
+                Dto.Field("delivery", partner.Delivery),
+                Dto.Field("tradeables", page.Items.Select(TradeDeals.Row).ToArray()));
+            return ReadEnvelope.Ok(context, data, page.Truncated, page.NextCursor, "tradeables");
+        }
+
+        private static BridgeResponse PreviewGift(ReadContext context, TradePartner partner, object negotiator, TradeDeal deal)
+        {
+            Page<Tradeable> page = PageOf(context, TradeGifts.Listed(deal));
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("trader", partner.Describe()),
+                Dto.Field("negotiator", negotiator),
+                Dto.Field("standing", TradeGifts.Standing(partner.Trader.Faction)),
+                Dto.Field("cannotGiveReasons", deal.cannotSellReasons.ToArray()),
+                Dto.Field("delivery", partner.Delivery),
+                Dto.Field("giveable", page.Items.Select(TradeGifts.Row).ToArray()));
+            return ReadEnvelope.Ok(context, data, page.Truncated, page.NextCursor, "giveable");
+        }
+
+        private static Page<Tradeable> PageOf(ReadContext context, IEnumerable<Tradeable> listed)
+        {
             string query = context.Request.Get("query");
-            return TradeDeals.With(partner.Trader, negotiator.Pawn, deal =>
-            {
-                var page = new Page<Tradeable>(TradeDeals.Listed(deal).Where(tradeable => Matches(tradeable, query)), context.Request);
-                Dictionary<string, object> data = Dto.Obj(
-                    Dto.Field("trader", partner.Describe()),
-                    Dto.Field("negotiator", negotiator.Describe(!string.IsNullOrWhiteSpace(negotiatorId))),
-                    Dto.Field("silver", TradeDeals.Funds(deal)),
-                    Dto.Field("cannotSellReasons", deal.cannotSellReasons.ToArray()),
-                    Dto.Field("delivery", partner.Delivery),
-                    Dto.Field("tradeables", page.Items.Select(TradeDeals.Row).ToArray()));
-                return ReadEnvelope.Ok(context, data, page.Truncated, page.NextCursor, "tradeables");
-            });
+            return new Page<Tradeable>(listed.Where(tradeable => Matches(tradeable, query)), context.Request);
         }
 
         private static bool Matches(Tradeable tradeable, string query)
@@ -54,9 +78,10 @@ namespace RiMCP.Command
             return def.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 || TradeDeals.LabelOf(tradeable).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static BridgeResponse ListTraders(ReadContext context)
+        private static BridgeResponse ListTraders(ReadContext context, bool gift)
         {
-            var page = new Page<TradePartner>(TradePartners.All(context.Map), context.Request);
+            IEnumerable<TradePartner> partners = gift ? TradePartners.AllForGifts(context.Map) : TradePartners.All(context.Map);
+            var page = new Page<TradePartner>(partners, context.Request);
             return ReadEnvelope.Ok(context, Dto.Obj(Dto.Field("traders", page.Items.Select(partner => partner.Describe()).ToArray())),
                 page.Truncated, page.NextCursor, "traders");
         }
@@ -69,10 +94,10 @@ namespace RiMCP.Command
             }
         }
 
-        // The partner, refused with the reason when the colony cannot trade with it now.
-        private static TradePartner Ready(Map map, string traderId)
+        // The partner, refused with the reason when the colony cannot trade with it, or give to it, now.
+        private static TradePartner Ready(Map map, string traderId, bool gift)
         {
-            TradePartner partner = TradePartners.Resolve(map, traderId);
+            TradePartner partner = gift ? TradePartners.ResolveForGift(map, traderId) : TradePartners.Resolve(map, traderId);
             string blocked = TradePartners.Blocked(partner);
             if (blocked != null)
             {
@@ -88,14 +113,14 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Pass traderId from preview_trade.");
             }
-            string invalid = TradeDeals.Validate(body.Lines);
+            string invalid = body.Gift ? TradeGifts.Validate(body.Lines) : TradeDeals.Validate(body.Lines);
             if (invalid != null)
             {
                 throw new CommandException(HttpStatus.BadRequest, invalid);
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
-            RequestKey key = RequestKey.For(CommitTool, requestId, context.Map, body.TraderId, body.NegotiatorId,
+            RequestKey key = RequestKey.For(CommitTool, requestId, context.Map, body.TraderId, body.NegotiatorId, body.Gift,
                 Json.Serialize(body.Lines.Select(line => Dto.Obj(Dto.Field("thing", line.Thing), Dto.Field("count", line.Count))).ToArray()));
             return CommandReceipts.Once(context, key, () => Trade(context.Map, body));
         }
@@ -103,14 +128,16 @@ namespace RiMCP.Command
         private static CommandResult Trade(Map map, TradeBody body)
         {
             RequireGame();
-            TradePartner partner = Ready(map, body.TraderId);
+            TradePartner partner = Ready(map, body.TraderId, body.Gift);
             NegotiatorOption negotiator = TradePartners.Negotiator(partner, body.NegotiatorId);
-            Dictionary<string, object> result = TradeDeals.With(partner.Trader, negotiator.Pawn, deal => Execute(deal, body.Lines));
+            Dictionary<string, object> result = body.Gift
+                ? TradeDeals.WithGift(partner.Trader, negotiator.Pawn, deal => TradeGifts.Execute(deal, body.Lines))
+                : TradeDeals.With(partner.Trader, negotiator.Pawn, deal => Execute(deal, body.Lines));
             partner.Caravan?.RecacheInventory();
             result["trader"] = partner.Describe();
             result["negotiator"] = negotiator.Describe(!string.IsNullOrWhiteSpace(body.NegotiatorId));
             result["delivery"] = partner.Delivery;
-            AgentLog.Done("Traded with " + partner.Trader.TraderName, negotiator.Pawn);
+            AgentLog.Done((body.Gift ? "Gave a gift to " : "Traded with ") + partner.Trader.TraderName, negotiator.Pawn);
             return new CommandResult(true, result);
         }
 
@@ -139,6 +166,7 @@ namespace RiMCP.Command
             [DataMember(Name = "traderId")] public string TraderId { get; set; }
             [DataMember(Name = "negotiatorId")] public string NegotiatorId { get; set; }
             [DataMember(Name = "lines")] public TradeLine[] Lines { get; set; }
+            [DataMember(Name = "gift")] public bool Gift { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
             [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
         }

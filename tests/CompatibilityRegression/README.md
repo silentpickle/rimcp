@@ -243,6 +243,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
   their arguments, and a wanderer joining.
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
+- `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
   refusals.

@@ -28,7 +28,7 @@ Keep the bridge token and broad proxy configuration in the trusted runner. The l
 
 For scribe sessions with no diagnostics assignment, omit `get_game_log` from the comma-separated list. An exact list avoids enabling other diagnostic commands, including `export_reference`.
 
-Main trades through its `observe` and `orders` groups (`preview_trade`, `commit_trade`). No role gets `spawn_test_incident`: it sits in `diagnostics` but stays hidden unless the player turns on **Test incidents** and development mode, and a test session should name it in `RIMCP_TOOLS` on a disposable save only.
+Main trades through its `observe` and `orders` groups (`preview_trade`, `commit_trade`), gifts included. No role gets `spawn_test_incident`: it sits in `diagnostics` but stays hidden unless the player turns on **Test incidents** and development mode, and a test session should name it in `RIMCP_TOOLS` on a disposable save only.
 
 Most maintenance roles can work from evidence supplied by main. Give them live reads for specific gaps, and grant mutations for explicitly assigned actions. A scribe that receives a sufficient brief and receipts can work without any game connection. If evidence spans several ticks, record the individual ticks and any gaps while play continues.
 

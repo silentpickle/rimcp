@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file.
 - A refused `attack` order (`order_pawn`, `order_pawns`) says what stops the shot after the game's label, as its own sentence, such as "Fire at Seabia: Cannot hit target. Out of range: the target is 31.6 cells away, the weapon reaches 25." or the wall that blocks the line, and adds a `shot` row like `preview_fight`'s.
 - `set_caravan_route` and `preview_caravan_route` take `action: "peaceTalks"` at a peace talks site, the game's own **Visit peace talks**: the talks settle on arrival. `preview_caravan_draft` and `commit_caravan_draft` accept the site as `targetId`; the party only travels there, so give it the arrival with `set_caravan_route` once it is on the world map.
 - `list_world` gives each faction's `goodwill` toward the colony (left out for the player's own, hidden and temporary factions) and `defeated`, and each world object's `tilesFromHome`: the straight-line distance in tiles to the nearest home map on the same planet layer, left out when there is none.
+- **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 
 ### Changed
 

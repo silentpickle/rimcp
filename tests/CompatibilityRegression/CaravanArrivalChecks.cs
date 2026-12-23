@@ -18,6 +18,7 @@ internal static partial class Program
         Test("CV2_unknown_action", CheckUnknownArrival);
         Test("CV3_peace_talks", CheckPeaceTalksArrival);
         Test("CV4_destination_kinds", CheckDestinationKinds);
+        Test("CV5_gift_arrival", CheckGiftArrival);
     }
 
     private static T Loose<T>()
@@ -52,7 +53,7 @@ internal static partial class Program
             try { ArrivalRefusal(Loose<Site>(), action); }
             catch (TargetInvocationException e) { refusal = Unwrap(e); }
             Check(refusal?.GetType().Name == "BridgeException", "'" + action + "' must be refused");
-            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, or peaceTalks.", "the refusal lists the actions: " + refusal.Message);
+            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.", "the refusal lists the actions: " + refusal.Message);
         }
     }
 
@@ -68,6 +69,16 @@ internal static partial class Program
         Check(ArrivalRefusal(talks, "attack") == PeacefulTarget, "peace talks are not attacked");
         Check(ArrivalRefusal(Loose<Site>(), "peaceTalks") == UnsupportedArrival, "a site has no peace talks");
         Check(ArrivalRefusal(Loose<Settlement>(), "peaceTalks") == UnsupportedArrival, "a settlement has no peace talks");
+    }
+
+    // Only a hostile settlement takes giveGifts; anywhere else the refusal names the trade tool.
+    private static void CheckGiftArrival()
+    {
+        foreach (WorldObject target in new WorldObject[] { Loose<Site>(), Loose<PeaceTalks>(), Loose<Settlement>() })
+        {
+            string refusal = ArrivalRefusal(target, "giveGifts");
+            Check(refusal != null && refusal.Contains("hostile settlement") && refusal.Contains("commit_trade"), "giveGifts to " + target.GetType().Name + " is refused: " + refusal);
+        }
     }
 
     private static void CheckDestinationKinds()

@@ -120,6 +120,7 @@ internal static partial class Program
         RegisterAgentLogEndChecks();
         RegisterTradePreviewChecks();
         RegisterTradeCommitChecks();
+        RegisterTradeGiftChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();

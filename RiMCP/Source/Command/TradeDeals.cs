@@ -31,6 +31,18 @@ namespace RiMCP.Command
         // Opens a session with the trader, runs use, and closes the session whatever happens.
         public static T With<T>(ITrader trader, Pawn negotiator, Func<TradeDeal, T> use)
         {
+            return Open(trader, negotiator, false, use);
+        }
+
+        // The same session with the trade window's gift switch on: the deal holds only the
+        // colony's goods, and a positive count gives them away.
+        public static T WithGift<T>(ITrader trader, Pawn negotiator, Func<TradeDeal, T> use)
+        {
+            return Open(trader, negotiator, true, use);
+        }
+
+        private static T Open<T>(ITrader trader, Pawn negotiator, bool gift, Func<TradeDeal, T> use)
+        {
             if (TradeSession.Active)
             {
                 throw new CommandException(HttpStatus.Conflict, "A trade is already open in game. Close the trade window first.");
@@ -39,7 +51,7 @@ namespace RiMCP.Command
             // reach the reply instead.
             TradeSession.trader = trader;
             TradeSession.playerNegotiator = negotiator;
-            TradeSession.giftMode = false;
+            TradeSession.giftMode = gift;
             try
             {
                 TradeSession.deal = new TradeDeal();
@@ -80,7 +92,7 @@ namespace RiMCP.Command
                 Dto.Field("willTrade", tradeable.TraderWillTrade));
         }
 
-        private static double Price(Tradeable tradeable, TradeAction action)
+        internal static double Price(Tradeable tradeable, TradeAction action)
         {
             return Math.Round(tradeable.GetPriceFor(action), PriceDigits);
         }
@@ -172,7 +184,7 @@ namespace RiMCP.Command
         }
 
         // A thing id names one stack; a defName must name one tradeable.
-        private static Tradeable Find(TradeDeal deal, string thing)
+        internal static Tradeable Find(TradeDeal deal, string thing)
         {
             Tradeable byId = deal.AllTradeables.FirstOrDefault(tradeable => HasThing(tradeable, thing));
             if (byId != null)

@@ -23,11 +23,17 @@ namespace RiMCP.Command
         public Map Map;
         public Pawn Pawn;
         public Caravan Caravan;
+        // Asked about for a gift, not a trade: the game's rules for who takes one differ.
+        public bool Gift;
 
         public string Delivery
         {
             get
             {
+                if (Gift)
+                {
+                    return TradeGifts.Delivery;
+                }
                 switch (Kind)
                 {
                     case Orbital: return "Bought goods arrive by drop pod at the trade drop spot by the orbital trade beacons; sold goods are taken from beside the beacons.";
@@ -55,12 +61,32 @@ namespace RiMCP.Command
         // Every partner reachable now from the map (or, with no map, from colony caravans).
         public static IEnumerable<TradePartner> All(Map map)
         {
-            return Ships(map).Concat(TraderPawns(map)).Concat(Settlements());
+            return Ships(map).Concat(TraderPawns(map)).Concat(Settlements(CaravanVisitUtility.SettlementVisitedNow));
+        }
+
+        // Every partner a gift could go to: those above, and hostile settlements a caravan waits at.
+        public static IEnumerable<TradePartner> AllForGifts(Map map)
+        {
+            foreach (TradePartner partner in Ships(map).Concat(TraderPawns(map)).Concat(Settlements(TradeGifts.SettlementAt)))
+            {
+                partner.Gift = true;
+                yield return partner;
+            }
         }
 
         public static TradePartner Resolve(Map map, string traderId)
         {
-            TradePartner found = All(map).FirstOrDefault(partner => Matches(partner, traderId));
+            return Named(All(map), traderId);
+        }
+
+        public static TradePartner ResolveForGift(Map map, string traderId)
+        {
+            return Named(AllForGifts(map), traderId);
+        }
+
+        private static TradePartner Named(IEnumerable<TradePartner> partners, string traderId)
+        {
+            TradePartner found = partners.FirstOrDefault(partner => Matches(partner, traderId));
             if (found == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "No trader '" + traderId + "'. Call preview_trade without traderId to list the ships in orbit, trader pawns on the map, and settlements a caravan is visiting.");
@@ -101,20 +127,25 @@ namespace RiMCP.Command
                 .Select(pawn => new TradePartner { Id = pawn.ThingID, Kind = TradePartner.TraderPawn, Trader = pawn, Map = map, Pawn = pawn });
         }
 
-        private static IEnumerable<TradePartner> Settlements()
+        private static IEnumerable<TradePartner> Settlements(Func<Caravan, Settlement> settlementAt)
         {
             if (Find.World == null)
             {
                 return Enumerable.Empty<TradePartner>();
             }
             return Find.WorldObjects.Caravans.Where(caravan => caravan.IsPlayerControlled)
-                .Select(caravan => new { caravan, settlement = CaravanVisitUtility.SettlementVisitedNow(caravan) })
+                .Select(caravan => new { caravan, settlement = settlementAt(caravan) })
                 .Where(pair => pair.settlement != null && pair.settlement.trader != null)
                 .Select(pair => new TradePartner { Id = pair.settlement.GetUniqueLoadID(), Kind = TradePartner.Settlement, Trader = pair.settlement, Caravan = pair.caravan });
         }
 
-        // Why the colony cannot trade with this partner now, or null.
+        // Why the colony cannot trade with this partner now, or give it a gift, or null.
         public static string Blocked(TradePartner partner)
+        {
+            return partner.Gift ? TradeGifts.Blocked(partner) : TradeBlocked(partner);
+        }
+
+        public static string TradeBlocked(TradePartner partner)
         {
             if (!partner.Trader.CanTradeNow)
             {
@@ -144,7 +175,12 @@ namespace RiMCP.Command
         private static string SettlementBlocked(TradePartner partner)
         {
             FloatMenuAcceptanceReport report = CaravanArrivalAction_Trade.CanTradeWith(partner.Caravan, (Settlement)partner.Trader);
-            return report.Accepted ? null : (report.FailReason ?? report.FailMessage ?? "The caravan cannot trade with this settlement now.");
+            return Refusal(report, "The caravan cannot trade with this settlement now.");
+        }
+
+        public static string Refusal(FloatMenuAcceptanceReport report, string unexplained)
+        {
+            return report.Accepted ? null : (report.FailReason ?? report.FailMessage ?? unexplained);
         }
 
         public static IEnumerable<Building_CommsConsole> UsableConsoles(Map map)
@@ -169,7 +205,7 @@ namespace RiMCP.Command
             {
                 return ReadUtil.PawnName(pawn) + " is dead, downed or in a mental state.";
             }
-            AcceptanceReport trade = pawn.CanTradeWith(partner.Trader.Faction, partner.Trader.TraderKind);
+            AcceptanceReport trade = TradeGifts.ToHostile(partner) ? pawn.CanTradeWith(null) : pawn.CanTradeWith(partner.Trader.Faction, partner.Trader.TraderKind);
             if (!trade.Accepted)
             {
                 return ReadUtil.PawnName(pawn) + " cannot trade with them" + (string.IsNullOrEmpty(trade.Reason) ? "." : ": " + trade.Reason);

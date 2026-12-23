@@ -30,6 +30,7 @@ internal static partial class Program
     private const int SteelIdNumber = 3;
     private const int ColonySteelIdNumber = 4;
     private const int JadeIdNumber = 5;
+    private const int GiftRowIdNumber = 6;
     private const int MaxTradeLines = 50;
     private const int TradeStackLimit = 75000;
     private const float BestImprovement = 0.2f;
@@ -51,6 +52,12 @@ internal static partial class Program
     // A deal over a fake trader holding silver, steel and jade, with colony silver and steel.
     private static T WithFakeDeal<T>(Func<TradeDeal, T> use)
     {
+        return WithFakeSession("With", use);
+    }
+
+    // The same goods in the session that this TradeDeals method opens: With or WithGift.
+    private static T WithFakeSession<T>(string opener, Func<TradeDeal, T> use)
+    {
         FieldInfo silverField = typeof(ThingDefOf).GetField("Silver");
         object oldSilver = silverField.GetValue(null);
         ThingDef silver = TradeDef("RegressionSilver", "silver");
@@ -66,25 +73,42 @@ internal static partial class Program
         trader.Stock.Add(TradeThing(jade, TraderJade, JadeIdNumber));
         try
         {
-            MethodInfo with = CommandType("TradeDeals").GetMethod("With", Static).MakeGenericMethod(typeof(T));
-            Func<TradeDeal, T> prepared = deal =>
+            return OpenDeal<T>(opener, trader, deal =>
             {
-                Tradeable silverRow = deal.AllTradeables.Single(each => each.ThingDef == silver);
+                Tradeable silverRow = RowFor(deal, silver);
                 silverRow.AddThing(TradeThing(silver, ColonySilver, ColonySilverIdNumber), Transactor.Colony);
-                deal.AllTradeables.Single(each => each.ThingDef == steel).AddThing(TradeThing(steel, ColonySteel, ColonySteelIdNumber), Transactor.Colony);
+                RowFor(deal, steel).AddThing(TradeThing(steel, ColonySteel, ColonySteelIdNumber), Transactor.Colony);
                 SetPrices(silverRow, SilverPrice, SilverPrice);
-                SetPrices(deal.AllTradeables.Single(each => each.ThingDef == steel), SteelBuy, SteelSell);
-                SetPrices(deal.AllTradeables.Single(each => each.ThingDef == jade), JadeBuy, JadeSell);
+                SetPrices(RowFor(deal, steel), SteelBuy, SteelSell);
+                SetPrices(RowFor(deal, jade), JadeBuy, JadeSell);
                 return use(deal);
-            };
-            try { return (T)with.Invoke(null, new object[] { trader, null, prepared }); }
-            catch (TargetInvocationException e) { throw e.InnerException ?? e; }
+            });
         }
         finally
         {
             silverField.SetValue(null, oldSilver);
             labelField.SetValue(null, oldLabel);
         }
+    }
+
+    private static T OpenDeal<T>(string opener, ITrader trader, Func<TradeDeal, T> use)
+    {
+        MethodInfo with = CommandType("TradeDeals").GetMethod(opener, Static).MakeGenericMethod(typeof(T));
+        try { return (T)with.Invoke(null, new object[] { trader, null, use }); }
+        catch (TargetInvocationException e) { throw e.InnerException ?? e; }
+    }
+
+    // A gift deal leaves out the trader's own goods, so its rows are added here.
+    private static Tradeable RowFor(TradeDeal deal, ThingDef def)
+    {
+        Tradeable row = deal.AllTradeables.SingleOrDefault(each => each.ThingDef == def);
+        if (row == null)
+        {
+            row = new Tradeable();
+            row.AddThing(TradeThing(def, 0, GiftRowIdNumber), Transactor.Colony);
+            deal.AllTradeables.Add(row);
+        }
+        return row;
     }
 
     private static ThingDef TradeDef(string defName, string label)
@@ -202,6 +226,7 @@ internal static partial class Program
     private static void CheckUnknownTrader()
     {
         ExpectCommandError(NotFound, () => Invoke("RiMCP.Command.TradePartners", "Resolve", null, "PassingShip_9"));
+        ExpectCommandError(NotFound, () => Invoke("RiMCP.Command.TradePartners", "ResolveForGift", null, "PassingShip_9"));
         ExpectCommandError(Conflict, () => Invoke("RiMCP.Command.TradeService", "Preview", Request("/v1/trade?traderId=PassingShip_9"), Route()));
     }
 }
