@@ -417,10 +417,13 @@ namespace RiMCP.Command
             string billName = BillName(record);
             AgentLog.About("Delete " + billName, record.Workbench);
             object deletedBill = ProductionReadService.SerializeBill(record, ReadDetail.Full);
+            Pawn mech = AutonomousBills.MechInside(record.Bill);
+            string destroyed = mech == null ? null : ReadUtil.PawnName(mech);
             record.Giver.BillStack.Delete(record.Bill);
             AgentLog.Done("Deleted " + billName, record.Workbench);
             return new CommandResult(true, Dto.Obj(
                 Dto.Field("deleted", true),
+                Dto.Field("destroyedMech", destroyed),
                 Dto.Field("bill", deletedBill),
                 Dto.Field("workshop", SummaryDto.ThingWithPosition(record.Workbench))));
         }

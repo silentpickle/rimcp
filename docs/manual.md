@@ -513,7 +513,8 @@ to one pawn.
 A workbench that does the work itself, such as a mech gestator, takes one bill at a time. A started
 bill has `forming`: its `stage` (`gathering`, `preparing` waits for the mechanitor to start the next
 cycle, `forming`, `formed` waits for the mechanitor to finish), cycles done and in all, and the time
-left in the cycle. The other bills there show the blocker `workbenchBusy`, and `wasteContainerFull`
+left in the cycle. Deleting a bill whose new mech is in the gestator destroys the mech; the reply names it in
+`destroyedMech`. The other bills there show the blocker `workbenchBusy`, and `wasteContainerFull`
 means wastepacks have to be hauled out first. `noWorker` adds the game's own `reasons`, such as too
 little bandwidth.
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -68,11 +69,25 @@ namespace RiMCP.Read
             if (holder != null)
             {
                 blockers.Add(Blockers.Of("workbenchBusy",
-                    workbench.LabelCap + " is taken by " + holder.LabelCap + " (" + Stages[holder.State] + "). This bill waits until that one is finished or deleted.",
+                    workbench.LabelCap + " is taken by " + holder.LabelCap + " (" + Stages[holder.State] + "). " + WaitsFor(MechInside(holder) != null),
                     Dto.Field("workbenchId", ReadUtil.ThingId(workbench)),
                     Dto.Field("billId", holder.GetUniqueLoadID())));
             }
             AddMechBlockers(blockers, autonomous as Bill_Mech, workbench);
+        }
+
+        internal static string WaitsFor(bool holdsMech)
+        {
+            return holdsMech ? "This bill waits until the mechanitor finishes that one. Deleting that one destroys the mech inside."
+                : "This bill waits until that one is finished or deleted.";
+        }
+
+        // The living mech in the gestator that this bill is working on, or null. Building_MechGestator.EjectContents
+        // destroys it when the bill is deleted; a corpse waiting to be resurrected only drops out.
+        public static Pawn MechInside(Bill bill)
+        {
+            Building_MechGestator gestator = Table(bill) as Building_MechGestator;
+            return gestator != null && gestator.ActiveBill == bill ? gestator.innerContainer.OfType<Pawn>().FirstOrDefault() : null;
         }
 
         private static void AddMechBlockers(List<object> blockers, Bill_Mech bill, Building workbench)

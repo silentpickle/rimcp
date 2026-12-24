@@ -24,6 +24,8 @@ internal static partial class Program
 
     private static void CheckTableKept()
     {
+        string waits = (string)Invoke(AutonomousBillRead, "WaitsFor", true);
+        Check(waits.Contains("destroys the mech") && !((string)Invoke(AutonomousBillRead, "WaitsFor", false)).Contains("destroys"), "a holder with a mech inside warns against deleting it");
         bool Kept(bool suspended, FormingState stage, int held) => (bool)Invoke(AutonomousBillRead, "KeepsTable", suspended, stage, held);
         Check(Kept(false, FormingState.Gathering, 0), "a bill being loaded keeps the workbench");
         Check(!Kept(true, FormingState.Gathering, 0), "a suspended bill that loaded nothing gives it up");
