@@ -98,6 +98,12 @@ off. Agents see only the tools that are on, and their tool list updates when you
 | Game setup | `gameSetup` | Save, load, leave, and set up new games. It can abandon a colony or overwrite a save. |
 | Presentation | `presentation` | Move the camera for viewers. Never changes the colony. |
 
+A button or right-click option that does the work of a tool in another group is refused while that tool is
+off, and the lists give it as `unsupported`: loading or unloading pods (`commit_launch`), **Install** and
+**Reinstall** (`place_blueprint`), a hitching spot's caravan (`commit_caravan_draft`), forbidding an item
+(`designate`), a thermostat (`set_target_temperature`), copied storage settings (`set_storage`), and an
+ideoligion's rituals and speeches (`start_ritual`).
+
 Each proxy can narrow this further for one agent with `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS`. See
 [Several agents at once](#several-agents-at-once). The mod's settings always win: a proxy cannot
 grant a tool the mod has turned off.
@@ -572,12 +578,14 @@ outer wall during a heat wave or cold snap.
 
   The game's own rules decide and their reason is the refusal. The reply's `targeting` has what was
   taken, with `then` for the second target and `gameSays` for any message. The player's camera, map and
-  tool in hand stay as they were.
+  tool in hand stay as they were. A button that hands the mouse a tool, such as **Expand** under **Manage
+  areas**, does nothing for an agent: the tool is put away again and `toolPutAway` names it.
 - **Royal permits** start from the button on the titled pawn: `use_gizmo`, then `answer_dialog` with the
   permit and `aimX` and `aimZ` for where the troops, supplies, strike or shuttle should come.
 - **What can't be undone** needs `irreversible: true`: the monolith past its first level, the obelisks,
   the golden cube, a nociosphere and the other void activations. The lists give the game's warning in
-  `irreversible`, and the call without it is refused with the same text.
+  `irreversible`, and the call without it is refused with the same text. A launch menu's options that
+  attack, give the load away, or land at a site where that starts a war need it in `answer_dialog`.
 - **Moving a building.** Its **Reinstall** button, or **Install** on the packed item, takes `aimX`,
   `aimZ` and `rotation`; colonists do the work.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
@@ -672,7 +680,8 @@ The rest of the Animals tab is `set_pawn_assignment`: `master` with `masterId` (
 the skill, and `medicalCare` and `allowedArea` as for people. `autoSlaughter` sets how many of the animal's
 species to keep, with `limits` such as `{"males": 1, "females": 6}`; -1 is no limit, and one left out
 keeps its value. When animals would be slaughtered at once, the call is refused with their names until
-`accept: true`. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
+`accept: true`. The refusal and the reply's `toSlaughter` name the first 20; `toSlaughterCount` counts
+all that are marked. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
 `include: ["assignments"]` shows an animal's settings under `animal`.
 
 `get_pawn` or `list_pawns` with `include: ["animal"]` gives an animal's row in the Animals or Wildlife

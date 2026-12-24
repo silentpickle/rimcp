@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using RimWorld;
+using RiMCP.Bridge;
+using RiMCP.Settings;
 using Verse;
 
 namespace RiMCP.Command
@@ -19,6 +21,8 @@ namespace RiMCP.Command
         public string Caution;
         // What it does that can't be taken back, or null. It then needs irreversible: true.
         public string Irreversible;
+        // A tool of another access group that does the same, or null. The press goes by that tool's switch.
+        public string StandsFor;
 
         public bool IsMod
         {
@@ -145,6 +149,22 @@ namespace RiMCP.Command
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
         };
 
+        // Buttons and options that do the work of a tool in another access group, by the type whose code
+        // runs or a base type of one. Why: docs/DESIGN.md#what-stays-refused
+        private static readonly Dictionary<string, string> StandIns = new Dictionary<string, string>
+        {
+            { "Command_LoadToTransporter", LaunchService.CommitTool },
+            { "CompTransporter", LaunchService.CommitTool },
+            { "Designator_Install", "place_blueprint" },
+            { "CompHitchingSpot", "commit_caravan_draft" },
+            { "CompForbiddable", "designate" },
+            { "CompTempControl", "set_target_temperature" },
+            { "StorageSettingsClipboard", "set_storage" },
+            { "Command_Ritual", "start_ritual" },
+            { "Command_AbilitySpeech", "start_ritual" },
+            { "FloatMenuOptionProvider_StartRitual", "start_ritual" }
+        };
+
         private const string RoyalLaunch = "Launch with commit_launch.";
         internal const string DevelopmentButton = "A development-mode tool, not part of play.";
         // How the game labels what it draws only in development mode. "Dev" alone may start a name.
@@ -167,12 +187,30 @@ namespace RiMCP.Command
             return ButtonOrigins.TryGetValue(type, out reason) ? reason : null;
         }
 
+        private static string StandIn(IEnumerable<Type> code)
+        {
+            string tool = null;
+            return code.SelectMany(Lineage).Any(each => StandIns.TryGetValue(each.Name, out tool)) ? tool : null;
+        }
+
+        // Why agents can't press this now, or null.
+        public static string Barred(ActionOrigin origin)
+        {
+            return origin.Unsupported ?? SwitchedOff(origin.StandsFor, BridgeRuntime.Access);
+        }
+
+        // Why a press that does this tool's work is refused, or null while the tool is on.
+        internal static string SwitchedOff(string tool, AccessState access)
+        {
+            return tool == null || access.AllowsTool(tool) ? null : "It does what " + tool + " does, which is off in RimMCP settings.";
+        }
+
         public static ActionOrigin ForOption(FloatMenuOptionProvider provider, FloatMenuOption option, Thing clicked)
         {
             Type type = OriginType(option.action) ?? provider.GetType();
             ActionOrigin origin = Of(new[] { type, provider.GetType() });
             origin.AsksTarget = AimedOptions.Asks(provider.GetType().Name, type.Name);
-            origin.Irreversible = origin.IsMod ? null : Irreversible.Activation(type.Name, clicked, null);
+            origin.Irreversible = origin.IsMod ? null : Irreversible.Activation(ActsOn(option.action, type), clicked, null);
             origin.Caution = origin.AsksTarget && origin.Irreversible == null ? AimedOptions.Caution(clicked, type.Name) : null;
             if (DevelopmentOnly(option.Label))
             {
@@ -183,6 +221,7 @@ namespace RiMCP.Command
             {
                 return origin;
             }
+            origin.StandsFor = StandIn(new[] { type, provider.GetType() });
             string reason;
             if (Providers.TryGetValue(provider.GetType().Name, out reason) && reason != null)
             {
@@ -215,6 +254,7 @@ namespace RiMCP.Command
             {
                 return origin;
             }
+            origin.StandsFor = StandIn(code);
             if (command is Designator)
             {
                 origin.AsksTarget = command is Designator_Install;
@@ -230,7 +270,7 @@ namespace RiMCP.Command
                 reason = "RimMCP does not know this kind of button yet.";
             }
             origin.AsksTarget = command is Command_Action && Lineage(type).Any(each => AimedOptions.ButtonAsks(each.Name));
-            origin.Irreversible = Irreversible.Activation(type.Name, null, () => command.Desc);
+            origin.Irreversible = Irreversible.Activation(ActsOn(Callback(command), type), null, () => command.Desc);
             origin.Unsupported = reason ?? ShuttleReason(type.Name, Callback(command)?.Method.Name) ?? code.SelectMany(Lineage).Select(each => ButtonOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;
         }
@@ -302,6 +342,13 @@ namespace RiMCP.Command
             }
         }
 
+        // What an action belongs to: the type its code is written in, then the one it runs on, each with
+        // its base types. The game writes the button of every interactable part once, in their base type.
+        private static IEnumerable<Type> ActsOn(Delegate callback, Type written)
+        {
+            return Lineage(written).Concat(Lineage(Owner(callback)?.GetType()));
+        }
+
         private static IEnumerable<Type> Lineage(Type type)
         {
             for (Type each = type; each != null && each != typeof(object); each = each.BaseType)
@@ -329,6 +376,20 @@ namespace RiMCP.Command
                 type = type.DeclaringType;
             }
             return type;
+        }
+
+        // What a callback runs on: the object itself, or the one a lambda's closure keeps. Null for code
+        // that runs on nothing.
+        public static object Owner(Delegate callback)
+        {
+            Type type = OriginType(callback);
+            object target = callback?.Target;
+            if (target == null || type.IsInstanceOfType(target))
+            {
+                return target;
+            }
+            FieldInfo kept = target.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(field => type.IsAssignableFrom(field.FieldType));
+            return kept?.GetValue(target);
         }
 
         // RimMCP's own code counts, such as the confirmation it opens before accepting a quest.

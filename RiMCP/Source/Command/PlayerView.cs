@@ -23,7 +23,7 @@ namespace RiMCP.Command
         private float altitude;
         private PlanetLayer layer;
         private MainButtonDef tab;
-        private Designator designator;
+        private HeldTool tool;
 
         // Null when no game is showing.
         public static PlayerView Now()
@@ -41,7 +41,7 @@ namespace RiMCP.Command
                 altitude = Find.WorldCameraDriver.altitude,
                 layer = PlanetLayer.Selected,
                 tab = Find.MainTabsRoot.OpenTab,
-                designator = Find.DesignatorManager.SelectedDesignator
+                tool = new HeldTool(Find.DesignatorManager)
             };
         }
 
@@ -90,13 +90,11 @@ namespace RiMCP.Command
             }
         }
 
-        // Pressing a button puts down the tool the player was placing or marking with.
-        public void GiveBackTool()
+        // Pressing a button puts down the tool the player was placing or marking with, and a few hand
+        // them another. Returns the label of one that was put away again, or null.
+        public string GiveBackTool()
         {
-            if (designator != null && Find.DesignatorManager.SelectedDesignator == null)
-            {
-                Find.DesignatorManager.Select(designator);
-            }
+            return tool.GiveBack(Find.CurrentMap == map);
         }
     }
 }

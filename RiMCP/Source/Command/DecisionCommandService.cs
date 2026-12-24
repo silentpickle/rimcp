@@ -80,6 +80,10 @@ namespace RiMCP.Command
                 Action choose;
                 DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, input, out choose);
                 ActionOrigin origin = Interactions.OriginOf(interaction, chosen);
+                if (!origin.IsMod)
+                {
+                    origin.Irreversible = origin.Irreversible ?? SiteLanding(interaction, chosen);
+                }
                 string answered = chosen.Text + input.Suffix();
                 data["answered"] = answered;
                 data["origin"] = origin.Mod;
@@ -93,6 +97,13 @@ namespace RiMCP.Command
                 response.Rebuild = () => window.Reply(answeredNow);
             }
             return response;
+        }
+
+        // commit_launch has asked for its own agreement already.
+        private static string SiteLanding(Interaction interaction, DialogOption chosen)
+        {
+            bool menu = interaction.Dialog.Kind == DialogAdapter.MenuKind && interaction.Dialog.Callback != null;
+            return menu && interaction.Tool != LaunchService.CommitTool ? Irreversible.SiteLanding(interaction.Dialog.Callback(chosen)) : null;
         }
 
         private static string[] One(string text)

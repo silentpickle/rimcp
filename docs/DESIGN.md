@@ -187,6 +187,8 @@ read at once, where a tool per question would each need its own.
 - **The Gear tab does the moving.** A tab of our own is given the item as if it were being dragged and lets
   go of it, so the game's checks, what it says when it refuses, and where replaced gear goes are all its
   own. The player's open tab, and anything being dragged in it, is left alone.
+- **Only people's gear can be named.** The tab has rows for colonists and prisoners. A combat mech's gun is
+  built in, and a mech can't be given it back.
 - **A persona weapon is asked about first.** The tab would ask in a window whose answer reads the caravan
   selected at that moment, which an agent's later answer can't promise. So the question comes back as a
   refusal, and `accept` presses Yes while the caravan is still selected.
@@ -532,8 +534,15 @@ read at once, where a tool per question would each need its own.
   the mouse, or by a yes-or-no check whose reason is in a method of the same type that returns it.
 - **The player's view comes back.** Picking a place shows the world map or another map. All of it happens
   between two frames, and the map, the world view, the open tab and the tool in hand are put back.
+- **The player's tool is put back, not taken up again.** The game puts a tool down when a button is pressed
+  or a window opens. Taking it up again turns a building to its usual facing and reads what is selected
+  just then, which can fail after the press has acted. So the tool goes back into the game's own field as
+  it was. A tool the press itself handed over, such as an area brush, is put away: an agent has no mouse,
+  and the player's next click would paint with it. On another map the tool stays away, as in the game.
 - **Installing is the same question asked another way.** The game hands the player a designator instead of
-  its targeter, so the cell goes to that designator's own check and order.
+  its targeter, so the cell goes to that designator's own check and order. Taking the designator up turns
+  it to the usual facing, so the facing that was checked is set again before the order, and the reply
+  reads the blueprint's own.
 - **A turret that takes no aim loses what was to follow.** Ending the game's targeting runs a last step
   even on Escape. For a rocketswarm launcher that step sends the pawn to fire whenever the launcher has
   a target, and it keeps the one from its last volley. So a refused aim drops that step first.
@@ -558,15 +567,26 @@ read at once, where a tool per question would each need its own.
   read before the call is the preview.
 - **Only these types are named, by hand.** The game does not mark what is permanent. A check fails if one
   of the names leaves the game.
+- **An action counts by what it runs on, not only by where its code is.** The game writes the button and the
+  option of every interactable part once, in their base type, so the code alone says nothing about
+  whether it is an obelisk or a foam turret.
 - **An arrival is judged by its kind.** A launch started by a button offers its arrivals in a menu.
-  Attacking, or giving the load away, needs the same agreement there. `commit_launch` keeps its own
-  arguments, which say which loss is accepted.
+  Attacking, or giving the load away, needs the same agreement there. So does landing at a site where the
+  game counts entering as an attack on a faction that isn't hostile: the option keeps its tile, and the
+  site on it says whose it is. `commit_launch` keeps its own arguments, which say which loss is accepted.
 
 ## What stays refused
 
 - **A button with a tool of its own points to it.** Launching pods, owners, building copies, designators,
   forming or settling caravans and attacking a settlement each have a tool that previews, checks or asks
   first. The buttons would do the same with less.
+- **A button that does another tool's work goes by that tool's switch.** Some are allowed all the same,
+  because the game's window gives a choice the tool doesn't: loading pods, moving a building, a caravan
+  from a hitching spot, forbidding an item, a thermostat, pasting storage settings, starting a ritual.
+  Players turn powers off by group, so a press under Pawn control must not give back what Orders or
+  Administration withholds. `StandIns` names each with its tool, and the press is refused while that tool
+  is off. A building's own toggles are left out: `set_building_toggle` presses those and is the tool for
+  them. Bestowing and psychic rituals have no tool of their own, so they go by `use_gizmo` alone.
 - **Piloting a gravship.** Its destination comes from the game's tile picker and the ship is then placed on
   the new map by hand. Neither is a window, a targeter or a designator button.
 - **Development buttons** are not part of play.
@@ -695,6 +715,9 @@ read at once, where a tool per question would each need its own.
 - **What can't be undone is agreed to by name.** The game launches an attack from a pod without the
   warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
   read from the option before it is pressed and checked again when the game makes the launch.
+- **The player's map comes back before their selection does.** A launch shows the map the pods stand on,
+  and changing maps clears what is selected. The map is put back while the pods are still the ones
+  selected, so the player's colonists stay selected and their inspect pane open.
 - **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
 - **Three kinds of craft, one flight.** Pods, a shuttle called with a royal permit and the shuttle a caravan
   travels with differ in fuel, range, arrivals and how they leave. Everything else about a launch is the

@@ -200,7 +200,8 @@ internal static partial class Program
         Check(!joined(1) && lapsed != null, "a closed tab ends the wait and leaves nothing joined");
     }
 
-    private static T Bare<T>()
+    // Made without its constructor, which for much of the game loads pictures or reads a map.
+    private static T Bare<T>() where T : new()
     {
         return (T)FormatterServices.GetUninitializedObject(typeof(T));
     }

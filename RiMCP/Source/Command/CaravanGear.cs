@@ -102,7 +102,12 @@ namespace RiMCP.Command
             }
         }
 
-        // The tab lists colonists and prisoners.
+        // The tab has rows for colonists and prisoners only.
+        private static bool HasRow(Pawn pawn)
+        {
+            return pawn.IsColonist || pawn.IsPrisoner;
+        }
+
         private static Pawn Person(Caravan caravan, string id)
         {
             Pawn pawn = caravan.PawnsListForReading.FirstOrDefault(each => each.HasId(id));
@@ -110,7 +115,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.NotFound, "Pawn " + id + " is not in this caravan. Use pawn ids from list_caravans.");
             }
-            if (!pawn.IsColonist && !pawn.IsPrisoner)
+            if (!HasRow(pawn))
             {
                 throw new CommandException(HttpStatus.Conflict, "Only the caravan's people can be given gear, and " + AgentLog.Name(pawn) + " is not one.");
             }
@@ -120,7 +125,7 @@ namespace RiMCP.Command
         // Something worn, held or carried in the caravan that the tab would show.
         private static Thing Item(Caravan caravan, string id)
         {
-            Thing item = caravan.PawnsListForReading.SelectMany(Worn).Concat(CaravanInventoryUtility.AllInventoryItems(caravan)).FirstOrDefault(each => each.HasId(id));
+            Thing item = WornBy(caravan.PawnsListForReading).Concat(CaravanInventoryUtility.AllInventoryItems(caravan)).FirstOrDefault(each => each.HasId(id));
             if (item == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "The caravan has no '" + id + "'. Use an id from list_caravans with include gear or inventory.");
@@ -130,6 +135,12 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.Conflict, GameText.Clean(item.LabelCapNoCount) + " is neither a weapon nor apparel.");
             }
             return item;
+        }
+
+        // A mech's built-in weapon has no row, and a mech couldn't get it back.
+        internal static IEnumerable<Thing> WornBy(IEnumerable<Pawn> pawns)
+        {
+            return pawns.Where(HasRow).SelectMany(Worn);
         }
 
         private static IEnumerable<Thing> Worn(Pawn pawn)
@@ -151,7 +162,7 @@ namespace RiMCP.Command
         // Each person with what they hold and wear.
         public static object[] Describe(Caravan caravan)
         {
-            return caravan.PawnsListForReading.Where(pawn => pawn.IsColonist || pawn.IsPrisoner).Select(Row).ToArray();
+            return caravan.PawnsListForReading.Where(HasRow).Select(Row).ToArray();
         }
 
         private static Dictionary<string, object> Row(Pawn pawn)

@@ -16,8 +16,8 @@ namespace RiMCP.Command
         private const string BatchTool = "set_pawn_assignments";
         private const int MaxBatchPawns = 100;
 
-        // Refused pawns named under each reason; the count covers them all.
-        private const int MaxNamedPerReason = 20;
+        // Pawns named in one list of a reply or a refusal; the count beside it covers them all.
+        private const int MaxNamed = 20;
 
         // Freeing or killing a captive can't be taken back, so each is a choice about one of them.
         private static readonly string[] OneAtATimeKinds = { PawnSettingRules.PrisonerInteraction, PawnSettingRules.SlaveInteraction, PawnSettingRules.Containment };
@@ -122,7 +122,7 @@ namespace RiMCP.Command
                 .Select(group => (object)Dto.Obj(
                     Dto.Field("reason", group.Key),
                     Dto.Field("count", group.Count()),
-                    Dto.Field("pawns", group.Take(MaxNamedPerReason).Select(outcome => outcome.Pawn).ToArray())))
+                    Dto.Field("pawns", group.Take(MaxNamed).Select(outcome => outcome.Pawn).ToArray())))
                 .ToArray();
             return groups.Length == 0 ? null : groups;
         }

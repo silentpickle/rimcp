@@ -39,19 +39,24 @@ namespace RiMCP.Command
                 {
                     throw new CommandException(HttpStatus.Conflict, string.IsNullOrEmpty(allowed.Reason) ? Refused : GameText.Clean(allowed.Reason));
                 }
-                List<AimedOptions.Said> said = AimedOptions.Hear(() =>
-                {
-                    button.ProcessInput(new Event());
-                    button.DesignateSingleCell(aim.Cell);
-                });
+                List<AimedOptions.Said> said = AimedOptions.Hear(() => PutDown(button, aim.Cell, facing));
+                Blueprint_Install placed = InstallBlueprintUtility.ExistingBlueprintFor(thing);
                 data["target"] = Targets.Describe(aim.Cell);
-                data["rotation"] = BuildPlacement.RotationName(facing);
+                data["rotation"] = placed == null ? null : BuildPlacement.RotationName(placed.Rotation);
                 data["gameSays"] = said.Count == 0 ? null : string.Join(" ", said.Select(each => each.Text).ToArray());
             }
             finally
             {
                 Facing.SetValue(button, before);
             }
+        }
+
+        // Taking the tool up turns it to the usual facing, so the one that was checked is set again.
+        internal static void PutDown(Designator_Install button, IntVec3 cell, Rot4 facing)
+        {
+            button.ProcessInput(new Event());
+            Facing.SetValue(button, facing);
+            button.DesignateSingleCell(cell);
         }
 
         // As asked, or as it stands now; one that can't be turned faces north, as the game puts it.

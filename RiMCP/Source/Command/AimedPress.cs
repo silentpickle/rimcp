@@ -158,7 +158,7 @@ namespace RiMCP.Command
         private static string Reported(Delegate validator, LocalTargetInfo aim)
         {
             Type type = GameActions.OriginType(validator);
-            object owner = Owner(validator.Target, type);
+            object owner = GameActions.Owner(validator);
             List<MethodInfo> reports = type.GetMethods(Private | BindingFlags.Public | BindingFlags.DeclaredOnly).Where(TakesTarget).ToList();
             if (owner == null || reports.Count != 1)
             {
@@ -172,17 +172,6 @@ namespace RiMCP.Command
         {
             ParameterInfo[] parameters = method.GetParameters();
             return method.ReturnType == typeof(AcceptanceReport) && parameters.Length == 1 && parameters[0].ParameterType == typeof(LocalTargetInfo);
-        }
-
-        // What a lambda runs on: the object itself, or the one its closure keeps.
-        private static object Owner(object target, Type type)
-        {
-            if (target == null || type.IsInstanceOfType(target))
-            {
-                return target;
-            }
-            FieldInfo kept = target.GetType().GetFields(Private | BindingFlags.Public).FirstOrDefault(field => type.IsAssignableFrom(field.FieldType));
-            return kept == null ? null : kept.GetValue(target);
         }
     }
 

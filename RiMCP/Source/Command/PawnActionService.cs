@@ -255,7 +255,7 @@ namespace RiMCP.Command
                 Dto.Field("asksTarget", entry.Origin.AsksTarget ? (object)true : null),
                 Dto.Field("caution", entry.Origin.Caution),
                 Dto.Field("irreversible", entry.Origin.Irreversible),
-                Dto.Field("unsupported", entry.Origin.Unsupported));
+                Dto.Field("unsupported", GameActions.Barred(entry.Origin)));
         }
 
         public static object PawnJob(Pawn pawn)
