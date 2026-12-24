@@ -84,8 +84,13 @@ namespace RiMCP.Command
         private static OperationWarning Kills(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
         {
             bool kills = recipe.Worker is Recipe_ExecuteByCut
-                || (recipe.Worker is Recipe_RemoveBodyPart && part != null && pawn.health.WouldDieAfterAddingHediff(HediffDefOf.MissingBodyPart, part, MissingPartSeverity));
+                || (recipe.Worker is Recipe_RemoveBodyPart && part != null && DiesWithout(pawn, part));
             return kills ? new OperationWarning("kills", "This operation kills " + pawn.LabelShortCap + ".", true) : null;
+        }
+
+        internal static bool DiesWithout(Pawn pawn, BodyPartRecord part)
+        {
+            return pawn.health.WouldDieAfterAddingHediff(HediffDefOf.MissingBodyPart, part, MissingPartSeverity);
         }
 
         private static OperationWarning LosesPart(Pawn pawn, RecipeDef recipe, BodyPartRecord part)

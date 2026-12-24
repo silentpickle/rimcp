@@ -30,7 +30,7 @@ namespace RiMCP.Command
             RecipeWorker worker = recipe.Worker;
             if (worker is Recipe_RemoveBodyPart)
             {
-                return part != null && pawn.RaceProps.Humanlike && MedicalRecipesUtility.IsClean(pawn, part) ? Harvest(pawn) : Enumerable.Empty<HistoryEventDef>();
+                return part != null && pawn.RaceProps.Humanlike && MedicalRecipesUtility.IsClean(pawn, part) ? Removal(pawn, part) : Enumerable.Empty<HistoryEventDef>();
             }
             if (worker is Recipe_InstallArtificialBodyPart || worker is Recipe_ImplantXenogerm)
             {
@@ -41,6 +41,12 @@ namespace RiMCP.Command
                 return Drug(recipe.ingredients[0].filter.AllowedThingDefs.First());
             }
             return worker is Recipe_ExecuteByCut && pawn.RaceProps.Humanlike ? Execution(pawn) : Enumerable.Empty<HistoryEventDef>();
+        }
+
+        // Taking a part the patient can't live without counts as an execution instead of a harvest.
+        private static IEnumerable<HistoryEventDef> Removal(Pawn pawn, BodyPartRecord part)
+        {
+            return OperationWarnings.DiesWithout(pawn, part) ? Execution(pawn) : Harvest(pawn);
         }
 
         // Events the game leaves out without the expansion.
