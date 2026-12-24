@@ -107,7 +107,7 @@ internal static partial class Program
 
     private static float FightHit(float shooter, float weapon, float size, float posture, float cover)
     {
-        return (float)Fight("HitChance", shooter, weapon, 1f, size, posture, cover);
+        return (float)Fight("HitChance", shooter * weapon, 0f, size, posture, cover);
     }
 
     private static bool Near(float actual, float expected)

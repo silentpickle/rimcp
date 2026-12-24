@@ -24,6 +24,9 @@ namespace RiMCP.Read
         // A target lying down is half as easy to hit from this far or more.
         public const float LyingDistance = 4.5f;
         public const float LyingFactor = 0.5f;
+        // And far easier up to this close.
+        public const float ExecutionDistance = 3.9f;
+        public const float ExecutionBonus = 7.5f;
 
         public const int DistanceDecimals = 1;
         public const int SecondsDecimals = 2;
@@ -73,12 +76,24 @@ namespace RiMCP.Read
             return lineOfSight ? null : NoLineOfSight;
         }
 
-        // ShotReport.TotalEstimatedHitChance from its parts: aim (shooter, weapon and weather, with
-        // the floor), then target size and posture, then the chance cover lets the shot through.
-        public static float HitChance(float shooterFactor, float equipmentFactor, float weatherFactor, float sizeFactor, float postureFactor, float coverBlockChance)
+        // ShotReport.TotalEstimatedHitChance from its parts: aim (shooter, weapon, weather, smoke and
+        // execution multiplied, plus the light's offset, with the floor), then target size and
+        // posture, then the chance cover lets the shot through.
+        public static float HitChance(float aimFactors, float lightOffset, float sizeFactor, float postureFactor, float coverBlockChance)
         {
-            float aim = Math.Max(shooterFactor * equipmentFactor * weatherFactor, AimFloor) * sizeFactor * postureFactor;
+            float aim = Math.Max(aimFactors + lightOffset, AimFloor) * sizeFactor * postureFactor;
             return Clamp01(aim * (1f - coverBlockChance));
+        }
+
+        // Verb_MeleeAttack rolls to hit, then the target rolls to dodge.
+        public static float MeleeChance(float nonMissChance, float dodgeChance)
+        {
+            return Clamp01(nonMissChance) * (1f - Clamp01(dodgeChance));
+        }
+
+        public static float ExecutionFactor(bool lying, float distance)
+        {
+            return lying && distance <= ExecutionDistance ? ExecutionBonus : 1f;
         }
 
         public static float SizeFactor(float bodySize)
