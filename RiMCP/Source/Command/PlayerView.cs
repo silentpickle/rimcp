@@ -53,6 +53,12 @@ namespace RiMCP.Command
             {
                 Find.MainTabsRoot.SetCurrentTab(tab, false);
             }
+            GiveBackTool();
+        }
+
+        // Pressing a button puts down the tool the player was placing or marking with.
+        public void GiveBackTool()
+        {
             if (designator != null && Find.DesignatorManager.SelectedDesignator == null)
             {
                 Find.DesignatorManager.Select(designator);

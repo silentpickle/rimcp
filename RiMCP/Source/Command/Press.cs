@@ -72,6 +72,7 @@ namespace RiMCP.Command
             }
             if (!Targets.Active())
             {
+                view?.GiveBackTool();
                 return;
             }
             try

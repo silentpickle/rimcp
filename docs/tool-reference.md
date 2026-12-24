@@ -1857,7 +1857,7 @@ Set a discovered stepper to a numeric target in its displayed units. Uses the fe
 
 *Pawn control · changes the game, destructive*
 
-Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or one that asks for a target. aimId, or aimX and aimZ, is who does it (hack, seal, activate, wear an outfit), what it is aimed at, or where; aim2Id, or aim2X and aim2Z, the second target if it asks again (an ability's destination); aimWorldObjectId or aimTile a place on the world map. The game's own rules decide, and a refusal gives its reason; without a target the reply says what it takes. targetId, x, z, destinationX and destinationZ are other names for the first two. A button with irreversible needs irreversible: true. Use times to repeat an untargeted action up to 20 times and return its inspect text. dialogs has any question that follows, for answer_dialog.
+Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or one that asks for a target. aimId, or aimX and aimZ, is who does it (hack, seal, activate, wear an outfit), what it is aimed at, or where; aim2Id, or aim2X and aim2Z, the second target if it asks again (an ability's destination); aimWorldObjectId or aimTile a place on the world map. The game's own rules decide, and a refusal gives its reason; without a target the reply says what it takes. Install and Reinstall take the cell as aimX and aimZ, and rotation. targetId, x, z, destinationX and destinationZ are other names for the first two. A button with irreversible needs irreversible: true. Use times to repeat an untargeted action up to 20 times and return its inspect text. dialogs has any question that follows, for answer_dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1867,6 +1867,7 @@ Press a button from list_gizmos (gizmo and revision) as a click does (when a mod
 | `revision` | string | yes | The buttons' revision from list_gizmos. |
 | `times` | integer; 1–20 |  | Number of presses for an untargeted action, defaults to 1. |
 | `on` | boolean |  | For a toggle: whether it should be on. |
+| `rotation` | string; one of `north`, `east`, `south`, `west` |  | For Install or Reinstall: which way it faces. Defaults to how it stands now. |
 | `targetId` | string |  | Same as aimId. |
 | `x` | integer; 0–1000 |  | Same as aimX. |
 | `z` | integer; 0–1000 |  | Same as aimZ. |

@@ -214,10 +214,10 @@ namespace RiMCP.Command
             }
             if (command is Designator)
             {
-                origin.Unsupported = command is Designator_Build || command is Designator_Dropdown
-                    ? "It starts placing a building on the player's screen; place it with place_blueprint."
-                    : command is Designator_Install
-                        ? "It starts placing the building somewhere else on the player's screen; agents cannot reinstall yet."
+                origin.AsksTarget = command is Designator_Install;
+                origin.Unsupported = origin.AsksTarget ? null
+                    : command is Designator_Build || command is Designator_Dropdown
+                        ? "It starts placing a building on the player's screen; place it with place_blueprint."
                         : "A designator button: use designate.";
                 return origin;
             }

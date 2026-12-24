@@ -41,7 +41,13 @@ namespace RiMCP.Command
             return thing == null ? null : ReadProjection.Serialize(fields, thing, () => DescribeGizmos(thing, context.Request.Detail));
         }
 
+        // Some buttons read their label from what is selected, so the thing is, as when it is pressed.
         private static object DescribeGizmos(Thing thing, ReadDetail detail)
+        {
+            return Selection.With(thing, () => DescribeSelected(thing, detail));
+        }
+
+        private static object DescribeSelected(Thing thing, ReadDetail detail)
         {
             List<GizmoEntry> gizmos = Build(thing);
             object[] steppers = Steppers(thing, gizmos).Select(stepper => stepper.Describe()).ToArray();
@@ -109,13 +115,18 @@ namespace RiMCP.Command
             Require(body);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            RequestKey key = RequestKey.For("use_gizmo", requestId, context.Map, route["thingId"], body.Revision, body.Gizmo, body.On, body.TargetId, body.X, body.Z, body.DestinationX, body.DestinationZ, body.Times ?? 1, body.AimKey());
+            RequestKey key = RequestKey.For("use_gizmo", requestId, context.Map, route["thingId"], body.Revision, body.Gizmo, body.On, body.TargetId, body.X, body.Z, body.DestinationX, body.DestinationZ, body.Times ?? 1, body.Rotation, body.AimKey());
             return CommandReceipts.Once(context, key, () => Use(context.Map, route["thingId"], body));
         }
 
         private static CommandResult Use(Map map, string thingId, GizmoBody body)
         {
             Thing thing = Owner(map, thingId);
+            return Selection.With(thing, () => UseSelected(map, thing, body));
+        }
+
+        private static CommandResult UseSelected(Map map, Thing thing, GizmoBody body)
+        {
             GizmoEntry entry = Find(thing, body);
             int times = RequireTimes(body);
             if (times > 1)
@@ -140,9 +151,15 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "'" + Label(entry) + "' is a toggle; give on: true or false.");
             }
             bool changed = true;
-            Action press = mode == PressMode.Toggle
-                ? () => changed = SetToggle((Command_Toggle)entry.Command, body.On.Value, data)
-                : (Action)(() => entry.Command.ProcessInput(new Event()));
+            Action press = () => entry.Command.ProcessInput(new Event());
+            if (mode == PressMode.Toggle)
+            {
+                press = () => changed = SetToggle((Command_Toggle)entry.Command, body.On.Value, data);
+            }
+            if (entry.Command is Designator_Install install)
+            {
+                press = () => Installing.Place(install, thing, aims, body.Rotation, data);
+            }
             IntVec3 cell = thing.PositionHeld;
             GizmoActor actor = GizmoActor.Of(map, thing, body.AimId ?? body.TargetId);
             Press.Execute(data, entry.Origin, "use_gizmo", Label(entry), thing, aims, press);
@@ -415,8 +432,13 @@ namespace RiMCP.Command
         // As the game shows them: with the thing selected.
         public static List<GizmoEntry> Build(Thing thing)
         {
+            return Selection.With(thing, () => BuildSelected(thing));
+        }
+
+        private static List<GizmoEntry> BuildSelected(Thing thing)
+        {
             List<GizmoEntry> gizmos = new List<GizmoEntry>();
-            foreach (Gizmo gizmo in Selection.With(thing, () => thing.GetGizmos().ToList()))
+            foreach (Gizmo gizmo in thing.GetGizmos().ToList())
             {
                 Verse.Command command = gizmo as Verse.Command;
                 if (command == null || !command.Visible)
@@ -530,6 +552,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "on")]
             public bool? On { get; set; }
+
+            [DataMember(Name = "rotation")]
+            public string Rotation { get; set; }
 
             [DataMember(Name = "targetId")]
             public string TargetId { get; set; }

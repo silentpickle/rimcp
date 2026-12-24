@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -33,6 +34,7 @@ internal static partial class Program
         Test("AP8_costly_arrivals", CheckCostlyArrivals);
         Test("AP9_known_types", CheckKnownAimTypes);
         Test("AP10_caravan_shuttle", CheckCaravanShuttleButtons);
+        Test("AP11_install_facing", CheckInstallFacing);
     }
 
     private static object AimBody(params object[] fieldsAndValues)
@@ -240,6 +242,19 @@ internal static partial class Program
         Check(reason("<GetGizmos>b__1").Contains("order_caravan") && reason(null).Contains("order_caravan"), "so have pause and split");
         MethodInfo[] methods = typeof(Caravan).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic);
         Check(methods.Any(method => method.Name == "GetRefuelGizmo") && methods.Any(method => method.Name == "GetLaunchGizmo"), "the game still makes both buttons in methods of those names");
+    }
+
+    private static void CheckInstallFacing()
+    {
+        Check(mod.GetType("RiMCP.Command.Installing", true).GetField("Facing", Static).GetValue(null) != null, "the game still keeps the facing where RimMCP sets it");
+        ThingDef bed = (ThingDef)FormatterServices.GetUninitializedObject(typeof(ThingDef));
+        Func<string, Rot4> facing = rotation => (Rot4)Invoke("RiMCP.Command.Installing", "FacingOf", bed, null, rotation);
+        bed.rotatable = false;
+        Check(facing("east") == Rot4.North, "what can't be turned faces north");
+        bed.rotatable = true;
+        bed.defaultPlacingRot = Rot4.South;
+        Check(facing("east") == Rot4.East && facing(null) == Rot4.South, "the facing asked for, or the usual one");
+        ExpectCommandError(BadRequest400, () => facing("up"));
     }
 }
 
