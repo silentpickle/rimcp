@@ -18,35 +18,11 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
   commit. Small.
 
-## Not readable yet
-
-What a player at the screen can see that no tool reads, from an audit on 2026-12-24 of the game's tabs, readouts and
-windows against `RiMCP/Source/Read`. Everything else on that list is read.
-
-- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. The game draws an
-  open tab in an `ImmediateWindow`, which `WindowDialog` bars; letting `open_window` offer that one window would let
-  the reader for [any window](DESIGN.md#any-window) read and press it. Medium.
-- **Animals tab:** the auto-slaughter limits (`Map.autoSlaughterManager`) are neither read nor set. A master and the
-  follow settings are read (`get_pawn` include `animal`) but can't be set. Small.
-- **World tab:** a tile's own page (terrain, growing period, movement difficulty) for a tile with nothing on it. Small.
-
 ## Not settable yet
 
-What a player can click on a pawn, a caravan or a tab that no tool does, from an audit on 2026-12-24 of the game's
-`ITab_*`, `WITab_*` and `PawnColumnWorker_*` classes.
-
-- **Policies themselves:** `set_pawn_assignment` picks an apparel, food, drug or reading policy; no tool makes or edits
-  one. Medium: four windows, two of them with the storage filter `set_storage` already sets.
-- **Bio card:** rename a colonist, and renounce a royal title. Small; `answer_dialog` already drives the name window.
-- **Gear tab at home:** take off worn apparel, or drop something from a pawn's inventory (`ITab_Pawn_Gear.InterfaceDrop`).
-  A weapon can be dropped from the right-click menu. Small, in `order_pawn`.
-- **Pens:** which animals a pen takes, and what it auto-cuts (`ITab_PenAnimals`, `ITab_PenAutoCut`); a wind turbine's
-  auto-cut is the same list. Small each.
-- **Fishing zones:** the Fishing tab (`ITab_Fishing`). Small.
-- **Contents tabs:** take one thing out of a transporter, portal, outfit stand, bookcase or gene bank
-  (`ITab_ContentsBase`). Medium: each holder ejects in its own way.
-- **Auto-slaughter for a species the colony has none of:** `autoSlaughter` is named by an animal, so a limit can't be set
-  before the first one arrives. Small, if it is ever missed.
+- **The inspect pane's corner buttons:** renaming a mech, a pen, a storage building or a gravship
+  (`MainTabWindow_Inspect.DoInspectPaneButtons`). They are drawn in the pane, not in a tab, and `open_window` bars the
+  pane. Small: read the pane as a window too, beside the tab, or offer the rename window by thing.
 
 ## Not doable yet
 

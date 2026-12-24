@@ -62,6 +62,7 @@ namespace RiMCP.Command
         };
 
         public string Kind;
+        // Null for an inspect tab, whose window comes and goes with the drawing.
         public Window Window;
         public Func<bool> IsOpen;
         public Func<object> PageKey;
@@ -90,11 +91,14 @@ namespace RiMCP.Command
         public Action<DialogInput> Fill;
         // For a window known only by what it draws; null for every other kind.
         public WindowView View;
+        // Run around each press an agent makes in the window; null for most.
+        public Action Pressing;
+        public Action Pressed;
 
         // A window of any other kind stops the clock, or is a menu that waits for its answer.
         public bool HoldsClock
         {
-            get { return View == null || Window.forcePause; }
+            get { return View == null || Window != null && Window.forcePause; }
         }
 
         public static DialogAdapter For(Window window)
@@ -547,6 +551,7 @@ namespace RiMCP.Command
             {
                 interaction.Seen = dialog.Activations();
             }
+            dialog.Pressed?.Invoke();
             if (dialog.IsOpen())
             {
                 NewPage(interaction);

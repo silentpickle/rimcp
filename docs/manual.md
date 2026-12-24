@@ -525,6 +525,21 @@ outer wall during a heat wave or cold snap.
   preferences, **Ideos** to reforming an ideoligion. With `mechanitorId` and `group` it opens that control
   group's recharge settings. It is refused while the player has a tab open, and unless every tool for
   running the colony is on. Close the tab with `cancel: true` when done.
+- **Inspect tabs.** `open_window` with `inspect`, and `thingId`, `zoneId`, `worldObjectId` or `tile`, opens one of the
+  tabs the game shows for it, a mod's own included. Without `inspect` the refusal lists them. `character`
+  renames a colonist, renounces a title or banishes; `gear` takes off apparel and drops weapons and inventory,
+  at home too; a pen marker has its animals and auto-cut, and a wind turbine its auto-cut; a fishing zone has
+  `fishing`; transporters, portals, outfit stands, bookcases and gene banks have a contents tab to take things
+  out by; caravans have needs, health and social; and a `tile` has `terrain`, with its growing period and
+  movement difficulty.
+  - It opens on the player's screen and never moves their camera. The thing must be on the map shown, and a
+    world object or tile needs the world view; go there with `focus_camera` first. It is refused while the player has
+    a tab open or is at the controls. If `focus_camera` opened a tab for viewers, close it with `inspect: "none"`.
+  - `cancel: true` closes the tab and gives the player's selection back. If they select something else first, the
+    tab is theirs and the dialog ends.
+  - `betterTool` in the reply names a tool that does the same more directly: `set_bill` and `add_bill_to_workshop` for bills,
+    `set_storage`, `set_operation`, `set_pawn_assignment` for prisoners, slaves and guests, `set_animal_training`,
+    `order_caravan` for a caravan's gear and `drop_caravan_cargo` for its items.
 - **When it can't be read.** `unread` gives the reason. RimWorld must be drawing: not minimized, and with
   nobody holding a key or mouse button in the game.
 

@@ -125,6 +125,7 @@ namespace RiMCP.Command
                 return;
             }
             List<Message> before = Shown();
+            interaction.Dialog.Pressing?.Invoke();
             Press.Execute(Data, Origin(), interaction.Tool, interaction.Subject, interaction.Selected, aims, () =>
             {
                 if (!WindowPasses.Answer(window, draw, control.Mark, set))

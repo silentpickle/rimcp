@@ -39,9 +39,7 @@ namespace RiMCP.Command
                     (window.IsOpen ? left : closed).Add(window.GetType().Name);
                     continue;
                 }
-                Interaction interaction = Interactions.Start(tool, subject, dialog, selected ?? continuing?.Selected, origin ?? continuing?.Origin);
-                AgentLog.WaitFor(interaction.Id);
-                dialogs.Add(Interactions.Describe(interaction));
+                dialogs.Add(Start(tool, subject, dialog, selected ?? continuing?.Selected, origin ?? continuing?.Origin));
                 held |= dialog.HoldsClock;
             }
             if (dialogs.Count > 0)
@@ -61,6 +59,19 @@ namespace RiMCP.Command
                 data["windowsClosed"] = closed.ToArray();
                 data["windowsClosedNote"] = "Only the player may use these, so they were closed again.";
             }
+        }
+
+        // For an inspect tab, whose window the game has yet to make.
+        public static void Offer(Dictionary<string, object> data, string tool, string subject, DialogAdapter dialog, Thing selected, ActionOrigin origin)
+        {
+            data["dialogs"] = new[] { Start(tool, subject, dialog, selected, origin) };
+        }
+
+        private static object Start(string tool, string subject, DialogAdapter dialog, Thing selected, ActionOrigin origin)
+        {
+            Interaction interaction = Interactions.Start(tool, subject, dialog, selected, origin);
+            AgentLog.WaitFor(interaction.Id);
+            return Interactions.Describe(interaction);
         }
 
         private static void EndRun(Dictionary<string, object> data, string tool)
