@@ -35,7 +35,7 @@ judge() {
 }
 
 main() {
-    local checkout=${1:-$repo} game managed mod log verdict=0
+    local checkout=${1:-$repo} game managed mod log home verdict=0
     checkout=$(cd -- "$checkout" && pwd)
     game=$(rimworld_game_dir)
     managed=$(rimworld_managed_dir)
@@ -45,13 +45,15 @@ main() {
 
     mod=$checkout/RiMCP/Assemblies/RiMCP.dll
     log=$(mktemp)
-    dotnet "$host/bin/Release/GameRuntimeHost.dll" checks "$game" "$mod" \
+    # The game keeps its options and saves under HOME; an empty one keeps a check away from the player's.
+    home=$(mktemp -d)
+    HOME=$home dotnet "$host/bin/Release/GameRuntimeHost.dll" checks "$game" "$mod" \
         "$checkout/tests/CompatibilityRegression/bin/Release/net472/CompatibilityRegression.exe" >"$log" 2>&1 || true
     cat -- "$log"
     judge "$log" || verdict=$?
     # Last, so a missing member is what the output ends with.
-    dotnet "$host/bin/Release/GameRuntimeHost.dll" members "$game" "$mod" "$managed" || verdict=$?
-    rm -f -- "$log"
+    HOME=$home dotnet "$host/bin/Release/GameRuntimeHost.dll" members "$game" "$mod" "$managed" || verdict=$?
+    rm -rf -- "$log" "$home"
     return "$verdict"
 }
 
