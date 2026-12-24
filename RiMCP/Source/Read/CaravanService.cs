@@ -20,7 +20,7 @@ namespace RiMCP.Read
                 { "enter", target => target is MapParent parent ? new CaravanArrivalAction_Enter(parent) : null },
                 { "visit", target => target is Settlement settlement ? new CaravanArrivalAction_VisitSettlement(settlement) : null },
                 { "visitSite", target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
-                { "attack", target => IsHostileSettlement(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
+                { Attack, target => WarDeclaration.CanTarget(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
                 { "peaceTalks", target => target is PeaceTalks talks ? new CaravanArrivalAction_VisitPeaceTalks(talks) : null },
                 { GiveGifts, target => IsHostileSettlement(target) ? new CaravanArrivalAction_OfferGifts((Settlement)target) : null },
             };
@@ -28,11 +28,12 @@ namespace RiMCP.Read
         // A caravan sent to give gifts only stops there, and commit_trade gives them: the game's
         // own arrival opens the gift window. Why: docs/DESIGN.md#gifts
         private const string GiveGifts = "giveGifts";
+        private const string Attack = "attack";
 
         // Why a target does not take an action, where "not supported" would not say enough.
         private static readonly Dictionary<string, string> Unsupported = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            { "attack", "Attack requires an already-hostile settlement." },
+            { Attack, "Only another faction's settlement can be attacked." },
             { GiveGifts, "giveGifts is for a hostile settlement. Visit one that is not hostile, then give with commit_trade." },
         };
 
@@ -58,12 +59,18 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.From(request);
             Caravan caravan = RequireCaravan(route.Values["id"]);
-            WorldObject target = RequireTarget(context.Request.OptionalInt("targetId"));
             string action = context.Request.Get("action");
+            if (CaravanTiles.Takes(action))
+            {
+                return ReadEnvelope.Ok(context, CaravanTiles.Preview(caravan, action, context.Request.Get("tile")));
+            }
+            WorldObject target = RequireTarget(context.Request.OptionalInt("targetId"));
             Arrival(caravan, target, action, out string reason);
             RouteEstimate outcome = reason == null ? EstimateRoute(caravan, target.Tile) : null;
             reason = reason ?? (outcome != null ? null : "No caravan route to that world object.");
-            return ReadEnvelope.Ok(context, RouteResult(caravan, target, action, outcome, reason));
+            var result = RouteResult(caravan, target, action, outcome, reason);
+            AddWar(result, target, action);
+            return ReadEnvelope.Ok(context, result);
         }
 
         public static BridgeResponse SetRoute(BridgeRequest request, RouteMatch route)
@@ -74,8 +81,29 @@ namespace RiMCP.Read
                 throw new CommandException(HttpStatus.BadRequest, "Pass expectedLoadId from preview_caravan_route.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For("set_caravan_route", requestId, null, route["id"], body.TargetId, body.Action);
-            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => ApplyRoute(route["id"], body));
+            RequestKey key = RequestKey.For("set_caravan_route", requestId, null, route["id"], body.TargetId, body.Action, body.DeclareWar, body.Tile);
+            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => CaravanTiles.Takes(body.Action) ? ApplyTravel(route["id"], body) : ApplyRoute(route["id"], body));
+        }
+
+        // To a tile, with nothing to do on arrival. Settling is its own tool, for once it stands there.
+        private static CommandResult ApplyTravel(string caravanId, RouteBody body)
+        {
+            if (body.Action == CaravanTiles.Settle)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Send the caravan to the tile with action travel, then found the colony there with settle_caravan.");
+            }
+            Caravan caravan = RequireCaravan(caravanId);
+            var result = CaravanTiles.Preview(caravan, body.Action, body.Tile);
+            if (!(bool)result["accepted"])
+            {
+                throw new CommandException(HttpStatus.Conflict, (string)result["reason"]);
+            }
+            if (!caravan.pather.StartPath(CaravanTiles.RequireTile(body.Tile), null, repathImmediately: true))
+            {
+                throw new CommandException(HttpStatus.Conflict, "The game declined the caravan route.");
+            }
+            AgentLog.Done("Ordered " + caravan.LabelCap + " to tile " + body.Tile);
+            return new CommandResult(true, result);
         }
 
         private static CommandResult ApplyRoute(string caravanId, RouteBody body)
@@ -89,6 +117,11 @@ namespace RiMCP.Read
                 throw new CommandException(HttpStatus.Conflict, reason ?? "No caravan route to that world object.");
             }
             var result = RouteResult(caravan, target, body.Action, outcome, null);
+            string undeclared = WarDeclaration.Refusal(AddWar(result, target, body.Action), body.DeclareWar == true);
+            if (undeclared != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, undeclared);
+            }
             string log = "Ordered " + caravan.LabelCap + " to " + arrival.Label;
             if (!caravan.pather.StartPath(target.Tile, body.Action == GiveGifts ? null : arrival, repathImmediately: true))
             {
@@ -97,6 +130,17 @@ namespace RiMCP.Read
             AgentLog.Done(log);
             result["caravanOnWorldMap"] = caravan.Spawned;
             return new CommandResult(true, result);
+        }
+
+        // Says what an attack on a faction at peace costs, and returns it; null when there is no war to declare.
+        private static Dictionary<string, object> AddWar(Dictionary<string, object> result, WorldObject target, string action)
+        {
+            Dictionary<string, object> war = action == Attack && WarDeclaration.CanTarget(target) ? WarDeclaration.Describe(target) : null;
+            if (war != null)
+            {
+                result["war"] = war;
+            }
+            return war;
         }
 
         internal static Caravan RequireCaravan(string value)
@@ -135,7 +179,7 @@ namespace RiMCP.Read
         {
             if (action == null || !Arrivals.TryGetValue(action, out Func<WorldObject, CaravanArrivalAction> arrive))
             {
-                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, giveGifts, travel, or settle.");
             }
             CaravanArrivalAction arrival = arrive(target);
             if (arrival == null)
@@ -184,13 +228,13 @@ namespace RiMCP.Read
                 Dto.Field("mostFoodMayRotBeforeArrival", travelDays.HasValue && !rotCapped ? (bool?)(rot < travelDays) : null));
         }
 
-        private sealed class RouteEstimate
+        internal sealed class RouteEstimate
         {
             public int Ticks;
             public object Food;
         }
 
-        private static RouteEstimate EstimateRoute(Caravan caravan, PlanetTile tile)
+        internal static RouteEstimate EstimateRoute(Caravan caravan, PlanetTile tile)
         {
             if (!caravan.Tile.Valid || !tile.Valid || !caravan.Tile.LayerDef.SurfaceTiles
                 || caravan.Tile.Layer != tile.Layer || !caravan.CanReach(tile))
@@ -284,6 +328,8 @@ namespace RiMCP.Read
         {
             [DataMember(Name = "targetId")] public int? TargetId { get; set; }
             [DataMember(Name = "action")] public string Action { get; set; }
+            [DataMember(Name = "tile")] public string Tile { get; set; }
+            [DataMember(Name = "declareWar")] public bool? DeclareWar { get; set; }
             [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
         }

@@ -85,6 +85,7 @@ namespace RiMCP.Bridge
             { "commit-caravan-draft", CaravanDraftService.Commit },
             { "preview-caravan-route", CaravanService.Preview },
             { "set-caravan-route", CaravanService.SetRoute },
+            { "settle-caravan", SettleService.Settle },
             { "defs-search", DefReadService.SearchDefs },
             { "def", DefReadService.GetDef },
             { "info", InfoCardReadService.GetInfo },

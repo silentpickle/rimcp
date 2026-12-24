@@ -108,3 +108,24 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **A refusal names what can be set.** The same rules, run over the pawn, give the list.
 - **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
   ignores it until the break ends, which an agent keeping a pawn indoors has to know.
+
+## Attacks and war
+
+- **The game is not asked twice.** The game's own menu warns before an attack on a faction that is
+  not hostile, then runs the same arrival as for an enemy. An agent has no menu, so the preview
+  carries that warning with the goodwill it costs, and the order needs `declareWar`.
+- **The cost is an estimate.** Goodwill changes when the caravan arrives, not when it is sent, so it
+  can move on the way. The figures use the game's own sums (`GoodwillToMakeHostile`,
+  `CalculateAdjustedGoodwillChange`) at the time of the preview.
+
+## Settling
+
+- **An operation of its own.** The game builds the new map over many frames, and a reply can't wait
+  that long, so `settle_caravan` is an operation like a load. Its preview is `preview_caravan_route`,
+  because the first question is whether the caravan can get to the tile.
+- **`travel` takes a tile.** Every other route ends at a world object, and a colony can only be
+  founded where there is none.
+- **A refusal offers tiles.** The game shows a player the map around the caravan. An agent sees one
+  tile at a time, so a refused tile comes with the nearest ones the same check accepts.
+- **The game's own warning is read, not rebuilt.** The two methods that write it are private, so they
+  are found by name. If a game update hides them, settling is refused rather than done unwarned.

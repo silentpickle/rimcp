@@ -10,7 +10,7 @@ using RimWorld.Planet;
 internal static partial class Program
 {
     private const string UnsupportedArrival = "This destination does not support that action.";
-    private const string PeacefulTarget = "Attack requires an already-hostile settlement.";
+    private const string NoAttackTarget = "Only another faction's settlement can be attacked.";
 
     private static void RegisterCaravanArrivalChecks()
     {
@@ -42,7 +42,7 @@ internal static partial class Program
         Settlement settlement = Loose<Settlement>();
         Check(ArrivalRefusal(site, "visit") == UnsupportedArrival, "only a settlement is visited");
         Check(ArrivalRefusal(settlement, "visitSite") == UnsupportedArrival, "only a site takes visitSite");
-        Check(ArrivalRefusal(site, "attack") == PeacefulTarget, "only a settlement is attacked");
+        Check(ArrivalRefusal(site, "attack") == NoAttackTarget, "only a settlement is attacked");
     }
 
     private static void CheckUnknownArrival()
@@ -53,7 +53,7 @@ internal static partial class Program
             try { ArrivalRefusal(Loose<Site>(), action); }
             catch (TargetInvocationException e) { refusal = Unwrap(e); }
             Check(refusal?.GetType().Name == "BridgeException", "'" + action + "' must be refused");
-            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.", "the refusal lists the actions: " + refusal.Message);
+            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, giveGifts, travel, or settle.", "the refusal lists the actions: " + refusal.Message);
         }
     }
 
@@ -66,7 +66,7 @@ internal static partial class Program
         Check(arrivals["peaceTalks"](talks) is CaravanArrivalAction_VisitPeaceTalks, "the game's own arrival for peace talks");
         foreach (string action in new[] { "enter", "visit", "visitSite" })
             Check(ArrivalRefusal(talks, action) == UnsupportedArrival, "peace talks do not take " + action);
-        Check(ArrivalRefusal(talks, "attack") == PeacefulTarget, "peace talks are not attacked");
+        Check(ArrivalRefusal(talks, "attack") == NoAttackTarget, "peace talks are not attacked");
         Check(ArrivalRefusal(Loose<Site>(), "peaceTalks") == UnsupportedArrival, "a site has no peace talks");
         Check(ArrivalRefusal(Loose<Settlement>(), "peaceTalks") == UnsupportedArrival, "a settlement has no peace talks");
     }
