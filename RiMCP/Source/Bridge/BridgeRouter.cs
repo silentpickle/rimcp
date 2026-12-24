@@ -131,6 +131,8 @@ namespace RiMCP.Bridge
             { "commit-trade", TradeService.Commit },
             { "drop-caravan-cargo", CaravanCargo.Drop },
             { "order-caravan", CaravanOrders.Order },
+            { "dialog", OpenWindowService.GetDialog },
+            { "open-window", OpenWindowService.Open },
             { "preview-fight", FightPlanService.PreviewFight },
             { "operations", SurgeryReadService.List },
             { "set-operation", SurgeryCommandService.Set },
@@ -301,7 +303,13 @@ namespace RiMCP.Bridge
                     return refusal;
                 }
             }
-            return route.Handle(bridgeRequest, match);
+            BridgeResponse response = route.Handle(bridgeRequest, match);
+            if (!call.IsChange)
+            {
+                // A read is simply made again, so that it fits what it shows to its budget.
+                response.Rebuild = () => route.Handle(bridgeRequest, match);
+            }
+            return response;
         }
 
         // Run in this order; the first refusal is the reply. Access comes first, so a refused tool is

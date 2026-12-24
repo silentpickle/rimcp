@@ -16,7 +16,8 @@ tools fit together. The [tool reference](tool-reference.md) lists every tool and
 - [Running time](#running-time)
 - [Dialogs, letters and the player](#dialogs-letters-and-the-player)
 - [Tasks](#tasks): [map](#read-the-map), [work](#work-schedules-and-areas),
-  [building](#build), [orders](#map-orders-and-pawn-orders), [menus and buttons](#right-click-menus-and-buttons),
+  [building](#build), [orders](#map-orders-and-pawn-orders), [any window](#any-window),
+  [menus and buttons](#right-click-menus-and-buttons),
   [production](#production), [surgery](#surgery-and-other-operations), [zones](#zones-storage-and-crops), [animals](#animals),
   [research](#research), [quests](#quests), [rituals](#ideology-rituals), [caravans](#caravans),
   [trading](#trading), [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
@@ -319,13 +320,13 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
 - **Blocking windows.** A window that pauses the game ends any run and appears in `blockedBy`
   (`get_game_context`, `get_advance`) and `blockingDetails` (digests). An entry with `dialog` is
   answerable: pass its `interactionId`, `page` and an option ID to `answer_dialog`, with a fresh
-  `requestId`. `needsPlayer: true` means agents can't answer it; the player must close it. Start a
+  `requestId`. `needsPlayer: true` means the window is the player's, or agents can't read it. Start a
   new run after it clears.
 - **Windows with nobody there.** With **Unattended play** on, every window that stops the clock lets
   go after a minute without the player's mouse or keyboard, whatever the window is and whichever mod
   it came from. Nothing is answered: the window stays open and `get_advance` lists it in
-  `waitingWindows`. A run goes on through a window only the player can answer; one that agents can
-  answer still ends the run. A letter that has run out of time takes two minutes, because the game
+  `waitingWindows`, with a `dialog` if agents may now answer it. A run goes on through a window only the
+  player can answer; one that agents can answer still ends the run. A letter that has run out of time takes two minutes, because the game
   opens it a second time. A choice left open is lost if the game is closed, a save is loaded, or the
   game opens another window of the same kind.
 - **Follow-up questions.** A command that triggers an "are you sure?" returns it in `dialogs`, or
@@ -342,13 +343,11 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   choice can't be undone, and `cancel: true` leaves it for later until the letter runs out.
 - **After the colony is lost.** The game-over letter's option for new wanderers opens a dialog of kind
   `newWanderers`: `fields` describes each person, and the options add one, leave one out, or `confirm`.
-- **Windows that still need the player.** Trade, caravan and pod loading windows are better reached by
-  their own tools where there is one (`preview_trade`, `preview_caravan_draft`). These have no other way
-  yet: loading transporters and map portals, the styling station, assembling or choosing a xenogerm,
-  reforming an ideoligion and moving colonists to one, what to
-  take to an archonexus colony, auto-slaughter, policies, medical defaults, mech recharge settings,
-  reward preferences and color pickers. A mod's window needs the player unless it is one of the game's
-  kinds.
+- **Any other window.** A window of no kind above, a mod's included, comes back as a dialog of kind
+  `window`. See [Any window](#any-window).
+- **Windows that still need the player.** Options, key bindings, mod settings, the mod list, save lists,
+  the menu and development windows. So does a window the player opened, until Unattended play lets go
+  of it. Reading a window needs the Harmony mod; without it, only the kinds above can be answered.
 - **Letters.** `get_events` lists alerts (with the pawns and places they concern), letters waiting
   (with a choice letter's options and `revision`), and the History tab page by page. Pass
   `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
@@ -503,6 +502,31 @@ outer wall during a heat wave or cold snap.
   the chance that a blow lands on each target after its dodge, wherever they meet.
 - A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
   that blocks the line, and a `shot` row like `preview_fight`'s.
+
+### Any window
+
+`answer_dialog` works on any window the game or a mod draws, through what it draws.
+
+- **Reading.** `options` has the buttons that stand alone, such as Accept. Each of `fields` is one line,
+  with its `text` and its `controls`. A control has an `id` and `text`; other than a button it has a
+  `kind`: `radio` or `tab` (`on`), `tick` (`value` on or off), `text`, `slider` (`min`, `max`) or `range`
+  (`low~high`). `column` is the heading over a control in a table. Rows that are scrolled out are
+  included. A long window gives its first lines and `omitted`; `get_dialog` reads all of it, a page at a
+  time, and `search` narrows it.
+- **Answering.** Give `page`, the control's id as `option`, and its `text`, exactly, as `label`. Add `set`
+  for anything that is not a button. The press happens at once, as a click would, so check the label of
+  a button that deletes. The reply has the new `page` and `changes`, `unchanged: true`, or `closed: true`.
+  A window that changed since it was read is refused and must be read again.
+- **Opening one.** Many open from a button or an order: loading pods or a portal, assembling a xenogerm, a
+  color (`use_gizmo`), the styling station (`choose_pawn_action`; the window comes when the pawn gets
+  there), and a letter with a window of its own (`answer_letter` with `open: true`).
+- **Behind a tab.** `open_window` with `tab` opens a main tab. **Assign** leads to the apparel, food, drug and
+  reading policies and to medical defaults, **Animals** to auto-slaughter, **Quests** to reward
+  preferences, **Ideos** to reforming an ideoligion. With `mechanitorId` and `group` it opens that control
+  group's recharge settings. It is refused while the player has a tab open, and unless every tool for
+  running the colony is on. Close the tab with `cancel: true` when done.
+- **When it can't be read.** `unread` gives the reason. RimWorld must be drawing: not minimized, and with
+  nobody holding a key or mouse button in the game.
 
 ### Right-click menus and buttons
 

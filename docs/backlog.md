@@ -23,7 +23,9 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 What a player at the screen can see that no tool reads, from an audit on 2026-12-24 of the game's tabs, readouts and
 windows against `RiMCP/Source/Read`. Everything else on that list is read.
 
-- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. No general way is known.
+- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. The game draws an
+  open tab in an `ImmediateWindow`, which `WindowDialog` bars; letting `open_window` offer that one window would let
+  the reader for [any window](DESIGN.md#any-window) read and press it. Medium.
 - **Animals tab:** the auto-slaughter limits (`Map.autoSlaughterManager`) are neither read nor set. A master and the
   follow settings are read (`get_pawn` include `animal`) but can't be set. Small.
 - **World tab:** a tile's own page (terrain, growing period, movement difficulty) for a tile with nothing on it. Small.

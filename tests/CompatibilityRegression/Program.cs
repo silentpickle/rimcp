@@ -172,6 +172,7 @@ internal static partial class Program
         RegisterDangerGapChecks();
         RegisterPawnSettingChecks();
         RegisterPlacingChecks();
+        RegisterAnyWindowChecks();
         Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
         Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
         Test("unattended_hold_timer: a held clock is let go at the grace, and the player's input starts it again", CheckUnattendedHoldTimer);
@@ -451,7 +452,7 @@ internal static partial class Program
     {
         IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
         Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
-        var expected = new Dictionary<string, int> { { "observe", 59 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 18 }, { "orders", 13 }, { "pawnControl", 7 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 6 } };
+        var expected = new Dictionary<string, int> { { "observe", 60 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 19 }, { "orders", 13 }, { "pawnControl", 7 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 6 } };
         int count;
         Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
             "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));

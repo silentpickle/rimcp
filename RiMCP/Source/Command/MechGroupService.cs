@@ -94,6 +94,13 @@ namespace RiMCP.Command
             }
         }
 
+        // For what else opens on a control group, with the same refusals.
+        public static MechanitorControlGroup GroupFor(Pawn mechanitor, int? number)
+        {
+            RequireControl(mechanitor);
+            return Group(mechanitor.mechanitor, number?.ToString(CultureInfo.InvariantCulture));
+        }
+
         private static MechanitorControlGroup Group(Pawn_MechanitorTracker tracker, string number)
         {
             List<MechanitorControlGroup> groups = tracker.controlGroups;

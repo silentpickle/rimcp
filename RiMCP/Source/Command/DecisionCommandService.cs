@@ -53,20 +53,13 @@ namespace RiMCP.Command
             }
             int page = body.Page.Value;
             string interactionId = route["interactionId"];
-            var input = new DialogInput { Names = body.Names, Picks = body.Picks, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
+            var input = new DialogInput { Names = body.Names, Picks = body.Picks, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds, Label = One(body.Label), Set = One(body.Set) };
             // Receipt first, so a retry is answered even after the dialog is forgotten.
             RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimKey(), input.Key());
-            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
+            WindowAnswer window = null;
+            BridgeResponse response = CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
             {
-                Interaction interaction = Interactions.Find(interactionId);
-                if (interaction == null)
-                {
-                    throw new CommandException(HttpStatus.NotFound, "No dialog '" + interactionId + "'. get_events lists the dialogs agents have open.");
-                }
-                if (!BridgeRuntime.Access.AllowsTool(interaction.Tool))
-                {
-                    throw new CommandException(HttpStatus.Forbidden, "Answering this dialog needs " + interaction.Tool + " to be on in RimMCP settings.");
-                }
+                Interaction interaction = Answerable(interactionId);
                 AgentLog.About("Answer '" + interaction.Subject + "'", interaction.Selected);
                 Dictionary<string, object> data = Dto.Obj(Dto.Field("interactionId", interaction.Id));
                 if (cancel)
@@ -77,6 +70,13 @@ namespace RiMCP.Command
                     return new CommandResult(true, data);
                 }
                 AimList aims = body.Aims();
+                if (interaction.Dialog.View != null)
+                {
+                    Interactions.RequireInputs(interaction.Dialog, body.Value, input);
+                    window = new WindowAnswer(interaction, page, body.Option, input, aims, key);
+                    window.Ask();
+                    return new CommandResult(true, window.Data);
+                }
                 Action choose;
                 DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, input, out choose);
                 ActionOrigin origin = Interactions.OriginOf(interaction, chosen);
@@ -87,6 +87,36 @@ namespace RiMCP.Command
                 Press.Report(data, "Answered \"" + answered + "\" (" + interaction.Subject + ")", interaction.Selected);
                 return new CommandResult(true, data);
             });
+            if (window != null)
+            {
+                Func<BridgeResponse> answeredNow = response.Rebuild;
+                response.Rebuild = () => window.Reply(answeredNow);
+            }
+            return response;
+        }
+
+        private static string[] One(string text)
+        {
+            return text == null ? null : new[] { text };
+        }
+
+        private static Interaction Answerable(string interactionId)
+        {
+            Interaction interaction = Interactions.Find(interactionId);
+            if (interaction == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "No dialog '" + interactionId + "'. get_events lists the dialogs agents have open.");
+            }
+            if (!BridgeRuntime.Access.AllowsTool(interaction.Tool))
+            {
+                throw new CommandException(HttpStatus.Forbidden, "Answering this dialog needs " + interaction.Tool + " to be on in RimMCP settings.");
+            }
+            string withheld = OpenWindowService.Withheld(interaction);
+            if (withheld != null)
+            {
+                throw new CommandException(HttpStatus.Forbidden, withheld);
+            }
+            return interaction;
         }
 
         private static Letter WaitingLetter(int letterId)
@@ -476,6 +506,12 @@ namespace RiMCP.Command
 
             [DataMember(Name = "spectatorIds")]
             public string[] SpectatorIds { get; set; }
+
+            [DataMember(Name = "label")]
+            public string Label { get; set; }
+
+            [DataMember(Name = "set")]
+            public string Set { get; set; }
 
             [DataMember(Name = "requestId")]
             public string RequestId { get; set; }

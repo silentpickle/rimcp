@@ -23,8 +23,10 @@ internal static partial class Program
         Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type);
         foreach (string type in new[] { "Building_CommsConsole", "Faction", "CompUsable", "Building_CryptosleepCasket" })
             Check(option(type) == null, type + " asks in a window answer_dialog can drive");
-        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_StylingStation", "Building_VoidMonolith" })
+        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_VoidMonolith" })
             Check(option(type) == null, type + " opens a window answer_dialog gets");
+        object obstacle = mod.GetType("RiMCP.Command.DrawPatches", true).GetField("Obstacle", Static).GetValue(null);
+        Check(option("Building_StylingStation") == ((Lazy<string>)obstacle).Value, "the styling station is refused only when windows can't be read");
         Check(option("CompPilotConsole") != null, "a gravship is flown with a tile picker, which is no window");
     }
 

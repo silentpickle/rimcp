@@ -23,36 +23,65 @@ namespace RiMCP.Command
         public static void Report(Dictionary<string, object> data, string tool, string subject, IEnumerable<Window> opened, Interaction continuing = null, Thing selected = null, ActionOrigin origin = null)
         {
             List<object> dialogs = new List<object>();
+            bool held = false;
             if (continuing != null && continuing.State == Interaction.Open)
             {
                 dialogs.Add(Interactions.Describe(continuing));
+                held = continuing.Dialog.HoldsClock;
             }
             List<string> left = new List<string>();
+            List<string> closed = new List<string>();
             foreach (Window window in opened.Where(each => Find.WindowStack.IsOpen(each) && !Interactions.Owns(each)))
             {
-                DialogAdapter dialog = DialogAdapter.For(window) ?? DialogAdapter.Closable(window);
+                DialogAdapter dialog = CloseBarred(window) ? null : DialogAdapter.ForOpened(window);
                 if (dialog == null)
                 {
-                    left.Add(window.GetType().Name);
+                    (window.IsOpen ? left : closed).Add(window.GetType().Name);
                     continue;
                 }
-                Interaction interaction = Interactions.Start(tool, subject, dialog, selected ?? (continuing == null ? null : continuing.Selected), origin ?? (continuing == null ? null : continuing.Origin));
+                Interaction interaction = Interactions.Start(tool, subject, dialog, selected ?? continuing?.Selected, origin ?? continuing?.Origin);
                 AgentLog.WaitFor(interaction.Id);
                 dialogs.Add(Interactions.Describe(interaction));
+                held |= dialog.HoldsClock;
             }
             if (dialogs.Count > 0)
             {
                 data["dialogs"] = dialogs.ToArray();
-                AdvanceRun ended = AdvanceRunner.EndForDialog("A dialog opened by " + tool + " is waiting for an answer.");
-                if (ended != null)
-                {
-                    data["endedAdvance"] = TimeCommandService.SerializeRun(ended);
-                }
+            }
+            if (held)
+            {
+                EndRun(data, tool);
             }
             if (left.Count > 0)
             {
                 data["windowsLeftForPlayer"] = left.ToArray();
             }
+            if (closed.Count > 0)
+            {
+                data["windowsClosed"] = closed.ToArray();
+                data["windowsClosedNote"] = "Only the player may use these, so they were closed again.";
+            }
+        }
+
+        private static void EndRun(Dictionary<string, object> data, string tool)
+        {
+            AdvanceRun ended = AdvanceRunner.EndForDialog("A dialog opened by " + tool + " is waiting for an answer.");
+            if (ended != null)
+            {
+                data["endedAdvance"] = TimeCommandService.SerializeRun(ended);
+            }
+        }
+
+        // A settings or development window that an agent's press opened, which would only be in the
+        // player's way.
+        private static bool CloseBarred(Window window)
+        {
+            if (window is FloatMenu || window is ImmediateWindow || window.GetType().Assembly == typeof(FollowUps).Assembly || WindowDialog.Bar(window) == null)
+            {
+                return false;
+            }
+            window.Close(false);
+            return true;
         }
     }
 }

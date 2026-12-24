@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using UnityEngine;
 using Verse;
 
@@ -182,27 +183,17 @@ namespace RiMCP.Read
         {
             if (!installed && installFailure == null)
             {
-                // Bind Harmony supplied by RimWorld's mod loader. The core bridge and the
-                // stand-alone compatibility checks can still run without Harmony.
-                Type harmony = AccessToolsType("Harmony");
-                Type harmonyMethod = AccessToolsType("HarmonyMethod");
-                if (harmony == null || harmonyMethod == null)
+                HarmonyBinding harmony = HarmonyBinding.For("silentpickle.rimcp.effects");
+                if (harmony == null)
                 {
                     throw new BridgeException(HttpStatus.Conflict, "The effects layer needs the Harmony mod enabled.");
                 }
                 try
                 {
-                    object owner = Activator.CreateInstance(harmony, "silentpickle.rimcp.effects");
-                    MethodInfo patch = harmony.GetMethods().Single(method => method.Name == "Patch" &&
-                        method.GetParameters().Length >= 5 && method.GetParameters()[1].ParameterType == harmonyMethod);
                     void Prefix(string method, Type[] args, string prefix)
                     {
                         MethodInfo original = typeof(GenDraw).GetMethod(method, args) ?? throw new MissingMethodException("GenDraw", method);
-                        MethodInfo interceptor = typeof(EffectCapture).GetMethod(prefix, BindingFlags.Static | BindingFlags.NonPublic);
-                        var arguments = new object[patch.GetParameters().Length];
-                        arguments[0] = original;
-                        arguments[1] = Activator.CreateInstance(harmonyMethod, interceptor);
-                        patch.Invoke(owner, arguments);
+                        harmony.Patch(original, typeof(EffectCapture).GetMethod(prefix, BindingFlags.Static | BindingFlags.NonPublic));
                     }
                     Prefix(nameof(GenDraw.DrawFieldEdges), new[] { typeof(List<IntVec3>), typeof(Color), typeof(float?), typeof(HashSet<IntVec3>), typeof(int) }, nameof(FieldEdges));
                     Prefix(nameof(GenDraw.DrawAimPie), new[] { typeof(Thing), typeof(LocalTargetInfo), typeof(int), typeof(float) }, nameof(RenderOnly));
@@ -218,12 +209,6 @@ namespace RiMCP.Read
             {
                 throw new BridgeException(HttpStatus.Conflict, "Could not bind the game's effects capture: " + installFailure);
             }
-        }
-
-        private static Type AccessToolsType(string name)
-        {
-            return AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("HarmonyLib." + name))
-                .FirstOrDefault(type => type != null);
         }
     }
 }

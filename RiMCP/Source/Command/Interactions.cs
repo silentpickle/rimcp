@@ -88,6 +88,14 @@ namespace RiMCP.Command
         public string[] Takes;
         public Func<DialogOption, DialogInput, string> InputRefusal;
         public Action<DialogInput> Fill;
+        // For a window known only by what it draws; null for every other kind.
+        public WindowView View;
+
+        // A window of any other kind stops the clock, or is a menu that waits for its answer.
+        public bool HoldsClock
+        {
+            get { return View == null || Window.forcePause; }
+        }
 
         public static DialogAdapter For(Window window)
         {
@@ -124,8 +132,15 @@ namespace RiMCP.Command
             return OwnFiles.Select(adapt => adapt(window)).FirstOrDefault(dialog => dialog != null);
         }
 
-        // A window that stops the clock, which an agent's call opened and no adapter can fill in: it
-        // can at least be closed, as Escape would. Why: docs/DESIGN.md#trade-windows
+        // For a window an agent's call opened: read by what it draws when no adapter knows it, and at
+        // least closed when it can't be read.
+        public static DialogAdapter ForOpened(Window window)
+        {
+            return For(window) ?? WindowDialog.For(window) ?? (WindowDialog.Bar(window) == null ? Closable(window) : null);
+        }
+
+        // A window that stops the clock and can't be read, as without Harmony: it can at least be
+        // closed, as Escape would. Why: docs/DESIGN.md#trade-windows
         public static DialogAdapter Closable(Window window)
         {
             if (!window.forcePause || !window.closeOnCancel)
@@ -507,7 +522,7 @@ namespace RiMCP.Command
         }
 
         // Only what this dialog takes, and a count dialog's value always.
-        private static void RequireInputs(DialogAdapter dialog, int? value, DialogInput input)
+        internal static void RequireInputs(DialogAdapter dialog, int? value, DialogInput input)
         {
             if (dialog.SetValue == null && value.HasValue)
             {
@@ -553,7 +568,47 @@ namespace RiMCP.Command
             End(interaction, Interaction.Cancelled, null);
         }
 
+        // For a reply about something else, such as the time: a window known by what it draws is only named.
+        public static object Mention(Interaction interaction)
+        {
+            Dictionary<string, object> dialog = DescribeNow(interaction);
+            if (interaction.State == Interaction.Open)
+            {
+                interaction.Dialog.View?.Mention(dialog);
+            }
+            return dialog;
+        }
+
+        // A window known by what it draws is read again for the reply, which then fills this in.
         public static object Describe(Interaction interaction)
+        {
+            Dictionary<string, object> dialog = Shown(interaction);
+            if (interaction.State == Interaction.Open && interaction.Dialog.View != null)
+            {
+                interaction.Dialog.View.Refresh(() =>
+                {
+                    Observe(interaction);
+                    dialog.Clear();
+                    foreach (KeyValuePair<string, object> field in Shown(interaction))
+                    {
+                        dialog[field.Key] = field.Value;
+                    }
+                });
+            }
+            return dialog;
+        }
+
+        private static Dictionary<string, object> Shown(Interaction interaction)
+        {
+            Dictionary<string, object> dialog = DescribeNow(interaction);
+            if (interaction.State == Interaction.Open)
+            {
+                interaction.Dialog.View?.Describe(dialog);
+            }
+            return dialog;
+        }
+
+        private static Dictionary<string, object> DescribeNow(Interaction interaction)
         {
             bool open = interaction.State == Interaction.Open;
             return Dto.Obj(
@@ -584,7 +639,7 @@ namespace RiMCP.Command
             kept.Clear();
         }
 
-        private static void Require(Interaction interaction, int page)
+        internal static void Require(Interaction interaction, int page)
         {
             Observe(interaction);
             if (interaction.State != Interaction.Open)

@@ -29,6 +29,8 @@ namespace RiMCP
             PlayTime.Sample();
             HiddenLongEvents.Update();
             UnattendedPlay.Update();
+            WindowOwners.Update();
+            WindowTurns.Update();
             AdvanceRunner.Update();
             OperationRunner.Update();
             Interactions.Update();

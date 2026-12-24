@@ -63,7 +63,7 @@ namespace RiMCP.Read
                 this.loss = loss;
                 this.frame = frame;
                 full = context.Request.Detail != ReadDetail.Summary;
-                dialogs = Interactions.OpenNow.Select(Interactions.Describe).ToArray();
+                dialogs = Interactions.OpenNow.Select(Interactions.Mention).ToArray();
                 alerts = Alerts(full);
                 letters = Letters(context);
                 HistoryCount = Page(Math.Max(1, Math.Min(MaxHistory, context.Request.OptionalInt("limit") ?? DefaultHistory))).Entries.Count;
@@ -239,13 +239,22 @@ namespace RiMCP.Read
 
         public static bool OpensForAgents(Letter letter)
         {
+            return IsGrowth(letter) || DrawPatches.Obstacle.Value == null;
+        }
+
+        private static bool IsGrowth(Letter letter)
+        {
             return letter is ChoiceLetter_GrowthMoment && GrowthDialog.Complete;
         }
 
         public static string LeftToPlayer(Letter letter)
         {
+            if (IsGrowth(letter))
+            {
+                return "is answered in its own window, choosing what a child learns at a growth moment: answer_letter with open true gives it as a dialog.";
+            }
             return OpensForAgents(letter)
-                ? "is answered in its own window, choosing what a child learns at a growth moment: answer_letter with open true gives it as a dialog."
+                ? "is answered in its own window: answer_letter with open true gives it as a dialog."
                 : "opens its own window, which agents cannot answer yet; it is left to the player.";
         }
 

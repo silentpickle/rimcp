@@ -95,9 +95,11 @@ namespace RiMCP.Command
         // By the type whose code an option runs, or a base type of one, and for a thing's own options
         // the thing clicked and its components. An option whose window opens later is refused only if
         // answer_dialog can't drive that window. Why: docs/DESIGN.md#windows-that-open-later
-        private static readonly Dictionary<string, string> Origins = new Dictionary<string, string>
+        private static readonly Dictionary<string, Func<string>> Origins = new Dictionary<string, Func<string>>
         {
-            { "CompPilotConsole", "Piloting picks where to fly with the game's tile picker once the crew is ready, then places the whole gravship on the new map by hand. Neither is a window or a target, so agents cannot pilot yet." }
+            // Its window has no Escape, so it would hold the clock if it could not be answered.
+            { "Building_StylingStation", () => DrawPatches.Obstacle.Value },
+            { "CompPilotConsole", () => "Piloting picks where to fly with the game's tile picker once the crew is ready, then places the whole gravship on the new map by hand. Neither is a window or a target, so agents cannot pilot yet." }
         };
 
         public static readonly Dictionary<string, string> ButtonTypes = new Dictionary<string, string>
@@ -129,7 +131,7 @@ namespace RiMCP.Command
             { "Command_SetNeuralSuperchargerAutoUse", null },
             { "Command_BestowerCeremony", null },
             { "Command_Ritual", null },
-            { "Command_LoadToTransporter", "Load with commit_launch." },
+            { "Command_LoadToTransporter", null },
             { "Command_Settle", "Settle with settle_caravan." }
         };
 
@@ -139,7 +141,6 @@ namespace RiMCP.Command
         {
             { "CompLaunchable", "Launch with commit_launch." },
             { "WorldGizmoUtility", "It opens the caravan window; form one with commit_caravan_draft." },
-            { "AnomalyUtility", "It opens the entity codex on the player's screen; read it with get_anomaly." },
             { "CompAssignableToPawn", "It opens the owner window; use assign_owner instead." },
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
         };
@@ -154,8 +155,8 @@ namespace RiMCP.Command
 
         public static string OptionOriginReason(string type)
         {
-            string reason;
-            return Origins.TryGetValue(type, out reason) ? reason : null;
+            Func<string> reason;
+            return Origins.TryGetValue(type, out reason) ? reason() : null;
         }
 
         public static string ButtonOriginReason(string type)

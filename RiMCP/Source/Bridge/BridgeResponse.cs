@@ -27,6 +27,8 @@ namespace RiMCP.Bridge
         public double? MainThreadMs;
         // Set by handlers that may wait for game time to pass before answering.
         public DeferredReply Deferred;
+        // Builds the same reply again, once the windows it shows have been read.
+        public Func<BridgeResponse> Rebuild;
         public string ErrorMessage;
         // Whether a command changed the game, where its envelope says.
         public bool? Changed;

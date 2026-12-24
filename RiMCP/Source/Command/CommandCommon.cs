@@ -44,6 +44,7 @@ namespace RiMCP.Command
             BridgeResponse response = BridgeResponse.Json(HttpStatus.Ok, budget == null ? Json.Serialize(envelope)
                 : ReadReplyBudget.Serialize(envelope, budget, detailSection: detailSection, priorityFields: priorityFields));
             response.Changed = changed;
+            response.Rebuild = () => Ok(context, changed, data, budget, detailSection, priorityFields);
             return response;
         }
     }

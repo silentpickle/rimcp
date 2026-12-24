@@ -1,0 +1,86 @@
+using System.Diagnostics;
+using UnityEngine;
+using Verse;
+
+namespace RiMCP.Command
+{
+    // Draws a window again, unseen, right after it drew itself: its own code runs as it does every
+    // frame, under an event that puts nothing on the screen. Only while the window is drawing.
+    // Why: docs/DESIGN.md#any-window
+    internal static class WindowPasses
+    {
+        // As many pages of the longest scroll view as one read goes through.
+        private const int MostPages = 40;
+        // A read stops paging after this long, so a slow window costs a stutter and not a freeze.
+        private const long MostMilliseconds = 300;
+        private const float FarAway = -100000f;
+
+        // Null when the window holds something agents may not touch.
+        public static DrawnPage Read(Window window, GUI.WindowFunction draw)
+        {
+            DrawRecording recording = new DrawRecording();
+            Stopwatch spent = Stopwatch.StartNew();
+            int page = 0;
+            do
+            {
+                recording.Begin(page, false);
+                Run(window, draw, recording, EventType.Ignore);
+                recording.Begin(page, true);
+                Run(window, draw, recording, EventType.Ignore);
+                page++;
+            }
+            while (page < recording.Pages && page < MostPages && spent.ElapsedMilliseconds < MostMilliseconds && !recording.Forbidden);
+            bool partial = page < recording.Pages;
+            PutBack(window, draw, recording);
+            return recording.Forbidden ? null : DrawnPageBuilder.Build(recording.Marks.All, partial);
+        }
+
+        // Answers one control as it was read just now. False when the window no longer reached it.
+        public static bool Answer(Window window, GUI.WindowFunction draw, DrawnMark target, string set)
+        {
+            DrawRecording recording = new DrawRecording();
+            // Learns where the scroll views stand, which the answer's own pass moves.
+            recording.BeginStill();
+            Run(window, draw, recording, EventType.Ignore);
+            recording.BeginAnswer(target, set);
+            Run(window, draw, recording, EventType.MouseUp);
+            if (window.IsOpen)
+            {
+                PutBack(window, draw, recording);
+            }
+            return recording.Answered;
+        }
+
+        private static void PutBack(Window window, GUI.WindowFunction draw, DrawRecording recording)
+        {
+            if (recording.Pages > 1)
+            {
+                recording.BeginStill();
+                Run(window, draw, recording, EventType.Ignore);
+            }
+        }
+
+        private static void Run(Window window, GUI.WindowFunction draw, DrawRecording recording, EventType type)
+        {
+            Event shown = Event.current;
+            bool enabled = GUI.enabled;
+            Event.current = new Event { type = type, mousePosition = new Vector2(FarAway, FarAway) };
+            DrawRecorder.Active = recording;
+            try
+            {
+                // Puts the font, the anchor and the color back afterwards.
+                using (TextBlock.Default())
+                {
+                    draw(window.ID);
+                }
+            }
+            finally
+            {
+                DrawRecorder.Active = null;
+                recording.End();
+                Event.current = shown;
+                GUI.enabled = enabled;
+            }
+        }
+    }
+}
