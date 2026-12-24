@@ -154,7 +154,7 @@ namespace RiMCP.Command
             return left + (after > capacity ? ", still too heavy to move." : ".");
         }
 
-        private static Dictionary<string, object> LoadOf(Caravan caravan)
+        internal static Dictionary<string, object> LoadOf(Caravan caravan)
         {
             return Dto.Obj(
                 Dto.Field("massUsed", Round(caravan.MassUsage)),

@@ -76,6 +76,16 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **No tool moves goods between carriers or forbids them.** The game shares cargo out by itself and
   has no such order for a caravan.
 
+## Caravan orders
+
+- **One tool for the caravan's other buttons.** Pause, resume, stop, merge and split each take few
+  arguments, so `order_caravan` has an `action` for each. Travel stays in `set_caravan_route`, which
+  previews a route, and dropping cargo stays apart because it destroys things.
+- **Merging goes through the world selection.** The game merges the caravans that are selected, so
+  they are selected for the call and the player's own selection is put back. Its question before one
+  of two shuttles is destroyed then still comes, for `answer_dialog`.
+- **Splitting fills in the game's split window without showing it**, as caravan drafts do.
+
 ## Mech control groups
 
 - **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no

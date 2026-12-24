@@ -29,6 +29,8 @@ All notable changes to this project are documented in this file.
 
 - **Royal favor traders.** `preview_trade` and `commit_trade` cover traders that pay royal favor (honor), such as the Empire's tribute collector. The favor goes to the negotiator, so `commit_trade` needs `negotiatorId`, and goods worth less than 1 favor are refused.
 
+- **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
+
 ### Changed
 
 - A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
