@@ -4,6 +4,8 @@ namespace RiMCP.Bridge
 {
     internal sealed class BridgeRequest
     {
+        // Set once the request was handled: a read is made again when the windows it shows have been read.
+        public bool Again;
         public readonly string Method;
         public readonly Uri Uri;
         public readonly string Body;

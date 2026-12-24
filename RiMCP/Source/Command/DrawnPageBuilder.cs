@@ -128,7 +128,7 @@ namespace RiMCP.Command
             }
             DrawnControl control = Typed(mark, face ?? mark, icon);
             string written = Written(mark, face ?? mark, control);
-            control.Text = Short(written ?? Headline(mark) ?? Tip(mark) ?? icon);
+            control.Text = Short(written ?? Headline(mark) ?? Tip(mark) ?? (icon != null && TickIcons.ContainsKey(icon) ? null : icon));
             return new Item { Mark = mark, Control = control, Written = written, NamesLine = written != null && face == null && mark.Kind == DrawnKind.Click && !IsColor(mark) };
         }
 
@@ -232,23 +232,26 @@ namespace RiMCP.Command
 
         private DrawnRow Finish(Line line, int index)
         {
-            string text = string.Join(Between, line.Labels.OrderBy(label => label.Rect.x).Select(label => Clean(label.Text)).ToArray());
-            DrawnRow row = new DrawnRow { Text = text.Length == 0 ? NameOnly(line) : Cut(text, MostLineLetters) };
+            IEnumerable<string> texts = line.Labels.OrderBy(label => label.Rect.x).Select(label => Clean(label.Text));
+            string text = string.Join(Between, new[] { NameOnly(line) }.Concat(texts).Where(each => each != null).ToArray());
+            DrawnRow row = new DrawnRow { Text = text.Length == 0 ? null : Cut(text, MostLineLetters) };
             foreach (Item item in line.Items.OrderBy(each => each.Mark.Rect.x))
             {
                 string heading = Heading(line, item) ?? Above(index);
                 DrawnControl control = item.Control;
                 control.Text = control.Text ?? Unnamed(control, (control.Column == null ? Beside(line, item) : null) ?? heading);
+                control.DisabledReason = GameActions.DevelopmentOnly(control.Text) ? GameActions.DevelopmentButton : control.DisabledReason;
                 control.Id = Identify(control, item.Written ?? (control.Pressed ? control.Text : null), heading);
                 row.Controls.Add(control);
             }
             return row;
         }
 
-        // For a line whose only text can itself be clicked, such as a pawn's name in a table.
+        // For a line that starts with text that can itself be clicked, such as a pawn's name in a table.
         private static string NameOnly(Line line)
         {
-            return line.Items.Count > 1 ? line.Items.Where(each => each.NamesLine).OrderBy(each => each.Mark.Rect.x).FirstOrDefault()?.Written : null;
+            Item name = line.Items.Count > 1 ? line.Items.Where(each => each.NamesLine).OrderBy(each => each.Mark.Rect.x).FirstOrDefault() : null;
+            return name == null || line.Labels.Any(label => label.Rect.x < name.Mark.Rect.x) ? null : name.Written;
         }
 
         // A field goes by the text beside it; a button there would be taken for that text.
@@ -263,12 +266,20 @@ namespace RiMCP.Command
         // first cell get theirs.
         private void NameColumns()
         {
-            List<Line> table = lines.Where(line => line.Items.Count(item => item.Control.Text == null) >= FewestColumns).ToList();
+            List<Line> plain = lines.Where(line => line.Items.Count(item => item.Control.Text == null) >= FewestColumns).ToList();
+            List<Line> table = lines.Where(line => plain.Contains(line) || plain.Any(other => SharesColumns(line, other))).ToList();
             List<DrawnMark> body = table.Select(line => line.First).ToList();
             foreach (Item item in table.SelectMany(line => line.Items.Where(each => each.Control.Text == null || each.Mark != Leftmost(line))).ToList())
             {
                 item.Control.Column = Column(item.Mark, body);
             }
+        }
+
+        // A row whose cells all have words still belongs to the table its cells line up with.
+        private static bool SharesColumns(Line line, Line other)
+        {
+            return line.First.Space == other.First.Space &&
+                line.Items.Count(item => other.Items.Any(each => DrawnPlaces.SameColumn(each.Mark, item.Mark))) >= FewestColumns;
         }
 
         private static DrawnMark Leftmost(Line line)

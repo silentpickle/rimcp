@@ -53,6 +53,10 @@ namespace RiMCP.Command
             {
                 return BridgeResponse.Error(HttpStatus.NotFound, "No dialog '" + route["interactionId"] + "' is open. get_events lists the dialogs agents have open.");
             }
+            if (!request.Again)
+            {
+                WindowView.Outdate();
+            }
             Dictionary<string, object> data = (Dictionary<string, object>)Interactions.Describe(interaction);
             DrawnPage shown = interaction.Dialog.View?.Page;
             if (shown == null)

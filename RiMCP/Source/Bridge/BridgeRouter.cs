@@ -307,6 +307,7 @@ namespace RiMCP.Bridge
             if (!call.IsChange)
             {
                 // A read is simply made again, so that it fits what it shows to its budget.
+                bridgeRequest.Again = true;
                 response.Rebuild = () => route.Handle(bridgeRequest, match);
             }
             return response;

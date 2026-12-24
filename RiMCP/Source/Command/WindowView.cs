@@ -27,6 +27,9 @@ namespace RiMCP.Command
         private string unread;
         private float lookedAt = float.NegativeInfinity;
 
+        // When something last happened that may have changed what windows show.
+        private static float changedAt = float.NegativeInfinity;
+
         public WindowView(Window window)
         {
             Window = window;
@@ -47,10 +50,16 @@ namespace RiMCP.Command
             lookedAt = Time.realtimeSinceStartup;
         }
 
+        // Every window has to be looked at again: something was pressed, or an agent asks to see one now.
+        public static void Outdate()
+        {
+            changedAt = Time.realtimeSinceStartup;
+        }
+
         // Looks again at the window's next turn, unless it was read for this same reply.
         public void Refresh(Action looked)
         {
-            if (Time.realtimeSinceStartup - lookedAt < FreshSeconds)
+            if (lookedAt > changedAt && Time.realtimeSinceStartup - lookedAt < FreshSeconds)
             {
                 return;
             }

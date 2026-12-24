@@ -34,6 +34,7 @@ namespace RiMCP.Command
             }
             finally
             {
+                WindowView.Outdate();
                 if (settle != null)
                 {
                     settle();

@@ -47,6 +47,7 @@ internal static partial class Program
         Test("AW14_name_sources", CheckNameSources);
         Test("AW15_table_columns", CheckTableColumns);
         Test("AW16_sorted_table", CheckSortedTable);
+        Test("AW17_worded_row", CheckWordedRow);
     }
 
     private static Type WindowType(string name)
@@ -352,6 +353,33 @@ internal static partial class Program
         Check(columns == "-,Apparel,Reading,Low,High", "every cell but the first says its column: " + columns);
     }
 
+    // The first animal's cells all have words, so only its place says that it belongs to the table.
+    private static void CheckWordedRow()
+    {
+        const float Second = CellWidth * 2;
+        Func<float, float, object[]> cells = (y, height) => new[]
+        {
+            Mark("Text", CellWidth, y, BoxSide, null, 0, height), Mark("Text", Second, y, BoxSide, null, 0, height)
+        };
+        Func<string> tame = () => "Tame it";
+        object[] first = { Mark("Click", 0, LineHeight, CellWidth), Mark("Label", 0, LineHeight, CellWidth, "Ann"), Mark("Label", CellWidth * 3, LineHeight, CellWidth, "In pen"),
+            Mark("Click", CellWidth, LineHeight, BoxSide), With(Mark("Tip", CellWidth, LineHeight, BoxSide), "Tip", tame),
+            Mark("Click", Second, LineHeight, BoxSide), With(Mark("Tip", Second, LineHeight, BoxSide), "Tip", tame) };
+        object[] headings = { Mark("Label", CellWidth, 0, CellWidth, "Tame"), Mark("Label", Second, 0, CellWidth, "Hunt") };
+        object page = PageOf(new[] { headings, first, cells(LineHeight * 2, LineHeight) }.Select(marks => marks.Select(Placed).ToArray()).ToArray());
+        string columns = string.Join(",", ControlsOf(page).Select(control => Field<string>(control, "Column") ?? "-").ToArray());
+        Check(columns == "-,Tame,Hunt,Tame,Hunt", "a row in line with the table has its headings: " + columns);
+        string rows = string.Join(";", LinesOf(page).Select(row => Field<string>(row, "Text") ?? "-").ToArray());
+        Check(rows.Contains("Ann | In pen"), "a row leads with the name on it: " + rows);
+    }
+
+    // Where a mark stands in the window, for one that is in no scrolling list.
+    private static object Placed(object mark)
+    {
+        Rect rect = (Rect)mark.GetType().GetField("Rect").GetValue(mark);
+        return At(mark, rect.x, rect.y);
+    }
+
     private static void CheckNameSources()
     {
         Func<string> tip = () => "Curly hair\nA style";
@@ -361,6 +389,8 @@ internal static partial class Program
             new[] { Mark("Click", 0, LineHeight * 2, BoxSide), Mark("Color", 0, LineHeight * 2, BoxSide, "#FF0000") },
             new[] { Mark("Click", 0, LineHeight * 3, BoxSide), Mark("Image", 0, LineHeight * 3, BoxSide, "InfoButton") },
             new[] { Mark("Click", 0, LineHeight * 4, BoxSide) });
+        object shut = ControlsOf(PageOf(TextButton("DEV: Show all", 0, 0)))[0];
+        Check(Field<string>(shut, "DisabledReason") != null, "a development control is not for agents");
         Check(Texts(ControlsOf(page)) == "Curly hair,Delete,#FF0000,(button with no text)", "a control goes by its tooltip, its icon or its color, and info cards are left out: " + Texts(ControlsOf(page)));
     }
 }
