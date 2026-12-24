@@ -122,6 +122,8 @@ All notable changes to this project are documented in this file.
 - `designate`: `defName` with `thingIds` limits the order to that def, as it does with `rects`; it was read and then ignored. Things of another def are rejected with the reason.
 - `commit_trade` with a trader pawn that has a quest to give (Odyssey) now brings the quest, as closing the trade window does. Before, the quest was never offered. The reply has `questReceived`.
 - Pawn reads no longer give away creatures the player can't see because they are invisible, such as a stalking revenant. Only fog was checked.
+- `get_map_view` marked creatures the player can't see, such as a hidden sightstealer, on the grid and in the `pawn` layer.
+- `get_building` listed what is inside a casket nobody has opened, such as an ancient one. It now gives `contents.unknown`, as the game does.
 - A player's slow pan now holds the camera for them. Zoomed in at a high frame rate each frame moved less than the tolerance, so `focus_camera` could take the camera away in the middle of a pan.
 - The Agent log keeps the entries for changes made while a new game is being set up. It asked the new game for its date, which it has none of before the world exists, and dropped the entry.
 - `preview_ritual` and `start_ritual` for a funeral with nobody to bury answer with "This ritual has no eligible obligation at this target." instead of a `NullReferenceException`.

@@ -79,7 +79,7 @@ namespace RiMCP.Read
             Things("blueprint", thing => thing is Blueprint || thing is Frame),
             Things("item", thing => thing.def.category == ThingCategory.Item),
             Things("plant", thing => thing is Plant),
-            Things("pawn", thing => thing is Pawn),
+            Things("pawn", thing => thing is Pawn pawn && !pawn.IsHiddenFromPlayer()),
             new MapLayer("light", CellReadout.LightSymbol, Unmarked, CellReadout.LightMeanings, (cell, map) => Math.Round(map.glowGrid.GroundGlowAt(cell), CellReadout.ShareDigits)),
             new MapLayer("beauty", CellReadout.BeautySymbol, Unmarked, CellReadout.BeautyMeanings, (cell, map) => Math.Round(BeautyUtility.CellBeauty(cell, map), CellReadout.BeautyDigits)),
             new MapLayer("pathCost", CellReadout.PathSymbol, Unmarked, CellReadout.PathMeanings, CellReadout.PathCost),
