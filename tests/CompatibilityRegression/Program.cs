@@ -122,6 +122,7 @@ internal static partial class Program
         RegisterTradeCommitChecks();
         RegisterTradeGiftChecks();
         RegisterMechGroupChecks();
+        RegisterPawnOrderChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();

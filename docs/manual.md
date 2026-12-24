@@ -372,7 +372,9 @@ outer wall during a heat wave or cold snap.
   thing IDs or by rectangles (optionally one def). Unexplored cells are never mined.
 - `order_pawn` orders one pawn: `equip`, `wear` (`queue` waits behind the current job like
   shift-click), `rescue`, and, drafted, `move`, `attack` and `tend`. `order_pawns` gives up to 20 and
-  never sends two pawns for the same item. Draft with `set_pawn_drafted` first.
+  never sends two pawns for the same item. Its `refusals` names each pawn that did not get its order
+  and the game's reason, such as a mech sent outside its mechanitor's range; pawns with the same
+  reason share a row. Draft with `set_pawn_drafted` first.
 - An order can return `queued` behind a job that can't be interrupted, such as resting. Drafting
   doesn't clear it.
 - To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from

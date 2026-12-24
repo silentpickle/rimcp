@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using Verse;
 
 namespace RiMCP.Command
 {
@@ -52,59 +53,56 @@ namespace RiMCP.Command
         private static CommandResult GiveAll(CommandContext context, string mapId, OrderEntryBody[] orders)
         {
             Dictionary<string, int> claims = new Dictionary<string, int>();
-            List<object> results = new List<object>();
-            bool changed = false;
+            List<OrderOutcome> outcomes = new List<OrderOutcome>();
             for (int index = 0; index < orders.Length; index++)
             {
-                BatchOutcome outcome = GiveEntry(context, mapId, orders[index], index, claims);
-                changed |= outcome.Changed;
-                results.Add(outcome.Dto);
+                outcomes.Add(GiveEntry(context, mapId, orders[index], index, claims));
             }
-            return new CommandResult(changed, Dto.Obj(
-                Dto.Field("given", results.Count(IsGiven)),
-                Dto.Field("refused", results.Count - results.Count(IsGiven)),
-                Dto.Field("results", results.ToArray())));
+            int given = outcomes.Count(outcome => outcome.Given);
+            return new CommandResult(outcomes.Any(outcome => outcome.Changed), Dto.Obj(
+                Dto.Field("given", given),
+                Dto.Field("refused", outcomes.Count - given),
+                Dto.Field("refusals", OrderRefusals.Group(outcomes.Where(outcome => !outcome.Given)
+                    .Select(outcome => new OrderRefusals.Refusal(outcome.Index, PawnName(context.Map, orders[outcome.Index].PawnId), outcome.Refusal)))),
+                Dto.Field("results", outcomes.Select(outcome => outcome.Dto).ToArray())));
         }
 
-        // Give reports some refusals, such as a target out of range, as outcome "rejected" in its
-        // result rather than by throwing, so both count as not given.
-        private static bool IsGiven(object result)
+        private static string PawnName(Map map, string pawnId)
         {
-            Dictionary<string, object> dto = (Dictionary<string, object>)result;
-            if (dto.ContainsKey("refused"))
-            {
-                return false;
-            }
-            object inner;
-            dto.TryGetValue("result", out inner);
-            Dictionary<string, object> data = inner as Dictionary<string, object>;
-            object outcome = null;
-            if (data != null)
-            {
-                data.TryGetValue("outcome", out outcome);
-            }
-            return (outcome as string) != RejectedOutcome;
+            Pawn pawn = PawnReadService.FindPawn(map, pawnId);
+            return pawn == null ? pawnId : AgentLog.Name(pawn);
         }
 
-        private static BatchOutcome GiveEntry(CommandContext context, string mapId, OrderEntryBody entry, int index, Dictionary<string, int> claims)
+        // Give reports some refusals, such as a target out of range, as outcome "rejected" with a
+        // reason in its result rather than by throwing, so both count as not given.
+        internal static string RejectedReason(Dictionary<string, object> data)
+        {
+            object outcome;
+            object reason;
+            data.TryGetValue("outcome", out outcome);
+            data.TryGetValue("reason", out reason);
+            return (outcome as string) == RejectedOutcome ? reason as string ?? "" : null;
+        }
+
+        private static OrderOutcome GiveEntry(CommandContext context, string mapId, OrderEntryBody entry, int index, Dictionary<string, int> claims)
         {
             string conflict = ClaimConflict(entry, claims);
             if (conflict != null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.Conflict, conflict);
+                return OrderOutcome.Refused(index, entry.PawnId, HttpStatus.Conflict, conflict);
             }
             PawnOrder order = Orders.FirstOrDefault(candidate => string.Equals(candidate.Name, entry.Order.Trim(), StringComparison.OrdinalIgnoreCase));
             if (order == null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "order must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
+                return OrderOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "order must be one of: " + string.Join(", ", Orders.Select(candidate => candidate.Name).ToArray()) + ".");
             }
             bool queue = entry.Queue == true;
             if (queue && order.QueuedJob == null)
             {
-                return BatchOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "A " + order.Name + " order cannot be queued.");
+                return OrderOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "A " + order.Name + " order cannot be queued.");
             }
-            BatchOutcome given = GiveChecked(context, order, ToBody(mapId, entry), entry.PawnId, queue, index);
-            if (IsGiven(given.Dto))
+            OrderOutcome given = GiveChecked(context, order, ToBody(mapId, entry), entry.PawnId, queue, index);
+            if (given.Given)
             {
                 Claim(entry, index, claims);
             }
@@ -113,16 +111,16 @@ namespace RiMCP.Command
 
         // Give throws a BridgeException for a refusal, as order_pawn reports it; here it becomes
         // this entry's outcome so the remaining orders are still given.
-        private static BatchOutcome GiveChecked(CommandContext context, PawnOrder order, OrderPawnBody body, string pawnId, bool queue, int index)
+        private static OrderOutcome GiveChecked(CommandContext context, PawnOrder order, OrderPawnBody body, string pawnId, bool queue, int index)
         {
             try
             {
                 CommandResult result = Give(context, order, body, pawnId, queue);
-                return new BatchOutcome(result.Changed, Dto.Obj(Dto.Field("index", index), Dto.Field("pawnId", pawnId), Dto.Field("result", result.Data)));
+                return new OrderOutcome(index, result.Changed, RejectedReason((Dictionary<string, object>)result.Data), Dto.Obj(Dto.Field("index", index), Dto.Field("pawnId", pawnId), Dto.Field("result", result.Data)));
             }
             catch (BridgeException ex)
             {
-                return BatchOutcome.Refused(index, pawnId, ex.StatusCode, ex.Message);
+                return OrderOutcome.Refused(index, pawnId, ex.StatusCode, ex.Message);
             }
         }
 
@@ -196,10 +194,32 @@ namespace RiMCP.Command
             Changed = changed;
             Dto = dto;
         }
+    }
 
-        public static BatchOutcome Refused(int index, string pawnId, int status, string reason)
+    // One order's outcome in order_pawns; Refusal is null when it was given.
+    internal sealed class OrderOutcome
+    {
+        public readonly int Index;
+        public readonly bool Changed;
+        public readonly string Refusal;
+        public readonly Dictionary<string, object> Dto;
+
+        public OrderOutcome(int index, bool changed, string refusal, Dictionary<string, object> dto)
         {
-            return new BatchOutcome(false, RiMCP.Read.Dto.Obj(
+            Index = index;
+            Changed = changed;
+            Refusal = refusal;
+            Dto = dto;
+        }
+
+        public bool Given
+        {
+            get { return Refusal == null; }
+        }
+
+        public static OrderOutcome Refused(int index, string pawnId, int status, string reason)
+        {
+            return new OrderOutcome(index, false, reason, RiMCP.Read.Dto.Obj(
                 RiMCP.Read.Dto.Field("index", index),
                 RiMCP.Read.Dto.Field("pawnId", pawnId),
                 RiMCP.Read.Dto.Field("refused", reason),

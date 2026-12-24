@@ -1648,7 +1648,7 @@ Draft or undraft one player-controlled pawn by ThingID or load id.
 
 *Pawn control · changes the game, destructive*
 
-Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
+Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest: refusals names the refused pawns and the game's reason, one row per reason, with orders giving their places in the list. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
