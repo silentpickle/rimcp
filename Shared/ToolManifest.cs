@@ -281,6 +281,15 @@ namespace RiMCP.Shared
         public const int MaxTargets = 30;
     }
 
+    // play_tour's limits, shared by the manifest's schema and the bridge's checks.
+    internal static class TourShape
+    {
+        public const int MaxShots = 20;
+        public const int MinHold = 1;
+        public const int DefaultHold = 5;
+        public const int MaxHold = 60;
+    }
+
     // get_history's caps, shared by the manifest's schema and the bridge's checks.
     internal static class HistoryShape
     {
@@ -563,7 +572,8 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Orders, "drop-caravan-cargo", "drop_caravan_cargo", "Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what is dropped: it cannot be picked up again. Each line names goods (def or id from list_caravans with include inventory) and how many. Without destroy true nothing is dropped, and the refusal says what would be lost and the load after. Answers the load and speed before and after. Items only: people and animals stay. Use requestId for safe retries.", "/v1/caravans/{id}/drop", DropCargoInput(), Mutation(true, true), Body("lines", "destroy", "requestId")),
                 Post(ToolGroups.Orders, "order-caravan", "order_caravan", "Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.", "/v1/caravans/{id}/order", OrderCaravanInput(), Mutation(false, true), Body("action", "button", "caravanIds", "pawnIds", "lines", "requestId")),
                 Post(ToolGroups.Orders, "commit-trade", "commit_trade", "Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). If the trade window is open with that trader, the deal closes it, and blockingDetails gives any question still holding the clock. A trader that pays royal favor (honor) buys only: the favor goes to the negotiator for good, so negotiatorId is required, and it is rounded down. With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.", "/v1/trade", TradeCommitInput(), Mutation(false, true), Body("mapId", "traderId", "negotiatorId", "lines", "gift", "requestId")),
-                Get(ToolGroups.Observe, "history", "get_history", "The History tab: this map's colony wealth (items, buildings, colonists and animals) and the colony's counts of major threats, raids, damage and deaths. include=[\"graphs\"] adds each graph's curves (wealth, population, mood) as up to " + HistoryShape.MaxPoints + " [day, value] points, and \"milestones\" the events marked along them; days keeps both to the last so many days.", "/v1/history", Input(MapId(), Include("graphs", "milestones"), Prop("days", Int("Days back to cover; the tab offers 30, 100 and 300. Defaults to the whole game.", 1, HistoryShape.MaxDays))), "days")
+                Get(ToolGroups.Observe, "history", "get_history", "The History tab: this map's colony wealth (items, buildings, colonists and animals) and the colony's counts of major threats, raids, damage and deaths. include=[\"graphs\"] adds each graph's curves (wealth, population, mood) as up to " + HistoryShape.MaxPoints + " [day, value] points, and \"milestones\" the events marked along them; days keeps both to the last so many days.", "/v1/history", Input(MapId(), Include("graphs", "milestones"), Prop("days", Int("Days back to cover; the tab offers 30, 100 and 300. Defaults to the whole game.", 1, HistoryShape.MaxDays))), "days"),
+                Post(ToolGroups.Presentation, "play-tour", "play_tour", "Show viewers a list of places one after another and return at once: each shot takes what focus_camera takes, a hold in seconds once the camera is there, and an optional caption. A pawn or caravan is followed while it is held; a target gone by its turn is passed over. The tour stops the moment the player pans, zooms or changes the view, and when focus_camera or follow_camera is called; stop=true ends it. With neither shots nor stop, or in get_screen's tour, read which shot is on, the seconds left, or how the last tour ended. New shots replace a tour going on.", "/v1/camera/tour", PlayTourInput(), IdempotentMutation(), Body("shots", "stop"))
             };
         }
 
@@ -888,6 +898,17 @@ namespace RiMCP.Shared
             props["seconds"] = J(F("type", "number"), F("minimum", 0), F("maximum", 5), F("description", "Pan duration in seconds for a move of 70 cells or more; shorter moves are quicker, as in game. Default 1."));
             props["inspect"] = Str("With targetId or worldObjectId: select it and open this inspect tab for viewers, such as health, log, bills or storage. none clears the selection and closes the pane; with nothing to look at it leaves the camera where it is.");
             props["worldObjectId"] = Int("A caravan's or world object's id from list_caravans or list_world, to show in the world view.", 0, int.MaxValue);
+            return ObjectSchema(props);
+        }
+
+        private static Dictionary<string, object> PlayTourInput()
+        {
+            Dictionary<string, object> shot = (Dictionary<string, object>)FocusCameraInput()["properties"];
+            shot["hold"] = J(F("type", "number"), F("minimum", TourShape.MinHold), F("maximum", TourShape.MaxHold), F("description", "Seconds to stay once the camera is there. Defaults to " + TourShape.DefaultHold + "."));
+            shot["caption"] = J(F("type", "string"), F("maxLength", CaptionShape.MaxLength), F("description", "A line to show under your name while it is held, as set_caption does."));
+            Dictionary<string, object> props = new Dictionary<string, object>();
+            props["shots"] = J(F("type", "array"), F("minItems", 1), F("maxItems", TourShape.MaxShots), F("description", "The places to show, in order."), F("items", ObjectSchema(shot)));
+            props["stop"] = Bool("true ends the tour and leaves the camera where it is.");
             return ObjectSchema(props);
         }
 

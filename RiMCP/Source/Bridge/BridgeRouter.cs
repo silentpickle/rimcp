@@ -143,7 +143,8 @@ namespace RiMCP.Bridge
             { "set-caption", CaptionCommandService.SetCaption },
             { "hide-interface", CleanShot.HideInterface },
             { "pawn-card", PawnCardCommandService.Show },
-            { "history", HistoryTab.GetHistory }
+            { "history", HistoryTab.GetHistory },
+            { "play-tour", CameraTour.Play }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these
@@ -244,7 +245,7 @@ namespace RiMCP.Bridge
         }
 
         // A camera move changes only the view; logging each would bury what agents did.
-        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites", "focus_camera", "follow_camera", "set_caption", "hide_interface", "show_pawn_card" };
+        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites", "focus_camera", "follow_camera", "play_tour", "set_caption", "hide_interface", "show_pawn_card" };
 
         private static BridgeResponse Recorded(BridgeRoute route, BridgeRequest bridgeRequest, RouteMatch match)
         {

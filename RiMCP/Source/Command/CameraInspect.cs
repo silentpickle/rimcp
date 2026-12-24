@@ -31,6 +31,17 @@ namespace RiMCP.Command
             return InspectTabs.None;
         }
 
+        // Whether the pane is open on just this, as Show left it.
+        public static bool Showing(object target)
+        {
+            if (WorldRendererUtility.WorldSelected)
+            {
+                WorldObject worldObject = target as WorldObject;
+                return worldObject != null && Find.WorldSelector.NumSelectedObjects == 1 && Find.WorldSelector.IsSelected(worldObject);
+            }
+            return Find.Selector.NumSelected == 1 && Find.Selector.IsSelected(target) && Find.MainTabsRoot.OpenTab == MainButtonDefOf.Inspect;
+        }
+
         // A thing or a zone on the map shown.
         public static void Show(object selectable, string inspect, Dictionary<string, object> reply)
         {
