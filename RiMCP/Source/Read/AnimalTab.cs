@@ -31,10 +31,10 @@ namespace RiMCP.Read
         }
 
         // How far along, from 0 to 1, once the game shows it.
-        private static object Pregnancy(Pawn pawn)
+        private static double? Pregnancy(Pawn pawn)
         {
             Hediff_Pregnant pregnant = pawn.health.hediffSet.GetFirstHediffOfDef(HediffDefOf.Pregnant, true) as Hediff_Pregnant;
-            return pregnant == null ? null : (object)Math.Round(pregnant.GestationProgress, Digits);
+            return pregnant == null ? (double?)null : Math.Round(pregnant.GestationProgress, Digits);
         }
 
         private static string Order(Pawn pawn)
