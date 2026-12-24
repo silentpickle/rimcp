@@ -461,7 +461,9 @@ group set to Escort leave with their mechanitor's caravan.
 
 ### Research
 
-`get_research` shows the current project and what blocks it. `set_research_project` chooses one by
+`get_research` shows the current project, what blocks it, and a short row for each project that can
+start now. `counts` says how many more are finished or locked: `availableOnly: false` lists them all,
+and `detail: "normal"` adds prerequisites, benches and descriptions. `set_research_project` chooses one by
 defName and reports blockers such as a missing bench. A project that cannot start yet is refused
 with what it is missing: unfinished prerequisites, techprints, a research bench, a mechanitor, or
 things to study. Add `researchDone` to `advance_time` to stop

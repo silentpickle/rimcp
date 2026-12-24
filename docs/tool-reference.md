@@ -39,7 +39,7 @@ something.
 | Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
 | Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, and fires in the home area, as the game's alert counts them; summary.firesMapWide counts every visible fire; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples and what to read next. |
-| Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and paged projects; availableOnly lists those that can start now. |
+| Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and the projects that can start now, each a short row. |
 | Observe | [`list_ideoligions`](#list_ideoligions) | Ideoligions with identity, memes, culture, and mode flags; active=false and an empty list without Ideology. |
 | Observe | [`get_ideoligion`](#get_ideoligion) | Get an ideoligion by id from list_ideoligions. |
 | Observe | [`preview_ritual`](#preview_ritual) | Preview a player ideoligion ritual at a visible thing or cell. |
@@ -474,14 +474,14 @@ Active threats (hostiles, manhunters, predators hunting the colony's people or a
 
 *Observe · read-only*
 
-Current research, what stops it (noProject, missingResearchBench, or noResearcher), and paged projects; availableOnly lists those that can start now.
+Current research, what stops it (noProject, missingResearchBench, or noResearcher), and the projects that can start now, each a short row. availableOnly=false lists every project; detail=normal adds prerequisites, bench and description.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `detail` | string; one of `summary`, `normal`, `full` |  | Defaults to summary; full adds every include section. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `availableOnly` | boolean |  | Only projects that can be started now. Needs a loaded colony. |
+| `availableOnly` | boolean |  | Only projects that can be started now. On by default with a colony loaded; false lists every project. |
 
 ### `list_ideoligions`
 

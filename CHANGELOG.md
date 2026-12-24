@@ -38,6 +38,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- `get_research` is compact by default. With a colony loaded it lists only projects that can start now (`availableOnly: false` lists all), as rows of name, cost and progress as the research window shows them, with `counts` of the finished and locked ones. `detail: "normal"` gives the old rows.
 - The proxy's startup guidance and the getting-started guide follow how agents play now: main alone runs the clock, dialogs, drafting and blueprints; the steward has a standing assignment (work, schedules, beds); a tactician plans fights. The unused sentinel and builder roles are gone. Every mention of `advance_time` says to give a `speed`.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
