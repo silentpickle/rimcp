@@ -1581,7 +1581,7 @@ Choose an option from list_pawn_actions (its revision and option, with the same 
 
 *Pawn control · changes the game, retry-safe*
 
-Set a mechanitor's control group: its workMode, mechs to move into it (mechIds, from any of its other groups), or both; mechs move first. Only mechs in an Escort group follow their mechanitor or leave with it in a caravan. Refused when the mechanitor is downed, a prisoner, or in a mental state.
+Set a mechanitor's control group: its workMode, mechs to move into it (mechIds, from any of its other groups), or both; mechs move first. Only mechs in an Escort group follow their mechanitor. A caravan draft takes mechs by pawnIds, in any workMode; Escort does not add them. Refused when the mechanitor is downed, a prisoner, or in a mental state.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
