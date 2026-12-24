@@ -52,6 +52,7 @@ internal static partial class Program
         Test("D1_naming_accept", CheckNamingAccept);
         Test("D1_naming_refusal", CheckNamingRefusal);
         Test("D1_naming_edit", CheckNamingEdit);
+        Test("D1_naming_found", CheckNamingFound);
         Test("D2_stop_history", CheckStopHistory);
         Test("D3_schedule_blocks", CheckScheduleBlocks);
     }
@@ -105,6 +106,15 @@ internal static partial class Program
         Check(!stage.Open && stage.Notices.Count == 1, "accepting closes the window and sends the game's message once");
         Check(Field<string>(stage.Interaction, "State") == "answered", "the interaction ends as answered");
         ExpectCommandError(409, () => Invoke("RiMCP.Command.Interactions", "Cancel", stage.Interaction, Field<int>(stage.Interaction, "Page")));
+    }
+
+    // The window has to be found by the way every open window is looked up, not only adapted when asked for.
+    private static void CheckNamingFound()
+    {
+        object window = StageNaming(FactionName, SettlementName).Dialog;
+        MethodInfo find = mod.GetType("RiMCP.Command.DialogAdapter", true).GetMethods(Static).Single(method => method.Name == "For" && method.GetParameters().Length == 1);
+        object adapter = find.Invoke(null, new[] { window });
+        Check(adapter != null && Field<string>(adapter, "Kind") == "naming", "a naming window that the game opens can be answered");
     }
 
     private static void CheckNamingRefusal()

@@ -51,6 +51,7 @@ namespace RiMCP.Command
         // Windows with an adapter in a file of its own; each gives null for any other window.
         private static readonly Func<Window, DialogAdapter>[] OwnFiles =
         {
+            window => NamingDialog.Supports(window) ? NamingDialog.For((RimWorld.Dialog_GiveName)window) : null,
             window => RitualDialog.For(window as RimWorld.Dialog_BeginLordJob),
             window => PawnNameDialog.For(window as Dialog_NamePawn),
             window => RenameDialog.For(window),

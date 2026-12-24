@@ -437,10 +437,6 @@ outer wall during a heat wave or cold snap.
 
 - `designate` forbids, unforbids, hauls, cuts, harvests, chops, mines, deconstructs, uninstalls or cancels, by
   thing IDs or by rectangles (optionally one def). Unexplored cells are never mined.
-- Generators, batteries, coolers and other buildings on the line carry power to whatever is beyond them, even switched
-  off. `designate` with `deconstruct` warns (`cutsPower`) when taking something down splits a grid or
-  leaves other buildings with no power, only batteries, or too little, and lists them. The order is
-  already given: lay a conduit around it before colonists get there, or `cancel` it.
 - Conduits, generators, batteries and power switches carry power to whatever is beyond them, and a
   generator does even while switched off. `designate` with `deconstruct` or `uninstall` warns
   (`cutsPower`) when taking something down splits a grid or leaves other buildings with no power, only batteries, or too
