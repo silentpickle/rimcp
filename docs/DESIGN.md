@@ -140,3 +140,14 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
   don't say it.
+
+## Bills and what buildings hold
+
+- **One `worker` field.** The game's bill window has one worker menu that sets a pawn or a group, and
+  setting one clears the other. One field can't ask for two at once. The colonists come from the
+  game's own menu, so who is offered and who is greyed out is the game's rule.
+- **Contents through `IThingHolder`.** Every building that holds something implements it, or has a comp
+  that does, in mods too. A list of building types would always miss one.
+- **Time left in the game's words.** Vats, pods, scanners and extractors each keep their timer in a
+  private field, and there is no shared interface for it. Their inspector text gives it, so `status`
+  carries that text. Only autonomous workbenches get numbers, because a bill's blockers depend on them.

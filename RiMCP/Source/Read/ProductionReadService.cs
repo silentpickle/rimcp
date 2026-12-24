@@ -156,12 +156,27 @@ namespace RiMCP.Read
             dto["repeatCount"] = production == null ? null : (object)production.repeatCount;
             dto["targetCount"] = production == null ? null : (object)production.targetCount;
 
+            string worker = BillWorkers.Of(record.Bill);
+            if (worker != BillWorkers.Anyone)
+            {
+                dto["worker"] = worker;
+                if (record.Bill.PawnRestriction != null)
+                {
+                    dto["workerName"] = ReadUtil.PawnName(record.Bill.PawnRestriction);
+                }
+            }
+
             // Whether it will run now, and what stops it, worked out on every read.
             BillStatus status = BillStatus.Of(record.Bill, record.Workbench, record.Giver, inputs, detail != ReadDetail.Summary);
             dto["state"] = status.State;
             if (status.Count.HasValue)
             {
                 dto["currentCount"] = status.Count.Value;
+            }
+            object forming = AutonomousBills.Describe(record.Bill);
+            if (forming != null)
+            {
+                dto["forming"] = forming;
             }
             if (status.Blocking.Count > 0)
             {

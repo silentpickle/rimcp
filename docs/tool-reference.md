@@ -1099,6 +1099,7 @@ Update (mode=update) or delete (mode=delete) a bill by id. search_defs lists bil
 | `allowedSkillMax` | integer; 0–20 |  | Maximum allowed pawn skill. |
 | `storeModeDefName` | string |  | BillStoreModeDef defName from search_defs kind=billStoreMode. SpecificStockpile also requires storeZoneId. |
 | `storeZoneId` | string |  | Stockpile zone id from list_zones. Required only when storeModeDefName is SpecificStockpile. |
+| `worker` | string |  | Who may do it: anyone, slaves, mechs, nonMechs, or one colonist's pawn id. One pawn does it whatever the skill range says. A bill shows worker only when it is restricted. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries of a delete: a repeat returns the first result. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
@@ -1124,6 +1125,7 @@ Add a bill for a recipe; duplicates are allowed. As in game, it does the recipe 
 | `allowedSkillMax` | integer; 0–20 |  | Maximum allowed pawn skill. |
 | `storeModeDefName` | string |  | BillStoreModeDef defName from search_defs kind=billStoreMode. SpecificStockpile also requires storeZoneId. |
 | `storeZoneId` | string |  | Stockpile zone id from list_zones. Required only when storeModeDefName is SpecificStockpile. |
+| `worker` | string |  | Who may do it: anyone, slaves, mechs, nonMechs, or one colonist's pawn id. One pawn does it whatever the skill range says. A bill shows worker only when it is restricted. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the bill it added instead of adding another. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

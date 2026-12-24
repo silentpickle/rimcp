@@ -32,6 +32,11 @@ All notable changes to this project are documented in this file.
 - `advance_time` stop condition `assault`: a hostile group in sight starts to attack, such as raiders who were staging or besieging, a mech cluster that woke, or a second group during a fight, which `hostiles` doesn't report. **On by default.** The event names the faction, the number of attackers, and the stage before and after.
 - `advance_time` stop condition `homeFire`: a new blaze in the home area. **On by default.** It stops once for each blaze, not for each burning cell, and gives the cell. Fires outside the home area don't count until one spreads into it.
 
+- `set_bill` and `add_bill_to_workshop` take `worker`, as the bill window's worker menu does: `anyone`, `slaves`, `mechs`, `nonMechs` or one colonist's pawn id. A choice the game's menu leaves out or greys out is refused with the reason. A restricted bill shows `worker` in every bill read.
+
+- `get_building` lists the `contents` of every building that holds things (caskets, growth vats, biosculpter pods, scanners, extractors, gestators, transport pods, bookcases, frames), with the inspector's `status` text; these answered `supported: false` before. A gestator also gives its `activeBill`.
+- A mech gestator's bill shows `forming`: stage, cycles, time left in the cycle and its mechanitor. A `noWorker` blocker adds the game's own `reasons`.
+
 ### Changed
 
 - A schedule is sent as blocks of hours everywhere (`{"assignment": "Sleep", "from": 22, "to": 6}`), as `list_work` with `sweep` already did, instead of 24 rows: in `get_pawn`, `list_pawns`, `list_work` and the reply of `set_pawn_assignment`. That reply's `changedHours` is now a count, which takes it from about 2.5 KB to a few hundred bytes.
@@ -52,6 +57,7 @@ All notable changes to this project are documented in this file.
 - `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
 - A `get_events` history cursor no longer depends on the number format of the culture the game runs under.
+- A bill no longer looks ready while another bill has its gestator (`workbenchBusy`), while wastepacks are still inside (`wasteContainerFull`), or while its mechanitor is dead or suspended (`mechanitorAway`). A bill already forming no longer reports missing ingredients or workers.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

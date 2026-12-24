@@ -83,7 +83,15 @@ namespace RiMCP.Read
                     ? Blockers.Of("needsFuel", workbench.LabelCap + " needs fuel.", Dto.Field("workbenchId", ReadUtil.ThingId(workbench)))
                     : Blockers.Of("workbenchUnusable", workbench.LabelCap + " cannot be used now, for example without power.", Dto.Field("workbenchId", ReadUtil.ThingId(workbench))));
             }
-            AddWorkerBlocker(status.Blocking, bill, workbench, map);
+            AutonomousBills.AddBlockers(status.Blocking, bill, workbench);
+            if (AutonomousBills.NeedsWorker(bill))
+            {
+                AddWorkerBlocker(status.Blocking, bill, workbench, map);
+            }
+            if (!AutonomousBills.NeedsIngredients(bill))
+            {
+                return status;
+            }
             status.Ingredients = Needs(bill, workbench, inputs ?? new BillInputs(map), detailed);
             List<IngredientNeed> missing = status.Ingredients.Where(need => !need.Enough).ToList();
             if (missing.Count > 0)
@@ -141,9 +149,10 @@ namespace RiMCP.Read
             {
                 return;
             }
-            bool anyone = map.mapPawns.FreeColonistsSpawned.Concat(map.mapPawns.SpawnedColonyMechs)
-                .Any(pawn => ColonyDangers.WorkActive(pawn, work)
-                    && bill.PawnAllowedToStartAnew(pawn) && bill.recipe.PawnSatisfiesSkillRequirements(pawn));
+            List<Pawn> workers = map.mapPawns.FreeColonistsSpawned.Concat(map.mapPawns.SpawnedColonyMechs)
+                .Where(pawn => ColonyDangers.WorkActive(pawn, work))
+                .ToList();
+            bool anyone = workers.Any(pawn => bill.PawnAllowedToStartAnew(pawn) && bill.recipe.PawnSatisfiesSkillRequirements(pawn));
             if (anyone)
             {
                 return;
@@ -154,7 +163,24 @@ namespace RiMCP.Read
                 Dto.Field("workType", work.defName),
                 Dto.Field("skill", skill == null ? null : skill.defName),
                 Dto.Field("skillRange", skill == null ? null : Dto.Obj(Dto.Field("min", bill.allowedSkillRange.min), Dto.Field("max", bill.allowedSkillRange.max))),
-                Dto.Field("onlyPawnId", bill.PawnRestriction == null ? null : ReadUtil.ThingId(bill.PawnRestriction))));
+                Dto.Field("onlyPawnId", bill.PawnRestriction == null ? null : ReadUtil.ThingId(bill.PawnRestriction)),
+                Dto.Field("reasons", Refusals(bill, workers))));
+        }
+
+        // The game's own reasons for the pawns who have the work on, such as too little bandwidth for a
+        // mech, or null when it gives none.
+        private static object Refusals(Bill bill, List<Pawn> workers)
+        {
+            string[] reasons = workers.Select(pawn => Refusal(bill, pawn)).Where(reason => !string.IsNullOrEmpty(reason)).Distinct().ToArray();
+            return reasons.Length == 0 ? null : reasons;
+        }
+
+        private static string Refusal(Bill bill, Pawn pawn)
+        {
+            JobFailReason.Clear();
+            string reason = bill.PawnAllowedToStartAnew(pawn) ? null : JobFailReason.Reason;
+            JobFailReason.Clear();
+            return reason;
         }
 
         // The work type of the bill work giver that serves this workbench, or null.
