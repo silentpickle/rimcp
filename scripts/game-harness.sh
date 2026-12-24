@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the compatibility harness on the installed RimWorld 1.7's own assemblies, without starting the game.
+# Check the mod against the installed RimWorld 1.7's own assemblies, without starting the game: the compatibility harness,
+# then that every game member the mod uses is still there.
 # It builds the mod and the harness of one checkout (this one, or the one passed) against the RimWorld 1.6 references
 # in RimWorldManagedPath, and runs them in tests/GameRuntimeHost. Nothing is written to the game's folder.
 #   scripts/game-harness.sh [checkout]
@@ -34,7 +35,7 @@ judge() {
 }
 
 main() {
-    local checkout=${1:-$repo} game managed log verdict=0
+    local checkout=${1:-$repo} game managed mod log verdict=0
     checkout=$(cd -- "$checkout" && pwd)
     game=$(rimworld_game_dir)
     managed=$(rimworld_managed_dir)
@@ -42,12 +43,14 @@ main() {
     dotnet build "$checkout/RiMCP/Source/RiMCP.csproj" -c Release "-p:RimWorldManagedPath=$managed"
     dotnet build "$checkout/tests/CompatibilityRegression/CompatibilityRegression.csproj" -c Release "-p:RimWorldManagedPath=$managed"
 
+    mod=$checkout/RiMCP/Assemblies/RiMCP.dll
     log=$(mktemp)
-    dotnet "$host/bin/Release/GameRuntimeHost.dll" "$game" \
-        "$checkout/tests/CompatibilityRegression/bin/Release/net472/CompatibilityRegression.exe" \
-        "$checkout/RiMCP/Assemblies/RiMCP.dll" >"$log" 2>&1 || true
+    dotnet "$host/bin/Release/GameRuntimeHost.dll" checks "$game" "$mod" \
+        "$checkout/tests/CompatibilityRegression/bin/Release/net472/CompatibilityRegression.exe" >"$log" 2>&1 || true
     cat -- "$log"
     judge "$log" || verdict=$?
+    # Last, so a missing member is what the output ends with.
+    dotnet "$host/bin/Release/GameRuntimeHost.dll" members "$game" "$mod" "$managed" || verdict=$?
     rm -f -- "$log"
     return "$verdict"
 }
