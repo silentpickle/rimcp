@@ -589,22 +589,13 @@ namespace RiMCP.Read
 
         public static object SerializeSchedule(Pawn pawn)
         {
-            Pawn_TimetableTracker timetable = pawn.timetable;
-            if (timetable == null)
+            if (pawn.timetable == null)
             {
                 return null;
             }
-            List<object> hours = new List<object>();
-            for (int hour = 0; hour < 24; hour++)
-            {
-                TimeAssignmentDef assignment = timetable.GetAssignment(hour);
-                hours.Add(Dto.Obj(
-                    Dto.Field("hour", hour),
-                    Dto.Field("assignment", assignment == null ? null : assignment.defName)));
-            }
             Area area = pawn.playerSettings == null ? null : pawn.playerSettings.AreaRestrictionInPawnCurrentMap;
             return Dto.Obj(
-                Dto.Field("hours", hours),
+                Dto.Field("hours", WorkSweep.Schedule(pawn)),
                 Dto.Field("allowedArea", SerializeAllowedArea(area, pawn.Map)));
         }
 

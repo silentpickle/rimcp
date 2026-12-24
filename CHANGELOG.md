@@ -26,8 +26,11 @@ All notable changes to this project are documented in this file.
 - A `bleeding` danger for core pawns losing blood from untended wounds, walking or downed, with `ticksToBleedOut`: major when a pawn would bleed to death within a day. The digest's `risks` counts them as `bleeding`.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 
+- `get_pawn` and `list_pawns` give `certainty` (0 to 1) with a pawn's `ideoligion`, whoever the pawn is, and a prisoner's `convertTo`: the ideoligion a Convert prisoner is being converted to.
+
 ### Changed
 
+- A schedule is sent as blocks of hours everywhere (`{"assignment": "Sleep", "from": 22, "to": 6}`), as `list_work` with `sweep` already did, instead of 24 rows: in `get_pawn`, `list_pawns`, `list_work` and the reply of `set_pawn_assignment`. That reply's `changedHours` is now a count, which takes it from about 2.5 KB to a few hundred bytes.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.
@@ -37,6 +40,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

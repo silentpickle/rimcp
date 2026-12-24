@@ -129,6 +129,7 @@ namespace RiMCP.Read
                 Dto.Field("wildMan", wild ? (object)true : null),
                 Dto.Field("tameDesignated", wild ? (object)TameDesignated(pawn) : null),
                 Dto.Field("interactionMode", pawn.guest.ExclusiveInteractionMode?.defName),
+                Dto.Field("convertTo", pawn.guest.ideoForConversion?.name),
                 Dto.Field("resistance", pawn.guest.resistance < 0f ? (double?)null : Math.Round(pawn.guest.resistance, MoodDigits)),
                 Dto.Field("will", pawn.guest.will < 0f ? (double?)null : Math.Round(pawn.guest.will, MoodDigits)));
         }

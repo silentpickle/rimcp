@@ -120,6 +120,19 @@ namespace RiMCP.Command
             return pawn;
         }
 
+        // A pawn on the map, or one of the colony's or its guests anywhere else: in a caravan, a pod or a casket.
+        public static Pawn ResolveColonyPawn(CommandContext context, string pawnId)
+        {
+            Pawn pawn = PawnReadService.FindPawn(context.Map, pawnId)
+                ?? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive.FirstOrDefault(each =>
+                    each.HasId(pawnId) && (each.Faction == Faction.OfPlayer || each.HostFaction == Faction.OfPlayer));
+            if (pawn == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "Pawn not found.");
+            }
+            return pawn;
+        }
+
         public static Pawn ResolvePlayerControlledPawn(CommandContext context, string pawnId)
         {
             Pawn pawn = ResolveSpawnedPawn(context, pawnId);

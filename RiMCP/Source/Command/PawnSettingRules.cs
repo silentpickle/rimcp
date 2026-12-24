@@ -1,0 +1,268 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using Verse;
+using Verse.AI.Group;
+
+namespace RiMCP.Command
+{
+    // What the setting rules need to know about a pawn, as plain values.
+    internal sealed class PawnStanding
+    {
+        public string Name;
+        public string Faction;
+        public bool OfColony;
+        public bool HostedByColony;
+        public bool HostedByAnyone;
+        public bool Prisoner;
+        public bool Colonist;
+        public bool Humanlike;
+        public bool Subhuman;
+        public bool Baby;
+        public bool Animal;
+        public bool Mech;
+        public bool Flesh;
+        public bool InColonyBed;
+        public bool PenAnimal;
+        public bool TakesAreas;
+        public bool MutantWithoutAreas;
+        public bool MutantWithoutCare;
+        public bool MutantWithoutPolicies;
+        public bool ChoosesHostility;
+        public string LockedApparel;
+        public bool HasSettings;
+        public bool HasTimetable;
+        public bool HasApparelPolicy;
+        public bool HasFoodPolicy;
+        public bool HasDrugPolicy;
+        public bool HasReadingPolicy;
+        public bool HasStock;
+
+        public static PawnStanding Of(Pawn pawn)
+        {
+            var standing = new PawnStanding { Name = AgentLog.Name(pawn) };
+            AddSide(standing, pawn);
+            AddKind(standing, pawn);
+            AddSettings(standing, pawn);
+            AddTrackers(standing, pawn);
+            return standing;
+        }
+
+        private static void AddSide(PawnStanding standing, Pawn pawn)
+        {
+            standing.Faction = pawn.Faction?.Name;
+            standing.OfColony = pawn.Faction == RimWorld.Faction.OfPlayer;
+            standing.HostedByColony = pawn.HostFaction == RimWorld.Faction.OfPlayer;
+            standing.HostedByAnyone = pawn.HostFaction != null;
+            standing.Prisoner = pawn.IsPrisonerOfColony;
+            standing.Colonist = pawn.IsColonist;
+            standing.LockedApparel = pawn.IsQuestLodger() ? "QuestRelated_Outfit".Translate().Resolve() : null;
+        }
+
+        private static void AddKind(PawnStanding standing, Pawn pawn)
+        {
+            standing.Humanlike = pawn.RaceProps.Humanlike;
+            standing.Subhuman = pawn.IsSubhuman;
+            standing.Baby = pawn.DevelopmentalStage.Baby();
+            standing.Animal = pawn.IsAnimal;
+            standing.Mech = pawn.RaceProps.IsMechanoid;
+            standing.Flesh = pawn.RaceProps.IsFlesh;
+            standing.PenAnimal = pawn.Roamer;
+            standing.InColonyBed = pawn.NonHumanlikeOrWildMan() && pawn.CurrentBed()?.Faction == RimWorld.Faction.OfPlayer;
+        }
+
+        private static void AddSettings(PawnStanding standing, Pawn pawn)
+        {
+            standing.HasSettings = pawn.playerSettings != null;
+            standing.TakesAreas = standing.HasSettings && pawn.playerSettings.SupportsAllowedAreas;
+            standing.ChoosesHostility = standing.HasSettings && pawn.playerSettings.UsesConfigurableHostilityResponse;
+            if (pawn.IsMutant)
+            {
+                standing.MutantWithoutAreas = !pawn.mutant.Def.respectsAllowedArea;
+                standing.MutantWithoutCare = !pawn.mutant.Def.entitledToMedicalCare;
+                standing.MutantWithoutPolicies = pawn.mutant.Def.disablePolicies;
+            }
+        }
+
+        private static void AddTrackers(PawnStanding standing, Pawn pawn)
+        {
+            standing.HasTimetable = pawn.timetable != null;
+            standing.HasApparelPolicy = pawn.outfits != null;
+            standing.HasFoodPolicy = pawn.foodRestriction != null && pawn.foodRestriction.Configurable;
+            standing.HasDrugPolicy = pawn.drugs != null;
+            standing.HasReadingPolicy = pawn.reading != null;
+            standing.HasStock = pawn.inventoryStock != null;
+        }
+    }
+
+    // Which settings the game lets the player change for a pawn. One rule per setting, each taken from
+    // the tab that shows it, and each giving its refusal or null. Why: docs/DESIGN.md#pawn-settings
+    internal static class PawnSettingRules
+    {
+        public const string Schedule = "schedule";
+        public const string ApparelPolicy = "apparel policy";
+        public const string FoodPolicy = "food policy";
+        public const string DrugPolicy = "drug policy";
+        public const string ReadingPolicy = "reading policy";
+        public const string MedicalCare = "medicalCare";
+        public const string SelfTend = "selfTend";
+        public const string HostilityResponse = "hostilityResponse";
+        public const string AllowedArea = "allowedArea";
+        public const string CarryMedicine = "carryMedicine";
+        public const string PrisonerInteraction = "prisonerInteraction";
+
+        private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
+        {
+            Rule(Schedule, pawn => TabRefusal(pawn, pawn.HasTimetable)),
+            Rule(ApparelPolicy, pawn => TabRefusal(pawn, pawn.HasApparelPolicy) ?? pawn.LockedApparel),
+            Rule(FoodPolicy, FoodRefusal),
+            Rule(DrugPolicy, pawn => TabRefusal(pawn, pawn.HasDrugPolicy)),
+            Rule(ReadingPolicy, pawn => TabRefusal(pawn, pawn.HasReadingPolicy)),
+            Rule(MedicalCare, CareRefusal),
+            Rule(SelfTend, pawn => pawn.Colonist && !pawn.Baby && pawn.HasSettings ? null : "self-tend is only for colonists, and this is " + Kind(pawn)),
+            Rule(HostilityResponse, pawn => pawn.ChoosesHostility ? null : "a hostility response is only for free colonists, and this is " + Kind(pawn)),
+            Rule(AllowedArea, AreaRefusal),
+            Rule(CarryMedicine, pawn => TabRefusal(pawn, pawn.HasStock)),
+            Rule(PrisonerInteraction, pawn => pawn.Prisoner ? null : "this is not a prisoner of the colony"),
+        };
+
+        // The first of these that is true says what the pawn is.
+        private static readonly KeyValuePair<Func<PawnStanding, bool>, string>[] Kinds =
+        {
+            KindOf(pawn => pawn.Animal, "an animal"),
+            KindOf(pawn => pawn.Mech, "a mech"),
+            KindOf(pawn => pawn.Subhuman, "a ghoul or another subhuman"),
+            KindOf(pawn => pawn.Prisoner, "a prisoner"),
+            KindOf(pawn => pawn.Baby, "a baby"),
+            KindOf(pawn => !pawn.OfColony && pawn.HostedByColony, "a guest"),
+        };
+
+        // Null when the game lets the player change this setting for the pawn; otherwise why not, and
+        // which settings the pawn does take.
+        public static string Refusal(string setting, PawnStanding pawn)
+        {
+            string why = Rules.First(rule => rule.Key == setting).Value(pawn);
+            if (why == null)
+            {
+                return null;
+            }
+            string[] open = Rules.Where(rule => rule.Value(pawn) == null).Select(rule => rule.Key).ToArray();
+            string rest = open.Length == 0 ? "The game has no settings for this pawn." : "What can be set: " + string.Join(", ", open) + ".";
+            return "Can't set " + setting + " for " + pawn.Name + ": " + why.TrimEnd('.') + ". " + rest;
+        }
+
+        // MainTabWindow_PawnTable's rows, without babies as the Assign, Schedule and Work tabs leave
+        // them out. A mental break does not take a pawn off these tabs.
+        public static bool OnColonistTabs(PawnStanding pawn)
+        {
+            return pawn.OfColony && !pawn.HostedByAnyone && pawn.Humanlike && !pawn.Subhuman && !pawn.Baby;
+        }
+
+        // Why the game is not applying the pawn's allowed area at this moment, or null when it is.
+        public static string AreaNoteFor(string name, bool applies, bool empty, string mentalBreak, bool drafted, bool inGroup)
+        {
+            if (empty)
+            {
+                return "The area has no cells, and the game ignores an empty area.";
+            }
+            if (applies)
+            {
+                return null;
+            }
+            if (mentalBreak != null)
+            {
+                return name + " is in a mental break (" + mentalBreak + ") and ignores the area until it ends. The area is set and applies after that.";
+            }
+            if (drafted)
+            {
+                return name + " is drafted and ignores the area until undrafted.";
+            }
+            return inGroup
+                ? name + " is with a group, such as a caravan, party or ritual, and ignores the area until that ends."
+                : "The game is not applying the area to " + name + " right now.";
+        }
+
+        // As ForbidUtility decides whether a cell outside the area is forbidden to the pawn.
+        public static string AreaNote(Pawn pawn, Area area)
+        {
+            bool applies = pawn.playerSettings.RespectsAllowedArea && ForbidUtility.CaresAboutForbidden(pawn, cellTarget: true);
+            string mentalBreak = pawn.InMentalState ? pawn.MentalStateDef.label : null;
+            return AreaNoteFor(AgentLog.Name(pawn), applies, area.TrueCount == 0, mentalBreak, pawn.Drafted, pawn.GetLord() != null);
+        }
+
+        private static string TabRefusal(PawnStanding pawn, bool hasTracker)
+        {
+            if (!OnColonistTabs(pawn))
+            {
+                return "the Assign and Schedule tabs list only the colony's own people, and this is " + Kind(pawn);
+            }
+            return hasTracker ? null : "the game gives this pawn no such setting";
+        }
+
+        // The Health tab's food row, which prisoners and guests have too.
+        private static string FoodRefusal(PawnStanding pawn)
+        {
+            if (!pawn.HasFoodPolicy)
+            {
+                return "food policies are only for the colony's people, prisoners and guests, and this is " + Kind(pawn);
+            }
+            if (pawn.Baby)
+            {
+                return "babies are fed by the Feeding tab";
+            }
+            return pawn.MutantWithoutPolicies ? "this kind of mutant takes no policies" : null;
+        }
+
+        // The Health tab's medicine row (HealthCardUtility.DrawOverviewTab).
+        private static string CareRefusal(PawnStanding pawn)
+        {
+            if (!pawn.Flesh || !pawn.HasSettings)
+            {
+                return "it takes no medical care, being " + Kind(pawn);
+            }
+            if (pawn.MutantWithoutCare)
+            {
+                return "this kind of mutant takes no medical care";
+            }
+            bool inCare = pawn.OfColony || pawn.HostedByColony || pawn.InColonyBed;
+            return inCare ? null : "the colony cares only for its own, its prisoners and guests, and animals or wild people in its beds, and this is " + Kind(pawn) + ". Rescue it to a colony bed first";
+        }
+
+        // The inspect pane's area bar (InspectPaneFiller.DrawAreaAllowed).
+        private static string AreaRefusal(PawnStanding pawn)
+        {
+            if (!pawn.OfColony || pawn.HostedByAnyone)
+            {
+                return "allowed areas are only for the colony's own free people, animals and mechs, and this is " + Kind(pawn);
+            }
+            if (pawn.PenAnimal)
+            {
+                return "a pen animal has no allowed area; its pen keeps it in";
+            }
+            return pawn.TakesAreas && !pawn.MutantWithoutAreas ? null : "this kind of pawn takes no allowed area";
+        }
+
+        private static string Kind(PawnStanding pawn)
+        {
+            foreach (KeyValuePair<Func<PawnStanding, bool>, string> kind in Kinds)
+            {
+                if (kind.Key(pawn))
+                {
+                    return kind.Value;
+                }
+            }
+            return pawn.OfColony ? "one of the colony" : "one of " + (pawn.Faction ?? "no faction");
+        }
+
+        private static KeyValuePair<string, Func<PawnStanding, string>> Rule(string setting, Func<PawnStanding, string> refusal)
+        {
+            return new KeyValuePair<string, Func<PawnStanding, string>>(setting, refusal);
+        }
+
+        private static KeyValuePair<Func<PawnStanding, bool>, string> KindOf(Func<PawnStanding, bool> test, string words)
+        {
+            return new KeyValuePair<Func<PawnStanding, bool>, string>(test, words);
+        }
+    }
+}

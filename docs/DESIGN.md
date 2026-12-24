@@ -82,3 +82,11 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   the site reads `dormant` until something that shoots or bites is awake.
 - **A sleeping mechanoid belongs to its site.** It has no row of its own, so `total` counts rows.
   `hostiles` still counts it, as it did before, because stop conditions and pacing read that number.
+## Pawn settings
+
+- **One rule per setting, not one per pawn.** "Managed by the colony" is no single thing in the game:
+  a guest has medical care and no allowed area, and a colonist in a mental break keeps every setting
+  though the player can't order them. Each rule is read from the tab that shows the setting.
+- **A refusal names what can be set.** The same rules, run over the pawn, give the list.
+- **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
+  ignores it until the break ends, which an agent keeping a pawn indoors has to know.

@@ -69,7 +69,7 @@ namespace RiMCP.Command
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
 
-            Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
+            Pawn pawn = ResolveWorker(context, pawnId);
             if (pawn.workSettings == null)
             {
                 throw new CommandException(HttpStatus.Conflict, "Pawn has no work settings.");
@@ -121,6 +121,17 @@ namespace RiMCP.Command
                 Dto.Field("previousPriority", previous),
                 Dto.Field("priority", pawn.workSettings.GetPriority(workType)),
                 Dto.Field("manualPrioritiesChanged", manualPrioritiesChanged)));
+        }
+
+        // The Work tab lists every colonist, one in a mental break or away with a caravan included.
+        private static Pawn ResolveWorker(CommandContext context, string pawnId)
+        {
+            Pawn pawn = CommandUtil.ResolveColonyPawn(context, pawnId);
+            if (!PawnSettingRules.OnColonistTabs(PawnStanding.Of(pawn)))
+            {
+                CommandUtil.RequirePlayerControlled(pawn);
+            }
+            return pawn;
         }
 
         // Mirrors the draft toggle in Pawn.GetGizmos and Pawn_DraftController.GetGizmos.
