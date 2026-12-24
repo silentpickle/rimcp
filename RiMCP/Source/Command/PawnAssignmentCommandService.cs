@@ -9,17 +9,21 @@ using Verse;
 
 namespace RiMCP.Command
 {
-    internal static class PawnAssignmentCommandService
+    internal static partial class PawnAssignmentCommandService
     {
         public static BridgeResponse SetAssignment(BridgeRequest request, RouteMatch route)
         {
-            string pawnId = route["pawnId"];
             string assignmentKind = NormalizeAssignmentKind(route["assignmentKind"]);
             SetPawnAssignmentBody body = CommandUtil.ReadBody<SetPawnAssignmentBody>(request);
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
+            CommandResult result = Apply(context, route["pawnId"], assignmentKind, body);
+            return CommandEnvelope.Ok(context, result.Changed, result.Data);
+        }
 
+        private static CommandResult Apply(CommandContext context, string pawnId, string assignmentKind, SetPawnAssignmentBody body)
+        {
             switch (assignmentKind)
             {
                 case "schedule":
@@ -43,7 +47,7 @@ namespace RiMCP.Command
             }
         }
 
-        private static BridgeResponse SetSchedule(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetSchedule(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             if (body.Assignments == null || body.Assignments.Length == 0)
             {
@@ -70,7 +74,7 @@ namespace RiMCP.Command
             }
 
             Report(pawn, "schedule", changedHours + (changedHours == 1 ? " hour changed" : " hours changed"), changedHours > 0);
-            return CommandEnvelope.Ok(context, changedHours > 0, Dto.Obj(
+            return new CommandResult(changedHours > 0, Dto.Obj(
                 Dto.Field("assignmentKind", "schedule"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousSchedule", previousSchedule),
@@ -78,7 +82,7 @@ namespace RiMCP.Command
                 Dto.Field("changedHours", changedHours)));
         }
 
-        private static BridgeResponse SetPolicy(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetPolicy(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             string policyKind = NormalizePolicyKind(body.PolicyKind);
             if (string.IsNullOrWhiteSpace(body.PolicyId))
@@ -121,7 +125,7 @@ namespace RiMCP.Command
             }
 
             Report(pawn, policyKind + " policy", current == null ? "none" : current.label, previous != current);
-            return CommandEnvelope.Ok(context, previous != current, Dto.Obj(
+            return new CommandResult(previous != current, Dto.Obj(
                 Dto.Field("assignmentKind", "policy"),
                 Dto.Field("policyKind", policyKind),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
@@ -129,7 +133,7 @@ namespace RiMCP.Command
                 Dto.Field("policy", PawnReadService.SerializePolicy(current))));
         }
 
-        private static BridgeResponse SetMedicalCare(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetMedicalCare(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.MedicalCare);
             Attempt(pawn, "medical care");
@@ -139,14 +143,14 @@ namespace RiMCP.Command
             settings.medCare = care;
             Report(pawn, "medical care", settings.medCare.GetLabel(), previous != settings.medCare);
 
-            return CommandEnvelope.Ok(context, previous != settings.medCare, Dto.Obj(
+            return new CommandResult(previous != settings.medCare, Dto.Obj(
                 Dto.Field("assignmentKind", "medicalCare"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousMedicalCare", previous.ToString()),
                 Dto.Field("medicalCare", settings.medCare.ToString())));
         }
 
-        private static BridgeResponse SetSelfTend(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetSelfTend(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             if (!body.Enabled.HasValue)
             {
@@ -174,10 +178,10 @@ namespace RiMCP.Command
             {
                 data["warning"] = "Doctor work is disabled for this pawn, so it will not self-tend until Doctor has a priority.";
             }
-            return CommandEnvelope.Ok(context, previous != settings.selfTend, data);
+            return new CommandResult(previous != settings.selfTend, data);
         }
 
-        private static BridgeResponse SetHostilityResponse(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetHostilityResponse(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.HostilityResponse);
             Attempt(pawn, "hostility response");
@@ -187,14 +191,14 @@ namespace RiMCP.Command
             settings.hostilityResponse = mode;
             Report(pawn, "hostility response", settings.hostilityResponse.GetLabel(), previous != settings.hostilityResponse);
 
-            return CommandEnvelope.Ok(context, previous != settings.hostilityResponse, Dto.Obj(
+            return new CommandResult(previous != settings.hostilityResponse, Dto.Obj(
                 Dto.Field("assignmentKind", "hostilityResponse"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousHostilityResponse", previous.ToString()),
                 Dto.Field("hostilityResponse", settings.hostilityResponse.ToString())));
         }
 
-        private static BridgeResponse SetAllowedArea(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetAllowedArea(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             if (string.IsNullOrWhiteSpace(body.AreaId))
             {
@@ -216,7 +220,7 @@ namespace RiMCP.Command
             string note = current == null ? null : PawnSettingRules.AreaNote(pawn, current);
             Report(pawn, "allowed area", settings.AreaRestrictionInPawnCurrentMap == null ? "unrestricted" : settings.AreaRestrictionInPawnCurrentMap.Label, previous != settings.AreaRestrictionInPawnCurrentMap);
 
-            return CommandEnvelope.Ok(context, previous != settings.AreaRestrictionInPawnCurrentMap, Dto.Obj(
+            return new CommandResult(previous != settings.AreaRestrictionInPawnCurrentMap, Dto.Obj(
                 Dto.Field("assignmentKind", "allowedArea"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousAllowedArea", PawnReadService.SerializeAllowedArea(previous, map)),
@@ -225,7 +229,7 @@ namespace RiMCP.Command
                 Dto.Field("note", note)));
         }
 
-        private static BridgeResponse SetCarryMedicine(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetCarryMedicine(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             if (!body.Count.HasValue)
             {
@@ -260,14 +264,14 @@ namespace RiMCP.Command
             object current = PawnReadService.SerializeCarryMedicine(pawn);
             bool changed = previousCount != currentCount || previousThing != currentThing;
             Report(pawn, "medicine to carry", currentCount + (currentThing == null ? "" : " " + currentThing.label), changed);
-            return CommandEnvelope.Ok(context, changed, Dto.Obj(
+            return new CommandResult(changed, Dto.Obj(
                 Dto.Field("assignmentKind", "carryMedicine"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousCarryMedicine", previous),
                 Dto.Field("carryMedicine", current)));
         }
 
-        private static BridgeResponse SetPrisonerInteraction(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        private static CommandResult SetPrisonerInteraction(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             PrisonerInteractionModeDef interactionMode = CommandUtil.ResolveDef<PrisonerInteractionModeDef>(
                 body.InteractionModeDefName,
@@ -311,7 +315,7 @@ namespace RiMCP.Command
                     Dto.Field("id", target.GetUniqueLoadID()),
                     Dto.Field("name", target.name));
             }
-            return CommandEnvelope.Ok(context, changed, data);
+            return new CommandResult(changed, data);
         }
 
         private static void Attempt(Pawn pawn, string setting)
@@ -598,7 +602,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        private sealed class SetPawnAssignmentBody
+        private class SetPawnAssignmentBody
         {
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }

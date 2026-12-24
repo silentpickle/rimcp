@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Serialization;
@@ -22,6 +23,53 @@ internal static partial class Program
         Test("PN6_ideoligion_certainty", CheckIdeoligionCertainty);
         Test("PN7_filter_roles", CheckPawnFilterRoles);
         Test("PN8_filter_names", CheckPawnFilterNames);
+        Test("PN9_batch_refusals", CheckBatchRefusals);
+        Test("PN10_batch_reply", CheckBatchReply);
+    }
+
+    private static void CheckBatchRefusals()
+    {
+        const int TooManyPawns = 101;
+        Func<string[], string, string, string, string> refusal = (ids, filter, kind, mode) => (string)Invoke(PrisonerService, "BatchRefusal", ids, filter, kind, mode);
+        string[] one = { "Human1" };
+        string[] blank = { " " };
+        Check(refusal(one, null, "allowedarea", null) == null && refusal(null, "Colonists", "allowedarea", null) == null, "pawnIds or a filter is enough");
+        Check(refusal(null, null, "schedule", null) != null && refusal(one, "colonists", "schedule", null) != null, "neither and both are refused");
+        Check(refusal(Enumerable.Repeat("Human1", TooManyPawns).ToArray(), null, "schedule", null) != null, "the batch has a limit");
+        Check(refusal(blank, null, "schedule", null) != null, "an empty id is refused");
+        Check(refusal(null, "robots", "schedule", null).Contains("mechs"), "an unknown filter lists the known ones");
+        Check(refusal(null, "prisoners", "prisonerinteraction", "Convert") == null, "prisoners can be set to Convert together");
+        foreach (string mode in new[] { "Release", "execution" })
+        {
+            Check(refusal(one, null, "prisonerinteraction", mode) != null, mode + " is one prisoner at a time");
+        }
+    }
+
+    // Two pawns refused for one reason share a row, and a pawn that changed keeps its note.
+    private static void CheckBatchReply()
+    {
+        const int Refused = 2;
+        Type type = mod.GetType(PrisonerService + "+PawnOutcome", true);
+        var outcomes = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(type));
+        Action<string, bool, string, string> add = (pawn, changed, refused, note) =>
+        {
+            object outcome = Activator.CreateInstance(type);
+            type.GetField("Pawn").SetValue(outcome, pawn);
+            type.GetField("Changed").SetValue(outcome, changed);
+            type.GetField("Refusal").SetValue(outcome, refused);
+            type.GetField("Note").SetValue(outcome, note);
+            outcomes.Add(outcome);
+        };
+        add("Ana", true, null, "in a mental break");
+        add("Bo", false, null, null);
+        add("Cy", false, "a guest", null);
+        add("Di", false, "a guest", null);
+        var reply = (Dictionary<string, object>)Invoke(PrisonerService, "BatchReply", "allowedArea", outcomes);
+        Check(string.Join(",", (string[])reply["applied"]) == "Ana" && (int)reply["alreadySatisfied"] == 1 && (int)reply["rejectedCount"] == Refused, "each pawn is counted once");
+        var rejected = (Dictionary<string, object>)((object[])reply["rejected"]).Single();
+        Check((string)rejected["reason"] == "a guest" && string.Join(",", (string[])rejected["pawns"]) == "Cy,Di", "a refusal says who and why");
+        var note = (Dictionary<string, object>)((object[])reply["notes"]).Single();
+        Check(string.Join(",", (string[])note["pawns"]) == "Ana", "a note names its pawn");
     }
 
     private static string RolesMatching(string filter)
@@ -67,7 +115,6 @@ internal static partial class Program
     {
         Type type = mod.GetType(StandingType, true);
         object standing = Activator.CreateInstance(type);
-        type.GetField("Name").SetValue(standing, "Ana");
         foreach (string flag in flags)
         {
             type.GetField(flag).SetValue(standing, true);
@@ -119,10 +166,10 @@ internal static partial class Program
     {
         object guest = HumanStanding("HostedByColony", "HostedByAnyone", "HasFoodPolicy");
         CheckGolden((string)Invoke(SettingRules, "Refusal", "allowedArea", guest),
-            "Can't set allowedArea for Ana: allowed areas are only for the colony's own free people, animals and mechs, and this is a guest. What can be set: food policy, medicalCare.",
+            "Can't set allowedArea: allowed areas are only for the colony's own free people, animals and mechs, and this is a guest. What can be set: food policy, medicalCare.",
             "a refusal gives the reason and what can be set");
         CheckGolden((string)Invoke(SettingRules, "Refusal", "drug policy", HumanStanding()),
-            "Can't set drug policy for Ana: the Assign and Schedule tabs list only the colony's own people, and this is one of no faction. The game has no settings for this pawn.",
+            "Can't set drug policy: the Assign and Schedule tabs list only the colony's own people, and this is one of no faction. The game has no settings for this pawn.",
             "a pawn that takes no setting");
     }
 

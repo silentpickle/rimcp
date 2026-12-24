@@ -92,6 +92,7 @@ namespace RiMCP.Bridge
             { "set-pawn-work-priority", PawnCommandService.SetWorkPriority },
             { "set-work-priorities", PawnCommandService.SetWorkPriorities },
             { "set-pawn-assignment", PawnAssignmentCommandService.SetAssignment },
+            { "set-pawn-assignments", PawnAssignmentCommandService.SetAssignments },
             { "designate-animal", AnimalCommandService.SetDesignation },
             { "set-animal-training", AnimalCommandService.SetTraining },
             { "set-research-current", ResearchCommandService.SetCurrent },

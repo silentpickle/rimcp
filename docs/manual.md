@@ -345,6 +345,9 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
   A schedule reads as blocks of hours: `from` 22 `to` 6 crosses midnight, and 0 to 0 is the whole day.
+- **Assign many:** `set_pawn_assignments` gives one setting to `pawnIds` or to everyone a
+  `list_pawns` `filter` names, and says who was refused and why. To bring the colony indoors, set
+  one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
 - **Areas:** `set_area` paints the Home area or an allowed area, or creates, renames or deletes one.
   Restrict every pawn you want kept safe, downed ones included, and keep food they will eat inside.
 - **Stalled work:** ask why before changing priorities. `get_construction` gives each site a verdict
