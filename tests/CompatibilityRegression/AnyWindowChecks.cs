@@ -43,6 +43,7 @@ internal static partial class Program
         Test("AW10_tab_access", CheckTabAccess);
         Test("AW11_shut_tabs", CheckShutTabs);
         Test("AW12_answer_inputs", CheckWindowAnswerInputs);
+        Test("AW13_windows_allowed", CheckWindowsNowAllowed);
         Test("AW14_name_sources", CheckNameSources);
         Test("AW15_table_columns", CheckTableColumns);
     }
@@ -284,6 +285,15 @@ internal static partial class Program
         Check(unwanted.Invoke(input, new[] { takes }) == null, "a window does");
         With(input, "Picks", TwoPeople);
         Check((string)unwanted.Invoke(input, new[] { takes }) == "picks", "but no picks");
+    }
+
+    private static void CheckWindowsNowAllowed()
+    {
+        var buttons = (Dictionary<string, string>)WindowType("GameActions").GetField("ButtonTypes", Static).GetValue(null);
+        Check(buttons["Command_LoadToTransporter"] == null, "the loading window opens from its button");
+        Check(Invoke(WindowCommands + "GameActions", "ButtonOriginReason", "AnomalyUtility") == null, "so does the entity codex");
+        object obstacle = WindowType("DrawPatches").GetField("Obstacle", Static).GetValue(null);
+        Check(obstacle.GetType().GetProperty("Value").GetValue(obstacle) != null, "windows are not read without Harmony");
     }
 
     private static object At(object mark, float x, float y)

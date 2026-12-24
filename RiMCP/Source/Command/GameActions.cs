@@ -106,7 +106,8 @@ namespace RiMCP.Command
         {
             { "PassingShip", thing => ShipCall },
             { "TradeShip", thing => ShipCall },
-            { "Building_StylingStation", thing => "The styling station opens its window when the pawn reaches it; agents cannot use it yet." },
+            // Its window has no Escape, so it would hold the clock if it could not be answered.
+            { "Building_StylingStation", thing => DrawPatches.Obstacle.Value },
             { "CompPilotConsole", thing => "Piloting opens the gravship's controls when the pawn reaches the console; agents cannot pilot yet." },
             { "Building_VoidMonolith", thing => Find.Anomaly != null && Find.Anomaly.Level > 0 ? "Activating the monolith asks for confirmation when the pawn reaches it; agents cannot answer that yet." : null }
         };
@@ -143,7 +144,7 @@ namespace RiMCP.Command
             { "Command_SetNeuralSuperchargerAutoUse", null },
             { "Command_BestowerCeremony", null },
             { "Command_Ritual", null },
-            { "Command_LoadToTransporter", "Load with commit_launch." },
+            { "Command_LoadToTransporter", null },
             { "Command_Settle", "Settle with settle_caravan." }
         };
 
@@ -164,7 +165,6 @@ namespace RiMCP.Command
             { "Caravan", WorldTarget },
             { "Settlement", WorldTarget },
             { "WorldGizmoUtility", WorldTarget },
-            { "AnomalyUtility", "It opens the entity codex, which agents cannot use." },
             { "FactionGiftUtility", "It opens the gift window. Use commit_trade with gift true to give goods instead." },
             { "CompAssignableToPawn", "It opens the owner window; use assign_owner instead." },
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
