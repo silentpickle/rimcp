@@ -130,6 +130,12 @@ namespace RiMCP.Command
 
         private static OperationWarning NoBed(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
         {
+            return BedProblem(pawn);
+        }
+
+        // Null when the patient is in a bed, or has one to go to.
+        public static OperationWarning BedProblem(Pawn pawn)
+        {
             if (pawn.InBed() || !pawn.RaceProps.IsFlesh)
             {
                 return null;

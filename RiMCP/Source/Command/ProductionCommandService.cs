@@ -87,8 +87,7 @@ namespace RiMCP.Command
             ProductionReadService.WorkshopRecord workshop = ProductionReadService.FindWorkshop(map, workshopId);
             if (workshop == null)
             {
-                string unbuilt = UnbuiltWorkshop.Describe(map, workshopId);
-                throw new CommandException(unbuilt == null ? HttpStatus.NotFound : HttpStatus.Conflict, unbuilt ?? "Workshop not found.");
+                throw NoWorkshop(map, workshopId);
             }
             AgentLog.About("Add a bill at " + AgentLog.Name(workshop.Workbench), workshop.Workbench);
 
@@ -118,6 +117,19 @@ namespace RiMCP.Command
             return new CommandResult(true, Dto.Obj(
                 Dto.Field("bill", ProductionReadService.SerializeBill(record, ReadDetail.Full)),
                 Dto.Field("workshop", SummaryDto.ThingWithPosition(workshop.Workbench))));
+        }
+
+        private static CommandException NoWorkshop(Map map, string id)
+        {
+            string unbuilt = UnbuiltWorkshop.Describe(map, id);
+            if (unbuilt != null)
+            {
+                return new CommandException(HttpStatus.Conflict, unbuilt);
+            }
+            Pawn pawn = PawnReadService.FindPawn(map, id);
+            return pawn == null
+                ? new CommandException(HttpStatus.NotFound, "Workshop not found.")
+                : new CommandException(HttpStatus.Conflict, pawn.LabelShortCap + " is a pawn, not a workbench. set_operation books operations on a pawn.");
         }
 
         // Checks every field first, in this order, so a refused body changes nothing.

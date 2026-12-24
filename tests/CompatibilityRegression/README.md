@@ -289,7 +289,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how
-  offered rows are worded and grouped, and that the game's private checks it calls exist.
+  offered rows are worded and grouped, the warnings about a lost part, a death and a lasting change, and that
+  the game's private checks it calls exist.
 - `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
   inspect tab names. Reading a real screen needs a running game.
 - `RitualDialogChecks.cs`: what a ritual window's cast is refused for, the window's members the mod reads,
