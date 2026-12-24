@@ -59,7 +59,7 @@ namespace RiMCP.Read
 
         public static char PathSymbol(IntVec3 cell, Map map)
         {
-            return PathSymbol(map.pathing.Normal.pathGrid.Cost(cell));
+            return PathSymbol(StepCost(cell, map));
         }
 
         internal static char PathSymbol(int cost)
@@ -71,11 +71,17 @@ namespace RiMCP.Read
             return cost >= SlowCost ? 'v' : cost > 0 ? 's' : None;
         }
 
-        // The ticks the cell adds to a step, terrain, snow and things in the way together.
         public static object PathCost(IntVec3 cell, Map map)
         {
-            int cost = map.pathing.Normal.pathGrid.Cost(cell);
+            int cost = StepCost(cell, map);
             return cost >= PathGrid.ImpassableCost ? (object)Impassable : cost;
+        }
+
+        // The ticks the cell adds to a step: terrain, snow and things in the way together. Not the grid's stored
+        // cost, which adds what a path pays to keep clear of a fire here or in the next cell.
+        private static int StepCost(IntVec3 cell, Map map)
+        {
+            return map.pathing.Normal.pathGrid.CalculatedCostAt(cell, perceivedStatic: false, IntVec3.Invalid);
         }
 
         public static char SnowSymbol(IntVec3 cell, Map map)

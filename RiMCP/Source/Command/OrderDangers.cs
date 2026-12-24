@@ -107,7 +107,7 @@ namespace RiMCP.Command
             Map map = pawn.Map;
             IEnumerable<ThingWithComps> hostiles = map.listerBuildings.allBuildingsNonColonist.Cast<ThingWithComps>()
                 .Concat(map.mapPawns.AllPawnsSpawned)
-                .Where(thing => thing.HostileTo(Faction.OfPlayer) && !thing.Position.Fogged(map));
+                .Where(thing => thing.HostileTo(Faction.OfPlayer) && PlayerSight.Sees(map, thing));
             return hostiles.SelectMany(thing => new[] { Shooter(thing), Waker(thing, pawn), Alarm(thing, pawn) }).Where(watcher => watcher != null);
         }
 

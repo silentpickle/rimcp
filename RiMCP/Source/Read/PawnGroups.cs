@@ -94,7 +94,7 @@ namespace RiMCP.Read
 
         private static bool InColonyHands(Pawn pawn, Thing holder)
         {
-            return holder != null && !holder.Position.Fogged(holder.Map)
+            return holder != null && PlayerSight.Sees(holder.Map, holder)
                 && (pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer || holder.Faction == Faction.OfPlayer);
         }
 

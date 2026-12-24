@@ -20,13 +20,14 @@ namespace RiMCP.Read
 
         private static Dictionary<string, object> Describe(Faction faction)
         {
-            bool known = !faction.IsPlayer && faction.HasGoodwill;
+            // A permanent enemy's goodwill never moves, so the tab gives no figure it would drift to.
+            bool drifts = !faction.IsPlayer && faction.HasGoodwill && !faction.def.permanentEnemy;
             return Dto.Obj(
                 Dto.Field("leader", faction.leader == null || faction.IsPlayer ? null : Dto.Obj(
                     Dto.Field("name", ReadUtil.PawnName(faction.leader)),
                     Dto.Field("title", GameText.Clean(faction.LeaderTitle)))),
-                Dto.Field("relation", known ? faction.PlayerRelationKind.ToString() : null),
-                Dto.Field("naturalGoodwill", known ? (object)faction.NaturalGoodwill : null),
+                Dto.Field("relation", faction.IsPlayer ? null : faction.PlayerRelationKind.ToString()),
+                Dto.Field("naturalGoodwill", drifts ? (object)faction.NaturalGoodwill : null),
                 Dto.Field("enemies", Enemies(faction)));
         }
 

@@ -91,7 +91,7 @@ namespace RiMCP.Read
         // So is a creature that has made itself invisible.
         public static bool Visible(Map map, Pawn pawn)
         {
-            return !pawn.Position.Fogged(map) && !pawn.IsHiddenFromPlayer();
+            return PlayerSight.Sees(map, pawn);
         }
 
         public static Pawn FindPawn(Map map, string id)
@@ -428,7 +428,8 @@ namespace RiMCP.Read
             return health;
         }
 
-        // Worst first.
+        // Worst first, and only what the Health tab lists: not an undetected pregnancy, a disease still
+        // incubating or a hidden infection. Why: docs/DESIGN.md#what-the-screen-shows
         private static List<object> SerializeHediffs(Pawn pawn)
         {
             List<object> hediffs = new List<object>();
@@ -436,7 +437,7 @@ namespace RiMCP.Read
             {
                 return hediffs;
             }
-            foreach (Hediff hediff in pawn.health.hediffSet.hediffs.OrderByDescending(h => h.Severity))
+            foreach (Hediff hediff in pawn.health.hediffSet.hediffs.Where(h => h.Visible).OrderByDescending(h => h.Severity))
             {
                 hediffs.Add(SerializeHediff(pawn, hediff));
             }

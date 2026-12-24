@@ -442,18 +442,13 @@ namespace RiMCP.Command
         // On the map given, else the map shown first and then the others.
         internal static Thing FindThing(Map map, string id)
         {
-            return Maps(map).Select(each => Visible(each, id)).FirstOrDefault(found => found != null);
+            return Maps(map).Select(each => PlayerSight.Find(each, id)).FirstOrDefault(found => found != null);
         }
 
         private static IEnumerable<Map> Maps(Map map)
         {
             IEnumerable<Map> maps = map != null ? new[] { map } : new[] { Find.CurrentMap }.Concat(Find.Maps.Where(each => each != Find.CurrentMap));
             return maps.Where(each => each != null);
-        }
-
-        private static Thing Visible(Map map, string id)
-        {
-            return map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && each.HasId(id));
         }
 
         // Returns the zoom size the camera goes to.

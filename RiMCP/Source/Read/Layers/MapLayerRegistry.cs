@@ -79,7 +79,7 @@ namespace RiMCP.Read
             Things("blueprint", thing => thing is Blueprint || thing is Frame),
             Things("item", thing => thing.def.category == ThingCategory.Item),
             Things("plant", thing => thing is Plant),
-            Things("pawn", thing => thing is Pawn pawn && !pawn.IsHiddenFromPlayer()),
+            Things("pawn", thing => thing is Pawn),
             new MapLayer("light", CellReadout.LightSymbol, Unmarked, CellReadout.LightMeanings, (cell, map) => Math.Round(map.glowGrid.GroundGlowAt(cell), CellReadout.ShareDigits)),
             new MapLayer("beauty", CellReadout.BeautySymbol, Unmarked, CellReadout.BeautyMeanings, (cell, map) => Math.Round(BeautyUtility.CellBeauty(cell, map), CellReadout.BeautyDigits)),
             new MapLayer("pathCost", CellReadout.PathSymbol, Unmarked, CellReadout.PathMeanings, CellReadout.PathCost),
@@ -117,8 +117,8 @@ namespace RiMCP.Read
 
         private static MapLayer Things(string name, Func<Thing, bool> matches)
         {
-            return Flag(name, (cell, map) => cell.GetThingList(map).Any(thing => matches(thing) && !thing.Position.Fogged(map)), name + " present", "empty",
-                (cell, map) => cell.GetThingList(map).Where(matches).Where(thing => !thing.Position.Fogged(map))
+            return Flag(name, (cell, map) => cell.GetThingList(map).Any(thing => matches(thing) && PlayerSight.Sees(map, thing)), name + " present", "empty",
+                (cell, map) => cell.GetThingList(map).Where(thing => matches(thing) && PlayerSight.Sees(map, thing))
                     .OrderBy(thing => thing.thingIDNumber).Select(ReadUtil.ThingId).ToArray());
         }
 

@@ -22,7 +22,7 @@ namespace RiMCP.Read
 
         public static object Describe(Map map, IntVec3 colony, int limit)
         {
-            var sites = map.listerThings.AllThings.Where(thing => Visible(thing, map))
+            var sites = map.listerThings.AllThings.Where(thing => PlayerSight.Sees(map, thing))
                 .Select(thing => Classify(thing, map)).Where(site => site != null)
                 .OrderBy(site => site.Thing.thingIDNumber);
             var clusters = sites.GroupBy(site => new { site.Kind, Def = site.Kind == Ruin ? null : site.Def })
@@ -35,12 +35,7 @@ namespace RiMCP.Read
 
         internal static bool VisibleBuilding(Building building, Map map)
         {
-            return Visible(building, map) && (!IsNaturalRock(building) || IsExposedOre(building, map));
-        }
-
-        private static bool Visible(Thing thing, Map map)
-        {
-            return thing.Spawned && !thing.Position.Fogged(map);
+            return PlayerSight.Sees(map, building) && (!IsNaturalRock(building) || IsExposedOre(building, map));
         }
 
         private static bool IsNaturalRock(Thing thing) => thing.def.building?.isNaturalRock == true;

@@ -148,8 +148,7 @@ namespace RiMCP.Read
 
         private static Thing VisibleThing(Map map, string id)
         {
-            Thing thing = map.mapPawns.AllPawnsSpawned.Cast<Thing>().Concat(map.listerThings.AllThings)
-                .FirstOrDefault(candidate => candidate.Spawned && !candidate.Position.Fogged(map) && candidate.HasId(id));
+            Thing thing = PlayerSight.Find(map, id);
             if (thing == null)
             {
                 throw new BridgeException(HttpStatus.NotFound, "No visible target '" + id + "' on this map.");

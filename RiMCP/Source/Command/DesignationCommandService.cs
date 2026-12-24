@@ -333,7 +333,7 @@ namespace RiMCP.Command
                 Dictionary<string, Thing> byId = new Dictionary<string, Thing>();
                 HashSet<string> wanted = new HashSet<string>(ids);
                 IEnumerable<KeyValuePair<string, Thing>> matches = map.listerThings.ThingsInGroup(kind.Targets)
-                    .Where(thing => thing.Spawned && !thing.Position.Fogged(map))
+                    .Where(thing => PlayerSight.Sees(map, thing))
                     .Select(thing => new KeyValuePair<string, Thing>(MatchedId(thing, wanted), thing))
                     .Where(match => match.Key != null);
                 foreach (KeyValuePair<string, Thing> match in matches)

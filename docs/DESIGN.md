@@ -620,6 +620,8 @@ read at once, where a tool per question would each need its own.
   button. It never starts again by itself.
 - **A missing target is passed over, not an error.** Every target is checked before the camera moves, so a
   wrong id is refused. One that dies or leaves during the tour is listed in `skipped`.
+- **A bare cell belongs to the map shown at the start.** A shot can open another map, so a cell's map is
+  fixed before the check, and the check and the shot mean the same place.
 
 ## Planning marks
 
@@ -628,14 +630,21 @@ read at once, where a tool per question would each need its own.
 - **Not the game's plan tool.** That tool works on the player's selection, and paints over other plans.
   The mod adds and removes the cells itself, leaves the selection alone, and refuses a cell in another plan:
   most plans are the player's notes. It never merges two plans that touch.
+- **The game's split stands, and is reported.** Patches that don't touch become plans of their own, with the
+  same name. The reply lists them, since an agent that deletes only the id it was given would leave the rest
+  on the player's map.
 - **Left out of the default list.** Plans order nothing, so `list_zones` gives them only with
   `include: ["plans"]`.
 
 ## What the screen shows
 
 - **Each tab's own rule decides.** A read gives what the game would draw, by the same test: a graph only
-  developers see, a condition hidden by another, a building research still locks and the contents of an
-  unopened casket are all left out.
+  developers see, a condition hidden by another, a building research still locks, a hediff that isn't
+  visible yet and the contents of an unopened casket are all left out.
+- **One test for what is in sight.** `PlayerSight` weighs fog and creatures that have made themselves
+  invisible. Reads of creatures, lookups by id, order targets and camera moves all ask it, so an id learned
+  while a creature was in the open finds nothing once it hides, and the refusal is the one for an id that
+  was never there.
 - **Sections, asked for by name.** These reads are for one question now and then, so they are `include`
   sections of the tool an agent already uses. `get_history` is its own tool because a status reply is
   already near its byte budget.

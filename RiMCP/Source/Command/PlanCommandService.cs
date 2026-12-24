@@ -118,6 +118,7 @@ namespace RiMCP.Command
                 edit.Plan.RenamableLabel = edit.Label;
             }
             Erase(edit);
+            Split(edit);
             return Report(edit, created, renamed);
         }
 
@@ -138,7 +139,7 @@ namespace RiMCP.Command
             return refusal == null;
         }
 
-        // The last cell erased takes the plan with it, and one cut in two becomes two plans, as in game.
+        // The last cell erased takes the plan with it, as in game.
         private static void Erase(PlanEdit edit)
         {
             foreach (IntVec3 cell in edit.Remove)
@@ -151,17 +152,25 @@ namespace RiMCP.Command
                 edit.Plan.RemoveCell(cell);
                 edit.Removed.Applied++;
             }
+        }
+
+        // Marks that don't touch are plans of their own in the game, each with the same name and color.
+        private static void Split(PlanEdit edit)
+        {
+            List<Plan> before = edit.Map.planManager.AllPlans.ToList();
             edit.Plan?.CheckContiguous();
+            edit.SplitOff = edit.Map.planManager.AllPlans.Except(before).ToList();
         }
 
         private static CommandResult Report(PlanEdit edit, bool created, bool renamed)
         {
             Plan plan = edit.Plan;
             ZoneCommandService.ReportCells(plan == null ? null : "'" + plan.label + "'", PlanMarks.Kind, created, edit.Added, edit.Removed, 0, renamed,
-                AgentLog.Cells(edit.Map, plan == null ? edit.Add : plan.Cells));
+                AgentLog.Cells(edit.Map, plan == null ? edit.Add : plan.Cells.Concat(edit.SplitOff.SelectMany(part => part.Cells))));
             return new CommandResult(created || renamed || edit.Added.Applied > 0 || edit.Removed.Applied > 0, Dto.Obj(
                 Dto.Field("zone", plan == null || plan.CellCount == 0 ? null : PlanMarks.Describe(plan)),
                 Dto.Field("created", created),
+                Dto.Field("alsoCreated", edit.SplitOff.Count > 0 ? edit.SplitOff.Select(PlanMarks.Describe).ToArray() : null),
                 Dto.Field("added", edit.Add.Count > 0 ? edit.Added.ToDto() : null),
                 Dto.Field("removed", edit.Remove.Count > 0 ? edit.Removed.ToDto() : null)));
         }
@@ -174,6 +183,8 @@ namespace RiMCP.Command
             public ColorDef Color;
             public List<IntVec3> Add;
             public List<IntVec3> Remove;
+            // The plans the game made of the marks that don't touch the rest.
+            public List<Plan> SplitOff;
             public readonly CellOutcomes Added = new CellOutcomes();
             public readonly CellOutcomes Removed = new CellOutcomes();
         }

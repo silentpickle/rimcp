@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,6 +9,7 @@ using System.Runtime.Serialization.Json;
 using System.Text;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 // What a player at the screen can see: the pure parts of the room ratings, cell layers, plans, history graphs,
 // royalty and costs, and play_tour's rules. The rest reads a loaded game, so docs/verification.md lists it as live checks.
@@ -32,6 +34,9 @@ internal static partial class Program
     private const int TourMostShots = 20;
     private const float TourHoldsAndPans = 15f;
     private const float TourLastShot = 7f;
+    private const int RoughGroundCost = 2;
+    private const int NearFireCost = 150;
+    private const int PlanRow = 20;
 
     private static void RegisterVisibleChecks()
     {
@@ -46,6 +51,13 @@ internal static partial class Program
         Test("VS9_unopened_casket", CheckUnopenedCasket);
         Test("VS10_tour_arguments", CheckTourArguments);
         Test("VS11_tour_length", CheckTourLength);
+        Test("VS12_fire_cost", CheckFireCost);
+        Test("VS13_permit_holder", CheckPermitHolder);
+        Test("VS14_tour_map", CheckTourMap);
+        Test("VS15_closed_map", CheckClosedMap);
+        Test("VS16_packed_art", CheckPackedArt);
+        Test("VS17_faction_ties", CheckFactionTies);
+        Test("VS18_parted_plan", CheckPartedPlan);
     }
 
     private static void CheckPathSymbols()
@@ -54,6 +66,35 @@ internal static partial class Program
         Check(symbol(0) == '-' && symbol(1) == 's', "any cost slows a step");
         Check(symbol(HalfSpeedCost - 1) == 's' && symbol(HalfSpeedCost) == 'v', "a step's own cost again halves the speed");
         Check(symbol(ImpassableCell - 1) == 'v' && symbol(ImpassableCell) == '#', "the game's impassable cost");
+    }
+
+    // Ground beside a fire: the game's path search weighs the fire, but a step onto the cell takes no longer.
+    private static void CheckFireCost()
+    {
+        var map = Blank<Map>();
+        map.pathing = Blank<Pathing>();
+        var normal = Blank<PathingContext>();
+        SetSightField(normal, "pathGrid", Blank<NearFireGrid>());
+        SetSightField(map.pathing, "normal", normal);
+        var types = new Type[] { typeof(IntVec3), typeof(Map) };
+        object cost = InvokeOverload(CellReadoutType, "PathCost", types, IntVec3.Zero, map);
+        Check(Equals(cost, RoughGroundCost), "the cell adds " + cost);
+        object symbol = InvokeOverload(CellReadoutType, "PathSymbol", types, IntVec3.Zero, map);
+        Check(Equals(symbol, 's'), "drawn as " + symbol);
+    }
+
+    // The game's own answer for such a cell, by whether it is asked for a path or for a step.
+    [SuppressMessage("Performance", "CA1812", Justification = "Made without its constructor, which needs the engine's memory.")]
+    private sealed class NearFireGrid : PathGrid
+    {
+        public NearFireGrid() : base(null, null)
+        {
+        }
+
+        public override int CalculatedCostAt(IntVec3 c, bool perceivedStatic, IntVec3 prevCell, int? baseCostOverride = null)
+        {
+            return perceivedStatic ? RoughGroundCost + NearFireCost : RoughGroundCost;
+        }
     }
 
     private static void CheckBeautySymbols()
@@ -109,6 +150,21 @@ internal static partial class Program
         Func<int, int> left = now => (int)Invoke("RiMCP.Read.RoyaltyRead", "CooldownLeft", PermitUsedAt, PermitCooldown, now);
         Check(left(PermitHalfway) == PermitLeft, "what is left of it");
         Check(left(PermitUsedAt + PermitCooldown) == 0 && left(PermitLongAfter) == 0, "never below nothing");
+    }
+
+    // The info card has a Permits tab for the colony's own people, not for a visiting noble or a quest's lodger.
+    private static void CheckPermitHolder()
+    {
+        WithSightGame(sight =>
+        {
+            Func<Pawn, bool> shows = pawn => (bool)Invoke("RiMCP.Read.RoyaltyRead", "ShowsPermits", pawn);
+            SetSightField(sight.Deer, "factionInt", Blank<Faction>());
+            Check(!shows(sight.Deer), "someone of another faction");
+            SetSightField(sight.Deer, "factionInt", sight.Player);
+            Check(shows(sight.Deer), "one of the colony's own");
+            sight.Lodge(sight.Deer);
+            Check(!shows(sight.Deer), "a lodger who counts as the colony's while the quest lasts");
+        });
     }
 
     private static void CheckBuildCost()
@@ -194,6 +250,119 @@ internal static partial class Program
         };
         Check(wrong.All(json => TourRefusal(json) != null), "passes: " + wrong.FirstOrDefault(json => TourRefusal(json) == null));
         Check(TourRefusal("{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1}]}").StartsWith("shots[1]: ", StringComparison.Ordinal), "a refusal says which shot");
+    }
+
+    // A strip whose middle is erased: the game makes a second plan of the far end, and the reply names it.
+    private static void CheckPartedPlan()
+    {
+        WithSightGame(sight =>
+        {
+            sight.Sketch();
+            var strip = new Plan(null, sight.Map.planManager);
+            Marks(20, 21, 22, 23).ForEach(strip.AddCell);
+            Dictionary<string, object> shorter = ErasePlan(sight, strip, Marks(20));
+            Check(Parts(shorter).Length == 0 && PlanCells(shorter) == "3", "one patch is one plan: " + Json.Serialize(shorter));
+            Dictionary<string, object> cut = ErasePlan(sight, strip, Marks(22));
+            Check(PlanCells(cut) == "1, 1", "a strip cut in two: " + Json.Serialize(cut));
+            string id = (string)Parts(cut)[0]["id"];
+            Check(id != strip.GetUniqueLoadID() && Invoke("RiMCP.Read.PlanMarks", "Find", sight.Map, id) != null, "the second goes by its own id, not " + id);
+        });
+    }
+
+    // Cells of one row, by their x.
+    private static List<IntVec3> Marks(params int[] columns)
+    {
+        return columns.Select(x => new IntVec3(x, 0, PlanRow)).ToList();
+    }
+
+    private static Dictionary<string, object> ErasePlan(SightGame sight, Plan plan, List<IntVec3> cells)
+    {
+        Type type = mod.GetType(PlanCommandType + "+PlanEdit", true);
+        object edit = Activator.CreateInstance(type, true);
+        type.GetField("Map").SetValue(edit, sight.Map);
+        type.GetField("Plan").SetValue(edit, plan);
+        type.GetField("Add").SetValue(edit, new List<IntVec3>());
+        type.GetField("Remove").SetValue(edit, cells);
+        object result = Invoke(PlanCommandType, "Apply", edit);
+        return (Dictionary<string, object>)result.GetType().GetField("Data").GetValue(result);
+    }
+
+    private static Dictionary<string, object>[] Parts(Dictionary<string, object> reply)
+    {
+        return reply.TryGetValue("alsoCreated", out object parts) ? (Dictionary<string, object>[])parts : Array.Empty<Dictionary<string, object>>();
+    }
+
+    // How many cells each plan of the reply has, fewest first.
+    private static string PlanCells(Dictionary<string, object> reply)
+    {
+        return string.Join(", ", Parts(reply).Append((Dictionary<string, object>)reply["zone"]).Select(plan => (int)plan["cellCount"]).OrderBy(count => count));
+    }
+
+    // The Art tab of a packed sculpture is that of the sculpture inside.
+    private static void CheckPackedArt()
+    {
+        var art = Blank<CompArt>();
+        var sculpture = Blank<ThingWithComps>();
+        SetSightField(sculpture, "comps", new List<ThingComp> { art });
+        var packed = Blank<MinifiedThing>();
+        var inside = new ThingOwner<Thing>(packed, true);
+        SetSightField(packed, "innerContainer", inside);
+        Func<Thing, object> found = thing => Invoke("RiMCP.Read.ArtRead", "ArtOf", thing);
+        Check(found(packed) == null, "a crate with nothing in it");
+        ((List<Thing>)typeof(ThingOwner<Thing>).GetField("innerList", SightFields).GetValue(inside)).Add(sculpture);
+        Check(ReferenceEquals(found(sculpture), art), "a standing sculpture");
+        Check(ReferenceEquals(found(packed), art), "a packed one");
+    }
+
+    // The row of each faction in the Factions tab: a relation for all of them, and the goodwill it drifts to only
+    // where goodwill can move.
+    private static void CheckFactionTies()
+    {
+        WithSightGame(sight =>
+        {
+            Func<bool, bool, Dictionary<string, object>> ties = (permanentEnemy, temporary) =>
+            {
+                var row = new Dictionary<string, object>();
+                Invoke("RiMCP.Read.FactionTies", "AddTo", row, sight.Meet(new FactionDef { permanentEnemy = permanentEnemy }, temporary));
+                return row;
+            };
+            Dictionary<string, object> neighbors = ties(false, false);
+            Check(Equals(neighbors["relation"], "Hostile") && neighbors.ContainsKey("naturalGoodwill"), "an ordinary faction: " + Json.Serialize(neighbors));
+            Dictionary<string, object> pirates = ties(true, false);
+            Check(Equals(pirates["relation"], "Hostile") && !pirates.ContainsKey("naturalGoodwill"), "a permanent enemy: " + Json.Serialize(pirates));
+            Dictionary<string, object> guests = ties(false, true);
+            Check(guests.ContainsKey("relation") && !guests.ContainsKey("naturalGoodwill"), "a quest's faction: " + Json.Serialize(guests));
+        });
+    }
+
+    private static string[] ShotMaps(string shots)
+    {
+        object body = VisibleBody("RiMCP.Command.TourBody", shots);
+        var made = (Array)body.GetType().GetProperty("Shots").GetValue(body);
+        Invoke(TourRulesType, "PlaceCells", made, "0");
+        return made.Cast<object>().Select(shot => (string)shot.GetType().GetProperty("MapId").GetValue(shot)).ToArray();
+    }
+
+    // The first shot may open another map; the cell after it still means the map shown at the start.
+    private static void CheckTourMap()
+    {
+        string[] maps = ShotMaps("{\"shots\":[{\"targetId\":\"Human12\"},{\"x\":120,\"z\":80},{\"x\":1,\"z\":1,\"mapId\":\"3\"},{\"worldObjectId\":4}]}");
+        Check(maps.SequenceEqual(new[] { null, "0", "3", null }), "the shots are on " + Json.Serialize(maps));
+    }
+
+    // A map can close between two shots, as a caravan's camp does. The tour goes on without that shot.
+    private static void CheckClosedMap()
+    {
+        WithSightGame(sight =>
+        {
+            object body = VisibleBody("RiMCP.Command.TourBody", "{\"shots\":[{\"x\":1,\"z\":1,\"mapId\":\"3\"}]}");
+            object shots = body.GetType().GetProperty("Shots").GetValue(body);
+            Type type = mod.GetType("RiMCP.Command.Tour", true);
+            object tour = Activator.CreateInstance(type, shots, "Ana");
+            bool shown = (bool)type.GetMethod("Shown", SightFields).Invoke(tour, new[] { ((Array)shots).GetValue(0) });
+            var skipped = (List<object>)type.GetField("skipped", SightFields).GetValue(tour);
+            Check(!shown && skipped.Count == 1, "the shot is passed over: " + Json.Serialize(skipped));
+        });
     }
 
     // A default shot is a one-second pan and a five-second hold; a cut has no pan.

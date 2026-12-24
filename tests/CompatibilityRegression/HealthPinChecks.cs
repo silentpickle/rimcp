@@ -6,9 +6,9 @@ using RimWorld;
 using Verse;
 
 // get_pawn's health section (PawnReadService.SerializeHealth) on pawns built in the test, for the cases the replay
-// save cannot reach: a hediff that needs tending now, a dead or downed pawn, a dead pawn still bleeding, missing
-// trackers, and capacities from the game's cache. Each compares the whole section with what the code returned when
-// the pin was written.
+// save cannot reach: a hediff that needs tending now, one the Health tab hides, a dead or downed pawn, a dead pawn
+// still bleeding, missing trackers, and capacities from the game's cache. All but the hidden one compare the whole
+// section with what the code returned when the pin was written.
 //
 // What stays with the replay suite: the tend and immunity components load textures in their static constructors,
 // which needs Unity's native runtime, so a hediff carrying either cannot be built here; a pawn here is never spawned,
@@ -49,6 +49,7 @@ internal static partial class Program
         Test("M5_hediff_fields", CheckHealthHediffFields);
         Test("M5_dead_pawn", CheckHealthDeadPawn);
         Test("M5_downed_capacities", CheckHealthDownedCapacities);
+        Test("M5_hidden_hediff", CheckHealthHiddenHediff);
     }
 
     // Without a health tracker the section cannot be read at all; without a hediff set or summary it reads as empty,
@@ -139,6 +140,28 @@ internal static partial class Program
             { "normal", HealthJson(pawn, "Normal") },
         };
         CompareGolden("downed capacities", Subset(actual), actual);
+    }
+
+    // The Health tab leaves out a hediff whose stage is not visible yet, on the living and the dead; one the pawn also
+    // has in a visible stage stays.
+    private static void CheckHealthHiddenHediff()
+    {
+        Pawn pawn = HealthPawn();
+        Hediff hidden = Plain("RegressionInfection", HealthSeverityHigh, null);
+        hidden.def.stages = new List<HediffStage> { new HediffStage { becomeVisible = false } };
+        Hediff shown = Plain("RegressionPregnancy", HealthSeverityLow, null);
+        shown.def.stages = new List<HediffStage> { new HediffStage() };
+        AddHediffs(pawn, hidden, shown);
+        CheckOnlyShownHediff(pawn, "a living pawn");
+        SetHealthState(pawn, PawnHealthState.Dead);
+        CheckOnlyShownHediff(pawn, "a dead pawn");
+    }
+
+    private static void CheckOnlyShownHediff(Pawn pawn, string whose)
+    {
+        string json = HealthJson(pawn, "Normal");
+        Check(json.Contains("RegressionPregnancy"), whose + " keeps a hediff the tab lists: " + json);
+        Check(!json.Contains("RegressionInfection"), whose + " gives away a hidden hediff: " + json);
     }
 
     // Helpers ---------------------------------------------------------------------------------------------------------

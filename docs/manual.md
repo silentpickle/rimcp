@@ -655,6 +655,8 @@ them. `assign_owner` assigns beds, thrones and other owned buildings.
 something is meant to go. `list_zones` with `include: ["plans"]` lists the marks on the map, the
 player's too, and their ids work with `get_zone` and `set_zone` (`add`, `remove`, `label`, `delete`).
 A cell in another plan is refused, so an agent never paints over the player's marks by accident.
+The game keeps each patch of touching cells as its own plan. When an edit leaves several, the reply's
+`zone` is one of them and `alsoCreated` lists the others, each with its id and `cellCount`.
 
 ### Animals
 
@@ -952,8 +954,9 @@ in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with 
 
 `get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
 certainty, abilities, inspiration, a child's growth tier, and life records such as kills. With Royalty
-it has `royalty`: honor, the next title and its price, permits with what is left of their cooldown, the
-heir, and what the title demands of the throne room and bedroom, met or not. It also answers for the
+it has `royalty`: honor, the next title and its price, the heir, and what the title demands of the throne
+room and bedroom, met or not. For the colony's own people it also gives permits, with what is left of
+their cooldown, and unspent permit points; the game doesn't show a visitor's. It also answers for the
 members of the colony's caravans and for anyone being carried; `away` says where they are.
 
 For someone dead, `get_pawn` takes their id or the corpse's, and says where the body lies. `include`
@@ -993,7 +996,8 @@ as its carrier or corpse.
 `play_tour` shows a list of `shots` one after another and returns at once. A shot takes what
 `focus_camera` takes, with `hold` (seconds to stay once the camera is there, 5 by default) and an
 optional `caption`. A pawn or a caravan is followed while it is held, and a target gone by its turn is
-passed over and listed in `skipped`. Call it with no arguments to read the shot that is on, the seconds
+passed over and listed in `skipped`. A cell without `mapId` is on the map shown when the tour starts,
+whatever map an earlier shot opens. Call it with no arguments to read the shot that is on, the seconds
 left, or how the last tour ended; `get_screen` gives the same as `tour`. `stop: true` ends it. So does
 the player, the moment they pan, zoom or change the view, and so does any other camera call.
 

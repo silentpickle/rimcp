@@ -247,7 +247,7 @@ namespace RiMCP.Read
 
         private static bool Hidden(Pawn pawn)
         {
-            return pawn.Spawned && (pawn.Position.Fogged(pawn.Map) || pawn.IsHiddenFromPlayer());
+            return pawn.Spawned && !PlayerSight.Sees(pawn.Map, pawn);
         }
     }
 }

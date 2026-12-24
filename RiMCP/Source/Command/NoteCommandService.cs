@@ -123,7 +123,7 @@ namespace RiMCP.Command
             }
             foreach (string id in body.About ?? new string[0])
             {
-                Thing thing = map.listerThings.AllThings.FirstOrDefault(each => each.Spawned && !each.Position.Fogged(map) && each.HasId(id));
+                Thing thing = PlayerSight.Find(map, id);
                 if (thing == null)
                 {
                     throw new CommandException(HttpStatus.NotFound, "No thing '" + id + "' on the map shown.");

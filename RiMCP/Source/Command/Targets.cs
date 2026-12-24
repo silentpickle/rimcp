@@ -79,7 +79,7 @@ namespace RiMCP.Command
 
         internal static Thing FindVisibleThing(Map map, string thingId)
         {
-            return map.listerThings.AllThings.FirstOrDefault(each => each.HasId(thingId) && each.Spawned && !each.Position.Fogged(map));
+            return PlayerSight.Find(map, thingId);
         }
 
         public static object Describe(LocalTargetInfo target)

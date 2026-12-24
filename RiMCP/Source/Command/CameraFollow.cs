@@ -136,8 +136,7 @@ namespace RiMCP.Command
 
         private static bool InSight(Thing thing, Map map)
         {
-            Pawn pawn = thing as Pawn;
-            return thing.Map == map && !thing.Position.Fogged(map) && (pawn == null || !pawn.IsHiddenFromPlayer());
+            return thing.Map == map && PlayerSight.Sees(map, thing);
         }
 
         public static Vector3 Middle(List<Vector3> spots)
