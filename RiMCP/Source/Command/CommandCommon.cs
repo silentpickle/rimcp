@@ -123,7 +123,7 @@ namespace RiMCP.Command
         // A pawn on the map, or one of the colony's or its guests anywhere else: in a caravan, a pod or a casket.
         public static Pawn ResolveColonyPawn(CommandContext context, string pawnId)
         {
-            Pawn pawn = PawnReadService.FindPawn(context.Map, pawnId)
+            Pawn pawn = PawnReadService.FindPawnOrHeld(context.Map, pawnId)
                 ?? PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive.FirstOrDefault(each =>
                     each.HasId(pawnId) && (each.Faction == Faction.OfPlayer || each.HostFaction == Faction.OfPlayer));
             if (pawn == null)

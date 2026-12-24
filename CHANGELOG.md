@@ -42,6 +42,8 @@ All notable changes to this project are documented in this file.
 - A mech gestator's bill shows `forming`: stage, cycles, time left in the cycle and its mechanitor. A `noWorker` blocker adds the game's own `reasons`.
 - **Operations.** `list_operations` (Observe) reads the Health tab's Operations list for a colonist, slave, prisoner, guest or animal: what is booked, in order, with the doctor who could do it and what is missing, and what can be booked now, with each body part, the game's reason when it is greyed out, and the best doctor's success chance. `set_operation` (Administration) books, cancels, reorders, suspends and resumes them, including giving a drug to a patient who can't get up. `preview: true` gives the warnings first. One that angers a faction, kills, or can't be undone is refused until `accept: true`.
 
+- `list_pawns` filters `mechs`, `ghouls`, `entities`, `babies`, `children`, `held` and `colony` (everyone who is the colony's: people, animals, mechs and ghouls). Every filter, and `get_pawn`, now also finds a pawn inside something, such as a cryptosleep casket, a holding platform or a kidnapper's arms, and says so in `heldBy`. A colony mech's `role` is `colonyMech` and a ghoul's is `ghoul`, where both were `other`; `get_colony_status` counts them under those names.
+
 ### Changed
 
 - A schedule is sent as blocks of hours everywhere (`{"assignment": "Sleep", "from": 22, "to": 6}`), as `list_work` with `sweep` already did, instead of 24 rows: in `get_pawn`, `list_pawns`, `list_work` and the reply of `set_pawn_assignment`. That reply's `changedHours` is now a count, which takes it from about 2.5 KB to a few hundred bytes.

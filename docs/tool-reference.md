@@ -21,7 +21,7 @@ something.
 | Observe | [`get_game_context`](#get_game_context) | Game-wide context: the current map and map ids, time, pause and speed (blockedBy lists windows holding the game paused; one with dialog is answered with answer_dialog, needsPlayer means the player must close it), storyteller and difficulty, loaded expansions and mod count, build identity, and play metrics for the loaded game; include=["mods"] lists every mod, and list_mods has more. |
 | Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (stored medicine at 0.2 a colonist a day). |
 | Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, bleeding, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, and more: the other danger rows by code, severity and count), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. |
-| Observe | [`list_pawns`](#list_pawns) | Pawns by filter. |
+| Observe | [`list_pawns`](#list_pawns) | Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. |
 | Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, and a prisoner's recruitment state. |
 | Observe | [`list_resources`](#list_resources) | Map resources grouped by def, with food, medicine, stack, forbidden, roof, and rot details. |
 | Observe | [`find_things`](#find_things) | Find haulable items (resources, food, medicine, weapons, apparel, chunks, corpses, minified buildings) with id, position, count, forbidden, and storage. |
@@ -173,7 +173,7 @@ A map's compact turn read in at most 2 KiB: pause, blocking windows and availabl
 
 *Observe · read-only*
 
-Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=["assignmentOptions"] the valid choices for them.
+Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. A pawn inside something is listed too, with heldBy. include=["assignments"] adds Assign-tab settings, and include=["assignmentOptions"] the valid choices for them.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -183,8 +183,8 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 | `idsOnly` | boolean |  | Return only ids. |
-| `filter` | string; one of `core`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `colonyAnimal`, `colonyAnimals`, `wildAnimal`, `wildAnimals`, `hostile`, `hostiles`, `animals`, `wildlife`, `threats`, `other`, `others`, `all` |  | Pawn filter to list. Defaults to core. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 11 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `filter` | string; one of `core`, `colony`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `babies`, `children`, `colonyAnimal`, `colonyAnimals`, `animals`, `colonyMech`, `colonyMechs`, `mechs`, `ghoul`, `ghouls`, `wildAnimal`, `wildAnimals`, `wildlife`, `hostile`, and 8 more |  | Pawns to list. core (the default) is colonists, slaves and prisoners; colony adds the colony's animals, mechs and ghouls; guests includes visitors; held is only pawns inside something (a casket, pod, holding platform or someone's arms). |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 12 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -205,7 +205,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 11 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 12 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `list_resources`
 

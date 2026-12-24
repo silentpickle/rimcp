@@ -24,6 +24,7 @@ namespace RiMCP.Command
         public bool Mech;
         public bool Flesh;
         public bool InColonyBed;
+        public bool OnPlatform;
         public bool PenAnimal;
         public bool TakesAreas;
         public bool MutantWithoutAreas;
@@ -69,6 +70,7 @@ namespace RiMCP.Command
             standing.Mech = pawn.RaceProps.IsMechanoid;
             standing.Flesh = pawn.RaceProps.IsFlesh;
             standing.PenAnimal = pawn.Roamer;
+            standing.OnPlatform = pawn.IsOnHoldingPlatform;
             standing.InColonyBed = pawn.NonHumanlikeOrWildMan() && pawn.CurrentBed()?.Faction == RimWorld.Faction.OfPlayer;
         }
 
@@ -214,9 +216,13 @@ namespace RiMCP.Command
             return pawn.MutantWithoutPolicies ? "this kind of mutant takes no policies" : null;
         }
 
-        // The Health tab's medicine row (HealthCardUtility.DrawOverviewTab).
+        // The Health tab's medicine row (HealthCardUtility.DrawOverviewTab), and the Entity tab's.
         private static string CareRefusal(PawnStanding pawn)
         {
+            if (pawn.OnPlatform && pawn.HasSettings)
+            {
+                return null;
+            }
             if (!pawn.Flesh || !pawn.HasSettings)
             {
                 return "it takes no medical care, being " + Kind(pawn);

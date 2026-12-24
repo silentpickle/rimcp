@@ -128,6 +128,9 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a guest has medical care and no allowed area, and a colonist in a mental break keeps every setting
   though the player can't order them. Each rule is read from the tab that shows the setting.
 - **A refusal names what can be set.** The same rules, run over the pawn, give the list.
+- **A pawn that is inside something is still listed.** A colonist in a casket or a baby being carried
+  isn't on the game's list of standing pawns, so a filter that used only that list lost them. A pawn
+  the player can't know of, such as one in a sealed ancient casket, stays out.
 - **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
   ignores it until the break ends, which an agent keeping a pawn indoors has to know.
 
