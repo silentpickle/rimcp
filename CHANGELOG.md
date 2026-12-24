@@ -110,6 +110,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Loading another game is no longer taken for the player moving the camera, which held `focus_camera` back for 5 seconds after each load.
 - `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
 - `get_events` no longer drops the whole `letters` or `history` section when the reply is too long. Each section shows fewer rows and a way on: `lettersNext` (pass it as `lettersAfter`) and `history.cursor`, which is always there. Without `since`, `history.omitted` counts the older entries left out. Alerts name fewer culprits first, and are left out only when nothing else makes room (`alertsOmitted`). Letters are listed in the order of their ids.
