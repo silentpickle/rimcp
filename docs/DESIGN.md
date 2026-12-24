@@ -95,6 +95,8 @@ read at once, where a tool per question would each need its own.
   keeps the pause they expect.
 - **A run waits through a window only the player can answer.** Ending it would pause the game and
   leave nobody to start the next one. A window agents can answer ends the run as before.
+- **Once let go, the player's own window is offered to agents.** The player has been away for the whole
+  grace by then. See [Any window](#any-window).
 - **A letter on its last tick is taken off the list once its window is open.** The game opens such a
   letter whenever nothing holds the clock, and does it again before the tick can pass, so letting go
   of the window alone never moves the clock. The game drops the letter one tick later anyway, and the
@@ -121,8 +123,8 @@ read at once, where a tool per question would each need its own.
 
 - **A window an agent opened is never left without a way out.** Answering "Trade" to a caravan met on
   the road opens the trade window over the question, and both hold the clock. `answer_dialog` can
-  close the trade window, and any other clock-stopping window an agent's call opened that Escape
-  would close.
+  close the trade window. Any other window an agent's call opened is read by [what it draws](#any-window),
+  and without Harmony it can at least be closed if Escape would close it.
 - **The window's trader is a trader like any other.** The game keeps a met caravan only in the
   question's own code, so the open window is the one place to find it. `preview_trade` lists its
   trader first, and `commit_trade` trades and then closes the window, as the Accept button does.
@@ -132,8 +134,8 @@ read at once, where a tool per question would each need its own.
   the window is already showing.
 - **An open window is what counts, not an active session.** The game never closes its trade session,
   so after one trade by hand `TradeSession.Active` stays true for good.
-- **Windows the player opened are not offered for closing**, except the trade window: they are the
-  player's to finish.
+- **Windows the player opened are not offered for closing**, except the trade window and one that
+  Unattended play has let go of: they are the player's to finish.
 ## Operations
 
 - **Their own tools, not `set_bill`.** A booked operation is a bill on a pawn, but it has a body part, a
@@ -226,7 +228,54 @@ read at once, where a tool per question would each need its own.
   `open: true` shows its window the way clicking the letter does. The same window also opens by itself on
   the letter's last tick, and then the same answer works.
 - **One shape for windows that tick boxes.** `PickWindow` holds what differs. Windows that build a list of
-  goods or change an ideoligion are not picks; they need a tool of their own.
+  goods or change an ideoligion are not picks; they are read by [what they draw](#any-window).
+
+## Any window
+
+- **What a window draws is the one thing every window has.** The game has more than 150 kinds and mods add
+  more, so an adapter for each would never be finished. All of them draw through the same few widgets.
+  `DrawPatches` stands in front of those (labels, buttons, tick boxes, text boxes, sliders, ranges, tabs,
+  colors, tooltips, scroll views), and one reader covers them all. The adapters written earlier keep
+  priority: they know the rules of their window and check an answer before it is given.
+- **The window draws itself again, unseen.** Right after its own turn on the screen, its drawing code is
+  run again (`WindowPasses`) under an event that is neither Layout nor Repaint. Nothing reaches the screen
+  or the mouse, and code that leaves out rows or work on Layout still runs in full. The mouse counts as
+  far away.
+- **Scrolled-out rows are read by scrolling.** Many lists draw only the rows in view. Each pass moves every
+  scroll view one page on, and a last pass puts them back where they were, within one frame. A place is
+  kept in the scroll view's own coordinates, so a row is the same row on every page.
+- **A second pass counts everything as under the mouse.** Many icon buttons have a name only in a tooltip
+  drawn on hover, and a few buttons exist only then.
+- **An answer is a real click.** In one more pass, one widget call returns pressed, or returns the text,
+  tick or number given. The window's own code does the rest, with its checks, sounds and confirmations.
+  No rule is copied here.
+- **Ids come from words, not places.** An id is made from the kind of control, what is written on it, what
+  its line starts with, and its number among exact twins. Digits are left out, so counts may change.
+- **Nothing is pressed on a window that changed.** The window is read again in the same frame as the press.
+  A control added or gone since the agent's page, or another label, refuses the answer.
+- **Every answer repeats the control's text.** Which buttons delete something can't be told from outside,
+  so the rule holds for all of them. It also catches an id that was mixed up.
+- **Only one window is touched, only while it is needed.** The patches go in when the first window is read
+  and then cost one null check per widget. A window is joined through the delegate it draws with, which is
+  put back as soon as nothing waits for it.
+- **The reply waits for the screen.** Drawing happens in the game's next frame, so the reply is sent then,
+  off the main thread. After 5 seconds without a turn, because the game is minimized, loading or not
+  drawing, the answer lapses for good and the refusal says nothing was pressed.
+- **The player's hands come first.** While a key or a mouse button is down in the game, no window is read
+  or pressed.
+- **Whose window it is.** One that opened within a second of a key or click is the player's. It is offered
+  to agents only when it stops the clock, Unattended play is on and has let go of it. One that the game
+  opened by itself and that stops the clock is offered like any question.
+- **What stays closed.** Options, key bindings, mod settings, the mod list, save lists, the menu and
+  development windows are barred by class name, up the line of base classes. If an agent's press opens one,
+  it is closed again, since it would only hold the clock. RimMCP's settings also refuse to draw during a
+  read, whatever window a mod shows them in.
+- **Main tabs open every other window.** Policies, auto-slaughter, medical defaults, reward preferences and
+  reforming an ideoligion hang on a button in a tab, so `open_window` opens tabs and needs no list of
+  windows. A tab reaches what most tools do, so it needs every tool for running the colony to be on.
+  Otherwise it would be a way around a tool that was turned off.
+- **Known limits.** Dragging, right-clicks and controls a window draws without the game's widgets are not
+  seen. A button a mod adds to one of the game's own windows counts as the game's.
 
 ## Mech control groups
 
@@ -506,7 +555,8 @@ read at once, where a tool per question would each need its own.
 - **What decides is the window, not when it opens.** Some orders open a window only once the pawn has
   walked there: a call to a faction, the last colonist's casket. They used to be
   refused for that alone. Every such window stops the clock, so it ends the run and is handed to
-  `answer_dialog`, and an order is refused only when `answer_dialog` can't drive its window.
+  `answer_dialog`, and an order is refused only when `answer_dialog` can't drive its window. The styling
+  station's window has no Escape, so its order is refused when windows can't be read.
 - **The conversation is the game's.** The options, their costs and their reasons come from the faction's
   own dialog tree, so a new option in an update or a mod works without a change here.
 - **Ships stay refused.** A call to one opens the trade window, which is not a dialog; the trade tools

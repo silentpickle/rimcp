@@ -35,7 +35,9 @@ Bio, Genes and Records, quests, ideoligions, factions' goodwill, world objects, 
 - **Royalty:** honor, permits and the throne room's demands; `bio` gives only the title. Small.
 - **Plans:** the player's own planning marks on the map. Small.
 - **Factions:** how factions stand to each other. Small.
-- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. No general way is known.
+- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. The game draws an
+  open tab in an `ImmediateWindow`, which `WindowDialog` bars; letting `open_window` offer that one window would let
+  the reader for [any window](DESIGN.md#any-window) read and press it. Medium.
 
 ## Tests
 
