@@ -396,8 +396,9 @@ outer wall during a heat wave or cold snap.
   one (`wakesHostiles`), at its target or on the way. It names the nearest three with their distance
   and range. The order is given all the same, so replace it if the pawn should not go. Mortars and
   awake hostile pawns are left out; `list_threats` has the pawns.
-- An order can return `queued` behind a job that can't be interrupted, such as resting. Drafting
-  doesn't clear it.
+- `waitsBehind` on an order means it has not started: it names the job in the way and why the game
+  won't cut that job short. Drafting ends the job only when `reason` says so, and always drops the
+  waiting order.
 - To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from
   `list_pawn_actions`, walk with `order_pawn` `move`, then press **Drop** with `use_gizmo`.
   `preview_rescue` shows which bed a normal rescue would use and its temperature. Its `bleedOut`
@@ -418,6 +419,12 @@ outer wall during a heat wave or cold snap.
 - `list_pawn_actions` lists the right-click menu a pawn gets on a thing or cell, as the game builds
   it, with disabled options and their reasons. `choose_pawn_action` picks one by its `revision` and
   option. This covers capturing, arresting, stripping, prioritizing a job and anything mods add.
+- An option that goes on to ask for a target takes it as `aimId`, or `aimX` and `aimZ`, in the same
+  `choose_pawn_action`. Those known to ask have `asksTarget: true`; any other option may too, and
+  choosing it without an aim is refused with what it takes. The game checks the target and its reason
+  is the refusal. To dress a patient in bed: `list_pawn_actions` for the doctor on the apparel, then
+  choose **Force target to wear** with the patient's id as `aimId`. Sending a nociosphere or firing a
+  rocketswarm launcher works the same way, and the game asks nothing further before it happens.
 - `list_gizmos` lists the buttons a selected building or pawn shows. `use_gizmo` presses one: an
   action (repeat up to 20 times with `times`), a toggle, or a targeted ability.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
@@ -663,6 +670,6 @@ describes each role's duties.
 | A reply has `truncated: true` | Follow `nextCursor`, or retry with a larger `maxBytes`, less detail or fewer fields. |
 | Wrong build under test | Compare `get_game_context` `data.build.modSha256` with the DLL and check `proxyVersion`. |
 | A mod's button is refused with 403 | Turn on **Mods' menu options and buttons** on the Safety tab. |
-| An order says `queued` | The pawn is in a job that can't be interrupted; it starts when that ends. |
+| An order has `waitsBehind` | The pawn is in a job the player can't interrupt; `reason` says why, and the order starts when it ends. |
 
 For changes to RimMCP itself, see [Building from source](../README.md#building-from-source).

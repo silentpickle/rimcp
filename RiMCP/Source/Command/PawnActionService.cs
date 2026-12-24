@@ -96,12 +96,27 @@ namespace RiMCP.Command
                 Dto.Field("pawn", SummaryDto.Pawn(pawn)),
                 Dto.Field("chosen", label),
                 Dto.Field("origin", entry.Origin.Mod));
-            HashSet<int> jobsBefore = OrderDangers.JobIds(pawn);
+            HashSet<int> jobsBefore = OrderedJob.Ids(pawn);
             Press.Execute(data, entry.Origin, "choose_pawn_action", label, pawn, map, aim, () => entry.Option.Chosen(true, null));
+            RequireAimTaken(data, entry.Origin, label, aim, OrderedJob.New(pawn, jobsBefore) != null);
             Press.Report(data, AgentLog.Name(pawn) + ": " + label, pawn, target);
             data["job"] = PawnJob(pawn);
-            OrderDangers.AddWarnings(data, pawn, jobsBefore);
+            OrderedJob.Describe(data, pawn, jobsBefore, false);
             return new CommandResult(true, data);
+        }
+
+        // A game option that asked for a target and got none it accepts has done nothing, so it is
+        // refused. What a mod's option did before it asked is unknown, so its reply says instead.
+        private static void RequireAimTaken(Dictionary<string, object> data, ActionOrigin origin, string label, LocalTargetInfo aim, bool newJob)
+        {
+            object targeting;
+            data.TryGetValue("targeting", out targeting);
+            bool took = newJob || data.ContainsKey("dialogs") || data.ContainsKey("windowsLeftForPlayer");
+            string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aim.IsValid, took);
+            if (refusal != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "': " + refusal);
+            }
         }
 
         private static Pawn MenuPawn(Map map, string pawnId)
@@ -237,6 +252,7 @@ namespace RiMCP.Command
                 Dto.Field("text", entry.Option.Label.StripTags()),
                 Dto.Field("disabled", entry.Option.Disabled || entry.Option.action == null ? (object)true : null),
                 Dto.Field("origin", entry.Origin.Mod),
+                Dto.Field("asksTarget", entry.Origin.AsksTarget ? (object)true : null),
                 Dto.Field("unsupported", entry.Origin.Unsupported));
         }
 

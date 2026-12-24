@@ -27,35 +27,12 @@ namespace RiMCP.Command
             public Func<IntVec3, bool> Covers;
         }
 
-        // The jobs a pawn has before an order, so the order's own job can be told from them after.
-        public static HashSet<int> JobIds(Pawn pawn)
+        public static void AddWarnings(Dictionary<string, object> data, Pawn pawn, Job job)
         {
-            return new HashSet<int>(Jobs(pawn).Select(job => job.loadID));
-        }
-
-        public static void AddWarnings(Dictionary<string, object> data, Pawn pawn, HashSet<int> before)
-        {
-            Job job = Jobs(pawn).FirstOrDefault(each => !before.Contains(each.loadID));
-            object[] warnings = job == null || !pawn.Spawned || StandingJobs.Contains(job.def) ? null : Warnings(pawn, job);
+            object[] warnings = !pawn.Spawned || StandingJobs.Contains(job.def) ? null : Warnings(pawn, job);
             if (warnings != null)
             {
                 data["warnings"] = warnings;
-            }
-        }
-
-        private static IEnumerable<Job> Jobs(Pawn pawn)
-        {
-            if (pawn.CurJob != null)
-            {
-                yield return pawn.CurJob;
-            }
-            if (pawn.jobs == null || pawn.jobs.jobQueue == null)
-            {
-                yield break;
-            }
-            foreach (QueuedJob queued in pawn.jobs.jobQueue)
-            {
-                yield return queued.job;
             }
         }
 
