@@ -81,7 +81,7 @@ namespace RiMCP.Command
             var plan = new RitualPlan(ritual, ParseTarget(map, input).ToTargetInfo(map));
             if (!UsesStandardStart(ritual))
             {
-                plan.Blockers.Add("This ritual uses a different start flow.");
+                plan.Blockers.Add("This ritual starts from its own button: press it with use_gizmo and answer the ritual window with answer_dialog.");
                 return plan;
             }
 
@@ -113,7 +113,7 @@ namespace RiMCP.Command
         {
             if (!ModsConfig.IdeologyActive || Find.IdeoManager == null)
             {
-                throw new CommandException(HttpStatus.Conflict, "Ideology expansion is not active.");
+                throw new CommandException(HttpStatus.Conflict, "Ideology expansion is not active. A ritual of another expansion starts from its own button: press it with use_gizmo and answer the ritual window with answer_dialog.");
             }
             Precept_Ritual ritual = Faction.OfPlayer.ideos.AllIdeos
                 .SelectMany(ideo => ideo.PreceptsListForReading.OfType<Precept_Ritual>())
@@ -258,18 +258,13 @@ namespace RiMCP.Command
             var overrides = new List<KeyValuePair<RitualRole, Pawn>>();
             foreach (string entry in input.RolePawns ?? Array.Empty<string>())
             {
-                string[] pair = entry?.Split('=');
-                if (pair == null || pair.Length != 2 || pair.Any(string.IsNullOrWhiteSpace))
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Each rolePawns entry must be a roleId=pawnId pair.");
-                }
-
-                RitualRole role = assignments.AllRolesForReading.FirstOrDefault(item => item.id == pair[0]);
+                KeyValuePair<string, string> pair = RitualCastRules.Pair(entry);
+                RitualRole role = assignments.AllRolesForReading.FirstOrDefault(item => item.id == pair.Key);
                 if (role == null || (assignments.ForcedRolesForReading?.ContainsKey(role.id) ?? false))
                 {
-                    throw new CommandException(HttpStatus.BadRequest, "Unknown or fixed ritual role '" + pair[0] + "'.");
+                    throw new CommandException(HttpStatus.BadRequest, "Unknown or fixed ritual role '" + pair.Key + "'.");
                 }
-                Pawn pawn = VisiblePawn(plan.Target.Map, pair[1]);
+                Pawn pawn = VisiblePawn(plan.Target.Map, pair.Value);
                 if (overrides.Any(slot => slot.Value == pawn))
                 {
                     throw new CommandException(HttpStatus.BadRequest, "A pawn can only be given one ritual role.");

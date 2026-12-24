@@ -53,8 +53,9 @@ namespace RiMCP.Command
             }
             int page = body.Page.Value;
             string interactionId = route["interactionId"];
+            var input = new DialogInput { RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
             // Receipt first, so a retry is answered even after the dialog is forgotten.
-            RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimId, body.AimX, body.AimZ);
+            RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimId, body.AimX, body.AimZ, input.Key());
             return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
             {
                 Interaction interaction = Interactions.Find(interactionId);
@@ -78,7 +79,7 @@ namespace RiMCP.Command
                 Map map = Current.Game == null ? null : Find.CurrentMap;
                 LocalTargetInfo aim = map == null ? LocalTargetInfo.Invalid : Targets.Parse(map, body.AimId, body.AimX, body.AimZ, "aim");
                 Action choose;
-                DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, out choose);
+                DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, input, out choose);
                 ActionOrigin origin = Interactions.OriginOf(interaction, chosen);
                 data["answered"] = chosen.Text;
                 data["origin"] = origin.Mod;
@@ -166,7 +167,7 @@ namespace RiMCP.Command
                 origin = GameActions.Of(new[] { letter.GetType(), GameActions.OriginType(dialog.Callback(option)) });
                 Press.Check(origin);
                 interaction = Interactions.Start("answer_letter", label, dialog, null, origin);
-                Interactions.Prepare(interaction, interaction.Page, option.Id, null, out choose);
+                Interactions.Prepare(interaction, interaction.Page, option.Id, null, DialogInput.None, out choose);
             }
             catch
             {
@@ -439,6 +440,12 @@ namespace RiMCP.Command
 
             [DataMember(Name = "aimZ")]
             public int? AimZ { get; set; }
+
+            [DataMember(Name = "rolePawns")]
+            public string[] RolePawns { get; set; }
+
+            [DataMember(Name = "spectatorIds")]
+            public string[] SpectatorIds { get; set; }
 
             [DataMember(Name = "requestId")]
             public string RequestId { get; set; }

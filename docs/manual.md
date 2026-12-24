@@ -456,6 +456,20 @@ dismisses or restores one.
 4. `start_ritual` with the same arguments, a `requestId` and `expectedLoadId`. Advance time, then
    reread role holders to see whether it succeeded.
 
+### Rituals from a button
+
+Bestowing, psychic rituals, anima linking, childbirth, speeches and trials start from a button or a
+right-click option on the pawn or building, with or without Ideology. So can an ideoligion's rituals.
+
+1. `list_gizmos` on the bestower, invoker, ritual spot or pawn, then `use_gizmo`. Anima linking is a
+   `list_pawn_actions` option of the colonist at the tree. Nothing starts yet: `dialogs` has the game's
+   ritual window, kind `ritual`, and the clock waits while it is open.
+2. Read its `fields`: each role's `pawns` and who `canFill` it, `spectators`, `notTakingPart`,
+   `quality` with its factors, `outcomes` and `warnings`. What stops it is `begin`'s `disabledReason`.
+3. To change the cast, `answer_dialog` with option `cast` and `rolePawns` (`"roleId=pawnId"`),
+   `spectatorIds`, or both. The reply has the new page.
+4. `answer_dialog` with option `begin` starts it, and `cancel: true` closes the window with nothing done.
+
 ### Caravans
 
 1. Plan home food, medicine and defense for while the party is away. `list_world` gives the

@@ -122,6 +122,7 @@ internal static partial class Program
         RegisterTradeCommitChecks();
         RegisterTradeGiftChecks();
         RegisterMechGroupChecks();
+        RegisterRitualDialogChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();
@@ -1347,7 +1348,7 @@ internal static partial class Program
         Check(button("CompLaunchable") != null, "launching pods or shuttles goes on to the world map");
         Check(button("RoyalTitlePermitWorker_CallShuttle") != null, "royal permits go on to a target");
         Check(option("Faction") != null && option("PassingShip") != null, "comms calls run in the faction or ship called and open later");
-        Check(option("LordToil_BestowingCeremony_Wait") != null, "a bestowing ceremony opens the ritual window");
+        Check(option("LordToil_BestowingCeremony_Wait") == null && option("CompPsylinkable") == null, "bestowing and anima linking open the ritual window, which answer_dialog answers");
         Check(button("Command_Action") == null && option("Building_Door") == null, "ordinary code is not refused");
 
         object verbButton = forButton(new Command_VerbTarget { verb = new ModVerb() });
@@ -1494,7 +1495,7 @@ internal static partial class Program
             typeof(VerbTracker).GetField("verbs", Fields).SetValue(verbs, new List<Verb>());
             typeof(Ability).GetField("verbTracker", Fields).SetValue(ability, verbs);
             object ritual = withAbility.Invoke(null, new object[] { new Command_Action(), ability });
-            Check(Field<string>(ritual, "Mod") == null && Field<string>(ritual, "Unsupported") != null, "a button whose ability has a part (" + part.Name + ") that opens the ritual window is refused");
+            Check(Field<string>(ritual, "Mod") == null && Field<string>(ritual, "Unsupported") == null, "a button whose ability has a part (" + part.Name + ") that opens the ritual window can be pressed");
         }
 
         CompSealable sealable = (CompSealable)FormatterServices.GetUninitializedObject(typeof(CompSealable));
@@ -1806,10 +1807,11 @@ internal static partial class Program
     }
 
     // As Press.Execute answers: checked against the page, chosen, then settled even if it failed.
-    private static object AnswerPage(object interaction, int page, string option, object value)
+    private static object AnswerPage(object interaction, int page, string option, object value, object input = null)
     {
         Type runner = mod.GetType("RiMCP.Command.Interactions", true);
-        object[] args = { interaction, page, option, value, null };
+        object given = input ?? mod.GetType("RiMCP.Command.DialogInput", true).GetField("None", Static).GetValue(null);
+        object[] args = { interaction, page, option, value, given, null };
         object chosen;
         try
         {
@@ -1821,7 +1823,7 @@ internal static partial class Program
         }
         try
         {
-            ((Action)args[4])();
+            ((Action)args[args.Length - 1])();
         }
         finally
         {

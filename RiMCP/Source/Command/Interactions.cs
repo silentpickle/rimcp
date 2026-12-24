@@ -70,6 +70,11 @@ namespace RiMCP.Command
         public Action Arm;
         // Inputs the window shows besides its options, such as the names a naming window offers.
         public Func<object> Fields;
+        // The answer inputs the window takes, by their names in answer_dialog; null when none.
+        // InputRefusal and Fill run on every answer to such a window, whether it gives any or not.
+        public string[] Takes;
+        public Func<DialogOption, DialogInput, string> InputRefusal;
+        public Action<DialogInput> Fill;
 
         public static DialogAdapter For(Window window)
         {
@@ -97,7 +102,8 @@ namespace RiMCP.Command
             {
                 return NamingDialog.For((RimWorld.Dialog_GiveName)window);
             }
-            return null;
+            RimWorld.Dialog_BeginLordJob ritual = window as RimWorld.Dialog_BeginLordJob;
+            return ritual == null ? null : RitualDialog.For(ritual);
         }
 
         private static DialogAdapter Slider(Dialog_Slider slider)
@@ -409,18 +415,11 @@ namespace RiMCP.Command
         }
 
         // The option returned is the one showing now, checked against the page it was read from.
-        public static DialogOption Prepare(Interaction interaction, int page, string optionId, int? value, out Action choose)
+        public static DialogOption Prepare(Interaction interaction, int page, string optionId, int? value, DialogInput input, out Action choose)
         {
             Require(interaction, page);
             DialogAdapter dialog = interaction.Dialog;
-            if (dialog.SetValue == null && value.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "This dialog takes no value.");
-            }
-            if (dialog.SetValue != null && (!value.HasValue || value < dialog.Min || value > dialog.Max))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Give value, a count from " + dialog.Min + " to " + dialog.Max + ".");
-            }
+            RequireInputs(dialog, value, input);
             DialogOption read = interaction.Options.FirstOrDefault(option => option.Id == optionId);
             if (read == null)
             {
@@ -436,7 +435,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + now.Text + "' is unavailable: " + now.DisabledReason);
             }
-            string notReady = dialog.NotReady(now);
+            string notReady = dialog.NotReady(now) ?? dialog.InputRefusal?.Invoke(now, input);
             if (notReady != null)
             {
                 throw new CommandException(HttpStatus.Conflict, notReady);
@@ -451,9 +450,28 @@ namespace RiMCP.Command
                 {
                     dialog.SetValue(value.Value);
                 }
+                dialog.Fill?.Invoke(input);
                 dialog.Choose(now);
             };
             return now;
+        }
+
+        // Only what this dialog takes, and a count dialog's value always.
+        private static void RequireInputs(DialogAdapter dialog, int? value, DialogInput input)
+        {
+            if (dialog.SetValue == null && value.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "This dialog takes no value.");
+            }
+            if (dialog.SetValue != null && (!value.HasValue || value < dialog.Min || value > dialog.Max))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give value, a count from " + dialog.Min + " to " + dialog.Max + ".");
+            }
+            string unwanted = input.Unwanted(dialog.Takes);
+            if (unwanted != null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "This dialog takes no " + unwanted + ".");
+            }
         }
 
         // After an answer ran, or failed partway: it was the agent's, not the player's.

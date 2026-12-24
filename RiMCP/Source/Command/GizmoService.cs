@@ -455,6 +455,7 @@ namespace RiMCP.Command
                 {
                     continue;
                 }
+                DrawnButtons.Check(command);
                 gizmos.Add(new GizmoEntry { Id = (gizmos.Count + 1).ToString(), Command = command, Kind = Kind(command), Origin = GameActions.ForButton(command) });
             }
             foreach (GizmoEntry entry in gizmos.Where(each => each.Kind == "target" && each.Origin.Unsupported == null))
