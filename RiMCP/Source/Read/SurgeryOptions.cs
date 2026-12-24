@@ -15,7 +15,7 @@ namespace RiMCP.Read
         public RecipeDef Recipe;
         public BodyPartRecord Part;
         public string Label;
-        // Why the game greys the line out; null when it can be added.
+        // Why the line can't be added: the game's reason, or that it is booked from the item. Null when it can.
         public string Disabled;
     }
 
@@ -52,7 +52,7 @@ namespace RiMCP.Read
             {
                 return Enumerable.Empty<SurgeryOption>();
             }
-            string disabled = DisabledReason(report.Reason, missing.Select(def => "MissingMedicalBillIngredient".Translate(def.label).ToString()));
+            string disabled = DisabledReason(BookedFromItem(recipe) ?? report.Reason, missing.Select(def => "MissingMedicalBillIngredient".Translate(def.label).ToString()));
             return Parts(pawn, recipe).Select(part => new SurgeryOption
             {
                 Recipe = recipe,
@@ -60,6 +60,13 @@ namespace RiMCP.Read
                 Label = GameText.Clean(recipe.Worker.GetLabelWhenUsedOn(pawn, part).CapitalizeFirst()),
                 Disabled = disabled
             });
+        }
+
+        // How to book an operation that set_operation doesn't take; null for any other.
+        internal static string BookedFromItem(RecipeDef recipe)
+        {
+            bool fromItem = recipe.Worker is Recipe_ImplantXenogerm || recipe.Worker is Recipe_ImplantEmbryo;
+            return fromItem ? "The game books this from the xenogerm or embryo itself: press its implant button (list_gizmos and use_gizmo with its id), then pick the patient with answer_dialog." : null;
         }
 
         public static List<ThingDef> Missing(RecipeDef recipe, Map map)

@@ -524,7 +524,8 @@ materials. `status` there is the inspector's text, with what it waits for and th
 
 `list_operations` with a `pawnId` reads that patient's Health tab: `booked` operations in order, and
 `offered`, what the game lets you book now. A row's `parts` are the body parts it can be done on; pass
-one's `part` number. `disabledReason` is the game's own. An operation whose implant or drug isn't on the
+one's `part` number. `disabledReason` is the game's own, or says that a xenogerm or embryo is booked from
+the item. An operation whose implant or drug isn't on the
 map is not listed, as in game. `noOperations` says the game takes none on this pawn now, such as a guest
 who can still walk. Without a `pawnId`, it lists every patient with something booked.
 

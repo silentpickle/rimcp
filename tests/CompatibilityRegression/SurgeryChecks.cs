@@ -101,6 +101,9 @@ internal static partial class Program
         Func<string, string[], string> reason = (reported, missing) => (string)Invoke(SurgeryOptionsType, "DisabledReason", reported, missing);
         Check(reason(null, Array.Empty<string>()) == null && reason("", Array.Empty<string>()) == null, "nothing missing leaves it enabled");
         Check(reason("Too small", NoMedicine) == "Too small", "the game's own reason comes before missing ingredients");
+        Func<Type, object> fromItem = worker => Invoke(SurgeryOptionsType, "BookedFromItem", new RecipeDef { defName = "RegressionItem", workerClass = worker });
+        Check(fromItem(typeof(Recipe_ImplantXenogerm)) != null && fromItem(typeof(Recipe_ImplantEmbryo)) != null, "a xenogerm or embryo is booked from the item");
+        Check(fromItem(typeof(Recipe_RemoveBodyPart)) == null, "any other operation is booked here");
         Check(reason(null, NoMedicineOrWood) == "no medicine, no wood", "each missing ingredient is named");
     }
 
