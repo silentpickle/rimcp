@@ -127,10 +127,16 @@ namespace RiMCP.Command
                 return;
             }
             Targets.Give(targeter.targetingSource, aim);
-            ITargetingSource next = targeter.targetingSource?.DestinationSelector;
-            if (next != null)
+            AskWhereTo(targeter);
+        }
+
+        // An ability that also takes a destination. The order just given may have ended targeting.
+        private static void AskWhereTo(Targeter targeter)
+        {
+            ITargetingSource source = targeter.targetingSource;
+            if (source != null && source.DestinationSelector != null)
             {
-                targeter.BeginTargeting(next, targeter.targetingSource);
+                targeter.BeginTargeting(source.DestinationSelector, source);
             }
         }
 
@@ -261,7 +267,7 @@ namespace RiMCP.Command
             return string.IsNullOrWhiteSpace(text) ? null : text;
         }
 
-        private static object Describe(GlobalTargetInfo aim)
+        private static Dictionary<string, object> Describe(GlobalTargetInfo aim)
         {
             return !aim.IsValid ? null : Dto.Obj(
                 Dto.Field("worldObjectId", aim.HasWorldObject ? aim.WorldObject.ID : (int?)null),

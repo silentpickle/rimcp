@@ -854,12 +854,13 @@ Check an existing caravan's route to a world object (targetId) or, with action t
 
 *Observe · read-only*
 
-Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.
+Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. A shuttle called with a royal permit is one of them. With caravanId: the shuttle that caravan travels with. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `podIds` | array of string; ≤ 100 items |  |  |
+| `caravanId` | integer; 0–2147483647 |  | Instead of podIds: a caravan with a shuttle, from list_caravans. |
 | `pawnIds` | array of string; ≤ 100 items |  |  |
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply id from preview_launch view supplies. |
@@ -1572,12 +1573,13 @@ Found a colony on the tile where a caravan stands, as the game's Settle button d
 
 *Orders · changes the game, retry-safe, destructive*
 
-Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
+Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group, or with caravanId a caravan and its shuttle, to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `podIds` | array of string; ≤ 100 items | yes |  |
+| `podIds` | array of string; ≤ 100 items |  |  |
+| `caravanId` | integer; 0–2147483647 |  | Instead of podIds: a caravan with a shuttle, from list_caravans. |
 | `pawnIds` | array of string; ≤ 100 items |  |  |
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply id from preview_launch view supplies. |

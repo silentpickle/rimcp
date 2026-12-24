@@ -196,6 +196,12 @@ namespace RiMCP.Shared
         public static readonly int[] Coverages = { 5, 30, 50, 100 };
     }
 
+    internal static class AimShape
+    {
+        // What any call that presses something takes for the targets it goes on to ask for.
+        public static readonly string[] Fields = { "aimId", "aimX", "aimZ", "aim2Id", "aim2X", "aim2Z", "aimWorldObjectId", "aimTile", "irreversible" };
+    }
+
     internal static class GizmoShape
     {
         public const int MaxTimes = 20;
@@ -495,8 +501,8 @@ namespace RiMCP.Shared
                 Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object (targetId) or, with action travel, a tile. Action settle says whether a colony can be founded on tile (default: where the caravan stands), the game's warnings, and canSettleNearby when it can't. Returns game acceptance and estimated travel ticks from the current tile. Attacking a faction that is not hostile adds war: the goodwill it costs.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action", "tile"),
                 Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. Attacking a faction that is not hostile means war and needs declareWar. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "tile", "declareWar", "requestId")),
                 Post(ToolGroups.Orders, "settle-caravan", "settle_caravan", "Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). The caravan ends, and its people and goods are put on a new map; the result has its mapId. Check first with preview_caravan_route action settle. Refused without confirm true, and by the game's own rules and its limit on colonies." + OperationRetries, "/v1/caravans/{id}/settle", SettleInput(), Mutation(false, true), Body("confirm", "requestId"), "waitSeconds"),
-                Post(ToolGroups.Observe, "preview-launch", "preview_launch", "Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.", "/v1/launch/preview", LaunchInput(false), ReadOnly(), Body("mapId", "podIds", "view", "pawnIds", "supplies", "targetId", "tile"), "limit", "cursor"),
-                Post(ToolGroups.Orders, "commit-launch", "commit_launch", "Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.", "/v1/launch", LaunchInput(true), Mutation(true, true), Body("mapId", "podIds", "action", "pawnIds", "supplies", "targetId", "tile", "arrival", "x", "z", "leaveBehind", "loseContents", "declareWar", "requestId")),
+                Post(ToolGroups.Observe, "preview-launch", "preview_launch", "Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. A shuttle called with a royal permit is one of them. With caravanId: the shuttle that caravan travels with. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.", "/v1/launch/preview", LaunchInput(false), ReadOnly(), Body("mapId", "podIds", "caravanId", "view", "pawnIds", "supplies", "targetId", "tile"), "limit", "cursor"),
+                Post(ToolGroups.Orders, "commit-launch", "commit_launch", "Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group, or with caravanId a caravan and its shuttle, to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.", "/v1/launch", LaunchInput(true), Mutation(true, true), Body("mapId", "podIds", "caravanId", "action", "pawnIds", "supplies", "targetId", "tile", "arrival", "x", "z", "leaveBehind", "loseContents", "declareWar", "requestId")),
                 Get(ToolGroups.Observe, "defs-search", "search_defs", "Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. sourceMod is the defining mod, not later patchers.", "/v1/defs/search", Input(Limit(), Cursor(), Prop("kind",DefKind()), Prop("query", Str("Search text for defName, label, or description.")), Prop("category", Str("Optional category filter."))), "kind", "query", "category"),
                 Get(ToolGroups.Observe, "info", "get_info", "Info-card stats for a visible thing or a definition, with research prerequisites and component classes. Filter stats by label or stat defName with query. include=[\"explanations\"] adds the game's stat reports.", "/v1/info",
                     Input(MapId(), Include("explanations", "inspectText", "buttons"), Limit(), Cursor(), Prop("thingId", Str("Visible thing ID.")), Prop("defName", Str("Def name from search_defs.")),
@@ -1463,7 +1469,7 @@ namespace RiMCP.Shared
         // The body of a call that presses something, which may go on to ask for targets.
         private static string[] Aimed(params string[] keys)
         {
-            return keys.Concat(new[] { "aimId", "aimX", "aimZ", "aim2Id", "aim2X", "aim2Z", "aimWorldObjectId", "aimTile", "irreversible" }).ToArray();
+            return keys.Concat(AimShape.Fields).ToArray();
         }
 
         private static void AddAims(Dictionary<string, object> props)
@@ -1599,6 +1605,7 @@ namespace RiMCP.Shared
         {
             var props = MapProperty();
             props["podIds"] = J(F("type", "array"), F("maxItems", 100), F("items", Str("A pod or shuttle id from preview_launch.")));
+            props["caravanId"] = Int("Instead of podIds: a caravan with a shuttle, from list_caravans.", 0, int.MaxValue);
             props["pawnIds"] = J(F("type", "array"), F("maxItems", 100), F("items", Str("A pawn id from preview_launch view pawns.")));
             props["supplies"] = J(F("type", "array"), F("maxItems", 100),
                 F("items", ObjectSchema(J(F("id", Str("Supply id from preview_launch view supplies.")), F("count", Int("Units to load.", 1, int.MaxValue))), "id", "count")));
@@ -1619,7 +1626,7 @@ namespace RiMCP.Shared
             props["loseContents"] = Bool("true for an arrival with loses: everything aboard is lost, or people go with a gift.");
             props["declareWar"] = Bool("true for an arrival with war: it attacks a faction that is not hostile.");
             props["requestId"] = SafeRetry();
-            return ObjectSchema(props, "podIds", "action", "expectedLoadId");
+            return ObjectSchema(props, "action", "expectedLoadId");
         }
 
         private static Dictionary<string, object> SettleInput()

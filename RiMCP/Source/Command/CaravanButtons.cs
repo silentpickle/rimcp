@@ -60,9 +60,9 @@ namespace RiMCP.Command
                 Dto.Field("unsupported", unsupported));
         }
 
-        private static object On(Verse.Command command)
+        private static bool? On(Verse.Command command)
         {
-            return command is Command_Toggle toggle && toggle.isActive != null ? (object)toggle.isActive() : null;
+            return command is Command_Toggle toggle && toggle.isActive != null ? toggle.isActive() : (bool?)null;
         }
 
         private static string Label(Verse.Command command)

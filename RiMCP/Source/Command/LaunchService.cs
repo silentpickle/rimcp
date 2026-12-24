@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.Serialization;
 using RiMCP.Bridge;
@@ -29,6 +30,10 @@ namespace RiMCP.Command
         {
             LaunchBody body = CommandUtil.ReadBody<LaunchBody>(request);
             ReadRequest query = ReadRequest.FromUri(request.Uri);
+            if (body.CaravanId.HasValue)
+            {
+                return ReadEnvelope.Ok(new ReadContext(query, null), PreviewCaravan(body));
+            }
             var context = new ReadContext(query, RequireMap(body.MapId));
             if (body.PodIds == null || body.PodIds.Length == 0)
             {
@@ -44,9 +49,30 @@ namespace RiMCP.Command
             }
             if (body.TargetId.HasValue || body.Tile != null)
             {
-                data["flight"] = Flight(pods, body).Describe();
+                data["flight"] = Flight(LaunchCraft.Require(pods), body).Describe();
             }
             return body.View == null ? ReadEnvelope.Ok(context, data) : Candidates(context, pods, body.View, data);
+        }
+
+        private static Dictionary<string, object> PreviewCaravan(LaunchBody body)
+        {
+            Caravan caravan = RequireCaravan(body);
+            LaunchCraft craft = LaunchCraft.Require(caravan);
+            return Dto.Obj(
+                Dto.Field("caravanId", caravan.ID),
+                Dto.Field("fuel", LaunchFlight.Finite(craft.Fuel)),
+                Dto.Field("rangeTiles", LaunchFlight.Range(craft.Fuel, craft.RangeNow(caravan.Tile.Layer))),
+                Dto.Field("cannotLaunch", craft.NotReady()),
+                Dto.Field("flight", body.TargetId.HasValue || body.Tile != null ? Flight(craft, body).Describe() : null));
+        }
+
+        private static Caravan RequireCaravan(LaunchBody body)
+        {
+            if (body.PodIds != null && body.PodIds.Length > 0)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give podIds or caravanId, not both.");
+            }
+            return CaravanService.RequireCaravan(body.CaravanId.Value.ToString(CultureInfo.InvariantCulture));
         }
 
         // A load already begun is an answer here, not an error, so the flight can be previewed with it.
@@ -84,17 +110,34 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'action' must be load, launch, or cancel.");
             }
-            if (body.PodIds == null || body.PodIds.Length == 0 || string.IsNullOrWhiteSpace(body.ExpectedLoadId))
+            if (!Names(body) || string.IsNullOrWhiteSpace(body.ExpectedLoadId))
             {
-                throw new CommandException(HttpStatus.BadRequest, "Pass podIds and expectedLoadId from preview_launch.");
+                throw new CommandException(HttpStatus.BadRequest, "Pass podIds, or caravanId, and expectedLoadId from preview_launch.");
             }
             RequireLines(body);
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
-            RequestKey key = RequestKey.For(CommitTool, requestId, context.Map, body.Action, string.Join(",", body.PodIds),
+            RequestKey key = RequestKey.For(CommitTool, requestId, context.Map, body.Action, body.CaravanId, string.Join(",", body.PodIds ?? Array.Empty<string>()),
                 string.Join(",", body.Pawns), string.Join(",", body.Goods.Select(line => line.Id + "=" + line.Count).ToArray()),
                 body.TargetId, body.Tile, body.Arrival, body.X, body.Z, body.LeaveBehind, body.LoseContents, body.DeclareWar);
-            return CommandReceipts.Once(context, key, () => new CommandResult(true, act(Resolve(RequireMap(body.MapId), body.PodIds), body)));
+            return CommandReceipts.Once(context, key, () => new CommandResult(true, body.CaravanId.HasValue ? LaunchCaravan(body) : act(Resolve(RequireMap(body.MapId), body.PodIds), body)));
+        }
+
+        private static bool Names(LaunchBody body)
+        {
+            return body.CaravanId.HasValue || body.PodIds != null && body.PodIds.Length > 0;
+        }
+
+        // A caravan's goods are aboard its shuttle already, so there is nothing to load or cancel.
+        private static Dictionary<string, object> LaunchCaravan(LaunchBody body)
+        {
+            Caravan caravan = RequireCaravan(body);
+            if (body.Action != "launch")
+            {
+                throw new CommandException(HttpStatus.BadRequest, "A caravan's shuttle only takes action launch: everything the caravan has goes with it.");
+            }
+            string name = GameText.Clean(caravan.LabelCap);
+            return Launch(LaunchCraft.Require(caravan), name, body);
         }
 
         private static Dictionary<string, object> Load(List<CompTransporter> pods, LaunchBody body)
@@ -120,17 +163,18 @@ namespace RiMCP.Command
 
         private static Dictionary<string, object> Launch(List<CompTransporter> pods, LaunchBody body)
         {
-            LaunchFlight flight = Flight(pods, body);
-            AimList cell = AimList.Cell(body.X, body.Z);
-            Thing first = pods[0].parent;
-            string name = Named(pods);
-            Dictionary<string, object> data = flight.Launch(body.Arrival, cell, new LaunchConsent
+            return Launch(LaunchCraft.Require(pods), Named(pods), body);
+        }
+
+        private static Dictionary<string, object> Launch(LaunchCraft craft, string name, LaunchBody body)
+        {
+            Dictionary<string, object> data = Flight(craft, body).Launch(body.Arrival, AimList.Cell(body.X, body.Z), new LaunchConsent
             {
                 DeclareWar = body.DeclareWar == true,
                 LeaveBehind = body.LeaveBehind == true,
                 LoseContents = body.LoseContents == true
             });
-            AgentLog.Done(((bool)data["launched"] ? "Launched " : "Asked to launch ") + name, first);
+            AgentLog.Done(((bool)data["launched"] ? "Launched " : "Asked to launch ") + name, craft.Thing);
             return data;
         }
 
@@ -150,15 +194,15 @@ namespace RiMCP.Command
             return pods.Count == 1 ? label : pods.Count + " x " + label;
         }
 
-        private static LaunchFlight Flight(List<CompTransporter> pods, LaunchBody body)
+        private static LaunchFlight Flight(LaunchCraft craft, LaunchBody body)
         {
             if (!body.TargetId.HasValue)
             {
                 PlanetTile tile = CaravanTiles.RequireTile(body.Tile);
-                return new LaunchFlight(pods, tile, Find.WorldObjects.MapParentAt(tile));
+                return new LaunchFlight(craft, tile, Find.WorldObjects.MapParentAt(tile));
             }
             WorldObject target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == body.TargetId && each.Spawned);
-            return target != null ? new LaunchFlight(pods, target.Tile, target)
+            return target != null ? new LaunchFlight(craft, target.Tile, target)
                 : throw new CommandException(HttpStatus.NotFound, "No world object with that id. Use list_world, or give a tile.");
         }
 
@@ -186,8 +230,8 @@ namespace RiMCP.Command
         private static Dictionary<string, object> Row(CompTransporter pod)
         {
             bool loading = pod.LoadingInProgressOrReadyToLaunch;
-            string[] left = LaunchFlight.LeftToLoad(new[] { pod });
-            float fuel = LaunchFlight.FuelOf(pod.Launchable);
+            string[] left = LaunchCraft.LeftToLoad(new[] { pod });
+            float fuel = PodCraft.FuelOf(pod.Launchable);
             return Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(pod.parent)),
                 Dto.Field("def", pod.parent.def.defName),
@@ -201,7 +245,7 @@ namespace RiMCP.Command
                 Dto.Field("fuel", LaunchFlight.Finite(fuel)),
                 Dto.Field("rangeTiles", pod.Launchable == null ? null : LaunchFlight.Range(fuel, pod.Launchable.MaxLaunchDistanceAtFuelLevel(fuel, pod.parent.Tile.Layer))),
                 Dto.Field("cannotLoad", LaunchLoading.Refusal(pod)),
-                Dto.Field("cannotLaunch", loading ? LaunchFlight.NotReady(pod.Launchable) : null));
+                Dto.Field("cannotLaunch", loading ? LaunchCraft.Refusal(pod) : null));
         }
 
         internal static string State(bool loading, int left)
@@ -251,6 +295,7 @@ namespace RiMCP.Command
         {
             [DataMember(Name = "mapId")] public string MapId { get; set; }
             [DataMember(Name = "podIds")] public string[] PodIds { get; set; }
+            [DataMember(Name = "caravanId")] public int? CaravanId { get; set; }
             [DataMember(Name = "action")] public string Action { get; set; }
             [DataMember(Name = "view")] public string View { get; set; }
             [DataMember(Name = "pawnIds")] public string[] PawnIds { get; set; }

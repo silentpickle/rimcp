@@ -12,7 +12,6 @@ using Verse;
 // checked live.
 internal static partial class Program
 {
-    private const string AimListType = "RiMCP.Command.AimList";
     private const string PressType = "RiMCP.Command.AimedPress";
     private const string IrreversibleType = "RiMCP.Command.Irreversible";
     private const int AimCell = 10;
@@ -89,30 +88,14 @@ internal static partial class Program
         Check(got.SequenceEqual(new[] { AimCell, OtherCell }), "each question gets its own target: " + string.Join(",", got));
     }
 
-    // Like the game's hack and seal buttons: the validator answers yes or no, and a method beside it says why.
-    private sealed class HackLike
-    {
-        public readonly List<int> Hacked = new List<int>();
-
-        public void Begin(Targeter targeter)
-        {
-            targeter.BeginTargeting(null, target => Hacked.Add(target.Cell.x), null, target => Validate(target).Accepted);
-        }
-
-        private AcceptanceReport Validate(LocalTargetInfo target)
-        {
-            return target.Cell.x == AimCell ? AcceptanceReport.WasAccepted : new AcceptanceReport(TooWeak);
-        }
-    }
-
     private static void CheckValidatorReason()
     {
         var targeter = new Targeter();
-        var button = new HackLike();
+        var button = new HackLikeButton(AimCell, TooWeak);
         button.Begin(targeter);
         object refused = StepOnMap(targeter, CellAim(OtherCell));
-        // The type that holds the method is this whole file's class, which has only that one.
-        Check(Field<string>(refused, "Refusal") != null && !targeter.IsTargeting && button.Hacked.Count == 0, "a target the game refuses does nothing and ends targeting");
+        Check(Field<string>(refused, "Refusal") == TooWeak, "the refusal is the game's own reason: " + Field<string>(refused, "Refusal"));
+        Check(!targeter.IsTargeting && button.Hacked.Count == 0, "a target the game refuses does nothing and ends targeting");
         button.Begin(targeter);
         StepOnMap(targeter, CellAim(AimCell));
         Check(button.Hacked.SequenceEqual(new[] { AimCell }), "one it accepts is given");
@@ -241,7 +224,8 @@ internal static partial class Program
         foreach (string[] kept in new[]
         {
             new[] { "RiMCP.Command.MapAims", "Action" }, new[] { "RiMCP.Command.MapAims", "Parameters" }, new[] { "RiMCP.Command.MapAims", "Validator" }, new[] { "RiMCP.Command.MapAims", "Ends" },
-            new[] { "RiMCP.Command.WorldAims", "Action" }, new[] { "RiMCP.Command.WorldAims", "TakesTiles" }, new[] { "RiMCP.Command.WorldAims", "CanSelect" }, new[] { "RiMCP.Command.WorldAims", "Label" }
+            new[] { "RiMCP.Command.WorldAims", "Action" }, new[] { "RiMCP.Command.WorldAims", "TakesTiles" }, new[] { "RiMCP.Command.WorldAims", "CanSelect" }, new[] { "RiMCP.Command.WorldAims", "Label" },
+            new[] { "RiMCP.Command.WaitingShuttle", "LaunchJob" }, new[] { "RiMCP.Command.PodCraft", "OptionsAt" }
         })
         {
             Check(mod.GetType(kept[0], true).GetField(kept[1], Static).GetValue(null) != null, "the game still has what " + kept[0] + "." + kept[1] + " reads");
@@ -256,5 +240,30 @@ internal static partial class Program
         Check(reason("<GetGizmos>b__1").Contains("order_caravan") && reason(null).Contains("order_caravan"), "so have pause and split");
         MethodInfo[] methods = typeof(Caravan).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic);
         Check(methods.Any(method => method.Name == "GetRefuelGizmo") && methods.Any(method => method.Name == "GetLaunchGizmo"), "the game still makes both buttons in methods of those names");
+    }
+}
+
+// Like the game's hack and seal buttons: the validator answers yes or no, and a method beside it says
+// why. On its own, as the game's are, because the reason is looked for in the outermost type.
+internal sealed class HackLikeButton
+{
+    private readonly int allowed;
+    private readonly string reason;
+    public readonly List<int> Hacked = new List<int>();
+
+    public HackLikeButton(int allowed, string reason)
+    {
+        this.allowed = allowed;
+        this.reason = reason;
+    }
+
+    public void Begin(Targeter targeter)
+    {
+        targeter.BeginTargeting(null, target => Hacked.Add(target.Cell.x), null, target => Validate(target).Accepted);
+    }
+
+    private AcceptanceReport Validate(LocalTargetInfo target)
+    {
+        return target.Cell.x == allowed ? AcceptanceReport.WasAccepted : new AcceptanceReport(reason);
     }
 }

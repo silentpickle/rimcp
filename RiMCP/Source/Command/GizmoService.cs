@@ -195,7 +195,7 @@ namespace RiMCP.Command
             Dictionary<string, object> targeting = (Dictionary<string, object>)value;
             Refuse((targeting["targeting"] as string) == AimedOptions.Given ? null : targeting["reason"] as string);
             data.Remove("targeting");
-            foreach (string kept in new[] { "target", "then", "gameSays" }.Where(targeting.ContainsKey))
+            foreach (string kept in TargetReply.Where(targeting.ContainsKey))
             {
                 data[kept] = targeting[kept];
             }
@@ -210,6 +210,9 @@ namespace RiMCP.Command
             }
             return times;
         }
+
+        // What a target button's reply keeps of its targeting.
+        private static readonly string[] TargetReply = { "target", "then", "gameSays" };
 
         // How use_gizmo presses a button: the game's own toggles are set to on, and anything else is
         // clicked. Target marks the game's own buttons that always go on to ask for one.
