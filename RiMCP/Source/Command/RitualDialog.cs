@@ -31,6 +31,7 @@ namespace RiMCP.Command
         private static readonly FieldInfo RitualField = typeof(Dialog_BeginRitual).GetField("ritual", Instance);
         private static readonly FieldInfo TargetField = typeof(Dialog_BeginRitual).GetField("target", Instance);
         private static readonly FieldInfo ObligationField = typeof(Dialog_BeginRitual).GetField("obligation", Instance);
+        private static readonly FieldInfo OutcomeField = typeof(Dialog_BeginRitual).GetField("outcome", Instance);
         private static readonly FieldInfo PsychicDef = typeof(Dialog_BeginPsychicRitual).GetField("psychicRitualDef", Instance);
         private static readonly FieldInfo PsychicAssignments = typeof(Dialog_BeginPsychicRitual).GetField("assignments", Instance);
 
@@ -164,9 +165,19 @@ namespace RiMCP.Command
         {
             if (dialog is Dialog_BeginRitual ritual)
             {
-                return ((List<string>)ExtraInfos.GetValue(ritual) ?? new List<string>()).Append(ritual.SleepingWarning).Select(Clean);
+                List<string> infos = (List<string>)ExtraInfos.GetValue(ritual) ?? new List<string>();
+                return ExtraChances((RitualOutcomeEffectDef)OutcomeField.GetValue(ritual), quality.min)
+                    .Concat(infos).Append(ritual.SleepingWarning).Select(Clean);
             }
             return dialog is Dialog_BeginPsychicRitual ? PsychicWarnings(dialog, quality) : Enumerable.Empty<string>();
+        }
+
+        // Chances outside the list of outcomes, such as the mother dying in childbirth. The window shows
+        // them for the lowest quality expected.
+        private static IEnumerable<string> ExtraChances(RitualOutcomeEffectDef outcome, float quality)
+        {
+            return (outcome?.extraOutcomeDescriptions ?? new List<RitualOutcomeEffectDef.ExtraOutcomeChanceDescription>())
+                .Select(extra => extra.description.Formatted(extra.qualityToValue(quality)).Resolve());
         }
 
         // What the ritual will do to its target comes first.
