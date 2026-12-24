@@ -184,7 +184,7 @@ internal static partial class Program
 
     private static string IdeoGoldenPath()
     {
-        string harness = AppDomain.CurrentDomain.BaseDirectory;
+        string harness = Path.GetDirectoryName(typeof(Program).Assembly.Location);
         for (int level = 0; level < GoldenLevelsUp; level++)
         {
             harness = Path.GetDirectoryName(harness.TrimEnd(Path.DirectorySeparatorChar));
@@ -324,8 +324,8 @@ internal static partial class Program
         Page_ConfigureIdeo page = (Page_ConfigureIdeo)FormatterServices.GetUninitializedObject(typeof(Page_ConfigureIdeo));
         page.ideo = ideo;
         Root root = (Root)FormatterServices.GetUninitializedObject(typeof(Root_Entry));
-        // A Unity object counts as alive only with a native pointer; any non-zero value will do here.
-        typeof(UnityEngine.Object).GetField("m_CachedPtr", Instance).SetValue(root, new IntPtr(1));
+        // A Unity object counts as alive only with a native pointer; any non-zero value will do here. 1.7's has none.
+        typeof(UnityEngine.Object).GetField("m_CachedPtr", Instance)?.SetValue(root, new IntPtr(1));
         UIRoot ui = (UIRoot)FormatterServices.GetUninitializedObject(typeof(UIRoot_Entry));
         WindowStack stack = (WindowStack)FormatterServices.GetUninitializedObject(typeof(WindowStack));
         typeof(WindowStack).GetField("windows", Instance).SetValue(stack, new List<Window> { page }.Concat(others).ToList());

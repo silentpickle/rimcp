@@ -1,0 +1,2 @@
+# Checks that scripts/game-harness.sh expects to fail on the installed RimWorld 1.7, one per line: the check's
+# name up to its first colon, a tab, and why. Any other failure fails the script, and so does a listed check that passes.
