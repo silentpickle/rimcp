@@ -61,6 +61,8 @@ namespace RiMCP.Command
         public readonly Dictionary<int, string> ImmobilizedCaravans = new Dictionary<int, string>();
         public readonly Dictionary<int, string> PausedFormations = new Dictionary<int, string>();
         public readonly Dictionary<int, string> MovingCaravans = new Dictionary<int, string>();
+        // Colony pawns in a hostile's arms, by their id.
+        public readonly Dictionary<string, KidnapSight> Kidnaps = new Dictionary<string, KidnapSight>();
         // Hostile pawns in sight, or gone since the last frame, by the number in their ThingID.
         public readonly Dictionary<int, HostileSight> Hostiles = new Dictionary<int, HostileSight>();
         // Hostile groups in sight, by the id of the game's lord.
@@ -608,6 +610,13 @@ namespace RiMCP.Command
             return (pawn != null ? pawn.LabelShortCap : thing.LabelCap).StripTags();
         }
 
+        // A state that leaves the pawn's jobs alone, as only a baby's crying and giggling fits do, is
+        // no break: null, as for no state at all.
+        internal static string BreakLabel(MentalStateDef state)
+        {
+            return state == null || !state.stopsJobs ? null : ReadUtil.DefLabel(state);
+        }
+
         private static ColonistState Colonist(Pawn pawn)
         {
             ColonistState state = new ColonistState
@@ -625,7 +634,7 @@ namespace RiMCP.Command
             state.Bleeding = ColonyDangers.Bleeding(pawn);
             // Fresh injuries only: scars are permanent, and diseases needing re-tending are not new harm.
             state.Injuries = pawn.health.hediffSet.hediffs.Count(hediff => hediff is Hediff_Injury && !hediff.IsPermanent());
-            state.MentalState = pawn.MentalStateDef == null ? null : ReadUtil.DefLabel(pawn.MentalStateDef);
+            state.MentalState = BreakLabel(pawn.MentalStateDef);
             state.BreakRisk = ColonyDangers.BreakRisk(pawn);
             TemperatureHarm harm = ColonyDangers.TemperatureHarmOf(pawn);
             state.Temperature = harm == null ? DangerLevel.None : harm.Level;

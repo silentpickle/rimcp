@@ -9,6 +9,7 @@ namespace RiMCP.Command
     // several rows use it. Rows still record events that are not stopping conditions for this run.
     internal static class AdvanceWatchers
     {
+        public const string Kidnapping = "kidnapping";
         public const string Assault = "assault";
         public const string HomeFire = "homeFire";
         public const string HostileDied = "hostileDied";
@@ -18,7 +19,7 @@ namespace RiMCP.Command
 
         private delegate void Compare(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events);
 
-        private enum SourceOrder { Threat, Groups, Fires, Food, PawnsAndCaravans, Letters }
+        private enum SourceOrder { Threat, Kidnaps, Groups, Fires, Food, PawnsAndCaravans, Letters }
 
         private sealed class Source
         {
@@ -53,6 +54,7 @@ namespace RiMCP.Command
         }
 
         private static readonly Source Threats = new Source(SourceOrder.Threat, AdvanceRunner.CaptureThreats);
+        private static readonly Source Kidnaps = new Source(SourceOrder.Kidnaps, AdvanceKidnaps.Capture);
         private static readonly Source Groups = new Source(SourceOrder.Groups, AdvanceGroups.Capture);
         private static readonly Source Fires = new Source(SourceOrder.Fires, AdvanceFires.Capture);
         private static readonly Source Food = new Source(SourceOrder.Food, AdvanceRunner.CaptureFood);
@@ -63,6 +65,7 @@ namespace RiMCP.Command
         {
             Pawn("death", "a death", (before, now) => now.Dead, now => "died"),
             Pawn("downed", "a colonist down", (before, now) => !now.Dead && now.Downed && !before.Downed, now => "downed"),
+            new Watcher(Kidnapping, "a kidnapping", Kidnaps, AdvanceKidnaps.Detect),
             Pawn("injured", "an injury", NewInjury, now => now.Bleeding ? "bleeding" : "new injury"),
             Pawn("mentalBreak", "a mental break", (before, now) => !now.Dead && now.MentalState != null && before.MentalState == null, now => now.MentalState),
             Pawn("breakRisk", "an extreme mental break risk", (before, now) => !now.Dead && Reached(now.BreakRisk, before.BreakRisk, DangerLevel.Extreme), now => "extreme break risk"),

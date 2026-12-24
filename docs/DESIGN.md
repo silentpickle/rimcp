@@ -346,3 +346,14 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
   read from the option before it is pressed and checked again when the game makes the launch.
 - **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
+
+## What `get_events` leaves out
+
+- **Every section gets some room.** The shared reply budget drops the largest section whole, which
+  here is the letters or the history the caller came for, along with the cursor. So `get_events`
+  picks its own row counts before the shared budget sees the reply.
+- **Alerts give way first, by naming fewer culprits.** They are the same on every call and the count
+  stays. Letters come next, keeping five history entries, because a letter can run out of time.
+  History takes what is left, because its cursor loses nothing.
+- **Letters are paged by id, not by position.** An agent answers and dismisses letters between pages,
+  which would shift positions and skip some.
