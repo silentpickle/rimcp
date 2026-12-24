@@ -700,7 +700,7 @@ ship goes through `preview_trade` and `commit_trade`.
 ### Transport pods and shuttles
 
 1. `preview_launch` lists the pods and shuttles on the map: `state` (`empty`, `loading`, `loaded`), mass,
-   `fuel`, `rangeTiles`, and `cannotLoad` or `cannotLaunch` with the game's reason.
+   `fuel`, `rangeTiles` (left out when there is no limit), and `cannotLoad` or `cannotLaunch` with why.
 2. `preview_launch` with `podIds` and `view` `pawns` or `supplies` gives what can go aboard. Pods next to
    each other can be one group; a shuttle goes alone.
 3. `preview_launch` with `podIds`, `pawnIds` and `supplies` checks the load: `accepted` or `blockedBy`,

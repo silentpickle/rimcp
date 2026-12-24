@@ -187,6 +187,7 @@ namespace RiMCP.Command
         {
             bool loading = pod.LoadingInProgressOrReadyToLaunch;
             string[] left = LaunchFlight.LeftToLoad(new[] { pod });
+            float fuel = LaunchFlight.FuelOf(pod.Launchable);
             return Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(pod.parent)),
                 Dto.Field("def", pod.parent.def.defName),
@@ -197,8 +198,8 @@ namespace RiMCP.Command
                 Dto.Field("massCapacity", pod.MassCapacity),
                 Dto.Field("aboard", pod.innerContainer.Select(thing => GameText.Clean(thing.LabelCap)).ToArray()),
                 Dto.Field("stillToLoad", left),
-                Dto.Field("fuel", LaunchFlight.Finite(LaunchFlight.FuelOf(pod.Launchable))),
-                Dto.Field("rangeTiles", pod.Launchable == null ? null : LaunchFlight.Finite(pod.Launchable.MaxLaunchDistanceAtFuelLevel(LaunchFlight.FuelOf(pod.Launchable), pod.parent.Tile.Layer))),
+                Dto.Field("fuel", LaunchFlight.Finite(fuel)),
+                Dto.Field("rangeTiles", pod.Launchable == null ? null : LaunchFlight.Range(fuel, pod.Launchable.MaxLaunchDistanceAtFuelLevel(fuel, pod.parent.Tile.Layer))),
                 Dto.Field("cannotLoad", LaunchLoading.Refusal(pod)),
                 Dto.Field("cannotLaunch", loading ? LaunchFlight.NotReady(pod.Launchable) : null));
         }
