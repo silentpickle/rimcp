@@ -22,6 +22,7 @@ internal static partial class Program
     private static void RegisterHostileSiteChecks()
     {
         Test("HS1_cells_joined", CheckCellsJoined);
+        Test("HS1_closest_place", CheckClosestPlace);
         Test("HS2_site_state", CheckSiteState);
         Test("HS3_site_level", CheckSiteLevel);
         Test("HS4_cluster_entry", CheckClusterEntry);
@@ -67,6 +68,22 @@ internal static partial class Program
     private static string SiteState(params object[] things)
     {
         return Decide("HostileSites", "StateOf", HostileThings(things));
+    }
+
+    private static void CheckClosestPlace()
+    {
+        const int far = 30;
+        const int near = 12;
+        IntVec3[] corner = { new IntVec3(0, 0, 0), new IntVec3(10, 0, 0), new IntVec3(0, 0, 10) };
+        Func<IntVec3[], int[]> closest = places =>
+        {
+            object[] call = { places, corner, 0 };
+            int index = (int)mod.GetType("RiMCP.Read.CellGroups", true).GetMethod("Closest", Static).Invoke(null, call);
+            return new[] { index, (int)call[2] };
+        };
+        Check(closest(new[] { new IntVec3(far, 0, 0), new IntVec3(near, 0, 0), new IntVec3(far, 0, far) }).SequenceEqual(new[] { 1, 4 }), "the closest place, by its nearest cell");
+        Check(closest(new[] { new IntVec3(10, 0, 10), new IntVec3(near, 0, 0) }).SequenceEqual(new[] { 1, 4 }), "a place inside the bounds is measured to the cells, not the bounds");
+        Check(closest(new IntVec3[0])[0] == -1, "no places, none closest");
     }
 
     private static void CheckSiteState()

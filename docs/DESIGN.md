@@ -260,7 +260,8 @@ read at once, where a tool per question would each need its own.
   no warning again.
 - **Reach is the game's own answer.** A turret's or sleeper's gun is asked whether it could hit the
   cell (`Verb.CanHitTargetFrom`), so walls, range and minimum range count. Waking uses the radius of
-  the sleeper's own trigger or of a proximity activator.
+  the sleeper's own trigger or of a proximity activator, which notices nobody behind walls and closed
+  doors.
 - **The whole way is checked, at the cost of one path per target.** The path is worked out only when
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
 - **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
@@ -327,6 +328,10 @@ read at once, where a tool per question would each need its own.
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
   don't say it.
+- **Waking counts as an attack starting.** A mech cluster that wakes defends its ground first, which the
+  game doesn't call high danger, and `hostiles` is silent while another fight goes on.
+- **A hostile in the air still counts.** The game takes a leaping or thrown pawn off the map until it
+  lands, so a fleshbeast that splits would read as the last threat gone.
 
 ## Bills and what buildings hold
 
@@ -350,7 +355,8 @@ read at once, where a tool per question would each need its own.
 - **The danger row leaves out what the player chose or waiting settles:** a drafted or dormant mech,
   one above its group's range, a queue for a busy recharger, and one about to go to a free one.
 - **Low is 25% of full.** This is RimMCP's number. A group sends its mechs at 5% unless changed, too
-  late to learn that no recharger works.
+  late to learn that no recharger works. A mech with no mechanitor, or in Recharge mode, has no range,
+  and the game would send it at anything short of full, so only the 25% counts for it.
 
 ## Construction warnings
 
@@ -380,6 +386,9 @@ read at once, where a tool per question would each need its own.
 - **The option is chosen, then its question is answered.** The game starts targeting from the
   option's own code, so choosing it and giving the aim to the targeter runs every check the game or
   mod makes, with no rule copied here. This covers any option, known or not.
+- **A turret that takes no aim loses what was to follow.** Ending the game's targeting runs a last step
+  even on Escape. For a rocketswarm launcher that step sends the pawn to fire whenever the launcher has
+  a target, and it keeps the one from its last volley. So a refused aim drops that step first.
 - **The game's rejection message is the refusal.** Some options check the target only once it is
   given and say no in a message. The game drops a message that is still on screen, so those showing
   are set aside while the target is given and put back after.

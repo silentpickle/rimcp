@@ -98,7 +98,7 @@ namespace RiMCP.Command
                 Dto.Field("origin", entry.Origin.Mod));
             HashSet<int> jobsBefore = OrderedJob.Ids(pawn);
             Press.Execute(data, entry.Origin, "choose_pawn_action", label, pawn, map, aim, () => entry.Option.Chosen(true, null));
-            RequireAimTaken(data, entry.Origin, label, aim, OrderedJob.New(pawn, jobsBefore) != null);
+            RequireAimTaken(data, entry.Origin, label, aim, OrderedJob.New(pawn, jobsBefore) != null || Targets.Retargeted(pawn, target.Thing, aim));
             Press.Report(data, AgentLog.Name(pawn) + ": " + label, pawn, target);
             data["job"] = PawnJob(pawn);
             OrderedJob.Describe(data, pawn, jobsBefore, false);
@@ -107,11 +107,11 @@ namespace RiMCP.Command
 
         // A game option that asked for a target and got none it accepts has done nothing, so it is
         // refused. What a mod's option did before it asked is unknown, so its reply says instead.
-        private static void RequireAimTaken(Dictionary<string, object> data, ActionOrigin origin, string label, LocalTargetInfo aim, bool newJob)
+        private static void RequireAimTaken(Dictionary<string, object> data, ActionOrigin origin, string label, LocalTargetInfo aim, bool hasJob)
         {
             object targeting;
             data.TryGetValue("targeting", out targeting);
-            bool took = newJob || data.ContainsKey("dialogs") || data.ContainsKey("windowsLeftForPlayer");
+            bool took = hasJob || data.ContainsKey("dialogs") || data.ContainsKey("windowsLeftForPlayer");
             string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aim.IsValid, took, origin.Caution);
             if (refusal != null)
             {

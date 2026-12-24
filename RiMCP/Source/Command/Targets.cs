@@ -16,6 +16,7 @@ namespace RiMCP.Command
         private static readonly FieldInfo TargeterAction = typeof(Targeter).GetField("action", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo TargeterParams = typeof(Targeter).GetField("targetParams", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo TargeterValidator = typeof(Targeter).GetField("targetValidator", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly FieldInfo TargeterFinished = typeof(Targeter).GetField("actionWhenFinished", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo ForcedTarget = typeof(Building_TurretGun).GetField("forcedTarget", BindingFlags.Instance | BindingFlags.NonPublic);
 
         // Replaceable for tests, which have no targeter.
@@ -36,7 +37,7 @@ namespace RiMCP.Command
             Targeter map = MapTargeting();
             if (map != null && map.IsTargeting)
             {
-                map.StopTargeting();
+                Stop(map, false);
             }
         };
 
@@ -197,6 +198,7 @@ namespace RiMCP.Command
             {
                 return null;
             }
+            bool given = false;
             try
             {
                 ITargetingSource source = targeter.targetingSource;
@@ -211,7 +213,7 @@ namespace RiMCP.Command
                 {
                     return Dto.Obj(Dto.Field("targeting", "cancelled"), Dto.Field("reason", refusal + " Targeting was cancelled as Escape does."));
                 }
-                return AimedOptions.Outcome(AimedOptions.Hear(() =>
+                List<AimedOptions.Said> said = AimedOptions.Hear(() =>
                 {
                     if (source != null)
                     {
@@ -221,15 +223,45 @@ namespace RiMCP.Command
                     {
                         action(aim);
                     }
-                }), Describe(aim));
+                });
+                given = !said.Any(each => each.Refuses);
+                return AimedOptions.Outcome(said, Describe(aim));
             }
             finally
             {
                 if (targeter.IsTargeting)
                 {
-                    targeter.StopTargeting();
+                    Stop(targeter, given);
                 }
             }
+        }
+
+        // Ends targeting. When a turret took no aim, what was to follow is dropped first: a rocketswarm
+        // launcher would send the pawn to fire at its last target. Why: docs/DESIGN.md#options-that-ask-for-a-target
+        private static void Stop(Targeter targeter, bool given)
+        {
+            if (!given && targeter.targetingSource?.Caster is Building_Turret)
+            {
+                DropFollowing(targeter);
+            }
+            targeter.StopTargeting();
+        }
+
+        internal static void DropFollowing(Targeter targeter)
+        {
+            if (TargeterFinished == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "RimMCP cannot cancel this turret's targeting safely in this game version; cancel it in game.");
+            }
+            TargeterFinished.SetValue(targeter, null);
+        }
+
+        // Whether the pawn is already on its way to fire this turret, which now has the aim: the game
+        // gives no second job for that.
+        public static bool Retargeted(Pawn pawn, Thing clicked, LocalTargetInfo aim)
+        {
+            return aim.IsValid && ForcedTarget != null && clicked is Building_TurretGun && (LocalTargetInfo)ForcedTarget.GetValue(clicked) == aim &&
+                pawn.CurJobDef == JobDefOf.InteractThing && pawn.CurJob.targetA.Thing == clicked;
         }
 
         private static Targeter MapTargeting()
