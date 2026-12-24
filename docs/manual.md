@@ -934,8 +934,9 @@ in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with 
 
 `get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
 certainty, abilities, inspiration, a child's growth tier, and life records such as kills. With Royalty
-it has `royalty`: honor, the next title and its price, permits with what is left of their cooldown, the
-heir, and what the title demands of the throne room and bedroom, met or not. It also answers for the
+it has `royalty`: honor, the next title and its price, the heir, and what the title demands of the throne
+room and bedroom, met or not. For the colony's own people it also gives permits, with what is left of
+their cooldown, and unspent permit points; the game doesn't show a visitor's. It also answers for the
 members of the colony's caravans and for anyone being carried; `away` says where they are.
 
 For someone dead, `get_pawn` takes their id or the corpse's, and says where the body lies. `include`

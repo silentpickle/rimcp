@@ -51,6 +51,7 @@ internal static partial class Program
         Test("VS10_tour_arguments", CheckTourArguments);
         Test("VS11_tour_length", CheckTourLength);
         Test("VS12_fire_cost", CheckFireCost);
+        Test("VS13_permit_holder", CheckPermitHolder);
     }
 
     private static void CheckPathSymbols()
@@ -143,6 +144,21 @@ internal static partial class Program
         Func<int, int> left = now => (int)Invoke("RiMCP.Read.RoyaltyRead", "CooldownLeft", PermitUsedAt, PermitCooldown, now);
         Check(left(PermitHalfway) == PermitLeft, "what is left of it");
         Check(left(PermitUsedAt + PermitCooldown) == 0 && left(PermitLongAfter) == 0, "never below nothing");
+    }
+
+    // The info card has a Permits tab for the colony's own people, not for a visiting noble or a quest's lodger.
+    private static void CheckPermitHolder()
+    {
+        WithSightGame(sight =>
+        {
+            Func<Pawn, bool> shows = pawn => (bool)Invoke("RiMCP.Read.RoyaltyRead", "ShowsPermits", pawn);
+            SetSightField(sight.Deer, "factionInt", Blank<Faction>());
+            Check(!shows(sight.Deer), "someone of another faction");
+            SetSightField(sight.Deer, "factionInt", sight.Player);
+            Check(shows(sight.Deer), "one of the colony's own");
+            sight.Lodge(sight.Deer);
+            Check(!shows(sight.Deer), "a lodger who counts as the colony's while the quest lasts");
+        });
     }
 
     private static void CheckBuildCost()

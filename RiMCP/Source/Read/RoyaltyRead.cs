@@ -7,7 +7,7 @@ using Verse;
 
 namespace RiMCP.Read
 {
-    // A pawn's standing with each faction that gives titles, its permits, and what its title demands of
+    // A pawn's standing with each faction that gives titles, a colonist's permits, and what its title demands of
     // its throne room and bedroom.
     internal static class RoyaltyRead
     {
@@ -35,6 +35,7 @@ namespace RiMCP.Read
         {
             RoyalTitleDef title = pawn.royalty.GetCurrentTitle(faction);
             RoyalTitleDef next = title.GetNextTitle(faction);
+            bool permits = ShowsPermits(pawn);
             return Dto.Obj(
                 Dto.Field("faction", faction.Name),
                 Dto.Field("title", TitleName(title, pawn)),
@@ -42,8 +43,14 @@ namespace RiMCP.Read
                 Dto.Field("nextTitle", TitleName(next, pawn)),
                 Dto.Field("nextTitleHonor", next?.favorCost),
                 Dto.Field("heir", ReadUtil.PawnName(pawn.royalty.GetHeir(faction))),
-                Dto.Field("permitPoints", pawn.royalty.GetPermitPoints(faction)),
-                Dto.Field("permits", pawn.royalty.PermitsFromFaction(faction).Select(Permit).ToArray()));
+                Dto.Field("permitPoints", permits ? (object)pawn.royalty.GetPermitPoints(faction) : null),
+                Dto.Field("permits", permits ? pawn.royalty.PermitsFromFaction(faction).Select(Permit).ToArray() : null));
+        }
+
+        // As the info card offers its Permits tab: nothing tells the player what aid a visiting noble holds.
+        internal static bool ShowsPermits(Pawn pawn)
+        {
+            return pawn.Faction == Faction.OfPlayer && !pawn.IsQuestLodger();
         }
 
         private static string TitleName(RoyalTitleDef title, Pawn pawn)

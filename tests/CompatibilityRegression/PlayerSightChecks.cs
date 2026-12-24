@@ -137,6 +137,7 @@ internal static partial class Program
             Game.tickManager = Blank<TickManager>();
             SetSightField(Game.tickManager, "ticksGameInt", SightTick);
             SetSightField(Game, "maps", new List<Map> { Map });
+            Game.questManager = new QuestManager();
             Map.info = new MapInfo { Size = new IntVec3(SightMapSide, 1, SightMapSide) };
             Map.cellIndices = new CellIndices(Map);
             Map.fogGrid = Blank<FogGrid>();
@@ -175,6 +176,18 @@ internal static partial class Program
             hediff.comps.Add(comp);
             AddHediffs(pawn, hediff);
             pawn.mindState.lastBecameInvisibleTick = SightFadeTicks;
+        }
+
+        // A quest under way that keeps the pawn's home faction while it stays with the colony.
+        public void Lodge(Pawn pawn)
+        {
+            var quest = Blank<Quest>();
+            quest.acceptanceTick = 1;
+            var stay = Blank<QuestPart_ExtraFaction>();
+            stay.quest = quest;
+            stay.affectedPawns = new List<Pawn> { pawn };
+            stay.extraFaction = new ExtraFaction(Blank<Faction>(), ExtraFactionType.HomeFaction);
+            Game.questManager.ExtraFactionQuestParts.Add(stay);
         }
 
         public static void Show(Pawn pawn)
