@@ -160,7 +160,6 @@ namespace RiMCP.Command
             { "CompPlantable", AsksTarget },
             { "CompSealable", AsksTarget },
             { "CompUsable", AsksTarget },
-            { "ShipJob_Wait", WorldTarget },
             { "CompLaunchable", "Launch with commit_launch." },
             { "Caravan", WorldTarget },
             { "Settlement", WorldTarget },
@@ -258,8 +257,15 @@ namespace RiMCP.Command
             {
                 reason = "RimMCP does not know this kind of button yet.";
             }
-            origin.Unsupported = reason ?? code.SelectMany(Lineage).Select(each => ButtonOriginReason(each.Name)).FirstOrDefault(found => found != null);
+            origin.Unsupported = reason ?? ShuttleReason(type.Name, Callback(command)?.Method.Name) ?? code.SelectMany(Lineage).Select(each => ButtonOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;
+        }
+
+        // A royal shuttle's Launch button picks a world target. The others on a waiting shuttle, Send and
+        // Dismiss, act at once. They all run in the same type, so the method tells them apart.
+        internal static string ShuttleReason(string type, string method)
+        {
+            return type == "ShipJob_Wait" && method != null && method.Contains("LaunchAction") ? WorldTarget : null;
         }
 
         public static Delegate Callback(Verse.Command command)

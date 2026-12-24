@@ -144,7 +144,7 @@ namespace RiMCP.Command
             if (!body.TargetId.HasValue)
             {
                 PlanetTile tile = CaravanTiles.RequireTile(body.Tile);
-                return new LaunchFlight(pods, tile, Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.Tile == tile && each.Spawned));
+                return new LaunchFlight(pods, tile, Find.WorldObjects.MapParentAt(tile));
             }
             WorldObject target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == body.TargetId && each.Spawned);
             return target != null ? new LaunchFlight(pods, target.Tile, target)
