@@ -216,6 +216,7 @@ internal static partial class Program
         RegisterWarDeclarationChecks();
         RegisterCaravanSettleChecks();
         RegisterLaunchChecks();
+        RegisterCommsCallChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -1349,7 +1350,7 @@ internal static partial class Program
         Func<string, string> option = type => (string)actions.GetMethod("OptionOriginReason", Static).Invoke(null, new object[] { type, null });
         Check(button("CompLaunchable") != null, "launching pods or shuttles goes on to the world map");
         Check(button("RoyalTitlePermitWorker_CallShuttle") != null, "royal permits go on to a target");
-        Check(option("Faction") != null && option("PassingShip") != null, "comms calls run in the faction or ship called and open later");
+        Check(option("PassingShip") != null && option("Faction") == null, "a ship's trade window needs the player, and a faction's call does not");
         Check(option("LordToil_BestowingCeremony_Wait") != null, "a bestowing ceremony opens the ritual window");
         Check(button("Command_Action") == null && option("Building_Door") == null, "ordinary code is not refused");
 

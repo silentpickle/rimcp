@@ -90,18 +90,16 @@ namespace RiMCP.Command
         };
 
         // By the type whose code an option runs, or a base type of one, and for a thing's own options
-        // the thing clicked and its components. A comms console's calls run in the faction or ship called.
+        // the thing clicked and its components. A comms console's calls run in the ship or faction called.
+        // An option whose window opens later is refused only if answer_dialog can't drive that window.
+        // Why: docs/DESIGN.md#windows-that-open-later
         private static readonly Dictionary<string, Func<Thing, string>> Origins = new Dictionary<string, Func<Thing, string>>
         {
-            { "Building_CommsConsole", thing => CommsConsole },
-            { "Faction", thing => FactionCall },
-            { "PassingShip", thing => CommsConsole },
-            { "TradeShip", thing => CommsConsole },
+            { "PassingShip", thing => ShipCall },
+            { "TradeShip", thing => ShipCall },
             { "Building_StylingStation", thing => "The styling station opens its window when the pawn reaches it; agents cannot use it yet." },
             { "CompPilotConsole", thing => "Piloting opens the gravship's controls when the pawn reaches the console; agents cannot pilot yet." },
             { "Building_VoidMonolith", thing => Find.Anomaly != null && Find.Anomaly.Level > 0 ? "Activating the monolith asks for confirmation when the pawn reaches it; agents cannot answer that yet." : null },
-            { "Building_CryptosleepCasket", thing => thing != null && thing.def.building != null && !thing.def.building.isPlayerEjectable && thing.Map != null && thing.Map.mapPawns.FreeColonistsSpawnedOrInPlayerEjectablePodsCount <= 1
-                ? "The game asks for confirmation when the last colonist reaches this casket; agents cannot answer that yet." : null },
             { "CompPsylinkable", thing => RitualWindow },
             { "LordToil_BestowingCeremony_Wait", thing => RitualWindow },
             { "CompInteractableRocketswarmLauncher", thing => AsksTarget },
@@ -109,8 +107,7 @@ namespace RiMCP.Command
             { "CompPushable", thing => AsksTarget }
         };
 
-        private const string CommsConsole = "The comms console opens its conversation when the pawn reaches it. Trade with a ship in orbit with preview_trade and commit_trade instead.";
-        private const string FactionCall = "Calling a faction opens its conversation when the pawn reaches the console, which agents cannot use yet. Trade with a ship in orbit with preview_trade and commit_trade.";
+        private const string ShipCall = "Calling a ship opens the trade window when the pawn reaches the console. Trade with preview_trade and commit_trade instead.";
         private const string TradeWindow = "Trading opens the trade window when the pawn reaches the trader. Trade with preview_trade and commit_trade instead.";
 
         public static readonly Dictionary<string, string> ButtonTypes = new Dictionary<string, string>
@@ -172,11 +169,11 @@ namespace RiMCP.Command
         };
 
         private const string WorldTarget = "It goes on to the world map, which agents cannot use yet.";
-        private const string DevelopmentButton = "A development-mode tool, not part of play.";
+        internal const string DevelopmentButton = "A development-mode tool, not part of play.";
 
-        private static bool DevelopmentOnly(string label)
+        internal static bool DevelopmentOnly(string label)
         {
-            return label != null && label.StartsWith("DEV:", StringComparison.OrdinalIgnoreCase);
+            return label != null && (label.StartsWith("DEV:", StringComparison.OrdinalIgnoreCase) || label.StartsWith("(Debug)", StringComparison.OrdinalIgnoreCase));
         }
 
         public static string OptionOriginReason(string type, Thing clicked)

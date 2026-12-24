@@ -82,3 +82,18 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
   read from the option before it is pressed and checked again when the game makes the launch.
 - **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
+
+## Windows that open later
+
+- **What decides is the window, not when it opens.** Some orders open a window only once the pawn has
+  walked there: a call to a faction, the last colonist's casket. They used to be
+  refused for that alone. Every such window stops the clock, so it ends the run and is handed to
+  `answer_dialog`, and an order is refused only when `answer_dialog` can't drive its window.
+- **The conversation is the game's.** The options, their costs and their reasons come from the faction's
+  own dialog tree, so a new option in an update or a mod works without a change here.
+- **Ships stay refused.** A call to one opens the trade window, which is not a dialog; the trade tools
+  do the same deal.
+- **The void monolith stays refused past its first level.** Its job asks nothing before most levels, and
+  a level can't be taken back.
+- **Development options are closed.** With development mode on, the game adds options to a call that
+  change goodwill for nothing. They are not part of play.

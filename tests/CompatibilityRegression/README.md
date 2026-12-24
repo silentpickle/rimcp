@@ -249,6 +249,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   `settle_caravan`'s refusal without `confirm`.
 - `LaunchChecks.cs`: load lines and counts, launch range, choosing an arrival, reading its kind from the
   game's option, and what is still to load.
+- `CommsCallChecks.cs`: which orders open a window `answer_dialog` can drive, how a call is titled, and
+  its closed options.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

@@ -559,7 +559,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 
 *Observe · read-only*
 
-The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
+The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), and unsupported with why, such as trading, which opens a window agents cannot use. A comms console lists every faction to call and any boss to summon. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1627,7 +1627,7 @@ Access group `pawnControl`. Draft pawns and give them direct orders: equip, wear
 
 *Pawn control · changes the game, destructive*
 
-Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. A mod's option that asks for a target takes aimId, or aimX and aimZ, checked against the mod's own rules; without one its targeting is cancelled. dialogs has any question that follows, for answer_dialog.
+Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. A mod's option that asks for a target takes aimId, or aimX and aimZ, checked against the mod's own rules; without one its targeting is cancelled. dialogs has any question that follows, for answer_dialog. A call to a faction opens its conversation (traders, military aid and the rest) when the pawn reaches the console: that ends the advance_time run, whose reply has the dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
