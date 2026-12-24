@@ -17,9 +17,10 @@ namespace RiMCP.Command
         // The group's toil, as get_map_survey's movers name it in stage, without its LordToil_ prefix.
         public string Stage;
         public bool Attacking;
+        public bool Asleep;
     }
 
-    // Notices a hostile group that starts to attack. Why: docs/DESIGN.md#what-stops-a-run
+    // Notices a hostile group that starts to attack or wakes. Why: docs/DESIGN.md#what-stops-a-run
     internal static class AdvanceGroups
     {
         // The game counts these as high danger, but the group is still gathering.
@@ -44,15 +45,25 @@ namespace RiMCP.Command
 
         public static void Detect(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events)
         {
-            foreach (GroupSight group in now.Groups.Values.Where(group => group.Attacking).OrderBy(group => group.Id))
+            foreach (GroupSight group in now.Groups.Values.OrderBy(group => group.Id))
             {
                 before.Groups.TryGetValue(group.Id, out GroupSight earlier);
-                if (earlier?.Attacking == true)
+                string change = Change(earlier, group);
+                if (change != null)
                 {
-                    continue;
+                    events.Add(new AdvanceEvent { Kind = AdvanceWatchers.Assault, Tick = now.Tick, Detail = Describe(earlier, group, change) });
                 }
-                events.Add(new AdvanceEvent { Kind = AdvanceWatchers.Assault, Tick = now.Tick, Detail = Describe(earlier, group) });
             }
+        }
+
+        // What the group began to do, or null. A mech cluster that wakes defends its ground at first.
+        private static string Change(GroupSight earlier, GroupSight group)
+        {
+            if (group.Attacking)
+            {
+                return earlier?.Attacking == true ? null : "attacking";
+            }
+            return earlier?.Asleep == true && !group.Asleep ? "awake" : null;
         }
 
         internal static bool IsAttack(Type toil, bool highDanger)
@@ -65,10 +76,10 @@ namespace RiMCP.Command
             return kinds.Any(kind => kind.IsAssignableFrom(toil));
         }
 
-        private static string Describe(GroupSight earlier, GroupSight group)
+        private static string Describe(GroupSight earlier, GroupSight group, string change)
         {
-            string change = earlier == null ? group.Stage : earlier.Stage + " to " + group.Stage;
-            return group.Label + " (" + group.Count + ") attacking: " + change;
+            string stages = earlier == null ? group.Stage : earlier.Stage + " to " + group.Stage;
+            return group.Label + " (" + group.Count + ") " + change + ": " + stages;
         }
 
         private static GroupSight See(Map map, Lord lord)
@@ -90,7 +101,8 @@ namespace RiMCP.Command
                 Label = lord.faction?.Name ?? seen[0].KindLabel,
                 Count = seen.Count,
                 Stage = toil.GetType().Name.Replace("LordToil_", ""),
-                Attacking = IsAttack(toil.GetType(), toil.ForceHighStoryDanger)
+                Attacking = IsAttack(toil.GetType(), toil.ForceHighStoryDanger),
+                Asleep = toil is LordToil_Sleep
             };
         }
     }

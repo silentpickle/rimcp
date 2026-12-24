@@ -23,6 +23,7 @@ internal static partial class Program
         Test("AS2_attack_continues", CheckAttackContinues);
         Test("AS3_second_group", CheckSecondGroup);
         Test("AS4_attack_stages", CheckAttackStages);
+        Test("AS5_cluster_wakes", CheckClusterWakes);
     }
 
     private static object Group(string stage, bool attacking, int id = RaidGroup)
@@ -70,6 +71,25 @@ internal static partial class Program
         object run = GroupRun(new[] { Group(AttackName, true) }, new[] { Group(AttackName, true), Group(AttackName, true, RaidGroup + 1) });
         Check(Events(run).SequenceEqual(new[] { AssaultKind }), "a second group that arrives attacking stops the run");
         Check(Field<string>(Field<object>(run, "StoppedBy"), "Detail").EndsWith("attacking: " + AttackName, StringComparison.Ordinal), "a group with no earlier stage gives only the new one");
+    }
+
+    private static object Sleeper(string stage, bool asleep)
+    {
+        object group = Group(stage, false);
+        SetFields(group, new object[] { "Asleep", asleep });
+        return group;
+    }
+
+    private static void CheckClusterWakes()
+    {
+        object[] asleep = { Sleeper("Sleep", true) };
+        object[] awake = { Sleeper("DefendPoint", false) };
+        object run = GroupRun(asleep, awake);
+        Check(Field<string>(run, "EndReason") == AssaultKind, "a cluster that wakes stops a default run though it only defends");
+        Check(Field<string>(Field<object>(run, "StoppedBy"), "Detail") == "Red Claws (" + RaidSize + ") awake: Sleep to DefendPoint", "the stop says that it woke");
+        Check(Events(GroupRun(asleep, asleep)).Length == 0, "a group still asleep does not stop the run");
+        Check(Events(GroupRun(awake, awake)).Length == 0, "nor does one that was already awake");
+        Check(Events(GroupRun(asleep, new[] { Group(AttackName, true) })).Length == 1, "waking to attack is one event");
     }
 
     private static void CheckAttackStages()

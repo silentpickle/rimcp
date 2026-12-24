@@ -327,6 +327,8 @@ read at once, where a tool per question would each need its own.
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
   don't say it.
+- **Waking counts as an attack starting.** A mech cluster that wakes defends its ground first, which the
+  game doesn't call high danger, and `hostiles` is silent while another fight goes on.
 
 ## Bills and what buildings hold
 
