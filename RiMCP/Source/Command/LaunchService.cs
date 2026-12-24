@@ -121,7 +121,7 @@ namespace RiMCP.Command
         private static Dictionary<string, object> Launch(List<CompTransporter> pods, LaunchBody body)
         {
             LaunchFlight flight = Flight(pods, body);
-            LocalTargetInfo cell = flight.LandingMap == null ? LocalTargetInfo.Invalid : Targets.Parse(flight.LandingMap, null, body.X, body.Z, "landing");
+            AimList cell = AimList.Cell(body.X, body.Z);
             Thing first = pods[0].parent;
             string name = Named(pods);
             Dictionary<string, object> data = flight.Launch(body.Arrival, cell, new LaunchConsent

@@ -246,6 +246,7 @@ internal static partial class Program
         RegisterCaravanSettleChecks();
         RegisterLaunchChecks();
         RegisterCommsCallChecks();
+        RegisterAimedPressChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -1267,7 +1268,7 @@ internal static partial class Program
         object mine = forOption.Invoke(null, new object[] { strip, option(fromHere), null });
         Check(modOf(mine) != null && unsupported(mine) == null, "an option running a mod's code is mod content, even from a game provider");
         object game = forOption.Invoke(null, new object[] { trade, option(fromGame), null });
-        Check(modOf(game) == null && unsupported(game) != null && unsupported(game).Contains("preview_trade"), "trading is the game's own and refused, pointing at preview_trade: " + unsupported(game));
+        Check(modOf(game) == null && unsupported(game) == null, "trading is the game's own and can be chosen: " + unsupported(game));
         object button = forButton.Invoke(null, new object[] { new Command_Action { action = fromHere } });
         Check(modOf(button) != null, "a button running a mod's code is mod content");
         object designator = forButton.Invoke(null, new object[] { FormatterServices.GetUninitializedObject(typeof(Designator_Cancel)) });
@@ -1376,10 +1377,10 @@ internal static partial class Program
     {
         Type actions = mod.GetType("RiMCP.Command.GameActions", true);
         Func<string, string> button = type => (string)actions.GetMethod("ButtonOriginReason", Static).Invoke(null, new object[] { type });
-        Func<string, string> option = type => (string)actions.GetMethod("OptionOriginReason", Static).Invoke(null, new object[] { type, null });
+        Func<string, string> option = type => (string)actions.GetMethod("OptionOriginReason", Static).Invoke(null, new object[] { type });
         Check(button("CompLaunchable") != null, "launching pods or shuttles goes on to the world map");
-        Check(button("RoyalTitlePermitWorker_CallShuttle") != null, "royal permits go on to a target");
-        Check(option("PassingShip") != null && option("Faction") == null, "a ship's trade window needs the player, and a faction's call does not");
+        Check(button("RoyalTitlePermitWorker_CallShuttle") == null, "royal permits go on to a target, which a call can give");
+        Check(option("PassingShip") == null && option("Faction") == null, "a ship's trade window and a faction's call are both answered");
         Check(option("LordToil_BestowingCeremony_Wait") == null && option("CompPsylinkable") == null, "bestowing and anima linking open the ritual window, which answer_dialog answers");
         Check(button("Command_Action") == null && option("Building_Door") == null, "ordinary code is not refused");
 
@@ -1532,7 +1533,7 @@ internal static partial class Program
 
         CompSealable sealable = (CompSealable)FormatterServices.GetUninitializedObject(typeof(CompSealable));
         object seal = forButton(new Command_Action { action = (Action)Delegate.CreateDelegate(typeof(Action), sealable, "Seal") });
-        Check(Field<string>(seal, "Mod") == null && Field<string>(seal, "Unsupported") != null, "an action button running a sealable's code, which asks for a target, is refused");
+        Check(Field<string>(seal, "Mod") == null && Field<string>(seal, "Unsupported") == null && Field<bool>(seal, "AsksTarget"), "an action button running a sealable's code can be pressed, and says it asks for a target");
         CompAssignableToPawn_Bed bed = (CompAssignableToPawn_Bed)FormatterServices.GetUninitializedObject(typeof(CompAssignableToPawn_Bed));
         object assign = forButton(new Command_Action { action = (Action)Delegate.CreateDelegate(typeof(Action), bed, "PostExposeData") });
         Check(Field<string>(assign, "Mod") == null && Field<string>(assign, "Unsupported") != null, "an action button running a bed's owner code is refused by its base type's entry");
@@ -1540,7 +1541,7 @@ internal static partial class Program
         object comms = CommsOption(typeof(Faction), "RemoveAllRelations");
         Check(Field<string>(comms, "Mod") == null && Field<string>(comms, "Unsupported") == null, "a thing's option running a faction's code, a comms call, is allowed: answer_dialog drives the talk");
         object ship = CommsOption(typeof(TradeShip), "Depart");
-        Check(Field<string>(ship, "Mod") == null && Field<string>(ship, "Unsupported") != null, "one running a ship's code, which opens the trade window, is refused by its base type's entry");
+        Check(Field<string>(ship, "Mod") == null && Field<string>(ship, "Unsupported") == null, "one running a ship's code, which opens the trade window, is allowed");
 
         Check(Field<string>(forButton(new Command_Action { action = Log.Clear }), "Unsupported") == null, "an ordinary game button is not refused");
     }

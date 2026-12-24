@@ -90,8 +90,10 @@ internal static partial class Program
         var names = new HashSet<string>(types.Where(type => type != null).Select(type => type.Name));
         string unknown = origins.Keys.FirstOrDefault(origin => !names.Contains(origin));
         Check(unknown == null, "every origin is a type in the game: " + unknown);
-        Check(origins["RoyalTitlePermitWorker_DropResources"] == null, "royal aid for a caravan needs no target, so it can be pressed");
-        Check(!origins.ContainsKey("TradeRequestComp") && Invoke("RiMCP.Command.GameActions", "ButtonOriginReason", "TradeRequestComp") == null, "so can handing over requested goods");
+        foreach (string type in new[] { "RoyalTitlePermitWorker_DropResources", "RoyalTitlePermitWorker_CallShuttle", "TradeRequestComp", "CaravanVisitUtility", "FactionGiftUtility" })
+        {
+            Check(!origins.ContainsKey(type) && Invoke("RiMCP.Command.GameActions", "ButtonOriginReason", type) == null, "a caravan's button from " + type + " can be pressed");
+        }
     }
 
     private static void CheckSplitOwners()

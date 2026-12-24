@@ -165,7 +165,7 @@ internal static partial class Program
         object origin = Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_DressOtherPawn(), wear, null);
         Check(Field<string>(origin, "Unsupported") == null && Field<bool>(origin, "AsksTarget"), "dressing someone is offered, and says it asks for a target");
         object strip = Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_Strip(), wear, null);
-        Check(!Field<bool>(strip, "AsksTarget") && Field<bool>(strip, "MayAskTarget"), "any other option may still ask");
+        Check(!Field<bool>(strip, "AsksTarget"), "any other option is not marked, though it may still ask");
         Check((bool)Invoke(AimedType, "Asks", "FloatMenuOptionProvider_FromThing", "CompPushable"), "a thing's own option is known by the type whose code it runs");
     }
 
@@ -203,7 +203,7 @@ internal static partial class Program
     {
         var cancelled = new Dictionary<string, object> { { "targeting", "cancelled" }, { "reason", NoTarget } };
         Check(AimRefusal(null, false, false) == null, "an option that asked for nothing is not refused");
-        Check(AimRefusal(cancelled, false, false) == NoTarget + " Give it as aimId, or as aimX and aimZ.", "a missing aim says how to give it");
+        Check(AimRefusal(cancelled, false, false) == NoTarget, "a missing aim gives the reason");
         Check(AimRefusal(cancelled, false, false, "It hunts everyone.").EndsWith(" It hunts everyone.", StringComparison.Ordinal), "a missing aim also says what the option will do");
         Check(AimRefusal(cancelled, true, false) == NoTarget, "a wrong aim gives the reason alone");
         Check(AimRefusal(AimOutcome(), true, true) == null, "a target the pawn acts on is not refused");

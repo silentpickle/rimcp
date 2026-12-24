@@ -45,7 +45,7 @@ namespace RiMCP.Command
             RequestKey key = RequestKey.For(Tool, requestId, null, route["id"], body.Action, body.Button,
                 string.Join(",", (body.CaravanIds ?? Array.Empty<int>()).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray()),
                 string.Join(",", body.PawnIds ?? Array.Empty<string>()),
-                Json.Serialize((body.Lines ?? Array.Empty<TradeLine>()).Select(line => Dto.Obj(Dto.Field("thing", line?.Thing), Dto.Field("count", line?.Count))).ToArray()));
+                Json.Serialize((body.Lines ?? Array.Empty<TradeLine>()).Select(line => Dto.Obj(Dto.Field("thing", line?.Thing), Dto.Field("count", line?.Count))).ToArray()), body.AimKey());
             return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => Actions[body.Action](CaravanService.RequireCaravan(route["id"]), body));
         }
 
@@ -71,6 +71,10 @@ namespace RiMCP.Command
             if ((body.Action == "press") != !string.IsNullOrWhiteSpace(body.Button))
             {
                 return "press takes button, a label from list_caravans with include buttons, and nothing else does.";
+            }
+            if (body.Action != "press" && (body.GivesAim || body.Irreversible.HasValue))
+            {
+                return "Only press takes a target.";
             }
             if (body.Lines == null)
             {
@@ -173,7 +177,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        internal sealed class OrderBody
+        internal sealed class OrderBody : AimedBody
         {
             [DataMember(Name = "action")] public string Action { get; set; }
             [DataMember(Name = "button")] public string Button { get; set; }

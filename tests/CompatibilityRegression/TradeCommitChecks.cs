@@ -26,19 +26,19 @@ internal static partial class Program
         Test("TR4_colony_silver", CheckColonySilver);
         Test("TR4_trader_silver", CheckTraderSilver);
         Test("TR5_commit_refusals", CheckCommitRefusals);
-        Test("TR6_refusals_point", CheckTradeRefusalsPoint);
+        Test("TR6_ship_calls", CheckShipCalls);
     }
 
-    // The refusals to call a ship point at the trade tools; the world map stays refused.
-    private static void CheckTradeRefusalsPoint()
+    // Calling a ship opens the trade window, which commit_trade drives, so nothing is refused for it.
+    private static void CheckShipCalls()
     {
-        Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type, null);
-        Func<string, string> button = type => (string)Invoke("RiMCP.Command.GameActions", "ButtonOriginReason", type);
+        Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type);
         foreach (string type in new[] { "PassingShip", "TradeShip" })
         {
-            Check(option(type) != null && option(type).Contains("preview_trade"), type + " is refused and points at preview_trade: " + option(type));
+            Check(option(type) == null, type + " can be called: " + option(type));
         }
-        Check(button("Settlement") != null && !button("Settlement").Contains("preview_trade"), "a settlement's world-map buttons stay refused as world targets");
+        var origins = (Dictionary<string, string>)CommandType("CaravanButtons").GetField("Origins", Static).GetValue(null);
+        Check(origins["Settlement"].Contains("set_caravan_route"), "attacking a settlement keeps to the tool that asks before a war");
     }
 
     private static Array Lines(params object[] thingAndCount)

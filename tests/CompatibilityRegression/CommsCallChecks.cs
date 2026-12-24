@@ -20,11 +20,12 @@ internal static partial class Program
 
     private static void CheckLaterWindows()
     {
-        Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type, null);
+        Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type);
         foreach (string type in new[] { "Building_CommsConsole", "Faction", "CompUsable", "Building_CryptosleepCasket" })
             Check(option(type) == null, type + " asks in a window answer_dialog can drive");
-        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_StylingStation" })
-            Check(option(type) != null, type + " opens a window it can't");
+        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_StylingStation", "Building_VoidMonolith" })
+            Check(option(type) == null, type + " opens a window answer_dialog gets");
+        Check(option("CompPilotConsole") != null, "a gravship is flown with a tile picker, which is no window");
     }
 
     private static void CheckCallTitle()

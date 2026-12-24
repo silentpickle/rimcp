@@ -38,6 +38,7 @@ namespace RiMCP.Command
 
     internal sealed class DialogAdapter
     {
+        public const string MenuKind = "menu";
         private static readonly FieldInfo CurNode = typeof(Dialog_NodeTree).GetField("curNode", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo NodeTitle = typeof(Dialog_NodeTree).GetField("title", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo InteractiveAt = typeof(Dialog_NodeTree).GetField("makeInteractiveAtTime", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -300,7 +301,7 @@ namespace RiMCP.Command
             Func<List<FloatMenuOption>> options = () => (List<FloatMenuOption>)MenuOptions.GetValue(menu);
             return new DialogAdapter
             {
-                Kind = "menu",
+                Kind = MenuKind,
                 Window = menu,
                 IsOpen = () => Find.WindowStack.IsOpen(menu),
                 PageKey = () => menu,
@@ -454,7 +455,13 @@ namespace RiMCP.Command
             }
             Delegate code = interaction.Dialog.Callback == null ? null : interaction.Dialog.Callback(option);
             ActionOrigin origin = GameActions.Of(new[] { GameActions.OriginType(code) });
-            return origin.Type == null ? interaction.Origin ?? new ActionOrigin() : origin;
+            if (origin.Type == null)
+            {
+                return interaction.Origin ?? new ActionOrigin();
+            }
+            // A launch asks where to land in a menu. commit_launch has asked for its own agreement already.
+            origin.Irreversible = interaction.Dialog.Kind == DialogAdapter.MenuKind && interaction.Tool != LaunchService.CommitTool ? Irreversible.Arrival(LaunchFlight.ArrivalType(code)) : null;
+            return origin;
         }
 
         // The option returned is the one showing now, checked against the page it was read from.

@@ -87,7 +87,7 @@ namespace RiMCP.Command
                 Dictionary<string, object> data = Dto.Obj(Dto.Field("building", SummaryDto.Thing(building)), Dto.Field("gizmo", Label(entry)));
                 bool changed = false;
                 IntVec3 cell = building.Position;
-                Press.Execute(data, entry.Origin, "set_building_toggle", Label(entry), building, context.Map, LocalTargetInfo.Invalid, () => changed = SetToggle((Command_Toggle)entry.Command, body.On.Value, data));
+                Press.Execute(data, entry.Origin, "set_building_toggle", Label(entry), building, AimList.None, () => changed = SetToggle((Command_Toggle)entry.Command, body.On.Value, data));
                 changed |= ReportReplacement(building, cell, context.Map, Label(entry), data);
                 Pending(building, data);
                 if (changed)
@@ -109,7 +109,7 @@ namespace RiMCP.Command
             Require(body);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            RequestKey key = RequestKey.For("use_gizmo", requestId, context.Map, route["thingId"], body.Revision, body.Gizmo, body.On, body.TargetId, body.X, body.Z, body.DestinationX, body.DestinationZ, body.Times ?? 1);
+            RequestKey key = RequestKey.For("use_gizmo", requestId, context.Map, route["thingId"], body.Revision, body.Gizmo, body.On, body.TargetId, body.X, body.Z, body.DestinationX, body.DestinationZ, body.Times ?? 1, body.AimKey());
             return CommandReceipts.Once(context, key, () => Use(context.Map, route["thingId"], body));
         }
 
@@ -126,28 +126,79 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is a building setting; set it with set_building_toggle.");
             }
-            LocalTargetInfo target = Targets.Parse(map, body.TargetId, body.X, body.Z, "target");
-            LocalTargetInfo destination = Targets.Parse(map, null, body.DestinationX, body.DestinationZ, "destination");
+            PressMode mode = ModeOf(entry);
+            AimList aims = AimsOf(body);
+            LocalTargetInfo target = mode == PressMode.Target ? FirstAim(map, body) : LocalTargetInfo.Invalid;
             string pressed = AgentLog.Name(thing) + ": " + Label(entry);
             AgentLog.About(pressed, thing, target);
             Dictionary<string, object> data = Dto.Obj(
                 Dto.Field("thing", SummaryDto.Thing(thing)),
                 Dto.Field("gizmo", Label(entry)),
                 Dto.Field("origin", entry.Origin.Mod));
-            PressMode mode = ModeOf(entry);
             if (mode == PressMode.Toggle && !body.On.HasValue)
             {
                 throw new CommandException(HttpStatus.BadRequest, "'" + Label(entry) + "' is a toggle; give on: true or false.");
             }
-            GizmoPress press = PlanPress(mode, entry.Command, body, target, destination, map, data);
+            bool changed = true;
+            Action press = mode == PressMode.Toggle
+                ? () => changed = SetToggle((Command_Toggle)entry.Command, body.On.Value, data)
+                : (Action)(() => entry.Command.ProcessInput(new Event()));
             IntVec3 cell = thing.PositionHeld;
-            Press.Execute(data, entry.Origin, "use_gizmo", Label(entry), thing, map, press.Aim, press.Run);
-            bool changed = press.Changed | ReportReplacement(thing, cell, map, Label(entry), data);
+            GizmoActor actor = GizmoActor.Of(map, thing, body.AimId ?? body.TargetId);
+            Press.Execute(data, entry.Origin, "use_gizmo", Label(entry), thing, aims, press);
+            RequireAimTaken(data, entry, mode, aims, actor);
+            changed |= ReportReplacement(thing, cell, map, Label(entry), data);
             Pending(thing, data);
             pressed += PressedSuffix(mode, body, target);
             ReportUse(data, pressed, changed, thing, target);
-            AddUseExtras(thing, body, data);
+            actor.Describe(data);
+            if (body.Times.HasValue && thing.Spawned)
+            {
+                data["inspectText"] = GizmoInspectText(thing);
+            }
             return new CommandResult(changed, data);
+        }
+
+        // targetId, x and z, and destinationX and destinationZ, are use_gizmo's own names for the first
+        // and second targets.
+        private static AimList AimsOf(GizmoBody body)
+        {
+            bool own = body.TargetId != null || body.X.HasValue || body.Z.HasValue;
+            bool destination = body.DestinationX.HasValue || body.DestinationZ.HasValue;
+            return new AimList(
+                own ? new MapAim(body.TargetId, body.X, body.Z, "target") : new MapAim(body.AimId, body.AimX, body.AimZ, "aim"),
+                destination ? new MapAim(null, body.DestinationX, body.DestinationZ, "destination") : new MapAim(body.Aim2Id, body.Aim2X, body.Aim2Z, "aim2"),
+                new WorldAim(body.AimWorldObjectId, body.AimTile),
+                body.Irreversible == true);
+        }
+
+        private static LocalTargetInfo FirstAim(Map map, GizmoBody body)
+        {
+            LocalTargetInfo target = Targets.Parse(map, body.TargetId, body.X, body.Z, "target");
+            return target.IsValid ? target : Targets.Parse(map, body.AimId, body.AimX, body.AimZ, "aim");
+        }
+
+        // A target button does nothing before it asks, nor does the game's own button of another kind,
+        // so one that got no target it accepts is refused. A target button's reply gives only its target.
+        private static void RequireAimTaken(Dictionary<string, object> data, GizmoEntry entry, PressMode mode, AimList aims, GizmoActor actor)
+        {
+            object value;
+            if (!data.TryGetValue("targeting", out value))
+            {
+                return;
+            }
+            if (mode != PressMode.Target)
+            {
+                PawnActionService.RequireAimTaken(data, entry.Origin, Label(entry), aims, actor.TookJob);
+                return;
+            }
+            Dictionary<string, object> targeting = (Dictionary<string, object>)value;
+            Refuse((targeting["targeting"] as string) == AimedOptions.Given ? null : targeting["reason"] as string);
+            data.Remove("targeting");
+            foreach (string kept in new[] { "target", "then", "gameSays" }.Where(targeting.ContainsKey))
+            {
+                data[kept] = targeting[kept];
+            }
         }
 
         private static int RequireTimes(GizmoBody body)
@@ -160,20 +211,13 @@ namespace RiMCP.Command
             return times;
         }
 
-        // How use_gizmo presses a button: the game's own toggles are set to on, the game's own target
-        // buttons are given the target, and anything else is clicked.
+        // How use_gizmo presses a button: the game's own toggles are set to on, and anything else is
+        // clicked. Target marks the game's own buttons that always go on to ask for one.
         private enum PressMode
         {
             Click,
             Toggle,
             Target,
-        }
-
-        private sealed class GizmoPress
-        {
-            public bool Changed = true;
-            public LocalTargetInfo Aim;
-            public Action Run;
         }
 
         private static PressMode ModeOf(GizmoEntry entry)
@@ -186,33 +230,13 @@ namespace RiMCP.Command
             return entry.Kind == "target" && standard ? PressMode.Target : PressMode.Click;
         }
 
-        private static GizmoPress PlanPress(PressMode mode, Verse.Command command, GizmoBody body, LocalTargetInfo target, LocalTargetInfo destination, Map map, Dictionary<string, object> data)
-        {
-            GizmoPress press = new GizmoPress { Aim = target };
-            if (mode == PressMode.Toggle)
-            {
-                press.Run = () => press.Changed = SetToggle((Command_Toggle)command, body.On.Value, data);
-                return press;
-            }
-            if (mode == PressMode.Target)
-            {
-                // The target is given here, so targeting that starts after it is cancelled, not given it again.
-                press.Run = () => Aim(command, target, destination, map);
-                data["target"] = Targets.Describe(target);
-                press.Aim = LocalTargetInfo.Invalid;
-                return press;
-            }
-            press.Run = () => command.ProcessInput(new Event());
-            return press;
-        }
-
         private static string PressedSuffix(PressMode mode, GizmoBody body, LocalTargetInfo target)
         {
             if (mode == PressMode.Toggle)
             {
                 return " " + (body.On.Value ? "on" : "off");
             }
-            if (mode == PressMode.Target)
+            if (mode == PressMode.Target && target.IsValid)
             {
                 return " at " + (target.HasThing ? AgentLog.Name(target.Thing) : "(" + target.Cell.x + ", " + target.Cell.z + ")");
             }
@@ -227,19 +251,6 @@ namespace RiMCP.Command
                 return;
             }
             AgentLog.NoChange(pressed + ": already so", thing);
-        }
-
-        private static void AddUseExtras(Thing thing, GizmoBody body, Dictionary<string, object> data)
-        {
-            Pawn pawn = thing as Pawn;
-            if (pawn != null)
-            {
-                data["job"] = PawnActionService.PawnJob(pawn);
-            }
-            if (body.Times.HasValue && thing.Spawned)
-            {
-                data["inspectText"] = GizmoInspectText(thing);
-            }
         }
 
         private static CommandResult RepeatGizmo(Map map, Thing thing, GizmoEntry entry, GizmoBody body, int times)
@@ -268,7 +279,7 @@ namespace RiMCP.Command
 
         private static bool GivesAim(GizmoBody body)
         {
-            return body.On.HasValue || body.TargetId != null ||
+            return body.GivesAim || body.On.HasValue || body.TargetId != null ||
                 body.X.HasValue || body.Z.HasValue || body.DestinationX.HasValue || body.DestinationZ.HasValue;
         }
 
@@ -324,52 +335,6 @@ namespace RiMCP.Command
                 return;
             }
             AgentLog.Partly("Pressed " + label, data["stopped"] as string, thing);
-        }
-
-        private static void Aim(Verse.Command command, LocalTargetInfo target, LocalTargetInfo destination, Map map)
-        {
-            Command_Target plain = command as Command_Target;
-            if (plain != null)
-            {
-                Refuse(Targets.Check(plain.targetingParams, target, map));
-                plain.action(target);
-                return;
-            }
-            Command_VerbTarget verb = command as Command_VerbTarget;
-            if (verb != null)
-            {
-                Refuse(Targets.Check(verb.verb, target, map));
-                Targets.Give(verb.verb, target);
-                return;
-            }
-            Ability ability = ((Command_Ability)command).Ability;
-            if (!ability.def.targetRequired)
-            {
-                ability.QueueCastingJob(ability.pawn, LocalTargetInfo.Invalid);
-                return;
-            }
-            ITargetingSource source = ability.verb;
-            Refuse(Targets.Check(source, target, map));
-            CompAbilityEffect_WithDest second = source.DestinationSelector as CompAbilityEffect_WithDest;
-            if (source.DestinationSelector == null)
-            {
-                Targets.Give(source, target);
-                return;
-            }
-            if (second == null)
-            {
-                Refuse("It asks for a second target, which RimMCP cannot check first for it yet.");
-            }
-            // The second target is checked from the first, as targeting mode does, and the first is
-            // let go again if the second is refused.
-            second.SetTarget(target);
-            string refusal = destination.IsValid ? Targets.Check(second, destination, map) : "It asks for a destination too; give destinationX and destinationZ.";
-            if (refusal != null)
-            {
-                second.SetTarget(LocalTargetInfo.Invalid);
-                Refuse(refusal);
-            }
-            second.OrderForceTarget(destination);
         }
 
         private static bool SetToggle(Command_Toggle toggle, bool on, Dictionary<string, object> data)
@@ -458,14 +423,6 @@ namespace RiMCP.Command
                 DrawnButtons.Check(command);
                 gizmos.Add(new GizmoEntry { Id = (gizmos.Count + 1).ToString(), Command = command, Kind = Kind(command), Origin = GameActions.ForButton(command) });
             }
-            foreach (GizmoEntry entry in gizmos.Where(each => each.Kind == "target" && each.Origin.Unsupported == null))
-            {
-                Command_Ability ability = entry.Command as Command_Ability;
-                if (ability != null && ability.Ability.def.targetWorldCell)
-                {
-                    entry.Origin.Unsupported = "It asks for a world-map target, which agents cannot give yet.";
-                }
-            }
             return gizmos;
         }
 
@@ -504,6 +461,8 @@ namespace RiMCP.Command
                 Dto.Field("kind", entry.Kind),
                 Dto.Field("on", toggle == null || toggle.isActive == null ? null : (object)toggle.isActive()),
                 Dto.Field("takes", entry.Kind == "target" ? Takes(entry.Command) : null),
+                Dto.Field("asksTarget", entry.Origin.AsksTarget ? (object)true : null),
+                Dto.Field("irreversible", entry.Origin.Irreversible),
                 Dto.Field("needsDestination", entry.Kind == "target" && Destination(entry.Command) ? (object)true : null),
                 Dto.Field("disabledReason", entry.Command.Disabled ? (string.IsNullOrEmpty(entry.Command.disabledReason) ? "Unavailable." : entry.Command.disabledReason.StripTags()) : null),
                 Dto.Field("origin", entry.Origin.Mod),
@@ -525,7 +484,11 @@ namespace RiMCP.Command
                 return Targets.Takes(verb.verb.targetParams);
             }
             Command_Ability ability = command as Command_Ability;
-            return ability == null ? null : Targets.Takes(ability.Ability.verb.targetParams);
+            if (ability == null)
+            {
+                return null;
+            }
+            return ability.Ability.def.targetWorldCell ? new[] { "worldTiles" } : Targets.Takes(ability.Ability.verb.targetParams);
         }
 
         private static bool Destination(Verse.Command command)
@@ -548,7 +511,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        private sealed class GizmoBody
+        private sealed class GizmoBody : AimedBody
         {
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }

@@ -237,7 +237,7 @@ namespace RiMCP.Command
         }
 
         // Presses the arrival chosen. A question the game asks first comes back in dialogs.
-        public Dictionary<string, object> Launch(string arrival, LocalTargetInfo cell, LaunchConsent consent)
+        public Dictionary<string, object> Launch(string arrival, AimList cell, LaunchConsent consent)
         {
             string refusal = Refusal() ?? Unloaded(StillToLoad, consent.LeaveBehind);
             if (refusal != null)
@@ -254,7 +254,7 @@ namespace RiMCP.Command
             return Fly(option, cell);
         }
 
-        private Dictionary<string, object> Fly(FloatMenuOption option, LocalTargetInfo cell)
+        private Dictionary<string, object> Fly(FloatMenuOption option, AimList cell)
         {
             string label = GameText.Clean(option.Label);
             Map shown = Find.CurrentMap;
@@ -262,7 +262,7 @@ namespace RiMCP.Command
             string message;
             bool answered = Targets.Captured(() =>
             {
-                Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, launchable.parent, LandingMap, cell, option.action);
+                Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, launchable.parent, cell, option.action);
                 return Launched() || data.ContainsKey("dialogs");
             }, out message);
             if (!answered)

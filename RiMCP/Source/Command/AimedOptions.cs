@@ -9,14 +9,13 @@ using Verse;
 
 namespace RiMCP.Command
 {
-    // Right-click options that go on to ask for a second target, such as whom to dress. Targets gives
-    // them the aim; this says which are known to ask, hears what the game says about the aim, and
-    // decides whether the option was refused. Why: docs/DESIGN.md#options-that-ask-for-a-target
+    // Options and buttons that go on to ask for a target, such as whom to dress or who should hack.
+    // AimedPress gives them the aim; this says which are known to ask, hears what the game says about
+    // the aim, and decides whether the option was refused. Why: docs/DESIGN.md#options-that-ask-for-a-target
     internal static class AimedOptions
     {
         public const string Given = "given";
         public const string Refused = "refused";
-        private const string HowToAim = " Give it as aimId, or as aimX and aimZ.";
         private const string NothingTaken = "The pawn took no new job for this target and the game did not say why; it may already be doing it.";
 
         private static readonly FieldInfo LiveMessages = typeof(Messages).GetField("liveMessages", BindingFlags.Static | BindingFlags.NonPublic);
@@ -32,6 +31,20 @@ namespace RiMCP.Command
             "CompPushable"
         };
 
+        // Types whose own buttons ask who should do it, or where. A hint, like the list above.
+        private static readonly HashSet<string> AskingButtons = new HashSet<string>
+        {
+            "Building_GravEngine",
+            "Building_OutfitStand",
+            "Building_VoidMonolith",
+            "CompHackable",
+            "CompHoldingPlatformTarget",
+            "CompInteractable",
+            "CompPlantable",
+            "CompSealable",
+            "CompUsable"
+        };
+
         internal sealed class Said
         {
             public string Text;
@@ -41,6 +54,11 @@ namespace RiMCP.Command
         public static bool Asks(string provider, string origin)
         {
             return AlwaysAsk.Contains(provider) || (origin != null && AlwaysAsk.Contains(origin));
+        }
+
+        public static bool ButtonAsks(string origin)
+        {
+            return AskingButtons.Contains(origin);
         }
 
         // What the game's own button for this says it will do, for an option that acts through a
@@ -81,10 +99,16 @@ namespace RiMCP.Command
         public static Dictionary<string, object> Outcome(IEnumerable<Said> said, object target)
         {
             List<Said> all = said.ToList();
-            string refusal = Joined(all.Where(each => each.Refuses));
+            string refusal = Refusals(all);
             return refusal != null
                 ? Dto.Obj(Dto.Field("targeting", Refused), Dto.Field("reason", refusal))
                 : Dto.Obj(Dto.Field("targeting", Given), Dto.Field("target", target), Dto.Field("gameSays", Joined(all)));
+        }
+
+        // What the game said no with, or null.
+        public static string Refusals(IEnumerable<Said> said)
+        {
+            return Joined(said.Where(each => each.Refuses));
         }
 
         private static string Joined(IEnumerable<Said> said)
@@ -103,7 +127,7 @@ namespace RiMCP.Command
             }
             if ((targeting["targeting"] as string) != Given)
             {
-                return targeting["reason"] + (aimed ? "" : HowToAim + (caution == null ? "" : " " + caution));
+                return targeting["reason"] + (aimed || caution == null ? "" : " " + caution);
             }
             return took ? null : NothingTaken;
         }

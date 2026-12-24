@@ -54,7 +54,7 @@ namespace RiMCP.Command
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            RequestKey key = RequestKey.For("choose_pawn_action", requestId, context.Map, route["pawnId"], body.TargetId, body.X, body.Z, body.Revision, body.Option, body.AimId, body.AimX, body.AimZ);
+            RequestKey key = RequestKey.For("choose_pawn_action", requestId, context.Map, route["pawnId"], body.TargetId, body.X, body.Z, body.Revision, body.Option, body.AimKey());
             return CommandReceipts.Once(context, key, () => Choose(context.Map, route["pawnId"], body));
         }
 
@@ -66,7 +66,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Give targetId, or x and z: the target the menu was read on.");
             }
-            LocalTargetInfo aim = Targets.Parse(map, body.AimId, body.AimX, body.AimZ, "aim");
+            AimList aims = body.Aims();
             string unavailable;
             List<MenuEntry> menu = Build(pawn, target, map, out unavailable);
             if (unavailable != null)
@@ -97,8 +97,8 @@ namespace RiMCP.Command
                 Dto.Field("chosen", label),
                 Dto.Field("origin", entry.Origin.Mod));
             HashSet<int> jobsBefore = OrderedJob.Ids(pawn);
-            Press.Execute(data, entry.Origin, "choose_pawn_action", label, pawn, map, aim, () => entry.Option.Chosen(true, null));
-            RequireAimTaken(data, entry.Origin, label, aim, OrderedJob.New(pawn, jobsBefore) != null || Targets.Retargeted(pawn, target.Thing, aim));
+            Press.Execute(data, entry.Origin, "choose_pawn_action", label, pawn, aims, () => entry.Option.Chosen(true, null));
+            RequireAimTaken(data, entry.Origin, label, aims, OrderedJob.New(pawn, jobsBefore) != null || Targets.Retargeted(pawn, target.Thing));
             Press.Report(data, AgentLog.Name(pawn) + ": " + label, pawn, target);
             data["job"] = PawnJob(pawn);
             OrderedJob.Describe(data, pawn, jobsBefore, false);
@@ -107,12 +107,12 @@ namespace RiMCP.Command
 
         // A game option that asked for a target and got none it accepts has done nothing, so it is
         // refused. What a mod's option did before it asked is unknown, so its reply says instead.
-        private static void RequireAimTaken(Dictionary<string, object> data, ActionOrigin origin, string label, LocalTargetInfo aim, bool hasJob)
+        internal static void RequireAimTaken(Dictionary<string, object> data, ActionOrigin origin, string label, AimList aims, bool hasJob)
         {
             object targeting;
             data.TryGetValue("targeting", out targeting);
             bool took = hasJob || data.ContainsKey("dialogs") || data.ContainsKey("windowsLeftForPlayer");
-            string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aim.IsValid, took, origin.Caution);
+            string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aims.GivesFirst, took, origin.Caution);
             if (refusal != null)
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + label + "': " + refusal);
@@ -254,6 +254,7 @@ namespace RiMCP.Command
                 Dto.Field("origin", entry.Origin.Mod),
                 Dto.Field("asksTarget", entry.Origin.AsksTarget ? (object)true : null),
                 Dto.Field("caution", entry.Origin.Caution),
+                Dto.Field("irreversible", entry.Origin.Irreversible),
                 Dto.Field("unsupported", entry.Origin.Unsupported));
         }
 
@@ -271,7 +272,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        private sealed class ChoosePawnActionBody
+        private sealed class ChoosePawnActionBody : AimedBody
         {
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }
@@ -290,15 +291,6 @@ namespace RiMCP.Command
 
             [DataMember(Name = "option")]
             public string Option { get; set; }
-
-            [DataMember(Name = "aimId")]
-            public string AimId { get; set; }
-
-            [DataMember(Name = "aimX")]
-            public int? AimX { get; set; }
-
-            [DataMember(Name = "aimZ")]
-            public int? AimZ { get; set; }
 
             [DataMember(Name = "requestId")]
             public string RequestId { get; set; }
