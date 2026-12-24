@@ -28,6 +28,9 @@ namespace RiMCP.Command
         private static readonly FieldInfo BeginAction = typeof(Dialog_BeginRitual).GetField("action", Instance);
         private static readonly FieldInfo ExtraInfos = typeof(Dialog_BeginRitual).GetField("extraInfos", Instance);
         private static readonly FieldInfo Assignments = typeof(Dialog_BeginRitual).GetField("assignments", Instance);
+        private static readonly FieldInfo RitualField = typeof(Dialog_BeginRitual).GetField("ritual", Instance);
+        private static readonly FieldInfo TargetField = typeof(Dialog_BeginRitual).GetField("target", Instance);
+        private static readonly FieldInfo ObligationField = typeof(Dialog_BeginRitual).GetField("obligation", Instance);
         private static readonly FieldInfo PsychicDef = typeof(Dialog_BeginPsychicRitual).GetField("psychicRitualDef", Instance);
         private static readonly FieldInfo PsychicAssignments = typeof(Dialog_BeginPsychicRitual).GetField("assignments", Instance);
 
@@ -177,8 +180,27 @@ namespace RiMCP.Command
 
         private static string[] Blockers(Dialog_BeginLordJob dialog)
         {
-            var issues = (IEnumerable<string>)Reflect.Call(BlockingIssues, dialog);
-            return issues == null ? Array.Empty<string>() : issues.Select(Clean).Distinct().ToArray();
+            var issues = (IEnumerable<string>)Reflect.Call(BlockingIssues, dialog) ?? Enumerable.Empty<string>();
+            return issues.Append(SilentRefusal(dialog)).Where(issue => !string.IsNullOrEmpty(issue)).Select(Clean).Distinct().ToArray();
+        }
+
+        // What the game checks again as the ritual begins. It closes the window and starts nothing when
+        // either fails, without saying so.
+        private static string SilentRefusal(Dialog_BeginLordJob dialog)
+        {
+            Precept_Ritual ritual = dialog is Dialog_BeginRitual ? (Precept_Ritual)RitualField.GetValue(dialog) : null;
+            if (ritual == null)
+            {
+                return null;
+            }
+            var target = (TargetInfo)TargetField.GetValue(dialog);
+            var assignments = (RitualRoleAssignments)Assignments.GetValue(dialog);
+            string reason = ritual.behavior.CanStartRitualNow(target, ritual, null, assignments.ForcedRolesForReading);
+            if (!string.IsNullOrEmpty(reason))
+            {
+                return reason;
+            }
+            return ritual.behavior.CanExecuteOn(target, (RitualObligation)ObligationField.GetValue(dialog)) ? null : "The game does not allow this ritual at that target.";
         }
 
         private static string[] Names(IEnumerable<Pawn> pawns)
