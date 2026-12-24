@@ -179,6 +179,7 @@ All notable changes to this project are documented in this file.
 - The buttons of an obelisk, a fleshmass heart, an unnatural corpse, a void structure, the golden cube and a held nociosphere need `irreversible: true`, as do the right-click options of the first five. The game writes most of them once, in a type they share, so `use_gizmo` and `choose_pawn_action` went ahead without asking, and `list_gizmos` gave no warning.
 - An agent's press no longer spoils the tool the player is holding. Their **Install** tool came back only by failing the call after the order was given, so a retry gave it twice; a building they had turned came back facing the usual way; and **Expand** or **Shrink** under **Manage areas** left them with a brush that painted the area with their next click. Such a brush is put away and the reply says so in `toolPutAway`.
 - A button or right-click option that does the work of a tool in another group is refused while that tool is off, and listed as `unsupported`. With **Orders** off and **Pawn control** on, `use_gizmo` could still load pods, move buildings, form a caravan at a hitching spot and forbid items; with **Administration** off, set thermostats, paste storage settings and start rituals.
+- `order_caravan` `equip` and `unequip` no longer take the built-in weapon off a combat mech in the caravan. Like the Gear tab, they move only what colonists and prisoners hold and wear, and the cargo.
 
 ## [2.0.0] - 2026-11-28
 

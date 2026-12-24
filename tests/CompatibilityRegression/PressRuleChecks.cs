@@ -22,6 +22,7 @@ internal static partial class Program
         Test("PR4_brush_returned", CheckBrushReturned);
         Test("PR5_borrowed_switch", CheckBorrowedSwitch);
         Test("PR6_borrowed_names", CheckStandInNames);
+        Test("PR7_mech_weapon", CheckMechWeapon);
     }
 
     // Made without its constructor, which for much of the game loads pictures or reads a map.
@@ -214,6 +215,29 @@ internal static partial class Program
         HashSet<string> types = GameTypeNames();
         Check(pairs.Keys.All(types.Contains), "every type is in the game: " + pairs.Keys.FirstOrDefault(name => !types.Contains(name)));
         Check(pairs.Values.All(tools.Contains), "every tool is in the manifest: " + pairs.Values.FirstOrDefault(name => !tools.Contains(name)));
+    }
+
+    private static Pawn Armed(Thing weapon)
+    {
+        Pawn pawn = Bare<Pawn>();
+        Pawn_EquipmentTracker equipment = (Pawn_EquipmentTracker)FormatterServices.GetUninitializedObject(typeof(Pawn_EquipmentTracker));
+        var held = new ThingOwner<ThingWithComps>();
+        ((List<ThingWithComps>)typeof(ThingOwner<ThingWithComps>).GetField("innerList", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(held)).Add((ThingWithComps)weapon);
+        typeof(Pawn_EquipmentTracker).GetField("equipment", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(equipment, held);
+        pawn.equipment = equipment;
+        return pawn;
+    }
+
+    private static void CheckMechWeapon()
+    {
+        ThingWithComps rifle = Bare<ThingWithComps>();
+        ThingWithComps builtIn = Bare<ThingWithComps>();
+        Pawn mech = Armed(builtIn);
+        Pawn prisoner = Armed(rifle);
+        prisoner.guest = (Pawn_GuestTracker)FormatterServices.GetUninitializedObject(typeof(Pawn_GuestTracker));
+        prisoner.guest.guestStatusInt = GuestStatus.Prisoner;
+        var found = ((IEnumerable<Thing>)Invoke("RiMCP.Command.CaravanGear", "WornBy", (object)new[] { mech, prisoner })).ToList();
+        Check(found.Count == 1 && ReferenceEquals(found[0], rifle), "only what people hold can be moved, not a mech's own gun: " + found.Count);
     }
 }
 

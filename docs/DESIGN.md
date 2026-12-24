@@ -187,6 +187,8 @@ read at once, where a tool per question would each need its own.
 - **The Gear tab does the moving.** A tab of our own is given the item as if it were being dragged and lets
   go of it, so the game's checks, what it says when it refuses, and where replaced gear goes are all its
   own. The player's open tab, and anything being dragged in it, is left alone.
+- **Only people's gear can be named.** The tab has rows for colonists and prisoners. A combat mech's gun is
+  built in, and a mech can't be given it back.
 - **A persona weapon is asked about first.** The tab would ask in a window whose answer reads the caravan
   selected at that moment, which an agent's later answer can't promise. So the question comes back as a
   refusal, and `accept` presses Yes while the caravan is still selected.
