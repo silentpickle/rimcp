@@ -276,6 +276,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how
   offered rows are worded and grouped, and that the game's private checks it calls exist.
+- `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
+  inspect tab names. Reading a real screen needs a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit

@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+
+// What the narrator reads and shows: the order of pawns on screen, the player's camera in the reply,
+// and inspect tab names. Reading a real screen needs a running game.
+internal static partial class Program
+{
+    private const string ScreenService = "RiMCP.Read.ScreenReadService";
+    private const string InspectTabNames = "RiMCP.Command.InspectTabs";
+    private const float MovedAgo = 3.9f;
+    private const float HeldFor = 1.1f;
+    private const int MovedSeconds = 3;
+    private const int HeldSeconds = 2;
+    private const int LogEntryId = 4207;
+    private const int SocialLogSize = 150;
+
+    private static void RegisterOverlordChecks()
+    {
+        Test("OV1_role_order", CheckScreenRoleOrder);
+        Test("OV2_player_camera", CheckScreenPlayerCamera);
+        Test("OV3_tab_names", CheckInspectTabNames);
+        Test("OV4_tab_matches", CheckInspectTabMatches);
+        Test("OV5_log_cursor", CheckLogCursor);
+        Test("OV6_log_losses", CheckLogLosses);
+        Test("OV7_log_budget", CheckLogBudget);
+    }
+
+    // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
+    private static void CheckScreenRoleOrder()
+    {
+        string[] order = { "colonist", "slave", "prisoner", "hostile", "guest", "colonyAnimal", "other", "wildAnimal", "somethingNew" };
+        int[] ranks = order.Select(role => (int)Invoke(ScreenService, "Rank", role)).ToArray();
+        Check(ranks.SequenceEqual(ranks.OrderBy(rank => rank)) && ranks.Distinct().Count() == order.Length, "ranks " + string.Join(",", ranks));
+    }
+
+    private static void CheckScreenPlayerCamera()
+    {
+        var still = (Dictionary<string, object>)Invoke(ScreenService, "Player", null, null);
+        Check(still.Count == 0, "a player who never moved the camera has nothing to say");
+        var moved = (Dictionary<string, object>)Invoke(ScreenService, "Player", MovedAgo, HeldFor);
+        Check((int)moved["movedCameraSecondsAgo"] == MovedSeconds && (int)moved["cameraHeldForSeconds"] == HeldSeconds, "seconds round down since the move and up for the hold");
+        var after = (Dictionary<string, object>)Invoke(ScreenService, "Player", MovedAgo, null);
+        Check(!after.ContainsKey("cameraHeldForSeconds"), "no hold is left out");
+    }
+
+    private static string TabName(string key, string type)
+    {
+        return (string)Invoke(InspectTabNames, "NameOf", key, type);
+    }
+
+    private static void CheckInspectTabNames()
+    {
+        Check(TabName("TabHealth", "ITab_Pawn_Health") == "health", "TabHealth is health");
+        Check(TabName("TabCasketContents", "ITab_ContentsCasket") == "casketContents", "only the prefix goes");
+        Check(TabName("Nutrition", "ITab_BiosculpterNutritionStorage") == "nutrition", "a key with no prefix keeps its words");
+        Check(TabName("Tab", "ITab_Mod") == "tab", "a bare prefix is kept");
+        Check(TabName(null, "ITab_Mod") == "iTab_Mod" && TabName("", "ITab_Mod") == "iTab_Mod", "a tab with no key goes by its class");
+    }
+
+    private static void CheckInspectTabMatches()
+    {
+        Func<string, string, bool> matches = (asked, label) => (bool)Invoke(InspectTabNames, "Matches", asked, "TabCharacter", "ITab_Pawn_Character", label);
+        Check(matches("character", "Bio") && matches("CHARACTER", "Bio"), "by name, in any case");
+        Check(matches("bio", "Bio"), "by the label on the tab");
+        Check(!matches("gear", "Bio") && !matches("gear", null), "another tab is not it");
+    }
+
+    private static object DecodeLogCursor(string text)
+    {
+        return Invoke("RiMCP.Read.LogCursor", "Decode", text);
+    }
+
+    private static void CheckLogCursor()
+    {
+        const string Load = "ab12cd34-2";
+        object cursor = DecodeLogCursor(Load + ":" + LogEntryId);
+        Check(Field<string>(cursor, "LoadId") == Load && Field<int>(cursor, "EntryId") == LogEntryId, "a cursor reads back");
+        Check((string)cursor.GetType().GetMethod("Encode").Invoke(cursor, null) == Load + ":" + LogEntryId, "and writes the same text");
+        Check(DecodeLogCursor(null) == null && DecodeLogCursor(" ") == null, "no cursor is a first read");
+        foreach (string bad in new[] { "7", ":7", Load + ":", Load + ":x", Load + ":-7" })
+        {
+            ExpectBridgeError(BadRequest, () => DecodeLogCursor(bad));
+        }
+    }
+
+    // Only a full social log with nothing left from before the cursor can have dropped entries.
+    private static void CheckLogLosses()
+    {
+        Func<int, int, bool> lost = (count, oldest) => (bool)Invoke("RiMCP.Read.LogRules", "MayHaveLost", count, oldest, LogEntryId);
+        Check(lost(SocialLogSize, LogEntryId + 1), "full, and all newer");
+        Check(!lost(SocialLogSize - 1, LogEntryId + 1), "not full");
+        Check(!lost(SocialLogSize, LogEntryId), "the entry last read is still there");
+    }
+
+    private static void CheckLogBudget()
+    {
+        MethodInfo fill = mod.GetType("RiMCP.Read.LogRules", true).GetMethod("Fill", Static).MakeGenericMethod(typeof(int));
+        Func<int, int, int[], string> take = (limit, budget, sizes) =>
+            string.Join(",", ((List<int>)fill.Invoke(null, new object[] { sizes, limit, budget, (Func<int, int>)(size => size) })).ToArray());
+        int[] rows = { 5, 4, 3 };
+        Check(take(rows.Length, 12, rows) == "5,4,3", "a budget just large enough takes all");
+        Check(take(rows.Length, 11, rows) == "5,4", "one byte less leaves the last for the next page");
+        Check(take(1, 12, rows) == "5", "the limit counts entries");
+        Check(take(rows.Length, 1, rows) == "5", "one entry always goes, so a reader is never stuck");
+        Check(take(rows.Length, 1, Array.Empty<int>()).Length == 0, "nothing to read is an empty page");
+    }
+}

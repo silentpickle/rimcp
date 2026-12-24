@@ -677,7 +677,23 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 - For the exact rule behind a behaviour, read the game's source with RimSage. See
   [source research](source-research.md).
 
-### Camera
+### What people say and do
+
+`get_colony_log` reads the social and combat entries the Log tab shows, for the whole colony, as the
+game words them. Keep the reply's `cursor` and pass it as `since` next time: entries come oldest first,
+and `more: true` means read again at once. `incomplete: true` means the game dropped some before you
+read them, since it keeps only 150 social entries. Misses and similar small combat entries are counted
+in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
+
+### Camera and screen
+
+`get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the
+map it gives the `center` cell and its `room`, the `zoom`, the `visible` rectangle, `counts` of pawns by
+role, up to 30 `pawns` (the colony's people first), `fires` and human `corpses`. In the world view it
+gives the `objects` in view. `selected`, `inspectTabs` and `inspectTab` describe the selection and its
+panes, `mainTab` the tab open along the bottom, and `windows` anything open over the game.
+`player.movedCameraSecondsAgo` tells an empty view the player chose from one nobody did. Things under
+fog are left out, as they are for the player.
 
 `focus_camera` moves the camera to a pawn, building, item or cell, panning or cutting, at one of the
 game's zoom levels. For a few seconds after the player moves the camera, agent moves wait (`held`,

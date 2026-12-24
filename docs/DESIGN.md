@@ -260,3 +260,15 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
+
+## Presentation
+
+- **The narrator reads what a player could see.** Reads for the stream use the game's own lists and
+  words, and leave out what is under fog or invisible to the player.
+- **The screen is its own read.** `get_game_context` is read by every agent at the start and has to stay
+  small. What is on screen changes by the second and matters to one or two readers.
+- **Tab names come from the tabs.** An inspect tab is named by its own label key, or by the label drawn
+  on it, so a tab the game or a mod adds later works without a change here.
+- **The log feed's cursor is the entry's number.** The game numbers social and combat entries from one
+  counter, so a single number marks what was read in both. The cursor covers only entries that fit the
+  reply, so a small `maxBytes` makes more pages and never loses one.

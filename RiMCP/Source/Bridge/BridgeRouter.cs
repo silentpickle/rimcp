@@ -131,7 +131,9 @@ namespace RiMCP.Bridge
             { "operations", SurgeryReadService.List },
             { "set-operation", SurgeryCommandService.Set },
             { "mech-groups", MechGroupService.List },
-            { "set-mech-group", MechGroupService.Set }
+            { "set-mech-group", MechGroupService.Set },
+            { "screen", ScreenReadService.GetScreen },
+            { "colony-log", ColonyLogReadService.GetColonyLog }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these

@@ -124,6 +124,12 @@ namespace RiMCP.Command
             return left > 0f ? left : (float?)null;
         }
 
+        // Seconds since the player last moved the map camera, or null if not seen to in this game.
+        public static float? SincePlayerMove(float now)
+        {
+            return lastPlayerMove.HasValue ? now - lastPlayerMove.Value : (float?)null;
+        }
+
         internal static void Observe(CameraView current, float now)
         {
             if (now < quietUntil)

@@ -54,6 +54,8 @@ All notable changes to this project are documented in this file.
 - **Dropping caravan cargo.** `drop_caravan_cargo` (Orders) lightens a caravan on the world map through the game's own button. The game destroys what is dropped, so without `destroy: true` it is refused with what would be lost and the load after. `list_caravans` with `include: ["inventory"]` now gives each kind of cargo's `id`, `label` and `mass` beside `def` and `count`, in the rows of the game's Items tab, heaviest first.
 
 - **Royal favor traders.** `preview_trade` and `commit_trade` cover traders that pay royal favor (honor), such as the Empire's tribute collector. The favor goes to the negotiator, so `commit_trade` needs `negotiatorId`, and goods worth less than 1 favor are refused.
+- **What is on screen.** `get_screen` (Observe) reads the player's screen now: map or world view, the camera's center, room, zoom and visible rectangle, the pawns, fires and human corpses in it, what is selected with its inspect tabs and the open one, the main tab and windows open, and how long ago the player moved the camera. Fogged cells and hidden pawns are left out.
+- **The Log tab.** `get_pawn` and `list_pawns` take `include: ["log"]` (or `fields: ["log"]`) for the latest 20 social and combat entries on a pawn's Log tab, worded as the tab words them. `get_colony_log` (Observe) reads the whole colony's as a feed with a cursor, so nothing between two reads is missed; it says when the game may have dropped entries.
 
 ### Changed
 

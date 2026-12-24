@@ -130,6 +130,10 @@ namespace RiMCP.Read
             {
                 dto["thoughts"] = PawnDetails.SerializeMoodThoughts(pawn);
             }
+            if (fields.Includes("log"))
+            {
+                dto["log"] = ColonyLogReadService.ForPawn(pawn);
+            }
         }
 
         public static object SerializePawn(Pawn pawn, string role, ReadDetail detail, ReadRequest request, ReadProjection fields = null)
@@ -150,6 +154,11 @@ namespace RiMCP.Read
             AddProjectedFields(dto, pawn, fields);
             AddWork(dto, pawn, detail, request);
             AddBelongings(dto, pawn, detail, request);
+            // Only by name: full detail is read for a pawn's state, and the log can double its size.
+            if (request.Include.Contains("log"))
+            {
+                dto["log"] = ColonyLogReadService.ForPawn(pawn);
+            }
             return dto;
         }
 
