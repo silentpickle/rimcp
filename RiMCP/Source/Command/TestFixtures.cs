@@ -14,6 +14,8 @@ namespace RiMCP.Command
         // Two cuts of this size bleed without downing a healthy adult.
         private const float WoundDamage = 6f;
         private const int WoundCuts = 2;
+        // Goes through any armour, so the wound always lands.
+        private const float WoundPenetration = 10f;
 
         // Any IncidentDef, on the map or on a caravan: a mech cluster, or a caravan met on the road.
         public static Dictionary<string, object> FireAny(Map map, TestIncidentService.IncidentBody body)
@@ -38,7 +40,7 @@ namespace RiMCP.Command
             Pawn pawn = RequirePawn(map, body.PawnId);
             for (int cut = 0; cut < WoundCuts && !pawn.Dead; cut++)
             {
-                pawn.TakeDamage(new DamageInfo(DamageDefOf.Cut, WoundDamage));
+                pawn.TakeDamage(new DamageInfo(DamageDefOf.Cut, WoundDamage, WoundPenetration));
             }
             return PawnResult(pawn, pawn.health.hediffSet.BleedRateTotal > 0f, "The cuts left no bleeding wound.");
         }
