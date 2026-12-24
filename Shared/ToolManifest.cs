@@ -158,7 +158,7 @@ namespace RiMCP.Shared
             "ids", "name", "label", "role", "kindDef", "faction", "gender", "ageBiologicalYears", "downed",
             "dead", "drafted", "position", "heldBy", "mentalState", "currentJob", "queuedJobs", "ideoligion", "needs",
             "mood", "health", "skills", "traits", "work", "schedule", "assignments", "training", "gear", "inventory", "relations", "inspectText",
-            "incapable", "incapableTags", "thoughts", "bio", "log", "away"
+            "incapable", "incapableTags", "thoughts", "bio", "log", "animal", "away"
         }).ToArray();
         public static readonly string[] PawnFilters =
         {
@@ -1719,7 +1719,7 @@ namespace RiMCP.Shared
         // A property, so the tool list built in a field initializer above never finds it unset.
         private static string[] PawnSections
         {
-            get { return new[] { "inspectText", "needs", "thoughts", "health", "skills", "work", "assignments", "training", "gear", "relations", "bio", "log" }; }
+            get { return new[] { "inspectText", "needs", "thoughts", "health", "skills", "work", "assignments", "training", "gear", "relations", "bio", "log", "animal" }; }
         }
 
         // Only the four list tools that can answer with ids alone take idsOnly.

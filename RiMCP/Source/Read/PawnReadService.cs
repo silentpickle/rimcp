@@ -157,6 +157,10 @@ namespace RiMCP.Read
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
             }
+            if (fields.Includes("animal"))
+            {
+                dto["animal"] = AnimalTab.Describe(pawn);
+            }
         }
 
         public static object SerializePawn(Pawn pawn, string role, ReadDetail detail, ReadRequest request, ReadProjection fields = null)
@@ -291,6 +295,10 @@ namespace RiMCP.Read
             if (FullOrAsked(detail, request, "training"))
             {
                 dto["training"] = SerializeTraining(pawn);
+            }
+            if (pawn.IsAnimal && FullOrAsked(detail, request, "animal"))
+            {
+                dto["animal"] = AnimalTab.Describe(pawn);
             }
             if (FullOrAsked(detail, request, "gear"))
             {
