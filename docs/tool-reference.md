@@ -1597,8 +1597,9 @@ Open one of the game's own windows and get it as a dialog of kind window. tab op
 | `tab` | string |  | The main tab's name, such as Animals. An unknown name is refused with the list. |
 | `mechanitorId` | string |  | Instead of tab: the mechanitor whose control group's recharge settings to open. |
 | `group` | integer; 1–50 |  | With mechanitorId: the group's number from list_mech_groups, from 1. |
-| `thingId` | string |  | Instead of tab: a thing or pawn, with inspect or card. The card also opens for a colony member in a caravan. |
+| `thingId` | string |  | Instead of tab: a thing or pawn, with inspect, card or rename. The card also opens for a colony member in a caravan. |
 | `card` | boolean |  | With thingId: open its information card. |
+| `rename` | boolean |  | With thingId: open the window that renames a mech, an animal, a pen, a shelf or storage group, or a gravship; answer_dialog takes the names. |
 | `zoneId` | string |  | Instead of tab: a zone from list_zones, with inspect. |
 | `worldObjectId` | integer; 0–2147483647 |  | Instead of tab: a caravan or other world object from list_caravans or list_world, with inspect, while the world view is on the screen. |
 | `tile` | string |  | Instead of tab: a world tile's id, with inspect, such as terrain, while the world view is on the screen. |

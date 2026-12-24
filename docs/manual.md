@@ -540,6 +540,8 @@ outer wall during a heat wave or cold snap.
   - `betterTool` in the reply names a tool that does the same more directly: `set_bill` and `add_bill_to_workshop` for bills,
     `set_storage`, `set_operation`, `set_pawn_assignment` for prisoners, slaves and guests, `set_animal_training`,
     `order_caravan` for a caravan's gear and `drop_caravan_cargo` for its items.
+- **Renaming.** `open_window` with `thingId` and `rename: true` opens the rename window of a mech, an animal, a pen
+  marker, a shelf or its storage group, or a gravship's console; `answer_dialog` takes the new name in `names`.
 - **Information card.** `open_window` with `thingId` and `card: true` opens the card of a thing in sight or a colony
   member anywhere. Its **Permits** tab is where a titled colonist spends permit points: press the tab, a permit, then
   **Accept permit**. It stops the clock until it is closed. To read stats only, use `get_info`.

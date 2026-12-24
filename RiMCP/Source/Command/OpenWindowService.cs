@@ -45,7 +45,7 @@ namespace RiMCP.Command
             {
                 CommandUtil.RequireCurrentMap(context);
             }
-            RequestKey key = RequestKey.For(Tool, requestId, context.Map, body.Tab, body.MechanitorId, body.Group, body.ThingId, body.Card, body.ZoneId, body.WorldObjectId, body.Tile, body.Inspect);
+            RequestKey key = RequestKey.For(Tool, requestId, context.Map, body.Tab, body.MechanitorId, body.Group, body.ThingId, body.Card, body.Rename, body.ZoneId, body.WorldObjectId, body.Tile, body.Inspect);
             return CommandReceipts.Once(context, key, () => Open(context, body));
         }
 
@@ -61,6 +61,10 @@ namespace RiMCP.Command
             }
             Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             Refuse(DebugSettings.godMode ? "God mode is on, and tabs and information cards then have development buttons that look like the game's own. Try again once the player turns it off." : null);
+            if (body.Rename == true)
+            {
+                return OpenRename(context, body.ThingId);
+            }
             return body.Card == true ? OpenCard(context, body.ThingId) : InspectTabOpener.Open(InspectTarget(body), body.Inspect);
         }
 
@@ -165,6 +169,16 @@ namespace RiMCP.Command
             RequireNoCard();
             // One in a caravan can't be selected on a map, as the subject of a press is.
             return Report("Opened the " + subject, "Information card", new ActionOrigin(), thing.Spawned ? thing : null, () => Find.WindowStack.Add(new Dialog_InfoCard(thing)));
+        }
+
+        private static CommandResult OpenRename(CommandContext context, string id)
+        {
+            Thing thing = CardThing(context, id);
+            string label = Clean(thing.LabelShortCap);
+            AgentLog.About("Rename " + label, thing);
+            Window window = RenameButton.For(thing);
+            Refuse(window == null ? "The game has no rename button for " + label + ". A colonist's is in the Bio tab: open_window with inspect character." : null);
+            return Report("Opened the rename window of " + label, "Rename " + label, new ActionOrigin(), thing.Spawned ? thing : null, () => Find.WindowStack.Add(window));
         }
 
         // Anything in sight on a map, and the colony's own people and animals wherever they are.

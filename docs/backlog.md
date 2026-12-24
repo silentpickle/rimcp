@@ -18,12 +18,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
   commit. Small.
 
-## Not settable yet
-
-- **The inspect pane's corner buttons:** renaming a mech, a pen, a storage building or a gravship
-  (`MainTabWindow_Inspect.DoInspectPaneButtons`). They are drawn in the pane, not in a tab, and `open_window` bars the
-  pane. Small: read the pane as a window too, beside the tab, or offer the rename window by thing.
-
 ## Not doable yet
 
 ### Piloting a gravship
