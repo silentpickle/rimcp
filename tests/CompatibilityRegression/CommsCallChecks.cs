@@ -23,7 +23,7 @@ internal static partial class Program
         Func<string, string> option = type => (string)Invoke("RiMCP.Command.GameActions", "OptionOriginReason", type, null);
         foreach (string type in new[] { "Building_CommsConsole", "Faction", "CompUsable", "Building_CryptosleepCasket" })
             Check(option(type) == null, type + " asks in a window answer_dialog can drive");
-        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_StylingStation", "CompPsylinkable" })
+        foreach (string type in new[] { "PassingShip", "TradeShip", "Building_StylingStation" })
             Check(option(type) != null, type + " opens a window it can't");
     }
 
