@@ -288,13 +288,31 @@ read at once, where a tool per question would each need its own.
 - **What stays closed.** Options, key bindings, mod settings, the mod list, save lists, the menu and
   development windows are barred by class name, up the line of base classes. If an agent's press opens one,
   it is closed again, since it would only hold the clock. RimMCP's settings also refuse to draw during a
-  read, whatever window a mod shows them in.
+  read, whatever window a mod shows them in. Development buttons are known by their labels. God mode adds
+  some that have none, such as a bare "+" that trains an animal, so no tab or card opens while it is on.
 - **Main tabs open every other window.** Policies, auto-slaughter, medical defaults, reward preferences and
   reforming an ideoligion hang on a button in a tab, so `open_window` opens tabs and needs no list of
   windows. A tab reaches what most tools do, so it needs every tool for running the colony to be on.
-  Otherwise it would be a way around a tool that was turned off.
+  Otherwise it would be a way around a tool that was turned off. The information card and inspect tabs
+  follow the same rule.
+- **An inspect tab is read as the window the game draws it in.** The game has over 40 kinds of tab and mods add
+  more, each with buttons no tool has, so they are read like any window. The game makes that window
+  anew whenever it starts to draw a tab, so it is looked up (`WindowHandle`) and not kept. Tips, alerts
+  and messages are drawn in the same kind of window and stay barred. The tab's own is told by the code
+  that draws it: a method of the game's tab class that holds the very tab that is open.
+- **A tab is the agent's only while the pane is as the agent left it.** The game draws a tab for whatever is
+  selected, so the target has to be the player's selection. A player who selects something else or turns
+  to another tab has taken the pane over: the dialog ends and nothing is put back. Closing it any other
+  way gives back what they had selected. A tab that an agent's own press opens, as genes from a
+  character's page, goes on as the same dialog.
+- **Opening a tab never moves the camera.** Selecting something on another map, or a tile in the world view,
+  would. So the place must be on the screen already, and `focus_camera`, which knows when the camera is
+  the player's, is the only way there. A tab isn't opened in the seconds after the player moved the
+  camera, or while they hold a key or button. Rows that jump to a relative or an item are put back after
+  the press, camera and pan included.
 - **Known limits.** Dragging, right-clicks and controls a window draws without the game's widgets are not
-  seen. A button a mod adds to one of the game's own windows counts as the game's.
+  seen. A button a mod adds to one of the game's own windows counts as the game's. The inspect pane under
+  a tab is not read, nor the buttons in its corner, nor the second pane a caravan's tab opens for one member.
 
 ## Mech control groups
 

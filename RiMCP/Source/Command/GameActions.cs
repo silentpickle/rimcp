@@ -147,10 +147,12 @@ namespace RiMCP.Command
 
         private const string RoyalLaunch = "Launch with commit_launch.";
         internal const string DevelopmentButton = "A development-mode tool, not part of play.";
+        // How the game labels what it draws only in development mode. "Dev" alone may start a name.
+        private static readonly string[] DevelopmentLabels = { "DEV:", "Dev tool", "Devtool", "Debug:", "(Debug)" };
 
         internal static bool DevelopmentOnly(string label)
         {
-            return label != null && (label.StartsWith("DEV:", StringComparison.OrdinalIgnoreCase) || label.StartsWith("(Debug)", StringComparison.OrdinalIgnoreCase));
+            return label != null && DevelopmentLabels.Any(start => label.StartsWith(start, StringComparison.OrdinalIgnoreCase));
         }
 
         public static string OptionOriginReason(string type)

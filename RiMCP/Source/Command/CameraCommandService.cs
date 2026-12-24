@@ -398,7 +398,7 @@ namespace RiMCP.Command
             {
                 return new Focus(thing.Map, thing.Position, thing, thing.LabelShortCap.StripTags());
             }
-            Zone zone = Maps(map).Select(each => ZoneReadService.FindZone(each, body.TargetId)).FirstOrDefault(found => found != null && found.Cells.Count > 0);
+            Zone zone = FindZone(map, body.TargetId);
             if (zone != null)
             {
                 return new Focus(zone.Map, MiddleOf(zone.Cells), zone, zone.label);
@@ -433,8 +433,14 @@ namespace RiMCP.Command
             return thing;
         }
 
+        // On the map given, else on any.
+        internal static Zone FindZone(Map map, string id)
+        {
+            return Maps(map).Select(each => ZoneReadService.FindZone(each, id)).FirstOrDefault(found => found != null && found.Cells.Count > 0);
+        }
+
         // On the map given, else the map shown first and then the others.
-        private static Thing FindThing(Map map, string id)
+        internal static Thing FindThing(Map map, string id)
         {
             return Maps(map).Select(each => Visible(each, id)).FirstOrDefault(found => found != null);
         }

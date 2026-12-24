@@ -5,7 +5,6 @@ using System.Text;
 using RiMCP.Read;
 using RiMCP.Util;
 using UnityEngine;
-using Verse;
 
 namespace RiMCP.Command
 {
@@ -19,7 +18,7 @@ namespace RiMCP.Command
         // How long a look is good for: long enough to build one reply from it.
         private const float FreshSeconds = 0.5f;
 
-        public readonly Window Window;
+        public readonly WindowHandle Handle;
         public DrawnPage Page { get; private set; }
         // Every control, so that a page is told from the next by the controls on it.
         public List<DialogOption> Options { get; private set; } = new List<DialogOption>();
@@ -30,9 +29,9 @@ namespace RiMCP.Command
         // When something last happened that may have changed what windows show.
         private static float changedAt = float.NegativeInfinity;
 
-        public WindowView(Window window)
+        public WindowView(WindowHandle handle)
         {
-            Window = window;
+            Handle = handle;
         }
 
         public void Took(DrawnPage page)
@@ -70,9 +69,9 @@ namespace RiMCP.Command
                 looked();
                 return;
             }
-            WindowTurns.Ask(Window, draw =>
+            WindowTurns.Ask(Handle, (window, draw) =>
             {
-                Took(WindowPasses.Read(Window, draw));
+                Took(WindowPasses.Read(window, draw));
                 looked();
             }, reason =>
             {
@@ -85,13 +84,13 @@ namespace RiMCP.Command
         public void Mention(Dictionary<string, object> dialog)
         {
             Put(dialog, "options", null);
-            Put(dialog, "window", Window.GetType().Name);
+            Put(dialog, "window", Handle.Drawer.Name);
             Put(dialog, "hint", "Read it with get_dialog.");
         }
 
         public void Describe(Dictionary<string, object> dialog)
         {
-            Put(dialog, "window", Window.GetType().Name);
+            Put(dialog, "window", Handle.Drawer.Name);
             Put(dialog, "unread", unread);
             if (Page == null)
             {

@@ -57,7 +57,13 @@ namespace RiMCP.Command
 
         public static bool Readable(Window window)
         {
-            return Current.ProgramState == ProgramState.Playing && WindowTurns.Ready && DrawPatches.Obstacle.Value == null && Bar(window) == null;
+            return Unreadable() == null && Bar(window) == null;
+        }
+
+        // Why no window at all can be read now, or null.
+        public static string Unreadable()
+        {
+            return DrawPatches.Obstacle.Value ?? (Current.ProgramState == ProgramState.Playing && WindowTurns.Ready ? null : "Windows can be read only while a colony is on the screen.");
         }
 
         // For a window that an agent's call opened, or that agents may answer for nobody else will.
@@ -67,7 +73,7 @@ namespace RiMCP.Command
             {
                 return null;
             }
-            WindowView view = new WindowView(window);
+            WindowView view = new WindowView(new WindowHandle(window));
             return new DialogAdapter
             {
                 Kind = Kind,

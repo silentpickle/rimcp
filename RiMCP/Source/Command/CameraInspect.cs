@@ -21,7 +21,7 @@ namespace RiMCP.Command
         // Clears the selection, which closes the inspect pane.
         public static string Close()
         {
-            if (WorldRendererUtility.WorldSelected)
+            if (InspectTabs.WorldShown())
             {
                 Find.WorldSelector.ClearSelection();
                 return InspectTabs.None;
@@ -34,40 +34,67 @@ namespace RiMCP.Command
         // Whether the pane is open on just this, as Show left it.
         public static bool Showing(object target)
         {
-            if (WorldRendererUtility.WorldSelected)
-            {
-                WorldObject worldObject = target as WorldObject;
-                return worldObject != null && Find.WorldSelector.NumSelectedObjects == 1 && Find.WorldSelector.IsSelected(worldObject);
-            }
-            return Find.Selector.NumSelected == 1 && Find.Selector.IsSelected(target) && Find.MainTabsRoot.OpenTab == MainButtonDefOf.Inspect;
+            return OfWorld(target) == InspectTabs.WorldShown() && Selected(target) && (OfWorld(target) || Find.MainTabsRoot.OpenTab == MainButtonDefOf.Inspect);
         }
 
-        // A thing or a zone on the map shown.
-        public static void Show(object selectable, string inspect, Dictionary<string, object> reply)
+        // Whether just this is selected, on the map or in the world.
+        public static bool Selected(object target)
         {
-            if (inspect == InspectTabs.None)
+            WorldSelector world = Find.WorldSelector;
+            if (target is PlanetTile)
             {
-                reply["inspect"] = Close();
-                return;
+                return world.NumSelectedObjects == 0 && world.SelectedTile == (PlanetTile)target;
+            }
+            WorldObject worldObject = target as WorldObject;
+            return worldObject != null ? world.NumSelectedObjects == 1 && world.IsSelected(worldObject)
+                : Find.Selector.NumSelected == 1 && Find.Selector.IsSelected(target);
+        }
+
+        // Whether its tabs are drawn in the world view and not over a map.
+        public static bool OfWorld(object target)
+        {
+            return target is WorldObject || target is PlanetTile;
+        }
+
+        // Selects just this, as clicking it does, and returns what came to be selected: a click on some
+        // things selects another that stands for them. Null when a click selects nothing.
+        public static object Select(object target)
+        {
+            if (OfWorld(target))
+            {
+                SelectOnWorld(target);
+                return target;
             }
             Find.Selector.ClearSelection();
-            Thing thing = selectable as Thing;
-            if (selectable != null && (thing == null || thing.def.selectable))
+            Thing thing = target as Thing;
+            if (target != null && (thing == null || thing.def.selectable))
             {
-                Find.Selector.Select(selectable, false, false);
+                Find.Selector.Select(target, false, false);
             }
-            Open(inspect, reply);
+            return Find.Selector.SingleSelectedObject;
         }
 
-        public static void Show(WorldObject worldObject, string inspect, Dictionary<string, object> reply)
+        private static void SelectOnWorld(object target)
+        {
+            Find.WorldSelector.ClearSelection();
+            WorldObject worldObject = target as WorldObject;
+            if (worldObject != null)
+            {
+                Find.WorldSelector.Select(worldObject, false);
+                return;
+            }
+            Find.WorldSelector.SelectedTile = (PlanetTile)target;
+        }
+
+        // A thing or a zone on the map shown, or an object in the world view.
+        public static void Show(object target, string inspect, Dictionary<string, object> reply)
         {
             if (inspect == InspectTabs.None)
             {
                 reply["inspect"] = Close();
                 return;
             }
-            Find.WorldSelector.ClearSelection();
-            Find.WorldSelector.Select(worldObject, false);
+            Select(target);
             Open(inspect, reply);
         }
 

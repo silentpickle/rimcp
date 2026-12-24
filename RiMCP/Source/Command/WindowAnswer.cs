@@ -77,7 +77,7 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.Conflict, failure);
             }
             AgentLog.WaitFor(logKey, "Answered \"" + control.Text + "\"" + (set == null ? "" : " with " + set) + " (" + interaction.Subject + ")");
-            WindowTurns.Ask(View.Window, Give, reason => Refuse(HttpStatus.Conflict, reason + " Nothing was pressed."));
+            WindowTurns.Ask(View.Handle, Give, reason => Refuse(HttpStatus.Conflict, reason + " Nothing was pressed."));
         }
 
         // The reply, once the window has had its turn or time ran out.
@@ -86,13 +86,13 @@ namespace RiMCP.Command
             return refusal == null ? answered() : BridgeResponse.Error(refusalStatus, refusal);
         }
 
-        private void Give(GUI.WindowFunction draw)
+        private void Give(Window window, GUI.WindowFunction draw)
         {
             refusal = Unfinished;
             refusalStatus = HttpStatus.InternalServerError;
             try
             {
-                GiveNow(draw);
+                GiveNow(window, draw);
             }
             catch (BridgeException no)
             {
@@ -104,10 +104,10 @@ namespace RiMCP.Command
             AgentLog.Finish(logKey, Outcomes.Done);
         }
 
-        private void GiveNow(GUI.WindowFunction draw)
+        private void GiveNow(Window window, GUI.WindowFunction draw)
         {
             Interactions.Require(interaction, page);
-            DrawnPage now = WindowPasses.Read(View.Window, draw);
+            DrawnPage now = WindowPasses.Read(window, draw);
             View.Took(now);
             Interactions.Observe(interaction);
             if (now == null)
@@ -125,9 +125,10 @@ namespace RiMCP.Command
                 return;
             }
             List<Message> before = Shown();
+            interaction.Dialog.Pressing?.Invoke();
             Press.Execute(Data, Origin(), interaction.Tool, interaction.Subject, interaction.Selected, aims, () =>
             {
-                if (!WindowPasses.Answer(View.Window, draw, control.Mark, set))
+                if (!WindowPasses.Answer(window, draw, control.Mark, set))
                 {
                     throw new CommandException(HttpStatus.Conflict, "The window did not draw '" + control.Text + "' again, so nothing was pressed. Read it again with get_dialog.");
                 }
@@ -144,13 +145,13 @@ namespace RiMCP.Command
         {
             // A new page at once, so that another answer to this one is refused.
             Interactions.Settle(interaction);
-            if (!View.Window.IsOpen)
+            if (!View.Handle.IsOpen)
             {
                 Data["closed"] = true;
                 return;
             }
             Data["page"] = interaction.Page;
-            WindowTurns.Ask(View.Window, draw => Look(before, WindowPasses.Read(View.Window, draw)), Unseen);
+            WindowTurns.Ask(View.Handle, (window, draw) => Look(before, WindowPasses.Read(window, draw)), Unseen);
         }
 
         private void Look(DrawnPage before, DrawnPage after)
@@ -170,7 +171,7 @@ namespace RiMCP.Command
         // Pressed, but the window had no turn to show what came of it.
         private void Unseen(string reason)
         {
-            if (!View.Window.IsOpen)
+            if (!View.Handle.IsOpen)
             {
                 Interactions.Settle(interaction);
                 Data.Remove("page");
@@ -215,7 +216,7 @@ namespace RiMCP.Command
             {
                 return interaction.Origin;
             }
-            return GameActions.Of(new[] { View.Window.GetType() });
+            return GameActions.Of(new[] { View.Handle.Drawer });
         }
 
         private void Refuse(int status, string reason)

@@ -1,3 +1,6 @@
+using System;
+using System.Linq;
+using System.Reflection;
 using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
@@ -9,7 +12,12 @@ namespace RiMCP.Command
     // game shows the world map or another map to pick a place on it.
     internal sealed class PlayerView
     {
+        private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+        // Where the map's camera is, and the pan it may be on.
+        private static readonly FieldInfo[] CameraFields = { typeof(CameraDriver).GetField("rootPos", Private), typeof(CameraDriver).GetField("panner", Private) };
+
         private Map map;
+        private object[] camera;
         private WorldRenderMode mode;
         private Quaternion rotation;
         private float altitude;
@@ -27,6 +35,7 @@ namespace RiMCP.Command
             return new PlayerView
             {
                 map = Find.CurrentMap,
+                camera = CameraKept ? CameraFields.Select(kept => kept.GetValue(Find.CameraDriver)).ToArray() : Array.Empty<object>(),
                 mode = Find.World.renderer.wantedMode,
                 rotation = Find.WorldCameraDriver.sphereRotation,
                 altitude = Find.WorldCameraDriver.altitude,
@@ -36,7 +45,33 @@ namespace RiMCP.Command
             };
         }
 
+        // Whether the game still keeps its camera where this looks for it.
+        internal static bool CameraKept
+        {
+            get { return CameraFields.All(kept => kept != null); }
+        }
+
         public void Restore()
+        {
+            RestoreCamera();
+            if (Find.MainTabsRoot.OpenTab != tab)
+            {
+                Find.MainTabsRoot.SetCurrentTab(tab, false);
+            }
+            GiveBackTool();
+        }
+
+        // After a press that may have gone to look at something else, which closes the main tab too.
+        public void RestoreLook()
+        {
+            RestoreCamera();
+            if (Find.MainTabsRoot.OpenTab == null && tab != null)
+            {
+                Find.MainTabsRoot.SetCurrentTab(tab, false);
+            }
+        }
+
+        private void RestoreCamera()
         {
             if (map != null && Find.Maps.Contains(map) && Find.CurrentMap != map)
             {
@@ -49,11 +84,10 @@ namespace RiMCP.Command
             {
                 PlanetLayer.Selected = layer;
             }
-            if (Find.MainTabsRoot.OpenTab != tab)
+            for (int i = 0; i < camera.Length; i++)
             {
-                Find.MainTabsRoot.SetCurrentTab(tab, false);
+                CameraFields[i].SetValue(Find.CameraDriver, camera[i]);
             }
-            GiveBackTool();
         }
 
         // Pressing a button puts down the tool the player was placing or marking with.

@@ -14,10 +14,13 @@ namespace RiMCP.Command
         public const string None = "none";
         private const string KeyPrefix = "Tab";
 
+        // Whether the world view is on the screen. Replaceable for tests, which draw none.
+        internal static Func<bool> WorldShown = () => WorldRendererUtility.WorldSelected;
+
         // The pane the player sees now: the world's in the world view, else the map's.
         public static IInspectPane Pane()
         {
-            return WorldRendererUtility.WorldSelected
+            return WorldShown()
                 ? (IInspectPane)Find.World.UI.inspectPane
                 : (IInspectPane)MainButtonDefOf.Inspect.TabWindow;
         }
@@ -38,6 +41,14 @@ namespace RiMCP.Command
         {
             InspectTabBase open = Shown(pane).FirstOrDefault(tab => tab.GetType() == pane.OpenTabType);
             return open == null ? null : Name(open);
+        }
+
+        // The tab open now in a pane that is on the screen, or null: one without a button of its own, such
+        // as genes, too.
+        public static InspectTabBase OpenNow(IInspectPane pane)
+        {
+            IEnumerable<InspectTabBase> tabs = pane.AnythingSelected ? pane.CurTabs : null;
+            return tabs?.FirstOrDefault(tab => tab != null && tab.GetType() == pane.OpenTabType && tab.IsVisible);
         }
 
         public static InspectTabBase ByName(IInspectPane pane, string asked)
@@ -84,9 +95,10 @@ namespace RiMCP.Command
                 || string.Equals(asked, label, StringComparison.OrdinalIgnoreCase);
         }
 
-        private static string Label(InspectTabBase tab)
+        // The words on the tab, or null when it has none.
+        public static string Label(InspectTabBase tab)
         {
-            return string.IsNullOrEmpty(tab.labelKey) ? null : GameText.Clean(tab.labelKey.Translate().ToString());
+            return string.IsNullOrEmpty(tab?.labelKey) ? null : GameText.Clean(tab.labelKey.Translate().ToString());
         }
     }
 }

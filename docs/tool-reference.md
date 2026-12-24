@@ -104,7 +104,7 @@ something.
 | Administration | [`set_storage`](#set_storage) | Set a stockpile's or storage building's priority and what it accepts. |
 | Administration | [`set_growing_zone`](#set_growing_zone) | Set a growing zone's crop (one the game's crop menu offers) and whether to sow it and cut other plants. |
 | Administration | [`set_area`](#set_area) | Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId). |
-| Administration | [`open_window`](#open_window) | Open a window that has no button on a thing, and get it as a dialog of kind window: tab opens a main tab by name (Work, Assign, Animals, Quests, Ideos, a mod's own), whose buttons lead to policies, auto-slaughter, medical defaults, reward preferences or reforming an ideoligion; mechanitorId with group opens that control group's recharge settings. |
+| Administration | [`open_window`](#open_window) | Open one of the game's own windows and get it as a dialog of kind window. |
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
 | Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. |
 | Orders | [`settle_caravan`](#settle_caravan) | Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). |
@@ -1590,13 +1590,19 @@ Paint rectangles into or out of the Home area (areaId home) or an allowed area, 
 
 *Administration · changes the game*
 
-Open a window that has no button on a thing, and get it as a dialog of kind window: tab opens a main tab by name (Work, Assign, Animals, Quests, Ideos, a mod's own), whose buttons lead to policies, auto-slaughter, medical defaults, reward preferences or reforming an ideoligion; mechanitorId with group opens that control group's recharge settings. Read more with get_dialog, press with answer_dialog, and close it with cancel when done. It shows on the player's screen, so it is refused while they have a tab open. Every tool for running the colony must be on, because a tab reaches them all. The architect, inspect and menu tabs stay the player's.
+Open one of the game's own windows and get it as a dialog of kind window. tab opens a main tab by name (Work, Assign, Animals, Quests, Ideos, a mod's own), whose buttons lead to policies, auto-slaughter, medical defaults, reward preferences or reforming an ideoligion. thingId, zoneId, worldObjectId or tile with inspect opens an inspect tab the game shows for it, a mod's included: character renames a colonist or renounces a title, gear takes off or drops things, and others set a pen's animals and auto-cut or a fishing zone, empty a pod, bookcase or gene bank, or show a caravan's needs or a tile's terrain. thingId with card opens its information card, whose Permits tab spends a colonist's royal permit points. mechanitorId with group opens that control group's recharge settings. Read more with get_dialog, press with answer_dialog, and close it with cancel when done, which gives the player's selection back. betterTool names a tool that does what the tab does more directly. It shows on the player's screen and never moves their camera, so it is refused while they have a tab open, and an inspect tab opens only for what is on the map or world view shown; focus_camera goes there. Every tool for running the colony must be on, because these reach them all. The architect, inspect and menu main tabs stay the player's.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `tab` | string |  | The main tab's name, such as Animals. An unknown name is refused with the list. |
 | `mechanitorId` | string |  | Instead of tab: the mechanitor whose control group's recharge settings to open. |
 | `group` | integer; 1–50 |  | With mechanitorId: the group's number from list_mech_groups, from 1. |
+| `thingId` | string |  | Instead of tab: a thing or pawn, with inspect or card. The card also opens for a colony member in a caravan. |
+| `card` | boolean |  | With thingId: open its information card. |
+| `zoneId` | string |  | Instead of tab: a zone from list_zones, with inspect. |
+| `worldObjectId` | integer; 0–2147483647 |  | Instead of tab: a caravan or other world object from list_caravans or list_world, with inspect, while the world view is on the screen. |
+| `tile` | string |  | Instead of tab: a world tile's id, with inspect, such as terrain, while the world view is on the screen. |
+| `inspect` | string |  | The inspect tab by name or by the label on it, such as gear, character or fishing. Left out or unknown, the refusal lists those the game shows. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
