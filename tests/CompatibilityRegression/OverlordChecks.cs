@@ -16,6 +16,7 @@ internal static partial class Program
     private const int HeldSeconds = 2;
     private const int LogEntryId = 4207;
     private const int WorldObjectId = 31;
+    private const int MostFollowed = 30;
     private const int SocialLogSize = 150;
 
     private static void RegisterOverlordChecks()
@@ -30,6 +31,10 @@ internal static partial class Program
         Test("OV8_world_focus", CheckWorldFocusArguments);
         Test("OV9_zone_middle", CheckZoneMiddle);
         Test("OV10_slow_pan", CheckSlowPlayerPan);
+        Test("OV11_follow_arguments", CheckFollowArguments);
+        Test("OV12_follow_pace", CheckFollowPace);
+        Test("OV13_follow_yields", CheckFollowYields);
+        Test("OV14_group_fit", CheckFollowGroupFit);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -163,5 +168,71 @@ internal static partial class Program
         {
             Invoke(watch, "Reset");
         }
+    }
+
+    private static object FollowBody(string[] targets, int? worldObject, bool stop, string zoom)
+    {
+        Type type = CameraType("CameraFollow").GetNestedType("FollowCameraBody", BindingFlags.NonPublic | BindingFlags.Public);
+        object body = Activator.CreateInstance(type);
+        type.GetProperty("TargetIds").SetValue(body, targets);
+        type.GetProperty("WorldObjectId").SetValue(body, worldObject);
+        type.GetProperty("Stop").SetValue(body, stop);
+        type.GetProperty("Zoom").SetValue(body, zoom);
+        return body;
+    }
+
+    private static void CheckFollowArguments()
+    {
+        Type follow = CameraType("CameraFollow");
+        string[] one = { "Human12" };
+        string[] most = Enumerable.Range(0, MostFollowed).Select(i => "Human" + i).ToArray();
+        Action<object> accept = body => Invoke(follow, "Validate", body);
+        Action<object> refuse = body => ExpectCommandError(BadRequest, () => Invoke(follow, "Validate", body));
+        accept(FollowBody(one, null, false, "close"));
+        accept(FollowBody(most, null, false, null));
+        accept(FollowBody(null, WorldObjectId, false, null));
+        accept(FollowBody(null, null, true, null));
+        refuse(FollowBody(null, null, false, null));
+        refuse(FollowBody(Array.Empty<string>(), null, false, null));
+        refuse(FollowBody(one, WorldObjectId, false, null));
+        refuse(FollowBody(one, null, true, null));
+        refuse(FollowBody(one, null, false, "nearest"));
+        refuse(FollowBody(most.Concat(one).ToArray(), null, false, null));
+    }
+
+    // The camera closes on its target every frame without passing it, and a long frame is no lurch.
+    private static void CheckFollowPace()
+    {
+        const float LongestFrame = 0.1f;
+        Func<float, float> share = seconds => (float)Invoke(CameraType("FollowRules"), "Share", seconds);
+        Check(share(0f) == 0f, "no time, no move");
+        Check(share(LongestFrame / 2f) > 0f && share(LongestFrame / 2f) < share(LongestFrame) && share(LongestFrame) < 1f, "longer frames close more, never all");
+        Check(share(1f) == share(LongestFrame), "a hitch counts as the longest frame");
+    }
+
+    private static void CheckFollowYields()
+    {
+        const float Nudge = 0.05f;
+        const float Rounding = 0.01f;
+        Func<object, bool> disturbed = now => (bool)Invoke(CameraType("FollowRules"), "Disturbed", View(MapA, StartX, StartZ, StartSize), now);
+        Check(!disturbed(View(MapA, StartX, StartZ, StartSize)), "the camera where it was put is undisturbed");
+        Check(!disturbed(View(MapA, StartX + Rounding, StartZ - Rounding, StartSize)), "rounding is not the player");
+        Check(disturbed(View(MapA, StartX + Nudge, StartZ, StartSize)) && disturbed(View(MapA, StartX, StartZ - Nudge, StartSize)), "the smallest pan is");
+        Check(disturbed(View(MapA, StartX, StartZ, StartSize + Nudge)), "and so is zooming");
+        Check(disturbed(View(MapB, StartX, StartZ, StartSize)), "and another map");
+    }
+
+    private static void CheckFollowGroupFit()
+    {
+        const float Wide = 80f;
+        const float Tall = 40f;
+        const float Square = 1f;
+        const float TwiceAsWide = 2f;
+        const float Margin = 6f;
+        Func<float, float, float, float> fit = (width, height, aspect) => (float)Invoke(CameraType("FollowRules"), "FitSize", width, height, aspect, CameraMinSize, CameraMaxSize);
+        Check(fit(0f, 0f, Square) == CameraMinSize, "a tight group is shown no closer than the game goes");
+        Check(fit(0f, Tall, Square) == Tall / 2f + Margin, "a tall group fits by its height");
+        Check(fit(Wide, 0f, TwiceAsWide) == Wide / TwiceAsWide / 2f + Margin, "a wide one by its width on this screen");
+        Check(fit(Wide * Wide, 0f, Square) == CameraMaxSize, "a scattered one as far out as the game goes");
     }
 }

@@ -802,6 +802,10 @@ and `more: true` means read again at once. `incomplete: true` means the game dro
 read them, since it keeps only 150 social entries. Misses and similar small combat entries are counted
 in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
 
+`get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
+certainty, abilities, inspiration, a child's growth tier, and life records such as kills. It also answers for the
+members of the colony's caravans and for anyone being carried; `away` says where they are.
+
 ### Camera and screen
 
 `get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the
@@ -821,6 +825,13 @@ with `retryAfterSeconds`). It never changes the colony.
 the tab now open; when the one asked for isn't shown, `inspectTabs` lists those that are. Use a zone's
 id as `targetId` to show a stockpile's storage tab, and `worldObjectId` to show a caravan or settlement
 in the world view.
+
+`follow_camera` keeps the camera on what moves: `targetIds` for one pawn or a group on one map, shown
+whole unless you give `zoom`, or `worldObjectId` for a caravan. It goes on after the reply. It ends when
+the target is gone or out of sight, you send `stop: true`, `focus_camera` looks at something else, or
+the player pans, zooms or changes the view; the player then has the camera for the usual few seconds.
+`get_screen` gives `follow`, with `reason` once it has ended. A pawn who is carried or dies is followed
+as its carrier or corpse.
 
 ## Several agents at once
 

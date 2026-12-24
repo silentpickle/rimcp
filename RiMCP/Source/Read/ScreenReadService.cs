@@ -248,6 +248,7 @@ namespace RiMCP.Read
         private static void AddPlayer(Dictionary<string, object> data)
         {
             float now = Time.realtimeSinceStartup;
+            data["follow"] = CameraFollow.Describe(now);
             data["player"] = Player(CameraWatch.SincePlayerMove(now), CameraWatch.HoldRemaining(now));
         }
 

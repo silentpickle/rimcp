@@ -417,3 +417,8 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a level can't be taken back.
 - **Development options are closed.** With development mode on, the game adds options to a call that
   change goodwill for nothing. They are not part of play.
+- **A follow yields to any touch.** While following, the camera is put in place every frame, so anything
+  that moved it since the last one is the player, down to a single light key press. A normal agent move
+  allows half a cell of drift, because the game nudges the camera itself.
+- **A follow never uses `SetRootPosAndSize`.** That method also clears the player's drag, so calling it
+  every frame would lock them out.

@@ -61,17 +61,28 @@ namespace RiMCP.Read
             return data == null ? BridgeResponse.Error(HttpStatus.NotFound, "Pawn not found.") : ReadEnvelope.Ok(context, data);
         }
 
+        // On the map or held by something on it, away with a caravan, or dead: in that order.
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
         {
-            Pawn pawn = FindPawnOrHeld(context.Map, id);
-            if (pawn == null)
-            {
-                return DeadPawnRead.Describe(id);
-            }
-
             // One pawn defaults to normal detail. An explicit projection can skip that work.
             ReadDetail detail = context.Request.Get("detail") == null ? ReadDetail.Normal : context.Request.Detail;
-            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
+            Pawn pawn = FindPawnOrHeld(context.Map, id);
+            if (pawn != null)
+            {
+                return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
+            }
+            Pawn away = AwayPawns.Find(context.Map, id);
+            return away == null ? DeadPawnRead.Describe(id)
+                : ReadProjection.Serialize(fields, away, () => SerializeAway(away, detail, context.Request, fields));
+        }
+
+        private static Dictionary<string, object> SerializeAway(Pawn pawn, ReadDetail detail, ReadRequest request, ReadProjection fields)
+        {
+            Dictionary<string, object> dto = (Dictionary<string, object>)SerializePawn(pawn, AwayPawns.Role(pawn), detail, request, fields);
+            // It stands nowhere, so its last cell would mislead.
+            dto["position"] = null;
+            dto["away"] = AwayPawns.Where(pawn);
+            return dto;
         }
 
         // Pawns under fog, such as insects or sleeping mechanoids in an unopened ancient shrine, are
@@ -137,6 +148,10 @@ namespace RiMCP.Read
             {
                 dto["thoughts"] = PawnDetails.SerializeMoodThoughts(pawn);
             }
+            if (fields.Includes("bio"))
+            {
+                dto["bio"] = PawnBio.Describe(pawn);
+            }
             if (fields.Includes("log"))
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
@@ -161,12 +176,21 @@ namespace RiMCP.Read
             AddProjectedFields(dto, pawn, fields);
             AddWork(dto, pawn, detail, request);
             AddBelongings(dto, pawn, detail, request);
-            // Only by name: full detail is read for a pawn's state, and the log can double its size.
+            AddStory(dto, pawn, request);
+            return dto;
+        }
+
+        // Only by name: full detail is read for a pawn's state, and these can double its size.
+        private static void AddStory(Dictionary<string, object> dto, Pawn pawn, ReadRequest request)
+        {
+            if (request.Include.Contains("bio"))
+            {
+                dto["bio"] = PawnBio.Describe(pawn);
+            }
             if (request.Include.Contains("log"))
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
             }
-            return dto;
         }
 
         // A section above summary detail, or asked for by name.

@@ -64,6 +64,7 @@ All notable changes to this project are documented in this file.
 
 - **Royal favor traders.** `preview_trade` and `commit_trade` cover traders that pay royal favor (honor), such as the Empire's tribute collector. The favor goes to the negotiator, so `commit_trade` needs `negotiatorId`, and goods worth less than 1 favor are refused.
 - **What is on screen.** `get_screen` (Observe) reads the player's screen now: map or world view, the camera's center, room, zoom and visible rectangle, the pawns, fires and human corpses in it, what is selected with its inspect tabs and the open one, the main tab and windows open, and how long ago the player moved the camera. Fogged cells and hidden pawns are left out.
+- `get_pawn` finds pawns in the colony's caravans and those being carried, which it used to answer with `Pawn not found`. `away` gives the caravan or the carrier.
 - **The Log tab.** `get_pawn` and `list_pawns` take `include: ["log"]` (or `fields: ["log"]`) for the latest 20 social and combat entries on a pawn's Log tab, worded as the tab words them. `get_colony_log` (Observe) reads the whole colony's as a feed with a cursor, so nothing between two reads is missed; it says when the game may have dropped entries.
 - **Your own names in naming windows.** `answer_dialog` takes `names` for the faction, settlement and gravship naming windows, checked by the window's own validator. The windows that name a baby, animal, mech or colonist, and every rename window (areas, zones, storage groups, pens, bills, policies), are now dialogs too, with their text boxes in `fields`.
 - `generate_world` takes `coverage: 5`, the small planet the world screen offers only in development mode. Development mode is not needed and is not turned on.
@@ -72,6 +73,7 @@ All notable changes to this project are documented in this file.
 - The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
 
 - **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
+- `get_pawn` and `list_pawns` take `include: ["bio"]` for what the Bio and Genes tabs and the info card's Records show: title, royal title, xenotype and active genes, certainty, abilities with cooldowns, inspiration, a child's growth tier, guilt, and counts such as kills. `detail: "full"` leaves out both `bio` and `log`, so ask for them by name.
 - `focus_camera` `inspect` opens any tab the game shows for the target, found from the target's own tabs: log, training, prisoner and guest on a pawn, bills, storage, contents and so on for buildings, by name or by the label on the tab. When it isn't there, the reply lists the tabs that are (`inspectTabs`) instead of failing. `targetId` also takes a zone, and `worldObjectId` shows a caravan, settlement or site in the world view with its own tabs.
 - `get_colony_status` `food` adds `flow` (nutrition eaten, meals cooked and plants harvested per day, from the game's own pawn records) and `standingCrops` (each sown food crop: plants, ripe ones, nutrition when full grown, days to go). `trend` still says only how the stock moved.
 
@@ -79,6 +81,7 @@ All notable changes to this project are documented in this file.
 
 - `export_reference` adds `traits.json` (every degree with its stats and skills, and what it conflicts with), `work-types.json` and `xenotypes.json` (with genes), and gives what each research project `unlocks`. The export's `schemaVersion` is now 2.
 - **Caravan buttons.** `list_caravans` with `include: ["buttons"]` lists the buttons a caravan shows where it is, and `order_caravan` with `action: "press"` presses one by its label. This covers handing over the goods of a trade request quest, making camp, calling royal aid to a caravan, and mods' buttons.
+- **Follow.** `follow_camera` (Presentation) keeps the camera on a pawn, a group on one map, or a caravan in the world view until it is stopped, the target is gone, `focus_camera` looks elsewhere, or the player moves the camera. `get_screen` says what is followed and why the last follow ended.
 
 ### Changed
 
