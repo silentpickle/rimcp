@@ -94,7 +94,9 @@ namespace RiMCP.Command
 
         private static PawnGenerationRequest Request(PawnKindDef kind, int? age)
         {
-            PawnGenerationRequest request = new PawnGenerationRequest(kind, Faction.OfPlayer);
+            // An entity of the player's own would be in plain sight, whatever it is.
+            Faction faction = kind.RaceProps.IsAnomalyEntity ? Faction.OfEntities : Faction.OfPlayer;
+            PawnGenerationRequest request = new PawnGenerationRequest(kind, faction);
             if (age.HasValue)
             {
                 request.FixedBiologicalAge = age.Value;
