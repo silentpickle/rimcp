@@ -15,6 +15,7 @@ namespace RiMCP.Command
     // Why: docs/DESIGN.md#transport-pods-and-shuttles
     internal sealed class LaunchFlight
     {
+        private const string NothingThere = "The game offers nothing to do there: nobody can land on that tile, or nothing aboard could go on from it.";
         private const string TooFar = "TransportPodDestinationBeyondMaximumRange";
         private const string TooLittleFuel = "TransportPodNotEnoughFuel";
         private const int ThereAndBack = 2;
@@ -124,8 +125,9 @@ namespace RiMCP.Command
 
         public Dictionary<string, object> Describe()
         {
-            string refusal = Refusal();
             bool loaded = pods[0].LoadingInProgressOrReadyToLaunch;
+            object[] arrivals = loaded ? Options(null).Select(DescribeOption).ToArray() : null;
+            string refusal = Refusal() ?? (arrivals?.Length == 0 ? NothingThere : null);
             return Dto.Obj(
                 Dto.Field("targetTile", ReadUtil.TileId(tile)),
                 Dto.Field("target", target?.LabelCap),
@@ -137,7 +139,7 @@ namespace RiMCP.Command
                 Dto.Field("fuel", Finite(Fuel)),
                 Dto.Field("stillToLoad", StillToLoad),
                 Dto.Field("warning", NoWayBack() ? GameText.Clean("ConfirmShuttleNotEnoughFuelToReturn".Translate(Fuel, FuelNeeded * ThereAndBack).Resolve()) : null),
-                Dto.Field("arrivals", loaded ? Options(null).Select(DescribeOption).ToArray() : null),
+                Dto.Field("arrivals", arrivals),
                 Dto.Field("arrivalsNote", loaded ? null : "What can be done on arrival depends on the load. Load, then preview again."));
         }
 
@@ -297,7 +299,7 @@ namespace RiMCP.Command
             int index = arrival == null && labels.Length == 1 ? 0 : Array.IndexOf(labels, arrival);
             if (index < 0)
             {
-                throw new CommandException(HttpStatus.Conflict, labels.Length == 0 ? "The game offers nothing to do there." : "Give arrival, one of: " + string.Join("; ", labels) + ".");
+                throw new CommandException(HttpStatus.Conflict, labels.Length == 0 ? NothingThere : "Give arrival, one of: " + string.Join("; ", labels) + ".");
             }
             return index;
         }
