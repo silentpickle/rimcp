@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
+using System.Text;
+using RimWorld;
+using Verse;
+
+// What a player at the screen can see: the pure parts of the room ratings, cell layers, plans, history graphs,
+// royalty and costs, and play_tour's rules. The rest reads a loaded game, so docs/verification.md lists it as live checks.
+internal static partial class Program
+{
+    private const string CellReadoutType = "RiMCP.Read.CellReadout";
+    private const string TourRulesType = "RiMCP.Command.TourRules";
+    private const string PlanCommandType = "RiMCP.Command.PlanCommandService";
+    private const int ImpassableCell = 10000;
+    private const int HalfSpeedCost = 13;
+    private const int GraphMostPoints = 12;
+    private const int LongGraphDays = 100;
+    private const float LastTenDays = 90f;
+    private const float RoomScore = 54.26f;
+    private const double RoomScoreShown = 54.3;
+    private const int PermitUsedAt = 1000;
+    private const int PermitCooldown = 600;
+    private const int PermitHalfway = 1200;
+    private const int PermitLeft = 400;
+    private const int PermitLongAfter = 9000;
+    private const int SteelCost = 75;
+    private const int TourMostShots = 20;
+    private const float TourHoldsAndPans = 15f;
+    private const float TourLastShot = 7f;
+
+    private static void RegisterVisibleChecks()
+    {
+        Test("VS1_path_symbols", CheckPathSymbols);
+        Test("VS2_beauty_symbols", CheckBeautySymbols);
+        Test("VS3_snow_symbols", CheckSnowSymbols);
+        Test("VS4_room_rating", CheckRoomRating);
+        Test("VS5_graph_points", CheckGraphPoints);
+        Test("VS6_permit_cooldown", CheckPermitCooldown);
+        Test("VS7_build_cost", CheckBuildCost);
+        Test("VS8_plan_fields", CheckPlanFields);
+        Test("VS9_unopened_casket", CheckUnopenedCasket);
+        Test("VS10_tour_arguments", CheckTourArguments);
+        Test("VS11_tour_length", CheckTourLength);
+    }
+
+    private static void CheckPathSymbols()
+    {
+        Func<int, char> symbol = cost => (char)InvokeOverload(CellReadoutType, "PathSymbol", new Type[] { typeof(int) }, cost);
+        Check(symbol(0) == '-' && symbol(1) == 's', "any cost slows a step");
+        Check(symbol(HalfSpeedCost - 1) == 's' && symbol(HalfSpeedCost) == 'v', "a step's own cost again halves the speed");
+        Check(symbol(ImpassableCell - 1) == 'v' && symbol(ImpassableCell) == '#', "the game's impassable cost");
+    }
+
+    private static void CheckBeautySymbols()
+    {
+        Func<float, char> symbol = beauty => (char)InvokeOverload(CellReadoutType, "BeautySymbol", new Type[] { typeof(float) }, beauty);
+        Check(symbol(-1f) == 'u' && symbol(0f) == '-' && symbol(1f) == 'b', "below, at and above nothing");
+    }
+
+    // Every depth the game names has its own symbol, and each symbol its meaning.
+    private static void CheckSnowSymbols()
+    {
+        var categories = (WeatherBuildupCategory[])Enum.GetValues(typeof(WeatherBuildupCategory));
+        char[] symbols = categories.Select(category => (char)InvokeOverload(CellReadoutType, "SnowSymbol", new Type[] { typeof(WeatherBuildupCategory) }, category)).ToArray();
+        var meanings = (Dictionary<char, string>)mod.GetType(CellReadoutType, true).GetField("SnowMeanings", Static).GetValue(null);
+        Check(symbols.Distinct().Count() == categories.Length, "one symbol each: " + new string(symbols));
+        Check(symbols.All(meanings.ContainsKey), "each has a meaning");
+    }
+
+    private static object InvokeOverload(string type, string method, Type[] parameters, params object[] args)
+    {
+        return mod.GetType(type, true).GetMethod(method, Static, null, parameters, null).Invoke(null, args);
+    }
+
+    private static void CheckRoomRating()
+    {
+        var row = (Dictionary<string, object>)Invoke("RiMCP.Read.RoomRatings", "Row", RoomScore, "decent");
+        Check(Equals(row["score"], RoomScoreShown) && Equals(row["words"], "decent"), "score rounded, beside the game's words");
+        var bare = (Dictionary<string, object>)Invoke("RiMCP.Read.RoomRatings", "Row", RoomScore, null);
+        Check(!bare.ContainsKey("words"), "a rating with no words leaves them out");
+    }
+
+    private static double[][] GraphPoints(int records, float from)
+    {
+        List<float> values = Enumerable.Range(0, records).Select(day => (float)day).ToList();
+        return (double[][])Invoke("RiMCP.Read.HistoryTab", "Points", values, 1f, from);
+    }
+
+    private static void CheckGraphPoints()
+    {
+        Check(GraphPoints(0, 0f).Length == 0, "nothing recorded");
+        Check(GraphPoints(1, 0f).Length == 1 && GraphPoints(GraphMostPoints, 0f).Length == GraphMostPoints, "a short record is whole");
+        double[][] thinned = GraphPoints(LongGraphDays, 0f);
+        Check(thinned.Length == GraphMostPoints, "a long one is thinned to " + thinned.Length);
+        Check(thinned[0][0] == 0 && thinned.Last()[0] == LongGraphDays - 1, "both ends are kept");
+        Check(thinned.Zip(thinned.Skip(1), (before, after) => after[0] > before[0]).All(grows => grows), "no day is given twice");
+        double[][] window = GraphPoints(LongGraphDays, LastTenDays);
+        Check(window[0][0] == LastTenDays && window.Last()[0] == LongGraphDays - 1, "a window starts at its first day");
+        Check(GraphPoints(1, LastTenDays).Length == 0, "a window after the last record is empty");
+    }
+
+    private static void CheckPermitCooldown()
+    {
+        Func<int, int> left = now => (int)Invoke("RiMCP.Read.RoyaltyRead", "CooldownLeft", PermitUsedAt, PermitCooldown, now);
+        Check(left(PermitHalfway) == PermitLeft, "what is left of it");
+        Check(left(PermitUsedAt + PermitCooldown) == 0 && left(PermitLongAfter) == 0, "never below nothing");
+    }
+
+    private static void CheckBuildCost()
+    {
+        var steel = new ThingDef { defName = "Steel" };
+        var cost = (Dictionary<string, int>)Invoke("RiMCP.Read.ArchitectMenu", "Cost", new List<ThingDefCountClass> { new ThingDefCountClass(steel, SteelCost) });
+        Check(cost.Count == 1 && cost["Steel"] == SteelCost, "each material with its count");
+        Check(Invoke("RiMCP.Read.ArchitectMenu", "Cost", new List<ThingDefCountClass>()) == null, "nothing fixed is left out");
+    }
+
+    private static object VisibleBody(string type, string json)
+    {
+        using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+        {
+            return new DataContractJsonSerializer(mod.GetType(type, true)).ReadObject(stream);
+        }
+    }
+
+    private static void CheckPlanFields()
+    {
+        Func<string, object> body = json => VisibleBody("RiMCP.Command.ZoneCommandService+SetZoneBody", json);
+        Func<string, bool> handles = json => (bool)Invoke(PlanCommandType, "Handles", body(json));
+        Func<string, string> refusal = json => (string)Invoke(PlanCommandType, "Refusal", body(json));
+        Check(handles("{\"kind\":\"Plan\"}") && handles("{\"zoneId\":\"Plan_3\"}"), "a plan by kind or by id");
+        Check(!handles("{\"kind\":\"growing\"}") && !handles("{\"zoneId\":\"zone:0:3\"}"), "zones go on as before");
+        Check(refusal("{\"kind\":\"plan\",\"add\":[{\"x\":1,\"z\":1}]}") == null, "drawing one");
+        Check(refusal("{\"zoneId\":\"Plan_3\",\"remove\":[{\"x\":1,\"z\":1}],\"label\":\"Hall\"}") == null, "changing one");
+        Check(refusal("{\"zoneId\":\"Plan_3\",\"delete\":true}") == null, "deleting one");
+        string[] refused =
+        {
+            "{\"kind\":\"plan\"}", "{\"kind\":\"plan\",\"add\":[]}", "{\"kind\":\"plan\",\"add\":[{}],\"remove\":[{}]}", "{\"kind\":\"plan\",\"delete\":true}",
+            "{\"kind\":\"plan\",\"zoneId\":\"zone:0:3\"}", "{\"kind\":\"growing\",\"zoneId\":\"Plan_3\"}",
+            "{\"zoneId\":\"Plan_3\",\"delete\":true,\"add\":[{}]}", "{\"zoneId\":\"Plan_3\",\"color\":\"PlanRed\"}"
+        };
+        Check(refused.All(json => refusal(json) != null), "passes: " + refused.FirstOrDefault(json => refusal(json) == null));
+    }
+
+    // The field the game keeps it in is private, so this fails if a game update moves it.
+    private static void CheckUnopenedCasket()
+    {
+        var casket = (Building_CryptosleepCasket)FormatterServices.GetUninitializedObject(typeof(Building_CryptosleepCasket));
+        var inside = new ThingOwner<Thing>(casket, false);
+        typeof(Building_Casket).GetField("innerContainer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(casket, inside);
+        Func<bool> unknown = () => (bool)Invoke("RiMCP.Read.HeldContents", "Unknown", casket);
+        Check(!unknown(), "an empty one hides nothing");
+        ((List<Thing>)typeof(ThingOwner<Thing>).GetField("innerList", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(inside)).Add(new Thing());
+        Check(unknown(), "one nobody has opened");
+        typeof(Building_Casket).GetField("contentsKnown", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(casket, true);
+        Check(!unknown(), "one that has been looked into");
+        Check(!(bool)Invoke("RiMCP.Read.HeldContents", "Unknown", new object[] { null }), "anything else");
+    }
+
+    private static string TourRefusal(string json)
+    {
+        try
+        {
+            Invoke(TourRulesType, "Validate", VisibleBody("RiMCP.Command.TourBody", json));
+            return null;
+        }
+        catch (Exception refusal) when (refusal.GetType().Name == "CommandException")
+        {
+            return refusal.Message;
+        }
+    }
+
+    private static string TourOf(int shots)
+    {
+        return "{\"shots\":[" + string.Join(",", Enumerable.Repeat("{\"x\":1,\"z\":1}", shots)) + "]}";
+    }
+
+    private static void CheckTourArguments()
+    {
+        string[] fine =
+        {
+            "{}", "{\"stop\":true}", TourOf(1), TourOf(TourMostShots), "{\"shots\":[{\"targetId\":\"Human12\",\"inspect\":\"health\",\"hold\":60,\"caption\":\"Ana\"}]}",
+            "{\"shots\":[{\"worldObjectId\":4,\"hold\":1}]}"
+        };
+        Check(fine.All(json => TourRefusal(json) == null), "refused: " + fine.FirstOrDefault(json => TourRefusal(json) != null));
+        string[] wrong =
+        {
+            TourOf(0), TourOf(TourMostShots + 1), "{\"stop\":true,\"shots\":[{\"x\":1,\"z\":1}]}", "{\"shots\":[null]}", "{\"shots\":[{\"inspect\":\"none\"}]}",
+            "{\"shots\":[{\"x\":1}]}", "{\"shots\":[{\"x\":1,\"z\":1,\"hold\":0.5}]}", "{\"shots\":[{\"x\":1,\"z\":1,\"hold\":61}]}", "{\"shots\":[{\"x\":1,\"z\":1,\"caption\":\" \"}]}"
+        };
+        Check(wrong.All(json => TourRefusal(json) != null), "passes: " + wrong.FirstOrDefault(json => TourRefusal(json) == null));
+        Check(TourRefusal("{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1}]}").StartsWith("shots[1]: ", StringComparison.Ordinal), "a refusal says which shot");
+    }
+
+    // A default shot is a one-second pan and a five-second hold; a cut has no pan.
+    private static void CheckTourLength()
+    {
+        object body = VisibleBody("RiMCP.Command.TourBody",
+            "{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1,\"z\":1,\"motion\":\"cut\",\"hold\":2},{\"x\":1,\"z\":1,\"seconds\":3,\"hold\":4}]}");
+        object shots = body.GetType().GetProperty("Shots").GetValue(body);
+        Func<int, float> longest = from => (float)Invoke(TourRulesType, "Longest", shots, from);
+        Check(longest(0) == TourHoldsAndPans, "all three take " + longest(0));
+        Check(longest(2) == TourLastShot, "the last takes " + longest(2));
+        Check(longest(TourMostShots) == 0f, "none are left after the end");
+    }
+}
