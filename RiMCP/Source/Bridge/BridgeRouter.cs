@@ -126,6 +126,8 @@ namespace RiMCP.Bridge
             { "preview-trade", TradeService.Preview },
             { "commit-trade", TradeService.Commit },
             { "preview-fight", FightPlanService.PreviewFight },
+            { "operations", SurgeryReadService.List },
+            { "set-operation", SurgeryCommandService.Set },
             { "mech-groups", MechGroupService.List },
             { "set-mech-group", MechGroupService.Set }
         };

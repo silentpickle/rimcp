@@ -1,0 +1,141 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Verse;
+
+// list_operations and set_operation without a loaded game: arguments, which warnings need accept, places in the
+// order, and how offered rows are worded and grouped. The Health tab's list, the warnings' own conditions and booking
+// need a map and a patient, so they can only be checked live (docs/verification.md, Operations).
+internal static partial class Program
+{
+    private const string SurgeryCommand = "RiMCP.Command.SurgeryCommandService";
+    private const string SurgeryWarnings = "RiMCP.Command.OperationWarnings";
+    private const string SurgeryOptionsType = "RiMCP.Read.SurgeryOptions";
+    private const string SurgeryPath = "/v1/surgery/x";
+    private const int BookedOperations = 3;
+    private const int ThirdPlace = 3;
+    private const int KidneyRows = 2;
+    private const int WholePercent = 100;
+    private const int LikelyPercent = 98;
+    private const float LikelyChance = 0.98f;
+    private const float AboveCertain = 1.4f;
+
+    private static readonly string[] BadOperationBodies =
+    {
+        "{}",
+        "{\"action\":\"operate\",\"recipe\":\"Euthanize\"}",
+        "{\"action\":\"add\"}",
+        "{\"action\":\"add\",\"recipe\":\" \"}",
+        "{\"action\":\"remove\"}",
+        "{\"action\":\"suspend\",\"recipe\":\"Euthanize\"}",
+        "{\"action\":\"move\",\"id\":\"Bill_1\"}",
+        "{\"action\":\"remove\",\"id\":\"Bill_1\",\"preview\":true}",
+        "{\"action\":\"remove\",\"id\":\"Bill_1\",\"requestId\":\" \"}"
+    };
+
+    private static readonly string[] NoMedicine = { "no medicine" };
+    private static readonly string[] NoMedicineOrWood = { "no medicine", "no wood" };
+    private static readonly int[] OperationRowSizes = { KidneyRows, 1, 1, 1 };
+
+    private static void RegisterSurgeryChecks()
+    {
+        Test("OP1_action_arguments", CheckOperationArguments);
+        Test("OP2_accept_needed", CheckOperationAccept);
+        Test("OP3_move_offset", CheckOperationMove);
+        Test("OP4_disabled_reason", CheckOperationDisabledReason);
+        Test("OP5_parts_grouped", CheckOperationGrouping);
+        Test("OP6_percent_edges", CheckOperationPercent);
+        Test("OP7_game_members", CheckOperationGameMembers);
+    }
+
+    private static void CheckOperationArguments()
+    {
+        foreach (string json in BadOperationBodies)
+        {
+            ExpectCommandError(BadRequest400, () => Invoke(SurgeryCommand, "Set", Request(SurgeryPath, "PUT", json), Route()));
+        }
+        ExpectCommandError(Conflict, () => Invoke(SurgeryCommand, "Set", Request(SurgeryPath, "PUT", "{\"action\":\"add\",\"recipe\":\"Euthanize\"}"), Route()));
+    }
+
+    private static Array OperationWarningList(params bool[] serious)
+    {
+        Type type = mod.GetType("RiMCP.Command.OperationWarning", true);
+        Array warnings = Array.CreateInstance(type, serious.Length);
+        for (int i = 0; i < serious.Length; i++)
+        {
+            warnings.SetValue(Activator.CreateInstance(type, "kind" + i, "Warning " + i + ".", serious[i]), i);
+        }
+        return warnings;
+    }
+
+    private static void CheckOperationAccept()
+    {
+        Func<Array, bool, string> refusal = (warnings, accepted) => (string)Invoke(SurgeryWarnings, "AcceptRefusal", warnings, accepted);
+        Check(refusal(OperationWarningList(), false) == null, "no warnings need no accept");
+        Check(refusal(OperationWarningList(false, false), false) == null, "a missing bed needs no accept");
+        string refused = refusal(OperationWarningList(false, true, true), false);
+        Check(refused != null && refused.Contains("accept: true"), "a serious warning is refused, and the refusal says how to go ahead: " + refused);
+        Check(refused.Contains("Warning 1.") && refused.Contains("Warning 2.") && !refused.Contains("Warning 0."), "the refusal gives every serious warning and no other");
+        Check(refusal(OperationWarningList(false, true), true) == null, "accept goes ahead");
+    }
+
+    private static void CheckOperationMove()
+    {
+        Func<int, int, object> offset = (index, position) => Invoke(SurgeryCommand, "MoveOffset", index, BookedOperations, position);
+        Check((int)offset(0, 1) == 0, "the first is already first");
+        Check((int)offset(0, ThirdPlace) == ThirdPlace - 1, "first to last");
+        Check((int)offset(ThirdPlace - 1, 1) == 1 - ThirdPlace, "last to first");
+        ExpectCommandError(BadRequest400, () => offset(0, 0));
+        ExpectCommandError(BadRequest400, () => offset(0, BookedOperations + 1));
+    }
+
+    private static void CheckOperationDisabledReason()
+    {
+        Func<string, string[], string> reason = (reported, missing) => (string)Invoke(SurgeryOptionsType, "DisabledReason", reported, missing);
+        Check(reason(null, Array.Empty<string>()) == null && reason("", Array.Empty<string>()) == null, "nothing missing leaves it enabled");
+        Check(reason("Too small", NoMedicine) == "Too small", "the game's own reason comes before missing ingredients");
+        Check(reason(null, NoMedicineOrWood) == "no medicine, no wood", "each missing ingredient is named");
+    }
+
+    private static object RegressionOption(RecipeDef recipe, string label, string disabled)
+    {
+        Type type = mod.GetType("RiMCP.Read.SurgeryOption", true);
+        object option = Activator.CreateInstance(type);
+        type.GetField("Recipe").SetValue(option, recipe);
+        type.GetField("Label").SetValue(option, label);
+        type.GetField("Disabled").SetValue(option, disabled);
+        return option;
+    }
+
+    private static void CheckOperationGrouping()
+    {
+        var remove = new RecipeDef { defName = "RegressionRemove" };
+        var drug = new RecipeDef { defName = "RegressionDrug" };
+        object[] rows =
+        {
+            RegressionOption(remove, "Harvest", null), RegressionOption(drug, "Give", null), RegressionOption(remove, "Harvest", null),
+            RegressionOption(remove, "Amputate", null), RegressionOption(remove, "Harvest", "no medicine")
+        };
+        Array options = Array.CreateInstance(rows[0].GetType(), rows.Length);
+        rows.CopyTo(options, 0);
+        List<int> sizes = ((IEnumerable)Invoke("RiMCP.Read.SurgeryReadService", "Grouped", options)).Cast<ICollection>().Select(group => group.Count).ToList();
+        Check(sizes.SequenceEqual(OperationRowSizes), "only the same recipe, label and reason share a row, in the tab's order: " + string.Join(",", sizes));
+    }
+
+    private static void CheckOperationPercent()
+    {
+        Func<float, int> percent = chance => (int)Invoke("RiMCP.Read.SurgeryDoctors", "Percent", chance);
+        Check(percent(0f) == 0 && percent(-1f) == 0, "never below 0");
+        Check(percent(1f) == WholePercent && percent(AboveCertain) == WholePercent, "never above 100");
+        Check(percent(LikelyChance) == LikelyPercent, "a chance reads as a whole percent");
+    }
+
+    // Two of the tab's checks are private in the game, so a game update can take them away.
+    private static void CheckOperationGameMembers()
+    {
+        Check(mod.GetType(SurgeryOptionsType, true).GetField("TabAllows", Static).GetValue(null) is MethodInfo, "the Health tab's check of who can be operated on exists");
+        Check(mod.GetType(SurgeryWarnings, true).GetField("CareAllowsRecipe", Static).GetValue(null) is MethodInfo, "the Health tab's medicine check exists");
+    }
+}

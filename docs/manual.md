@@ -17,7 +17,7 @@ tools fit together. The [tool reference](tool-reference.md) lists every tool and
 - [Dialogs, letters and the player](#dialogs-letters-and-the-player)
 - [Tasks](#tasks): [map](#read-the-map), [work](#work-schedules-and-areas),
   [building](#build), [orders](#map-orders-and-pawn-orders), [menus and buttons](#right-click-menus-and-buttons),
-  [production](#production), [zones](#zones-storage-and-crops), [animals](#animals),
+  [production](#production), [surgery](#surgery-and-other-operations), [zones](#zones-storage-and-crops), [animals](#animals),
   [research](#research), [quests](#quests), [rituals](#ideology-rituals), [caravans](#caravans),
   [trading](#trading), [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
   [camera](#camera)
@@ -409,6 +409,36 @@ outer wall during a heat wave or cold snap.
 `list_production` and `list_workshops` show bills and benches and whether each bill will run.
 `get_workshop` and `get_bill` read one. `add_bill_to_workshop` adds a bill; `set_bill` updates or
 deletes one. Cooking every crop leaves no raw food, and taming needs raw food.
+
+### Surgery and other operations
+
+`list_operations` with a `pawnId` reads that patient's Health tab: `booked` operations in order, and
+`offered`, what the game lets you book now. A row's `parts` are the body parts it can be done on; pass
+one's `part` number. `disabledReason` is the game's own. An operation whose implant or drug isn't on the
+map is not listed, as in game. `noOperations` says the game takes none on this pawn now, such as a guest
+who can still walk. Without a `pawnId`, it lists every patient with something booked.
+
+`successPercent` is the game's own chance for the best doctor who may do it, with the best medicine the
+patient's care setting allows and the bed they are in now. It is left out when the operation can't fail.
+`noDoctor` means nobody on their feet with Doctor work on has the skill and is willing.
+
+`set_operation` with `action: "add"` books a `recipe` from an offered row; `remove`, `move`, `suspend`
+and `resume` take a booked row's `id`. Drugs are operations too, which is how to give one to a patient
+who can't get up. `preview: true` gives the `warnings` and changes nothing:
+
+| Warning | Meaning | Needs `accept` |
+|---|---|---|
+| `gameAsks` | the game's own Yes/No question, such as an implant a faction forbids | yes |
+| `angersFaction` | the patient's faction will count it as harm | yes |
+| `kills` | the patient dies | yes |
+| `losesPart` | a natural body part is gone for good | yes |
+| `cannotBeUndone` | a lasting change no operation takes back | yes |
+| `ideologyObjects` | colonists' precepts give a bad thought for it | no |
+| `noSkilledDoctor`, `noMedicalBed`, `noAnimalBed`, `medicineBarred` | it will wait until this is fixed | no |
+| `cannotComplete` | the game will drop it, such as taking blood from someone who lost too much | no |
+
+An add with a warning that needs `accept` is refused, with the warnings' text, until `accept: true`.
+A xenogerm is implanted from the xenogerm itself, as in game.
 
 ### Zones, storage and crops
 

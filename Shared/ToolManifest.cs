@@ -208,6 +208,13 @@ namespace RiMCP.Shared
         public const int DefaultTargets = 6;
     }
 
+    // set_operation's caps in the schema; the game's own body and list set the real ones.
+    internal static class OperationShape
+    {
+        public const int MaxPart = 1000;
+        public const int MaxBooked = 15;
+    }
+
     // set_mech_group's caps, shared by the manifest's schema and the bridge's checks.
     internal static class MechGroupShape
     {
@@ -229,6 +236,7 @@ namespace RiMCP.Shared
 
         public static readonly string[] SharedReadKeys = { "mapId", "detail", "include", "limit", "cursor", "idsOnly" };
 
+        private static readonly string[] OperationKeys = { "pawnId", "action" };
         private static readonly string[] MechGroupKeys = { "mechanitorId", "group" };
 
         // Fields the specs read must be declared above this line.
@@ -353,6 +361,8 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Administration, "set-building-toggle", "set_building_toggle", "Turn one of the game's building toggles on or off (gizmo and revision from list_gizmos), such as a power switch, a door held open, a medical bed, or a turret's hold fire. A power switch changes once a colonist flicks it; pending says so.", "/v1/buildings/{buildingId}/toggles", SetBuildingToggleInput(), IdempotentMutation(), Body("mapId", "gizmo", "revision", "on", "requestId")),
                 Put(ToolGroups.Administration, "set-building-toggles", "set_building_toggles", "Set one toggle, named by its label from list_gizmos (such as For guests or For prisoners), on up to 50 buildings in one call, without reading each building's gizmos first. The game's toggles are set as set_building_toggle does and a mod's are pressed as use_gizmo does. Each building reports on, alreadySatisfied, or refused with the reason. When a mod replaces the building to apply it, replacedBy gives the new building and its toggle state.", "/v1/batch/building-toggles", BuildingTogglesInput(), IdempotentMutation(), Body("mapId", "buildingIds", "toggle", "on", "requestId")),
                 Put(ToolGroups.Administration, "set-target-temperature", "set_target_temperature", "Set a heater's, cooler's or other thermostat's target temperature in °C directly, as its gizmos would step to it. get_building shows temperatureControl: the target and, for a cooler, its cooledCell and exhaustCell with their current temperatures.", "/v1/buildings/{buildingId}/temperature", RequiredWithMap(Prop("buildingId", Str("Building ThingID or load id from list_buildings.")), Prop("targetC", J(F("type", "number"), F("minimum", -273.15), F("maximum", 1000), F("description", "Target temperature in degrees Celsius."))), Prop("requestId", SafeRetry())), IdempotentMutation(), Body("mapId", "targetC", "requestId")),
+                Get(ToolGroups.Observe, "operations", "list_operations", "Surgery and drugs given by a doctor, as the Health tab's Operations list. With pawnId: booked operations in order (id, part, missingIngredients, doctor with successPercent, or noDoctor), whether the patient is in a medical bed, and offered: what can be booked now, each with recipe, parts, successPercent for the best doctor and the best allowed medicine, or disabledReason. An implant or drug that isn't on the map is left out, as in game. Without pawnId: every patient with something booked. get_operation is about saves and loads, not surgery.", "/v1/surgery", Input(MapId(), Prop("pawnId", Str("The patient's ThingID or load id: colonist, slave, prisoner, guest or animal.")), Limit(), Cursor()), "pawnId"),
+                Put(ToolGroups.Administration, "set-operation", "set_operation", "Book, cancel, reorder, suspend or resume an operation on a patient: surgery, or a drug a doctor gives. action add takes recipe and part from list_operations; the others take id, and move takes position. preview true checks an add and changes nothing: it gives warnings and the best doctor's successPercent. An add that angers a faction, kills, or can't be undone is refused until accept is true.", "/v1/surgery/{pawnId}", SetOperationInput(), IdempotentDestructiveMutation(), Body("mapId", "action", "id", "recipe", "part", "position", "preview", "accept", "requestId")),
                 Get(ToolGroups.Observe, "mech-groups", "list_mech_groups", "Each mechanitor on the map with bandwidth, cannotControl (why, when it cannot give orders now), and its control groups: number, workMode and mechs. workModes lists the modes a group can take.", "/v1/mech-groups", Input(MapId())),
                 Put(ToolGroups.PawnControl, "set-mech-group", "set_mech_group", "Set a mechanitor's control group: its workMode, mechs to move into it (mechIds, from any of its other groups), or both; mechs move first. Only mechs in an Escort group follow their mechanitor. A caravan draft takes mechs by pawnIds, in any workMode; Escort does not add them. Refused when the mechanitor is downed, a prisoner, or in a mental state.", "/v1/mechanitors/{mechanitorId}/groups/{group}", SetMechGroupInput(), IdempotentMutation(), Body("mapId", "workMode", "mechIds")),
                 Post(ToolGroups.PawnControl, "set-stepper", "set_stepper", "Set a discovered stepper to a numeric target in its displayed units. Uses the fewest available signed button presses up to 20 and checks the inspect value after every press.", "/v1/things/{thingId}/stepper", StepperInput(), IdempotentMutation(), Body("mapId", "revision", "stepper", "target", "inspectLabel", "requestId")),
@@ -459,6 +469,20 @@ namespace RiMCP.Shared
                 Prop("pawnIds", StringItems("Colonist ThingID or load id. Defaults to the drafted colonists, else every core colonist able to fight now, not downed or in a mental state.", FightPlanShape.MaxPawns)),
                 Prop("cells", StringItems("Candidate cell as x:z, such as 120:85, to check besides where each pawn stands.", FightPlanShape.MaxCells)),
                 Prop("targetIds", StringItems("Target ThingID or load id. Defaults to the " + FightPlanShape.DefaultTargets + " nearest visible hostiles still standing.", FightPlanShape.MaxTargets)));
+        }
+
+        private static Dictionary<string, object> SetOperationInput()
+        {
+            return InputWithOptionalMap(true, OperationKeys,
+                Prop("pawnId", Str("The patient's ThingID or load id.")),
+                Prop("action", EnumString("What to do.", "add", "remove", "move", "suspend", "resume")),
+                Prop("recipe", Str("add: the recipe from an offered row.")),
+                Prop("part", Int("add: the body part number from the offered row's parts. Leave out when the row has none.", 0, OperationShape.MaxPart)),
+                Prop("id", Str("remove, move, suspend, resume: the id from a booked row.")),
+                Prop("position", Int("move: the new place in the order, from 1.", 1, OperationShape.MaxBooked)),
+                Prop("preview", Bool("add: only report the warnings and the best doctor.")),
+                Prop("accept", Bool("add: go ahead although a warning has needsAccept.")),
+                Prop("requestId", SafeRetry()));
         }
 
         private static Dictionary<string, object> SetMechGroupInput()
