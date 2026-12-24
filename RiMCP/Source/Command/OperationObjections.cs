@@ -32,9 +32,14 @@ namespace RiMCP.Command
             {
                 return part != null && pawn.RaceProps.Humanlike && MedicalRecipesUtility.IsClean(pawn, part) ? Removal(pawn, part) : Enumerable.Empty<HistoryEventDef>();
             }
+            if (worker is Recipe_InstallNaturalBodyPart)
+            {
+                return OnlyWithIdeology(HistoryEventDefOf.InstalledOrgan);
+            }
             if (worker is Recipe_InstallArtificialBodyPart || worker is Recipe_ImplantXenogerm)
             {
-                return OnlyWithIdeology(HistoryEventDefOf.InstalledProsthetic);
+                IEnumerable<HistoryEventDef> installed = OnlyWithIdeology(HistoryEventDefOf.InstalledProsthetic);
+                return ReplacementHarvests(pawn, recipe, part) ? installed.Concat(Harvest(pawn)) : installed;
             }
             if (worker is Recipe_AdministerIngestible)
             {
@@ -47,6 +52,13 @@ namespace RiMCP.Command
         private static IEnumerable<HistoryEventDef> Removal(Pawn pawn, BodyPartRecord part)
         {
             return OperationWarnings.DiesWithout(pawn, part) ? Execution(pawn) : Harvest(pawn);
+        }
+
+        // Recipe_InstallArtificialBodyPart.ApplyOnPawn's test: a clean organ of someone else's person comes out for the prosthetic.
+        private static bool ReplacementHarvests(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
+        {
+            return recipe.Worker is Recipe_InstallArtificialBodyPart && part?.def.spawnThingOnRemoved != null && pawn.RaceProps.Humanlike
+                && MedicalRecipesUtility.IsClean(pawn, part) && recipe.Worker.IsViolationOnPawn(pawn, part, Faction.OfPlayer);
         }
 
         // Events the game leaves out without the expansion.
