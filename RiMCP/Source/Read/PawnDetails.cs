@@ -35,7 +35,8 @@ namespace RiMCP.Read
         }
 
         // Every thought that moves the pawn's mood, grouped and summed as the Needs tab shows
-        // them (memories and situational thoughts alike), worst first.
+        // them (memories and situational thoughts alike), worst first. Thoughts the tab hides, such as
+        // an addict's before withdrawal, are left out by the game's own test.
         public static List<MoodThought> MoodThoughts(Pawn pawn)
         {
             ThoughtHandler thoughts = pawn.needs?.mood?.thoughts;
@@ -45,6 +46,7 @@ namespace RiMCP.Read
             }
             groups.Clear();
             thoughts.GetDistinctMoodThoughtGroups(groups);
+            groups.RemoveAll(group => !group.VisibleInNeedsTab);
             List<MoodThought> result = groups.Select(group => Group(thoughts, group)).OrderBy(thought => thought.Mood).ToList();
             groups.Clear();
             return result;

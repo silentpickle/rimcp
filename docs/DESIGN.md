@@ -178,3 +178,11 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   person or stockpile is reported. An empty sealed gap, such as the space in a double wall, is not.
 - **It warns and does not refuse.** Sealing something in can be the point, and a door may come in the
   next call.
+
+## Blazes
+
+- **Fires are read as blazes.** One wildfire is hundreds of cells, and a cell list cut at a limit
+  hid where the rest burned. What an agent decides is where to send people, so each blaze gives its
+  size, bounds and the closest thing the colony could lose.
+- **Fires in the home area rank first.** Colonists fight only those, and the game's alert counts
+  only those. Among the rest, the closest to a colony building comes first, then the biggest.

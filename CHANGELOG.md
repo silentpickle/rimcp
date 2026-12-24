@@ -26,6 +26,7 @@ All notable changes to this project are documented in this file.
 - A `bleeding` danger for core pawns losing blood from untended wounds, walking or downed, with `ticksToBleedOut`: major when a pawn would bleed to death within a day. The digest's `risks` counts them as `bleeding`.
 - `list_mech_groups` says why a mech low on energy isn't recharging (`notRecharging`): no recharger for its kind, rechargers full of wastepacks, no power, out of reach or outside its area, all taken, or its group's work mode or recharge range. It also gives each mech's `energyPercent` and each group's recharge range. A `mechsNotCharging` danger lists the mechs that stay low until someone acts.
 - `place_blueprint` preview and reply warn (`closesOnlyWayOut`) when the plan, once it and earlier blueprints are built, leaves rooms, beds, people or stockpiles with no way to walk to the rest of the map. Each closed part is one row with its size, what is in it, and the entry that closes it. Doors count as ways through; forbidden ones don't.
+- A `noResearchProject` danger when the colony has a research bench and projects it can start but none is chosen, by the game's own alert.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 - **Attack any settlement.** `set_caravan_route` and `preview_caravan_route` take `action: "attack"` at a settlement of a faction that is not hostile. The preview adds `war`: the goodwill now, after and lost, and the game's own warning. The order is refused without `declareWar: true`.
 - **Found a colony from a caravan.** `settle_caravan` (Orders) does what the game's **Settle** button does, as an operation whose result has the new `mapId`; it is refused without `confirm: true`. `preview_caravan_route` with `action: "settle"` says whether a tile can be settled, the game's warnings about near factions, and up to five tiles nearby when it can't. `action: "travel"` with `tile` sends a caravan to a tile with nothing on it.
@@ -47,6 +48,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
+- `get_environment` `hazards` groups the map's fires into blazes instead of listing the first 50 cells: each `blaze` has `fires`, `homeFires`, `bounds` and `nearestColonyBuilding` with its distance, the worst first (most fires in the home area, then closest to a building). Past 20 blazes, one `moreBlazes` entry counts the rest.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.
@@ -62,6 +64,7 @@ All notable changes to this project are documented in this file.
 - A bill no longer looks ready while another bill has its gestator (`workbenchBusy`), while wastepacks are still inside (`wasteContainerFull`), or while its mechanitor is dead or suspended (`mechanitorAway`). A bill already forming no longer reports missing ingredients or workers.
 - The `lowFood` danger's `count` is the nutrition still needed to reach the game's Low food threshold, and its label gives the stored amount and the threshold. It used to be the stored amount, so an empty store read major with count 0. The `medicineDays` danger says that it counts loose medicine as well as stored.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
+- Mood thoughts that the game hides from the Needs tab, such as an addict's `PsychiteWithdrawal` at mood 0 before withdrawal starts, no longer appear in `get_pawn` `thoughts` or among a danger's causes.
 
 ## [2.0.0] - 2026-11-28
 

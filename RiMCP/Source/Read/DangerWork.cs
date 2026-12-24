@@ -312,4 +312,27 @@ namespace RiMCP.Read
                     Dto.Field("name", ReadUtil.PawnName(pawn)), Dto.Field("level", found.Levels[index]))).ToArray()));
         }
     }
+
+    // A colony with a research bench and something to study, and no project chosen: the game's own
+    // Need research project alert.
+    internal sealed class ResearchProbe : DangerProbe
+    {
+        public bool NoProject;
+
+        public override void Read(Map map, IList<Pawn> core, FoodSummary food)
+        {
+            NoProject = map.IsPlayerHome && new Alert_NeedResearchProject().GetReport().active;
+        }
+
+        public override void AddRows(List<Dictionary<string, object>> rows)
+        {
+            if (!NoProject)
+            {
+                return;
+            }
+            rows.Add(DangerSnapshot.Row("work", "noResearchProject", DangerLevel.Minor,
+                "No research project is chosen, so researchers have nothing to do: choose one with set_research_project.",
+                1, "get_research?availableOnly=true", null));
+        }
+    }
 }

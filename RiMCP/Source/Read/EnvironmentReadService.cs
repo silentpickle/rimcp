@@ -164,13 +164,7 @@ namespace RiMCP.Read
 
         private static object SerializeHazards(Map map)
         {
-            List<object> hazards = new List<object>();
-            foreach (Thing fire in ThreatReadService.Fires(map).Take(50))
-            {
-                hazards.Add(Dto.Obj(
-                    Dto.Field("kind", "fire"),
-                    Dto.Field("position", ReadUtil.Cell(fire.Position))));
-            }
+            List<object> hazards = FireBlazes.Describe(map);
             if (map.pollutionGrid != null)
             {
                 hazards.Add(Dto.Obj(

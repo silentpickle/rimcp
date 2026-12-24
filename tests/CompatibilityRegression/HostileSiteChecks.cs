@@ -6,7 +6,8 @@ using System.Reflection;
 using Verse;
 
 // Hostile sites (a sleeping mechanoid cluster, turrets, a hive): how things are joined into one
-// site, what state and danger a site has, and its row. Finding them needs a live map.
+// site, what state and danger a site has, and its entry; and fires joined into blazes the same way,
+// worst first. Finding them needs a live map.
 internal static partial class Program
 {
     private const int JoinReach = 12;
@@ -22,6 +23,8 @@ internal static partial class Program
         Test("HS2_site_state", CheckSiteState);
         Test("HS3_site_level", CheckSiteLevel);
         Test("HS4_cluster_entry", CheckClusterEntry);
+        Test("HS5_blaze_groups", CheckBlazeGroups);
+        Test("HS6_blaze_order", CheckBlazeOrder);
     }
 
     private static IntVec3[][] GroupCells(int reach, params IntVec3[] cells)
@@ -108,5 +111,34 @@ internal static partial class Program
         Check((int?)read("TicksLeft") == LaterTicks, "it names the ticks left");
         Check(read("Level").ToString() == "Minor", "with more than a day left it is minor");
         Check(((ICollection)cluster.GetType().GetField("Things", Members).GetValue(cluster)).Count == things.Count - 1, "everything in the cluster is in its entry");
+    }
+
+    private static void CheckBlazeGroups()
+    {
+        int reach = (int)ReadType("FireBlazes").GetField("JoinDistance", Static).GetRawConstantValue();
+        var gapped = new[] { new IntVec3(0, 0, 0), new IntVec3(reach, 0, reach), new IntVec3(reach + reach + 1, 0, reach) };
+        Check(GroupCells(reach, gapped).Length == 2, "one cell between fires joins them and two do not");
+        IntVec3[][] blazes = GroupCells(reach, new IntVec3(0, 0, 0), new IntVec3(FarCell, 0, 0), new IntVec3(1, 0, 0), new IntVec3(0, 0, FarCell));
+        Check(string.Join(",", blazes.Select(cells => cells.Length)) == "2,1,1", "fires listed in mixed order still fall into three blazes");
+    }
+
+    private static object BlazeOf(int fires, int homeFires, float? distance)
+    {
+        object nearest = distance == null ? null : NewRead("NearestBuilding", "Distance", distance.Value);
+        List<IntVec3> cells = Enumerable.Range(0, fires).Select(x => new IntVec3(x, 0, 0)).ToList();
+        return NewRead("Blaze", "Cells", cells, "HomeFires", homeFires, "Nearest", nearest);
+    }
+
+    private static void CheckBlazeOrder()
+    {
+        object nowhere = BlazeOf(FarCell, 0, null);
+        object far = BlazeOf(FarCell, 0, SiteLongRange);
+        object near = BlazeOf(1, 0, SiteShortRange);
+        object nearBigger = BlazeOf(2, 0, SiteShortRange);
+        object home = BlazeOf(1, 1, SiteLongRange);
+        Array blazes = Array.CreateInstance(ReadType("Blaze"), new[] { nowhere, far, near, nearBigger, home }.Length);
+        new[] { nowhere, far, near, nearBigger, home }.CopyTo((object[])blazes, 0);
+        object[] sorted = ((IEnumerable)Invoke("RiMCP.Read.FireBlazes", "WorstFirst", new object[] { blazes })).Cast<object>().ToArray();
+        Check(sorted.SequenceEqual(new[] { home, nearBigger, near, far, nowhere }), "home fires first, then the closest, then the biggest");
     }
 }

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Verse;
 
-// Danger rows for what a colony could lose without being told: a pawn bleeding on its feet, and
-// mechs that cannot recharge.
+// Danger rows for what a colony could lose without being told: a pawn bleeding on its feet,
+// mechs that cannot recharge, and no research project chosen.
 internal static partial class Program
 {
     private const int HalfDayTicks = 30000;
@@ -18,6 +18,7 @@ internal static partial class Program
         Test("DG3_charger_reason", CheckChargerReason);
         Test("DG4_mech_reason", CheckMechReason);
         Test("DG5_charge_row", CheckChargeRow);
+        Test("DG6_research_row", CheckResearchRow);
     }
 
     private static void CheckBleedLevel()
@@ -36,6 +37,12 @@ internal static partial class Program
         Check(rows.Contains("\"code\":\"bleeding\",\"severity\":\"major\""), "the soonest to die sets the level: " + rows);
         Check(rows.IndexOf("Jesse", StringComparison.Ordinal) < rows.IndexOf("Scratched", StringComparison.Ordinal), "the soonest to die is named first: " + rows);
         Check(rows.Contains("\"ticksToBleedOut\":" + HalfDayTicks), "the row says how long is left: " + rows);
+    }
+
+    private static void CheckResearchRow()
+    {
+        Check(RowSummary(ProbeRows("ResearchProbe", "NoProject", true).Single()) == "noResearchProject|minor|1", "no project chosen makes a row");
+        Check(ProbeRows("ResearchProbe").Count == 0, "a project chosen, or nothing to study, makes none");
     }
 
     private static string ChargerReason(params object[] changed)
