@@ -142,7 +142,8 @@ namespace RiMCP.Bridge
             { "follow-camera", CameraFollow.Follow },
             { "set-caption", CaptionCommandService.SetCaption },
             { "hide-interface", CleanShot.HideInterface },
-            { "pawn-card", PawnCardCommandService.Show }
+            { "pawn-card", PawnCardCommandService.Show },
+            { "history", HistoryTab.GetHistory }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these
