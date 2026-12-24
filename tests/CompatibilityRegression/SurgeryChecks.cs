@@ -181,6 +181,7 @@ internal static partial class Program
         Check(kind(remove, null, none) == null, "an operation on the whole body takes no part");
         Check(kind(install, leg, none) == "losesPart", "a prosthetic in place of a healthy part loses that part");
         Check(kind(install, leg, new[] { OnPart(typeof(Hediff), leg, true) }) == null, "one in place of a diseased part is the cure");
+        Check(kind(install, leg, new[] { OnPart(typeof(Hediff_Injury), leg, true) }) == "losesPart", "a bruise heals, so the part under it is still a loss");
         Check(kind(install, leg, new[] { OnPart(typeof(Hediff_MissingPart), leg, true) }) == null, "one where the part is gone loses nothing");
         Check(kind(typeof(Recipe_RemoveImplant), leg, none) == null, "an implant comes out without the part");
     }

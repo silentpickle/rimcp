@@ -94,10 +94,16 @@ namespace RiMCP.Command
             {
                 return null;
             }
-            bool replacesHealthy = recipe.Worker is Recipe_InstallArtificialBodyPart && HealthUtility.PartRemovalIntent(pawn, part) == BodyPartRemovalIntent.Harvest;
+            bool replacesHealthy = recipe.Worker is Recipe_InstallArtificialBodyPart && !pawn.health.hediffSet.hediffs.Any(hediff => hediff.Part == part && IsLastingHarm(hediff));
             return replacesHealthy || recipe.Worker is Recipe_RemoveBodyPart
                 ? new OperationWarning("losesPart", pawn.LabelShortCap + " loses the natural " + part.Label + " for good.", true)
                 : null;
+        }
+
+        // Recipe_RemoveBodyPart.GetPartsToApplyOn's test for a part worth taking off: a wound that heals is no reason to replace it.
+        private static bool IsLastingHarm(Hediff hediff)
+        {
+            return hediff.Visible && hediff.def.isBad && (!(hediff is Hediff_Injury) || hediff.IsPermanent());
         }
 
         // A change of the whole body that no operation takes back and that doesn't pass.
