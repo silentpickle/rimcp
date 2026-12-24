@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using RimWorld;
+using RiMCP.Read;
+using RiMCP.Util;
+using Verse;
+
+namespace RiMCP.Command
+{
+    // Right-click options that go on to ask for a second target, such as whom to dress. Targets gives
+    // them the aim; this says which are known to ask, hears what the game says about the aim, and
+    // decides whether the option was refused. Why: docs/DESIGN.md#options-that-ask-for-a-target
+    internal static class AimedOptions
+    {
+        public const string Given = "given";
+        public const string Refused = "refused";
+        private const string HowToAim = " Give it as aimId, or as aimX and aimZ.";
+        private const string NothingTaken = "The pawn took no new job for this target and the game did not say why; it may already be doing it.";
+
+        private static readonly FieldInfo LiveMessages = typeof(Messages).GetField("liveMessages", BindingFlags.Static | BindingFlags.NonPublic);
+
+        // Menu providers, and types whose own option this is, that always ask. Others are found out
+        // when chosen.
+        private static readonly HashSet<string> AlwaysAsk = new HashSet<string>
+        {
+            "FloatMenuOptionProvider_DressOtherPawn",
+            "FloatMenuOptionProvider_TransferEntity",
+            "CompInteractableRocketswarmLauncher",
+            "CompNociosphere",
+            "CompPushable"
+        };
+
+        internal sealed class Said
+        {
+            public string Text;
+            public bool Refuses;
+        }
+
+        public static bool Asks(string provider, string origin)
+        {
+            return AlwaysAsk.Contains(provider) || (origin != null && AlwaysAsk.Contains(origin));
+        }
+
+        // Runs an action and returns the messages the game showed for it. The game does not repeat a
+        // message that is still on screen, so those showing are set aside while it runs.
+        public static List<Said> Hear(Action run)
+        {
+            List<Message> live = LiveMessages == null ? null : LiveMessages.GetValue(null) as List<Message>;
+            if (live == null)
+            {
+                run();
+                return new List<Said>();
+            }
+            List<Message> showing = live.ToList();
+            live.Clear();
+            try
+            {
+                run();
+                return live.Select(message => new Said { Text = message.text.StripTags(), Refuses = message.def == MessageTypeDefOf.RejectInput }).ToList();
+            }
+            finally
+            {
+                live.InsertRange(0, showing.Where(old => live.All(message => message.text != old.text)));
+            }
+        }
+
+        // The targeting row for an aim the game was given: refused when the game rejected it.
+        public static Dictionary<string, object> Outcome(IEnumerable<Said> said, object target)
+        {
+            List<Said> all = said.ToList();
+            string refusal = Joined(all.Where(each => each.Refuses));
+            return refusal != null
+                ? Dto.Obj(Dto.Field("targeting", Refused), Dto.Field("reason", refusal))
+                : Dto.Obj(Dto.Field("targeting", Given), Dto.Field("target", target), Dto.Field("gameSays", Joined(all)));
+        }
+
+        private static string Joined(IEnumerable<Said> said)
+        {
+            string text = string.Join(" ", said.Select(each => each.Text).ToArray());
+            return text.Length == 0 ? null : text;
+        }
+
+        // Why a game option that asked for a target did nothing, or null when it went ahead. took is
+        // whether the pawn got a job or the game opened a question.
+        public static string Refusal(Dictionary<string, object> targeting, bool aimed, bool took)
+        {
+            if (targeting == null)
+            {
+                return null;
+            }
+            if ((targeting["targeting"] as string) != Given)
+            {
+                return targeting["reason"] + (aimed ? "" : HowToAim);
+            }
+            return took ? null : NothingTaken;
+        }
+    }
+}

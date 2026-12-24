@@ -129,7 +129,7 @@ namespace RiMCP.Command
             {
                 return "It asks for a target (" + string.Join(", ", Takes(parameters) ?? new string[0]) + "); give one.";
             }
-            return parameters != null && !parameters.CanTarget(target.ToTargetInfo(map)) ? "That is not something it can target." : null;
+            return parameters != null && !parameters.CanTarget(target.ToTargetInfo(map)) ? "That is not something it can target; it takes " + string.Join(", ", Takes(parameters)) + "." : null;
         }
 
         public static string Check(ITargetingSource source, LocalTargetInfo target, Map map)
@@ -211,15 +211,17 @@ namespace RiMCP.Command
                 {
                     return Dto.Obj(Dto.Field("targeting", "cancelled"), Dto.Field("reason", refusal + " Targeting was cancelled as Escape does."));
                 }
-                if (source != null)
+                return AimedOptions.Outcome(AimedOptions.Hear(() =>
                 {
-                    Give(source, aim);
-                }
-                else
-                {
-                    action(aim);
-                }
-                return Dto.Obj(Dto.Field("targeting", "given"), Dto.Field("target", Describe(aim)));
+                    if (source != null)
+                    {
+                        Give(source, aim);
+                    }
+                    else
+                    {
+                        action(aim);
+                    }
+                }), Describe(aim));
             }
             finally
             {

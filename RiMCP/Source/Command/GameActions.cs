@@ -13,15 +13,24 @@ namespace RiMCP.Command
         public string Mod;
         public string Type;
         public string Unsupported;
+        // A right-click option may go on to ask for a target; AsksTarget when it is known to.
+        public bool MayAskTarget;
+        public bool AsksTarget;
 
         public bool IsMod
         {
             get { return Mod != null; }
         }
+
+        // The audit found that this game action never asks for a target.
+        public bool NeverAsksTarget
+        {
+            get { return !IsMod && !MayAskTarget; }
+        }
     }
 
     // The game's own right-click options and buttons, audited for 1.6 and 1.7: those that go on to a
-    // window or a target RimMCP cannot check first are refused. Anything a mod adds is mod content.
+    // window, and buttons that go on to a target RimMCP cannot check first, are refused. Anything a mod adds is mod content.
     internal static class GameActions
     {
         private static readonly Assembly Game = typeof(Pawn).Assembly;
@@ -53,7 +62,7 @@ namespace RiMCP.Command
             { "FloatMenuOptionProvider_DraftedMove", null },
             { "FloatMenuOptionProvider_DraftedRepair", null },
             { "FloatMenuOptionProvider_DraftedTend", null },
-            { "FloatMenuOptionProvider_DressOtherPawn", "It asks for the apparel to put on, which RimMCP cannot check first yet." },
+            { "FloatMenuOptionProvider_DressOtherPawn", null },
             { "FloatMenuOptionProvider_DropEquipment", null },
             { "FloatMenuOptionProvider_EnterMapPortal", null },
             { "FloatMenuOptionProvider_Equip", null },
@@ -83,7 +92,7 @@ namespace RiMCP.Command
             { "FloatMenuOptionProvider_StartRitual", IdeologyRitualWindow },
             { "FloatMenuOptionProvider_Strip", null },
             { "FloatMenuOptionProvider_Trade", TradeWindow },
-            { "FloatMenuOptionProvider_TransferEntity", "It asks for a holding platform, which RimMCP cannot check first yet." },
+            { "FloatMenuOptionProvider_TransferEntity", null },
             { "FloatMenuOptionProvider_Wear", null },
             { "FloatMenuOptionProvider_WorkGivers", null },
             { "FloatMenuOptionProvider_Xenogerm", null }
@@ -103,10 +112,7 @@ namespace RiMCP.Command
             { "Building_CryptosleepCasket", thing => thing != null && thing.def.building != null && !thing.def.building.isPlayerEjectable && thing.Map != null && thing.Map.mapPawns.FreeColonistsSpawnedOrInPlayerEjectablePodsCount <= 1
                 ? "The game asks for confirmation when the last colonist reaches this casket; agents cannot answer that yet." : null },
             { "CompPsylinkable", thing => RitualWindow },
-            { "LordToil_BestowingCeremony_Wait", thing => RitualWindow },
-            { "CompInteractableRocketswarmLauncher", thing => AsksTarget },
-            { "CompNociosphere", thing => AsksTarget },
-            { "CompPushable", thing => AsksTarget }
+            { "LordToil_BestowingCeremony_Wait", thing => RitualWindow }
         };
 
         private const string CommsConsole = "The comms console opens its conversation when the pawn reaches it. Trade with a ship in orbit with preview_trade and commit_trade instead.";
@@ -200,6 +206,8 @@ namespace RiMCP.Command
         {
             Type type = OriginType(option.action) ?? provider.GetType();
             ActionOrigin origin = Of(new[] { type, provider.GetType() });
+            origin.MayAskTarget = true;
+            origin.AsksTarget = AimedOptions.Asks(provider.GetType().Name, type.Name);
             if (DevelopmentOnly(option.Label))
             {
                 origin.Unsupported = DevelopmentButton;

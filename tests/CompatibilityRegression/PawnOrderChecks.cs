@@ -1,12 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
+using RimWorld;
+using Verse;
 
 // order_pawn, order_pawns and choose_pawn_action: the decisions that need no loaded map.
 internal static partial class Program
 {
     private const string OrderService = "RiMCP.Command.PawnOrderCommandService";
     private const string RefusalType = "RiMCP.Command.OrderRefusals";
+    private const string AimedType = "RiMCP.Command.AimedOptions";
+    private const string NoTarget = "It asks for a target (pawns, buildings); give one.";
     private const string DangerRules = "RiMCP.Command.OrderDangerRules";
     private const float TurretRange = 28.9f;
     private const float AlarmRadius = 12.9f;
@@ -24,6 +29,9 @@ internal static partial class Program
         Test("O3_enters_reach", CheckEntersReach);
         Test("O3_warning_text", CheckWarningText);
         Test("O3_warnings_lifted", CheckWarningsLifted);
+        Test("O4_asks_target", CheckAsksTarget);
+        Test("O4_aim_outcome", CheckAimOutcome);
+        Test("O4_aim_refusal", CheckAimRefusal);
     }
 
     private static object GroupRefusals(params object[][] refusals)
@@ -132,5 +140,56 @@ internal static partial class Program
         var lifted = ((object[])Invoke(OrderService, "LiftWarnings", outcomes)).Cast<Dictionary<string, object>>().ToList();
         Check(lifted.Count == 1 && Equals(lifted[0]["order"], WarnedOrder) && Equals(lifted[0]["pawnId"], "Human1"), "only the warned order has a row");
         Check(!warned.ContainsKey("warnings"), "a lifted warning is not repeated in the order's result");
+    }
+
+    private static void CheckAsksTarget()
+    {
+        FloatMenuOption wear = (FloatMenuOption)FormatterServices.GetUninitializedObject(typeof(FloatMenuOption));
+        wear.action = Log.Clear;
+        object origin = Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_DressOtherPawn(), wear, null);
+        Check(Field<string>(origin, "Unsupported") == null && Field<bool>(origin, "AsksTarget"), "dressing someone is offered, and says it asks for a target");
+        object strip = Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_Strip(), wear, null);
+        Check(!Field<bool>(strip, "AsksTarget") && Field<bool>(strip, "MayAskTarget"), "any other option may still ask");
+        Check((bool)Invoke(AimedType, "Asks", "FloatMenuOptionProvider_FromThing", "CompPushable"), "a thing's own option is known by the type whose code it runs");
+    }
+
+    // Texts starting with ! are refusals.
+    private static Dictionary<string, object> AimOutcome(params string[] texts)
+    {
+        Type said = mod.GetType(AimedType + "+Said", true);
+        Array heard = Array.CreateInstance(said, texts.Length);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            object message = Activator.CreateInstance(said, true);
+            said.GetField("Text").SetValue(message, texts[i].TrimStart('!'));
+            said.GetField("Refuses").SetValue(message, texts[i].StartsWith("!", StringComparison.Ordinal));
+            heard.SetValue(message, i);
+        }
+        return (Dictionary<string, object>)Invoke(AimedType, "Outcome", heard, "Nose");
+    }
+
+    private static void CheckAimOutcome()
+    {
+        Dictionary<string, object> quiet = AimOutcome();
+        Check(Equals(quiet["targeting"], "given") && Equals(quiet["target"], "Nose") && !quiet.ContainsKey("gameSays"), "a quiet game took the target");
+        Dictionary<string, object> warned = AimOutcome("The platform is too weak.");
+        Check(Equals(warned["targeting"], "given") && Equals(warned["gameSays"], "The platform is too weak."), "a warning is passed on and the target stands");
+        Dictionary<string, object> refused = AimOutcome("Aside.", "!Would replace locked apparel.");
+        Check(Equals(refused["targeting"], "refused") && Equals(refused["reason"], "Would replace locked apparel."), "the game's rejection is the reason");
+    }
+
+    private static string AimRefusal(Dictionary<string, object> targeting, bool aimed, bool took)
+    {
+        return (string)Invoke(AimedType, "Refusal", targeting, aimed, took);
+    }
+
+    private static void CheckAimRefusal()
+    {
+        var cancelled = new Dictionary<string, object> { { "targeting", "cancelled" }, { "reason", NoTarget } };
+        Check(AimRefusal(null, false, false) == null, "an option that asked for nothing is not refused");
+        Check(AimRefusal(cancelled, false, false) == NoTarget + " Give it as aimId, or as aimX and aimZ.", "a missing aim says how to give it");
+        Check(AimRefusal(cancelled, true, false) == NoTarget, "a wrong aim gives the reason alone");
+        Check(AimRefusal(AimOutcome(), true, true) == null, "a target the pawn acts on is not refused");
+        Check(AimRefusal(AimOutcome(), true, false) != null, "a target nothing came of is reported");
     }
 }

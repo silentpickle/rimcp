@@ -35,12 +35,22 @@ namespace RiMCP.Command
 
         public static void AddWarnings(Dictionary<string, object> data, Pawn pawn, HashSet<int> before)
         {
-            Job job = Jobs(pawn).FirstOrDefault(each => !before.Contains(each.loadID));
+            Job job = NewJob(pawn, before);
             object[] warnings = job == null || !pawn.Spawned || StandingJobs.Contains(job.def) ? null : Warnings(pawn, job);
             if (warnings != null)
             {
                 data["warnings"] = warnings;
             }
+        }
+
+        public static bool HasNewJob(Pawn pawn, HashSet<int> before)
+        {
+            return NewJob(pawn, before) != null;
+        }
+
+        private static Job NewJob(Pawn pawn, HashSet<int> before)
+        {
+            return Jobs(pawn).FirstOrDefault(each => !before.Contains(each.loadID));
         }
 
         private static IEnumerable<Job> Jobs(Pawn pawn)

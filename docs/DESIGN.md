@@ -59,3 +59,16 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
 - **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
   are in `list_threats`, and walking out of reach.
+
+## Options that ask for a target
+
+- **The option is chosen, then its question is answered.** The game starts targeting from the
+  option's own code, so choosing it and giving the aim to the targeter runs every check the game or
+  mod makes, with no rule copied here. This covers any option, known or not.
+- **The game's rejection message is the refusal.** Some options check the target only once it is
+  given and say no in a message. The game drops a message that is still on screen, so those showing
+  are set aside while the target is given and put back after.
+- **A game option with no aim is an error, a mod's is a reply.** The game's options do nothing before
+  they ask, so nothing has changed. A mod's may have, so its reply says that targeting was cancelled.
+- **`asksTarget` is a hint, not a gate.** Some types give one option that asks and one that doesn't
+  (an outfit stand), so an unmarked option can still ask.
