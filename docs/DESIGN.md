@@ -53,3 +53,6 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   small. What is on screen changes by the second and matters to one or two readers.
 - **Tab names come from the tabs.** An inspect tab is named by its own label key, or by the label drawn
   on it, so a tab the game or a mod adds later works without a change here.
+- **The log feed's cursor is the entry's number.** The game numbers social and combat entries from one
+  counter, so a single number marks what was read in both. The cursor covers only entries that fit the
+  reply, so a small `maxBytes` makes more pages and never loses one.

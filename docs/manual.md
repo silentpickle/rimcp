@@ -554,6 +554,14 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 - For the exact rule behind a behaviour, read the game's source with RimSage. See
   [source research](source-research.md).
 
+### What people say and do
+
+`get_colony_log` reads the social and combat entries the Log tab shows, for the whole colony, as the
+game words them. Keep the reply's `cursor` and pass it as `since` next time: entries come oldest first,
+and `more: true` means read again at once. `incomplete: true` means the game dropped some before you
+read them, since it keeps only 150 social entries. Misses and similar small combat entries are counted
+in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
+
 ### Camera and screen
 
 `get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the

@@ -23,6 +23,7 @@ All notable changes to this project are documented in this file.
 - **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 - **What is on screen.** `get_screen` (Observe) reads the player's screen now: map or world view, the camera's center, room, zoom and visible rectangle, the pawns, fires and human corpses in it, what is selected with its inspect tabs and the open one, the main tab and windows open, and how long ago the player moved the camera. Fogged cells and hidden pawns are left out.
+- **The Log tab.** `get_pawn` and `list_pawns` take `include: ["log"]` (or `fields: ["log"]`) for the latest 20 social and combat entries on a pawn's Log tab, worded as the tab words them. `get_colony_log` (Observe) reads the whole colony's as a feed with a cursor, so nothing between two reads is missed; it says when the game may have dropped entries.
 
 ### Changed
 

@@ -414,7 +414,7 @@ internal static partial class Program
     {
         IEnumerable tools = (IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools", Static).GetValue(null);
         Dictionary<string, int> counts = tools.Cast<object>().GroupBy(tool => Field<string>(tool, "Group") ?? "(none)").ToDictionary(group => group.Key, group => group.Count());
-        var expected = new Dictionary<string, int> { { "observe", 54 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 7 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
+        var expected = new Dictionary<string, int> { { "observe", 55 }, { "diagnostics", 6 }, { "time", 2 }, { "administration", 16 }, { "orders", 9 }, { "pawnControl", 7 }, { "decisions", 3 }, { "gameSettings", 1 }, { "gameSetup", 14 }, { "presentation", 1 } };
         int count;
         Check(counts.Count == expected.Count && expected.All(pair => counts.TryGetValue(pair.Key, out count) && count == pair.Value),
             "group sizes: " + string.Join(", ", counts.Select(pair => pair.Key + "=" + pair.Value).ToArray()));

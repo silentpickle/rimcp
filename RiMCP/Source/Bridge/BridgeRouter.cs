@@ -128,7 +128,8 @@ namespace RiMCP.Bridge
             { "preview-fight", FightPlanService.PreviewFight },
             { "mech-groups", MechGroupService.List },
             { "set-mech-group", MechGroupService.Set },
-            { "screen", ScreenReadService.GetScreen }
+            { "screen", ScreenReadService.GetScreen },
+            { "colony-log", ColonyLogReadService.GetColonyLog }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these
