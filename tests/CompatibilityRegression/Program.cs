@@ -142,6 +142,7 @@ internal static partial class Program
         RegisterHealthPinChecks();
         RegisterZonePinChecks();
         RegisterDesignationRefusalChecks();
+        RegisterDesignationTargetChecks();
         RegisterPlaceOutcomeChecks();
         RegisterGrowingSummaryChecks();
         RegisterIdeoligionEditChecks();

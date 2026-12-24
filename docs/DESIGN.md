@@ -310,3 +310,11 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   pawn stands or which attack it uses. They are read from `Verb_MeleeAttack` itself, by reflection,
   because the methods are private. Asking the game to pick an attack would change which one the pawn
   uses next.
+- **Lost power is found by working out the grids again without the buildings.** The game's own grid
+  only shows what is there now. The same two rules rebuild it: carriers join edge to edge, and a
+  building whose wire went reaches for the nearest carrier within 6 cells. A building is listed when it
+  is fed worse than before, so removing the last generator warns as well as cutting a line.
+- **A generator counts while it is switched on, whatever it makes now.** Otherwise every solar line
+  would look dead at night. Whether a grid has too little is judged on what it makes and uses now.
+- **The deconstruct order is given, then warned about.** It can be cancelled until a colonist does the
+  work, and `designate` has no preview.

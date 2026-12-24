@@ -404,6 +404,11 @@ outer wall during a heat wave or cold snap.
   off. `designate` with `deconstruct` warns (`cutsPower`) when taking something down splits a grid or
   leaves other buildings with no power, only batteries, or too little, and lists them. The order is
   already given: lay a conduit around it before colonists get there, or `cancel` it.
+- Conduits, generators, batteries and power switches carry power to whatever is beyond them, and a
+  generator does even while switched off. `designate` with `deconstruct` warns (`cutsPower`) when
+  taking something down splits a grid or leaves other buildings with no power, only batteries, or too
+  little, and lists them. The order is already given: lay a conduit around it before colonists get
+  there, or `cancel` it.
 - `order_pawn` orders one pawn: `equip`, `wear` (`queue` waits behind the current job like
   shift-click), `rescue`, and, drafted, `move`, `attack` and `tend`. `order_pawns` gives up to 20 and
   never sends two pawns for the same item. Its `refusals` names each pawn that did not get its order
