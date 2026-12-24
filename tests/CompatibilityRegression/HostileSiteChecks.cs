@@ -92,7 +92,9 @@ internal static partial class Program
     {
         Check(SiteLevel("Active", null) == "Major", "an active site is major");
         Check(SiteLevel("Dormant", null) == "Minor", "a sleeping site is minor");
-        Check(SiteLevel("Disabled", null) == "Minor", "a disabled site is minor");
+        Check(SiteLevel("Disabled", null) == "None", "an unpowered turret is no danger as it stands");
+        Check(Decide("HostileSites", "IsSpent", Enum.Parse(ReadType("HostileState"), "Disabled"), false) == "True", "a spent activator alone is not a site");
+        Check(Decide("HostileSites", "IsSpent", Enum.Parse(ReadType("HostileState"), "Disabled"), true) == "False", "an unpowered turret still is");
         Check(SiteLevel("Countdown", DayTicks) == "Minor", "a countdown of a whole day is minor");
         Check(SiteLevel("Countdown", DayTicks - 1) == "Major", "a countdown under a day is major");
     }

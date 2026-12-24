@@ -55,6 +55,8 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   or change the weather. A hostile base's walls and beds are not dangers.
 - **What attacks decides the state.** A cluster's climate adjuster runs while its turrets sleep, so
   the site reads `dormant` until something that shoots or bites is awake.
+- **What can do no harm now is no danger.** A site of unpowered turrets is listed without a danger row,
+  and a spent activator left behind by a destroyed cluster is not listed at all.
 - **A sleeping mechanoid belongs to its site.** It has no row of its own, so `total` counts rows.
   `hostiles` still counts it, as it did before, because stop conditions and pacing read that number.
 

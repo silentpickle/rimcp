@@ -129,7 +129,7 @@ namespace RiMCP.Read
         public static List<HostileSite> Of(Map map)
         {
             List<HostileThing> things = HostileBuildings(map).Concat(SleepingPawns(map)).Select(Describe).ToList();
-            return Join(things).OrderByDescending(site => site.Level).ThenByDescending(site => site.Things.Count).ToList();
+            return Join(things).Where(site => !IsSpent(site.State, site.Things.Any(thing => thing.Attacks))).OrderByDescending(site => site.Level).ThenByDescending(site => site.Things.Count).ToList();
         }
 
         public static List<HostileSite> Join(List<HostileThing> things)
@@ -152,8 +152,19 @@ namespace RiMCP.Read
             return waiting.Count > 0 ? waiting.Max() : all.Max(thing => thing.State);
         }
 
+        // Nothing left that could do harm, such as the activator of a cluster that has been destroyed.
+        public static bool IsSpent(HostileState state, bool anyAttacks)
+        {
+            return state == HostileState.Disabled && !anyAttacks;
+        }
+
+        // An unpowered turret or unmanned mortar is listed, but is no danger as it stands.
         public static DangerLevel LevelOf(HostileState state, int? ticksLeft)
         {
+            if (state == HostileState.Disabled)
+            {
+                return DangerLevel.None;
+            }
             bool soon = state == HostileState.Countdown && ticksLeft < SoonTicks;
             return state == HostileState.Active || soon ? DangerLevel.Major : DangerLevel.Minor;
         }
