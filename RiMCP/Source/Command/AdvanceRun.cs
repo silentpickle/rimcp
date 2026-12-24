@@ -608,6 +608,13 @@ namespace RiMCP.Command
             return (pawn != null ? pawn.LabelShortCap : thing.LabelCap).StripTags();
         }
 
+        // A state that leaves the pawn's jobs alone, as only a baby's crying and giggling fits do, is
+        // no break: null, as for no state at all.
+        internal static string BreakLabel(MentalStateDef state)
+        {
+            return state == null || !state.stopsJobs ? null : ReadUtil.DefLabel(state);
+        }
+
         private static ColonistState Colonist(Pawn pawn)
         {
             ColonistState state = new ColonistState
@@ -625,7 +632,7 @@ namespace RiMCP.Command
             state.Bleeding = ColonyDangers.Bleeding(pawn);
             // Fresh injuries only: scars are permanent, and diseases needing re-tending are not new harm.
             state.Injuries = pawn.health.hediffSet.hediffs.Count(hediff => hediff is Hediff_Injury && !hediff.IsPermanent());
-            state.MentalState = pawn.MentalStateDef == null ? null : ReadUtil.DefLabel(pawn.MentalStateDef);
+            state.MentalState = BreakLabel(pawn.MentalStateDef);
             state.BreakRisk = ColonyDangers.BreakRisk(pawn);
             TemperatureHarm harm = ColonyDangers.TemperatureHarmOf(pawn);
             state.Temperature = harm == null ? DangerLevel.None : harm.Level;

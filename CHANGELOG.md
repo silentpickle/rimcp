@@ -35,6 +35,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A baby crying or giggling no longer stops `advance_time` as a `mentalBreak`. Any mental state that leaves the pawn's jobs alone is left out.
 - A `get_events` history cursor no longer depends on the number format of the culture the game runs under.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 

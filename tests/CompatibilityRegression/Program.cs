@@ -111,6 +111,7 @@ internal static partial class Program
         RegisterAdvanceFireChecks();
         RegisterAdvanceGroupChecks();
         RegisterAdvanceHostileChecks();
+        RegisterAdvanceColonistChecks();
         RegisterRescueRaceChecks();
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();
