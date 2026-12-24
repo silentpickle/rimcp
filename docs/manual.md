@@ -249,15 +249,20 @@ loaded game.
 - **A fixed stretch:** `hours` from 0.01 to 24. 0.01 hours (25 ticks) follows a fight closely.
 - **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
   condition, a blocking window, manual time control, or a load ends it.
-- **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
-  `temperature`, `hostiles`, `assault`, `homeFire`, `lowFood`, `threatLetter` and `choiceLetter` (a
-  letter with options that waits for an answer: a joiner, refugee or ransom offer; its event carries
-  `letterId` for `answer_letter`). `assault` stops when a hostile group starts to attack: raiders
-  done staging or besieging, a mech cluster waking, or a second group arriving during a fight. `homeFire` stops once for each new blaze in the home area; a blaze that
-  spreads doesn't stop the run again. Opt in to `built`, `researchDone`,
-  `pawnIdle`, `letter`, the caravan stops, and in a fight `hostileDown` (a hostile goes down or
-  dies), `hostileDied`, `hostileFled` and `hostilesCleared` (no active hostile left in sight). An explicit list replaces the defaults; an empty list
-  disables event stops.
+- **Stop conditions** (`stopOn`) default to:
+  - the colony's own: `death`, `downed`, `kidnapping` (a hostile picks up one of the colony's people
+    or animals), `injured` (a new injury, or bleeding starts), `mentalBreak`, `breakRisk` and
+    `temperature`;
+  - threats: `hostiles`, `assault` (a hostile group starts to attack: raiders done staging or
+    besieging, a mech cluster waking, or a second group arriving during a fight), and `homeFire`
+    (once for each new blaze in the home area; one that spreads doesn't stop the run again);
+  - `lowFood`, `threatLetter` and `choiceLetter` (a letter with options that waits for an answer: a
+    joiner, refugee or ransom offer; its event carries `letterId` for `answer_letter`).
+
+  Opt in to `built`, `researchDone`, `pawnIdle`, `letter`, the caravan stops, and in a fight
+  `hostileDown` (a hostile goes down or dies), `hostileDied`, `hostileFled` and `hostilesCleared` (no
+  active hostile left in sight). An explicit list replaces the defaults; an empty list disables event
+  stops.
 - **Watch one build:** with `built`, pass `watch` (`blueprintIds` and/or a `rect`) to stop only for
   that construction.
 - **Follow it:** `digest: true` returns the turn digest with the run under `data.advance`.
@@ -273,7 +278,7 @@ exists won't stop the run.
 {
   "untilStopped": true,
   "digest": true,
-  "stopOn": ["death", "downed", "injured", "mentalBreak", "breakRisk", "temperature",
+  "stopOn": ["death", "downed", "kidnapping", "injured", "mentalBreak", "breakRisk", "temperature",
              "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],
   "watch": {"blueprintIds": ["<id from place_blueprint results[].id>"]},
   "requestId": "wait-for-cooler-1",

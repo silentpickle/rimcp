@@ -61,6 +61,8 @@ namespace RiMCP.Command
         public readonly Dictionary<int, string> ImmobilizedCaravans = new Dictionary<int, string>();
         public readonly Dictionary<int, string> PausedFormations = new Dictionary<int, string>();
         public readonly Dictionary<int, string> MovingCaravans = new Dictionary<int, string>();
+        // Colony pawns in a hostile's arms, by their id.
+        public readonly Dictionary<string, KidnapSight> Kidnaps = new Dictionary<string, KidnapSight>();
         // Hostile pawns in sight, or gone since the last frame, by the number in their ThingID.
         public readonly Dictionary<int, HostileSight> Hostiles = new Dictionary<int, HostileSight>();
         // Hostile groups in sight, by the id of the game's lord.
