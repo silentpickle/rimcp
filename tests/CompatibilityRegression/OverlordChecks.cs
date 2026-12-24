@@ -38,6 +38,7 @@ internal static partial class Program
         Test("OV14_group_fit", CheckFollowGroupFit);
         Test("OV15_caption_arguments", CheckCaptionArguments);
         Test("OV16_caption_lines", CheckCaptionLines);
+        Test("OV17_clean_shot", CheckCleanShotEnds);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -295,5 +296,18 @@ internal static partial class Program
                 Invoke(strip, "Clear", agent);
             }
         }
+    }
+
+    // Whatever goes wrong, the interface comes back.
+    private static void CheckCleanShotEnds()
+    {
+        Func<float, bool, bool, bool> over = (left, sameGame, needed) => (bool)Invoke(CameraType("CleanShot"), "Over", left, sameGame, needed);
+        Check(!over(1f, true, false), "time left, same game, nobody needs it");
+        Check(over(0f, true, false), "time is up");
+        Check(over(1f, false, false), "another game");
+        Check(over(1f, true, true), "the player or a window needs it");
+        Func<bool, bool, string> refusal = (playersOwn, waiting) => (string)Invoke(CameraType("CleanShot"), "Refusal", playersOwn, waiting);
+        Check(refusal(false, false) == null, "nothing in the way");
+        Check(refusal(true, false) != null && refusal(false, true) != null, "the player's own mode and a waiting window are left alone");
     }
 }

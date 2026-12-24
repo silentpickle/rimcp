@@ -245,8 +245,9 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
-- `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
-  inspect tab names. Reading a real screen needs a running game.
+- `OverlordChecks.cs`: what the narrator reads and shows: the order of pawns on screen, the player's
+  camera, inspect tab names, the log feed's cursor and paging, camera and follow arguments, when a
+  follow gives way, captions, and when a hidden interface comes back. The rest needs a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
