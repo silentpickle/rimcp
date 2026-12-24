@@ -142,23 +142,29 @@ namespace RiMCP.Command
 
         private void LookAgain(DrawnPage before)
         {
+            // A new page at once, so that another answer to this one is refused.
+            Interactions.Settle(interaction);
             if (!View.Window.IsOpen)
             {
-                Interactions.Settle(interaction);
                 Data["closed"] = true;
                 return;
             }
-            WindowTurns.Ask(View.Window, draw =>
+            Data["page"] = interaction.Page;
+            WindowTurns.Ask(View.Window, draw => Look(before, WindowPasses.Read(View.Window, draw)), Unseen);
+        }
+
+        private void Look(DrawnPage before, DrawnPage after)
+        {
+            View.Took(after);
+            Interactions.Observe(interaction);
+            Data["page"] = interaction.Page;
+            if (after == null)
             {
-                DrawnPage after = WindowPasses.Read(View.Window, draw);
-                View.Took(after);
-                Interactions.Settle(interaction);
-                Data["page"] = interaction.Page;
-                if (after != null)
-                {
-                    Data["changes"] = DrawnChanges.Of(before, after) ?? "Nothing the window shows is different.";
-                }
-            }, Unseen);
+                Data["unread"] = WindowDialog.HoldsSettings;
+                return;
+            }
+            object changes = DrawnChanges.Of(before, after);
+            Data[changes == null ? "unchanged" : "changes"] = changes ?? true;
         }
 
         // Pressed, but the window had no turn to show what came of it.
@@ -167,6 +173,7 @@ namespace RiMCP.Command
             if (!View.Window.IsOpen)
             {
                 Interactions.Settle(interaction);
+                Data.Remove("page");
                 Data["closed"] = true;
                 return;
             }

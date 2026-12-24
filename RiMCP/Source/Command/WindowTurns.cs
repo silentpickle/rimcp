@@ -53,7 +53,7 @@ namespace RiMCP.Command
         {
             Batch batch = new Batch(new ManualResetEventSlim(false));
             BridgeResponse response = Under(batch, handle);
-            if (batch.Open == 0 || response.Deferred != null || response.Rebuild == null)
+            if (batch.Open == 0 || response?.Rebuild == null || response.Deferred != null)
             {
                 return response;
             }
