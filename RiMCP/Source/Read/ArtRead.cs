@@ -11,11 +11,17 @@ namespace RiMCP.Read
         // Null for a thing with nothing depicted on it, whose Art tab the game hides.
         public static Dictionary<string, object> Art(Thing thing)
         {
-            CompArt art = thing.TryGetComp<CompArt>();
+            CompArt art = ArtOf(thing);
             return art == null || !art.Active ? null : Dto.Obj(
                 Dto.Field("title", GameText.Clean(art.Title)),
                 Dto.Field("author", GameText.Clean(art.AuthorName.Resolve())),
                 Dto.Field("depicts", GameText.Clean(art.GenerateImageDescription().Resolve())));
+        }
+
+        // A packed sculpture has the tab of the one inside.
+        private static CompArt ArtOf(Thing thing)
+        {
+            return thing.GetInnerIfMinified()?.TryGetComp<CompArt>();
         }
 
         // The description holds the blurb with what reading gives or risks, as the tab lists them.

@@ -54,6 +54,7 @@ internal static partial class Program
         Test("VS13_permit_holder", CheckPermitHolder);
         Test("VS14_tour_map", CheckTourMap);
         Test("VS15_closed_map", CheckClosedMap);
+        Test("VS16_packed_art", CheckPackedArt);
     }
 
     private static void CheckPathSymbols()
@@ -246,6 +247,22 @@ internal static partial class Program
         };
         Check(wrong.All(json => TourRefusal(json) != null), "passes: " + wrong.FirstOrDefault(json => TourRefusal(json) == null));
         Check(TourRefusal("{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1}]}").StartsWith("shots[1]: ", StringComparison.Ordinal), "a refusal says which shot");
+    }
+
+    // The Art tab of a packed sculpture is that of the sculpture inside.
+    private static void CheckPackedArt()
+    {
+        var art = Blank<CompArt>();
+        var sculpture = Blank<ThingWithComps>();
+        SetSightField(sculpture, "comps", new List<ThingComp> { art });
+        var packed = Blank<MinifiedThing>();
+        var inside = new ThingOwner<Thing>(packed, true);
+        SetSightField(packed, "innerContainer", inside);
+        Func<Thing, object> found = thing => Invoke("RiMCP.Read.ArtRead", "ArtOf", thing);
+        Check(found(packed) == null, "a crate with nothing in it");
+        ((List<Thing>)typeof(ThingOwner<Thing>).GetField("innerList", SightFields).GetValue(inside)).Add(sculpture);
+        Check(ReferenceEquals(found(sculpture), art), "a standing sculpture");
+        Check(ReferenceEquals(found(packed), art), "a packed one");
     }
 
     private static string[] ShotMaps(string shots)
