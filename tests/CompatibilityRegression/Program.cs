@@ -246,6 +246,7 @@ internal static partial class Program
         RegisterCaravanSettleChecks();
         RegisterLaunchChecks();
         RegisterCommsCallChecks();
+        RegisterHiddenEventChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }

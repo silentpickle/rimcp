@@ -404,6 +404,15 @@ read at once, where a tool per question would each need its own.
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
 
+## A covered game window
+
+- **RimWorld 1.7 draws nothing while its window is covered, and one thing waits for the drawing.** The engine goes on
+  updating the game. But a long event with a message, such as an autosave, starts only once the message has been drawn,
+  so a covered window held an autosave until somebody brought it forward, and every tool was refused meanwhile.
+- **An event that has waited half a second undrawn counts as shown.** A visible window draws the message within a frame
+  or two, so nothing changes for a player who is looking. Forcing the engine to draw a covered window instead would
+  wait on macOS for a picture nobody sees.
+
 ## Presentation
 
 - **The narrator reads what a player could see.** Reads for the stream use the game's own lists and

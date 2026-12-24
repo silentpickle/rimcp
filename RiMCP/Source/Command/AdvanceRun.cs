@@ -52,6 +52,8 @@ namespace RiMCP.Command
         public readonly HashSet<ResearchProjectDef> ActiveResearch = new HashSet<ResearchProjectDef>();
         public readonly Dictionary<ResearchProjectDef, ResearchWork> Research = new Dictionary<ResearchProjectDef, ResearchWork>();
         public readonly Dictionary<int, CaravanTravel> Traveling = new Dictionary<int, CaravanTravel>();
+        // Pods and shuttles of the colony in the air, by world object id.
+        public readonly Dictionary<int, string> Flights = new Dictionary<int, string>();
         public readonly Dictionary<int, string> Arrivals = new Dictionary<int, string>();
         // Type names of open windows that force a pause (see BlockingWindows); empty when none.
         public readonly List<string> Blocking = new List<string>();
@@ -546,6 +548,11 @@ namespace RiMCP.Command
             return Find.Maps.Where(map => map.IsPlayerHome).Sum(map => FoodSample.Take(map).Total);
         }
 
+        private static string PlaceName(RimWorld.Planet.PlanetTile tile)
+        {
+            return Find.WorldObjects.MapParentAt(tile)?.LabelCap.StripTags() ?? "tile " + ReadUtil.TileId(tile);
+        }
+
         internal static void CapturePawnsAndCaravans(AdvanceObservation observation)
         {
             List<Pawn> pawns = Find.Maps.SelectMany(map => map.mapPawns.FreeColonistsSpawned).ToList();
@@ -569,6 +576,10 @@ namespace RiMCP.Command
                 {
                     observation.ImmobilizedCaravans[caravan.ID] = immobilized;
                 }
+            }
+            foreach (RimWorld.Planet.TravellingTransporters flight in Find.WorldObjects.TravellingTransporters.Where(flight => flight.IsPlayerControlled))
+            {
+                observation.Flights[flight.ID] = flight.LabelCap.StripTags() + " at " + PlaceName(flight.destinationTile);
             }
             foreach (var lord in CaravanService.Formations().Where(lord => lord.CurLordToil is LordToil_PrepareCaravan_Pause))
             {

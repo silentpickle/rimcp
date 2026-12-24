@@ -192,6 +192,15 @@ namespace RiMCP.Command
                     now.Arrivals[caravan.ID] = before.MovingCaravans[caravan.ID];
                 }
             }
+            Landed(before, now);
+        }
+
+        internal static void Landed(AdvanceObservation before, AdvanceObservation now)
+        {
+            foreach (KeyValuePair<int, string> flight in before.Flights.Where(flight => !now.Flights.ContainsKey(flight.Key)))
+            {
+                now.Arrivals[flight.Key] = flight.Value;
+            }
         }
     }
 

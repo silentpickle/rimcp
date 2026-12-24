@@ -647,7 +647,7 @@ when it opens and only the player can change them; `warnings` says what each one
    wait at a hostile settlement, then [give a gift](#gifts)).
 6. Travel with `advance_time` and caravan stops: `caravanHungry`, `caravanImmobilized`,
    `caravanDepartureBlocked`, `caravanRouteEnded`, `caravanArrived`. Read the home map with
-   `get_colony_status(mapId: …)` meanwhile.
+   `get_colony_status(mapId: …)` meanwhile. `caravanArrived` also stops when the colony's pods or shuttle land.
 
 Attacking a settlement whose faction is not hostile starts a war when the caravan arrives. The preview
 then has `war`: the faction, `goodwillNow`, `goodwillAfter` (an estimate) and the game's own warning.

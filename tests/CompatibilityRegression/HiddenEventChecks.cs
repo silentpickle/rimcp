@@ -1,0 +1,53 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+
+internal static partial class Program
+{
+    private static void RegisterHiddenEventChecks()
+    {
+        Test("HE1_waited_frames", CheckWaitedFrames);
+        Test("HE2_event_members", CheckLongEventMembers);
+        Test("HE3_pods_landed", CheckPodsLanded);
+    }
+
+    private static void CheckWaitedFrames()
+    {
+        const int before = 7;
+        Func<bool, bool, int> waited = (same, undrawn) => (int)Invoke("RiMCP.Command.HiddenLongEvents", "Waited", same, undrawn, before);
+        Check(waited(true, true) == before + 1, "an event still undrawn waits one frame more");
+        Check(waited(true, false) == 0, "one that was drawn is left to the game");
+        Check(waited(false, true) == 0, "another event starts from nothing");
+    }
+
+    // The names are the game's private ones: without them a covered window would hang an autosave again.
+    private static void CheckLongEventMembers()
+    {
+        Type service = mod.GetType("RiMCP.Command.HiddenLongEvents", true);
+        FieldInfo displayed = (FieldInfo)service.GetField("Displayed", Static).GetValue(null);
+        Check(displayed != null && displayed.FieldType == typeof(bool), "the game still marks a long event as displayed");
+    }
+
+    private static void CheckPodsLanded()
+    {
+        const int flight = 5;
+        Type type = mod.GetType("RiMCP.Command.AdvanceObservation", true);
+        Func<string, object> observation = label =>
+        {
+            object made = Activator.CreateInstance(type, true);
+            if (label != null)
+            {
+                ((Dictionary<int, string>)type.GetField("Flights").GetValue(made))[flight] = label;
+            }
+            return made;
+        };
+        object before = observation("Transport pods at Blue Banastra");
+        Func<object, Dictionary<int, string>> arrivals = now =>
+        {
+            Invoke("RiMCP.Command.AdvanceWork", "Landed", before, now);
+            return (Dictionary<int, string>)type.GetField("Arrivals").GetValue(now);
+        };
+        Check(arrivals(observation(null))[flight] == "Transport pods at Blue Banastra", "pods no longer in the air have landed");
+        Check(arrivals(observation("Transport pods at Blue Banastra")).Count == 0, "pods still flying have not");
+    }
+}
