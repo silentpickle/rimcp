@@ -44,3 +44,15 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Harness on RimWorld 1.7
+
+- **One harness binary for both games.** The mod is one DLL built for 1.6 that 1.7 loads as it is, so the
+  harness is run the same way: a small .NET program loads the `net472` build. A second build against 1.7
+  would test something players don't run.
+- **The game's assemblies are read where Steam put them.** Nothing of the game's enters the repo, and the
+  check always tests the version installed. The game's own table of renamed assemblies is read from its
+  `RimWorld.runtimeconfig.json`, so a new entry there needs no change here.
+- **It runs on plain .NET, not the game's own runtime.** That runtime skips access checks and tolerates
+  changed signatures. Passing on the stricter one is the safer answer.
+- **Expected failures are named.** A count would let a new failure hide behind one that was fixed.

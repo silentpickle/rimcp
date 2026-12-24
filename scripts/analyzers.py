@@ -1,4 +1,4 @@
-"""The Roslyn analyzer ratchet for the mod and the compatibility harness.
+"""The Roslyn analyzer ratchet for the mod, the compatibility harness and its RimWorld 1.7 host.
 
   uv run scripts/analyzers.py /path/to/RimWorld-1.6/Data/Managed            # the guard (pre-commit and CI)
   uv run scripts/analyzers.py /path/to/RimWorld-1.6/Data/Managed --update   # rewrite the baseline
@@ -22,7 +22,11 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROJECTS = ("RiMCP/Source/RiMCP.csproj", "tests/CompatibilityRegression/CompatibilityRegression.csproj")
+PROJECTS = (
+    "RiMCP/Source/RiMCP.csproj",
+    "tests/CompatibilityRegression/CompatibilityRegression.csproj",
+    "tests/GameRuntimeHost/GameRuntimeHost.csproj",
+)
 WARNING = re.compile(r"^\s*(?P<path>[^\s(][^(\n]*)\(\d+,\d+\): warning (?P<rule>[A-Z]+\d+):", re.MULTILINE)
 FAILED = 1
 

@@ -39,6 +39,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - **The fork has its own identity.** Package ID `silentpickle.rimcp` (was `rakanssh.rimcp`), name **RimMCP Campaign Fork**, author silentpickle, and source and bug links to github.com/silentpickle/rimcp. The original mod's Workshop ID file is removed, so a future upload creates a new Workshop item instead of touching the original. Saves made with the old package ID list a different mod, so loading one shows the game's mod-mismatch question (`load_game` waits in `awaitingConfirmation`); the save itself loads fine. Mod settings carry over when the folder name is unchanged. Enable only one of the two mods.
+- `scripts/game-harness.sh` runs the compatibility harness on the installed RimWorld 1.7's own assemblies, without starting the game, so the mod's C# is checked against the code that runs it. `scripts/check-rimcp.sh` uses it when 1.7 is installed, and needs only the 1.6 reference package to build.
 - `scripts/check-rimcp.sh` runs on Linux and Windows (Git Bash) as well as macOS, with each platform's Steam path as the default. It also checks that the tool reference is current.
 
 ### Documentation

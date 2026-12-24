@@ -16,8 +16,31 @@ dotnet build tests/CompatibilityRegression/CompatibilityRegression.csproj -c Rel
 
 Use the same retained 1.6 reference directory used to build the mod. It must
 include `Assembly-CSharp.dll` and the corresponding Unity managed dependencies.
-The harness intentionally does not run against 1.7's .NET 10 engine assemblies;
-live 1.7 smoke tests cover that runtime.
+
+## On the installed RimWorld 1.7
+
+One command builds the mod and the harness against the 1.6 references and runs them on
+the installed 1.7's own assemblies, on macOS:
+
+```bash
+RimWorldManagedPath=/path/to/1.6/references scripts/game-harness.sh [other checkout]
+```
+
+`../GameRuntimeHost` loads the same `CompatibilityRegression.exe` and `RiMCP.dll` on
+.NET, finds the game's assemblies where Steam installed them, and sends the old
+`UnityEngine.*` names to their 1.7 replacement by the game's own redirect table. It never
+starts the game and writes nothing to its folder; set `RimWorldGamePath` when it is
+somewhere else. The Unity-only `U` checks pass here. The reference package is enough to
+build against, so no 1.6 installation is needed.
+
+Values that rightly differ on 1.7 are in `NetGoldens.cs`. A check that must fail there goes
+in `../GameRuntimeHost/expected-failures.txt` with the reason (none today); any other
+failure fails the script.
+
+This proves the C# against 1.7's code, not the running game: there is no loaded map or
+drawn window, and the game's own runtime is laxer than .NET about old mods.
+
+## On RimWorld 1.6
 
 On macOS, run the same executable with Mono (`brew install mono`), using the
 game's own managed directory:

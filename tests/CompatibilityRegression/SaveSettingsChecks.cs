@@ -110,7 +110,7 @@ internal static partial class Program
         {
             Directory.Delete(dir, true);
         }
-        CompareGolden("save header", SaveHeaderGolden, actual);
+        CompareGolden("save header", OnThisRuntime(SaveHeaderGolden, SaveHeaderOnNet), actual);
     }
 
     private static string HeaderText(MethodInfo read, string path, string dir)
@@ -304,7 +304,7 @@ internal static partial class Program
         {
             data.SetValue(null, saved);
         }
-        CompareGolden("preferences", PreferenceGolden, actual);
+        CompareGolden("preferences", OnThisRuntime(PreferenceGolden, PreferencesOnNet), actual);
     }
 
     private static object PreferenceBody(Type bodyType, IEnumerable<string> assignments)

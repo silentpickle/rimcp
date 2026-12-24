@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Run the static checks, build the mod, test the proxy, check the tool reference, and run the compatibility harness.
 # Runs on macOS, Linux and Windows (Git Bash). Pass RimWorld 1.6's Data/Managed folder, or set
-# RimWorldManagedPath; otherwise the platform's default Steam location is used.
+# RimWorldManagedPath; otherwise the platform's default Steam location is used. With RimWorld 1.7 installed on macOS,
+# or named in RimWorldGamePath, the harness runs on that game's assemblies (game-harness.sh); otherwise natively on
+# Windows and under Mono elsewhere, which needs a real 1.6 folder rather than the reference package.
 set -euo pipefail
 
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
@@ -27,6 +29,15 @@ accept_mono_unity_failures() {
 }
 
 run_harness() {
+    local managed=$1
+    if rimworld_game_dir >/dev/null 2>&1; then
+        RimWorldManagedPath=$managed scripts/game-harness.sh
+        return
+    fi
+    run_harness_on_1_6 "$managed"
+}
+
+run_harness_on_1_6() {
     local managed=$1 log status=0
     local exe=tests/CompatibilityRegression/bin/Release/net472/CompatibilityRegression.exe
     if is_windows; then

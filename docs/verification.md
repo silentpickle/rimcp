@@ -29,9 +29,15 @@ tested so far. It:
 3. runs the proxy tests (`cargo test --locked`);
 4. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
    `python3 scripts/tool-reference.py`);
-5. builds and runs the compatibility harness, under Mono outside Windows. Three checks need Unity's
-   runtime and fail under standalone Mono; the script accepts exactly those three (codes `U1`–`U3`).
+5. builds and runs the compatibility harness. With RimWorld 1.7 installed on macOS (or
+   `RimWorldGamePath` set), [`scripts/game-harness.sh`](../scripts/game-harness.sh) runs it on that game's own
+   assemblies without starting the game, and any failure not listed in
+   `tests/GameRuntimeHost/expected-failures.txt` fails the script. Otherwise it runs under Mono outside Windows,
+   where three checks need Unity's runtime; the script accepts exactly those three (codes `U1`–`U3`).
    [Harness notes](../tests/CompatibilityRegression/README.md)
+
+To check another branch's worktree, run `scripts/game-harness.sh /path/to/it`. A green harness shows the mod's C#
+runs against 1.7's code. It doesn't replace the live checks below.
 
 Rebuild the proxy as well as the DLL whenever the manifest changes.
 
