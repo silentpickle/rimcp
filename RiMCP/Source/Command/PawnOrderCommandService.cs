@@ -190,7 +190,7 @@ namespace RiMCP.Command
             {
                 AgentLog.NoChange(AgentLog.Name(pawn) + " was already set to " + OrderText(order.Name, target), pawn, target);
             }
-            else if (outcome != "awaitingInput")
+            else if (outcome != WaitingOutcome)
             {
                 AgentLog.Refused("Order " + ordered, reason, pawn, target);
             }
@@ -212,7 +212,7 @@ namespace RiMCP.Command
                 Dto.Field("queuedJobs", PawnReadService.SerializeQueuedJobs(pawn)));
             AddSubdueWarning(data, order, pawn, target);
             OrderedJob.Describe(data, pawn, jobsBefore, queue);
-            if (outcome == "awaitingInput")
+            if (outcome == WaitingOutcome)
             {
                 FollowUps.Report(data, "order_pawn", "Order " + ordered, opened, selected: pawn);
                 if (data.ContainsKey("dialogs"))
@@ -371,7 +371,7 @@ namespace RiMCP.Command
                 if (opened.Count > 0)
                 {
                     reason = question ?? "The game is asking to confirm this order.";
-                    return "awaitingInput";
+                    return WaitingOutcome;
                 }
             }
             return Taken(order, pawn, target, out reason);
