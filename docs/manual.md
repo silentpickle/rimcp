@@ -314,7 +314,11 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
 - **Letters.** `get_events` lists alerts (with the pawns and places they concern), letters waiting
   (with a choice letter's options and `revision`), and the History tab page by page. Pass
   `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
-  another load. Answer a choice letter with `answer_letter`.
+  another load. Answer a choice letter with `answer_letter`. `letters: "waiting"` lists only the
+  letters that wait for an answer. A reply that would pass `maxBytes` shows fewer rows in each
+  section: pass `lettersNext` as `lettersAfter` for the next letters, and `history.cursor` as
+  `since` for the rest of the history. Without `since` the reply shows the latest entries, and
+  `history.omitted` counts older ones that did not fit; a larger `maxBytes` shows them.
 - **Talking to the player.** `tell_player` shows a message in game labelled as the agent's, up to 280
   characters, one every 10 seconds. `attention: true` sends a letter instead (three per in-game day),
   which may pause the game. If the player pauses the game or asks agents to stop, don't restart time.

@@ -598,12 +598,14 @@ Each mechanitor on the map with bandwidth, cannotControl (why, when it cannot gi
 
 *Observe · read-only*
 
-What the game is telling the player: alerts (with culprits: the pawns, things, or places they concern, up to 10 of culpritCount), letters waiting (text, expiry, quest, and a choice letter's options), and the History tab's letters and messages. Without since, history has the latest entries; with since (history.cursor from the last call), the entries after it, oldest first, with more if another page follows. repeated lists messages the game repeated since; reset means since was from another load, and incomplete that some entries may have been dropped. detail=normal adds alert explanations and letter texts in history.
+What the game is telling the player: alerts (with culprits: the pawns, things, or places they concern, up to 10 of culpritCount), letters waiting (text, expiry, quest, and a choice letter's options), and the History tab's letters and messages. Without since, history has the latest entries; with since (history.cursor from the last call), the entries after it, oldest first, with more if another page follows. repeated lists messages the game repeated since; reset means since was from another load, and incomplete that some entries may have been dropped. detail=normal adds alert explanations and letter texts in history. When the reply would pass maxBytes, each section shows fewer rows: pass lettersNext as lettersAfter for more letters, and history.cursor as since for more history. letters=waiting lists only letters that wait for an answer.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `since` | string |  | history.cursor from the previous call. |
 | `limit` | integer; 1–100 |  | History entries; defaults to 20. |
+| `letters` | string; one of `all`, `waiting`, `none` |  | all (default), waiting: only those that wait for an answer, from you or the player, or none. |
+| `lettersAfter` | integer; ≥ 0 |  | lettersNext from the previous call: letters after that one. |
 | `detail` | string; one of `summary`, `normal`, `full` |  | Defaults to summary. |
 
 ### `list_buildings`

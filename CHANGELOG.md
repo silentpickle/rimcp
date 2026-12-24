@@ -27,6 +27,7 @@ All notable changes to this project are documented in this file.
 - `advance_time` records what becomes of hostiles in sight: `hostileDied`, `hostileDown` and `hostileFled` events, one for everyone it happened to at the same moment, and counts in the run's `summary` (`hostilesDied`, `hostilesDowned`, `hostilesFled`). None stops a run unless asked for in `stopOn`; `hostileDown` there also stops on a death. New opt-in stop `hostilesCleared`: no active hostile is left in sight on any map.
 - `advance_time` stop condition `homeFire`: a new blaze in the home area. **On by default.** It stops once for each blaze, not for each burning cell, and gives the cell. Fires outside the home area don't count until one spreads into it.
 - `get_pawn` answers for the dead with `dead: true` and `corpse`: its id, map, cell, what holds it (`in`: a grave, a container, someone carrying it), rot stage and time since death. It said "Pawn not found." A body already destroyed that the game has forgotten is still not found, and one under fog is left out.
+- `get_events`: `letters: "waiting"` lists only the letters that wait for an answer, from the agent or the player, and `letters: "none"` leaves them out.
 
 ### Changed
 
@@ -36,6 +37,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `get_events` no longer drops the whole `letters` or `history` section when the reply is too long. Each section shows fewer rows and a way on: `lettersNext` (pass it as `lettersAfter`) and `history.cursor`, which is always there. Without `since`, `history.omitted` counts the older entries left out. Alerts name fewer culprits first, and are left out only when nothing else makes room (`alertsOmitted`). Letters are listed in the order of their ids.
 - A baby crying or giggling no longer stops `advance_time` as a `mentalBreak`. Any mental state that leaves the pawn's jobs alone is left out.
 - A `get_events` history cursor no longer depends on the number format of the culture the game runs under.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.

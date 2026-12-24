@@ -58,3 +58,14 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
+
+## What `get_events` leaves out
+
+- **Every section gets some room.** The shared reply budget drops the largest section whole, which
+  here is the letters or the history the caller came for, along with the cursor. So `get_events`
+  picks its own row counts before the shared budget sees the reply.
+- **Alerts give way first, by naming fewer culprits.** They are the same on every call and the count
+  stays. Letters come next, keeping five history entries, because a letter can run out of time.
+  History takes what is left, because its cursor loses nothing.
+- **Letters are paged by id, not by position.** An agent answers and dismisses letters between pages,
+  which would shift positions and skip some.

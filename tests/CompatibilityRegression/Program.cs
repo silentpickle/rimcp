@@ -112,6 +112,7 @@ internal static partial class Program
         RegisterAdvanceGroupChecks();
         RegisterAdvanceHostileChecks();
         RegisterAdvanceColonistChecks();
+        RegisterEventBudgetChecks();
         RegisterRescueRaceChecks();
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();
