@@ -143,6 +143,12 @@ namespace RiMCP.Command
             {
                 CloseWindow(result);
             }
+            else if (partner.Pawn?.mindState.hasQuest == true)
+            {
+                // Closing the trade window does this in the game.
+                TradeUtility.ReceiveQuestFromTrader(partner.Pawn, negotiator.Pawn);
+                result["questReceived"] = true;
+            }
             AgentLog.Done((body.Gift ? "Gave a gift to " : "Traded with ") + partner.Trader.TraderName, negotiator.Pawn);
             return new CommandResult(true, result);
         }

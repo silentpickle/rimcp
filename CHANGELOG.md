@@ -39,6 +39,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
+- `commit_trade` with a trader pawn that has a quest to give (Odyssey) now brings the quest, as closing the trade window does. Before, the quest was never offered. The reply has `questReceived`.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28
