@@ -1,4 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Verse;
 
 // order_caravan before the game is touched: which arguments each action takes, and who must stay and
 // leave in a split. Pausing, merging and splitting need caravans on a world map, so they can only be
@@ -13,9 +17,10 @@ internal static partial class Program
         Test("CO1_order_arguments", CheckCaravanOrderArguments);
         Test("CO2_order_cargo", CheckCaravanOrderCargo);
         Test("CO3_split_owners", CheckSplitOwners);
+        Test("CO4_caravan_buttons", CheckCaravanButtonOrigins);
     }
 
-    private static string ValidateOrder(string action, int[] caravanIds = null, string[] pawnIds = null, Array lines = null, string loadId = "load-1")
+    private static string ValidateOrder(string action, int[] caravanIds = null, string[] pawnIds = null, Array lines = null, string loadId = "load-1", string button = null)
     {
         object body = Activator.CreateInstance(CommandType("CaravanOrders+OrderBody"));
         Action<string, object> set = (name, value) => body.GetType().GetProperty(name).SetValue(body, value, null);
@@ -24,6 +29,7 @@ internal static partial class Program
         set("PawnIds", pawnIds);
         set("Lines", lines);
         set("ExpectedLoadId", loadId);
+        set("Button", button);
         return (string)Invoke(CaravanOrdersType, "Validate", body);
     }
 
@@ -40,6 +46,8 @@ internal static partial class Program
         Check(ValidateOrder("merge", new int[TooManyCaravans]) != null, "too many caravans are refused");
         Check(ValidateOrder("split", null, pawns) == null && ValidateOrder("split") != null, "split needs pawnIds");
         Check(ValidateOrder("split", caravans, pawns) != null, "split takes no caravanIds");
+        Check(ValidateOrder("press", button: "Fulfill") == null && ValidateOrder("press") != null && ValidateOrder("press", button: " ") != null, "press needs a button");
+        Check(ValidateOrder("pause", button: "Fulfill") != null, "nothing else takes a button");
         Check(ValidateOrder(null) != null && ValidateOrder("Pause") != null, "an unknown action is refused");
         Check(ValidateOrder("pause", loadId: null) != null, "the load is required");
     }
@@ -50,6 +58,20 @@ internal static partial class Program
         Check(ValidateOrder("split", null, pawns, Lines("Steel", 1)) == null, "a split can take cargo");
         Check(ValidateOrder("split", null, pawns, Lines("Steel", 0)) != null, "a zero count is refused");
         Check(ValidateOrder("stop", lines: Lines("Steel", 1)) != null, "nothing else takes cargo");
+    }
+
+    // A renamed game type would leave its button unexplained.
+    private static void CheckCaravanButtonOrigins()
+    {
+        var origins = (Dictionary<string, string>)CommandType("CaravanButtons").GetField("Origins", Static).GetValue(null);
+        Type[] types;
+        try { types = typeof(Pawn).Assembly.GetTypes(); }
+        catch (ReflectionTypeLoadException e) { types = e.Types; }
+        var names = new HashSet<string>(types.Where(type => type != null).Select(type => type.Name));
+        string unknown = origins.Keys.FirstOrDefault(origin => !names.Contains(origin));
+        Check(unknown == null, "every origin is a type in the game: " + unknown);
+        Check(origins["RoyalTitlePermitWorker_DropResources"] == null, "royal aid for a caravan needs no target, so it can be pressed");
+        Check(!origins.ContainsKey("TradeRequestComp") && Invoke("RiMCP.Command.GameActions", "ButtonOriginReason", "TradeRequestComp") == null, "so can handing over requested goods");
     }
 
     private static void CheckSplitOwners()

@@ -85,5 +85,7 @@ internal static partial class Program
         require(TradeCurrency.Favor, false, "Human1");
         require(TradeCurrency.Favor, true, null);
         require(TradeCurrency.Silver, false, null);
+        var kindless = new RegressionTrader(new RegressionStock()) { TradeCurrency = TradeCurrency.Favor, NoKind = true };
+        Check(!(bool)Invoke("RiMCP.Command.TradeFavor", "PaidBy", kindless), "a trader without a kind is not asked for its currency");
     }
 }

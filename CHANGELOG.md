@@ -77,6 +77,7 @@ All notable changes to this project are documented in this file.
 - `get_anomaly` (Observe), with the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated, the entities discovered, dark research, each holding platform's containment, escape risk and study, and what else on the map can be studied.
 
 - `export_reference` adds `traits.json` (every degree with its stats and skills, and what it conflicts with), `work-types.json` and `xenotypes.json` (with genes), and gives what each research project `unlocks`. The export's `schemaVersion` is now 2.
+- **Caravan buttons.** `list_caravans` with `include: ["buttons"]` lists the buttons a caravan shows where it is, and `order_caravan` with `action: "press"` presses one by its label. This covers handing over the goods of a trade request quest, making camp, calling royal aid to a caravan, and mods' buttons.
 
 ### Changed
 

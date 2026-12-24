@@ -129,6 +129,10 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   written, so a refused name leaves the window as the player sees it.
 - **The accept code is repeated, not called.** The OK buttons act inside the game's drawing code. What
   they do is copied for each kind, and the checks fail when an update renames a member they use.
+- **`press` covers the rest by one rule.** The place a caravan stands at, royal permits and mods add
+  buttons of their own, so they are read from the game and pressed by label rather than each getting
+  a tool. Handing over goods a settlement asked for is one. A button that has its own tool, such as
+  trading or attacking a settlement, is refused and names that tool.
 
 ## Mech control groups
 

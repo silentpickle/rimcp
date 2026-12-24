@@ -232,7 +232,8 @@ internal sealed class RegressionTrader : ITrader
         kind = new TraderKindDef { defName = "RegressionTraderKind", stockGenerators = new List<StockGenerator> { stock } };
     }
 
-    public TraderKindDef TraderKind => kind;
+    public bool NoKind { get; set; }
+    public TraderKindDef TraderKind => NoKind ? null : kind;
     public IEnumerable<Thing> Goods => Stock;
     public int RandomPriceFactorSeed => 1;
     public string TraderName => "Regression trader";

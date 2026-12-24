@@ -12,8 +12,8 @@ namespace RiMCP.Command
 {
     // preview_trade and commit_trade: trade with a ship in orbit, a trader pawn, a settlement a caravan
     // visits, or whoever an open trade window is with, through the game's own trade deal; or, with gift,
-    // give goods to them. The
-    // negotiator does not walk to the console or trader; they must be able to, as the game's menus require.
+    // give goods to them. The negotiator does not walk to the console or trader; they must be able to,
+    // as the game's menus require.
     internal static class TradeService
     {
         private const string CommitTool = "commit_trade";
