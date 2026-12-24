@@ -540,6 +540,9 @@ outer wall during a heat wave or cold snap.
   - `betterTool` in the reply names a tool that does the same more directly: `set_bill` and `add_bill_to_workshop` for bills,
     `set_storage`, `set_operation`, `set_pawn_assignment` for prisoners, slaves and guests, `set_animal_training`,
     `order_caravan` for a caravan's gear and `drop_caravan_cargo` for its items.
+- **Information card.** `open_window` with `thingId` and `card: true` opens the card of a thing in sight or a colony
+  member anywhere. Its **Permits** tab is where a titled colonist spends permit points: press the tab, a permit, then
+  **Accept permit**. It stops the clock until it is closed. To read stats only, use `get_info`.
 - **When it can't be read.** `unread` gives the reason. RimWorld must be drawing: not minimized, and with
   nobody holding a key or mouse button in the game.
 

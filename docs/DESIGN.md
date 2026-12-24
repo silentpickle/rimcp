@@ -284,12 +284,12 @@ read at once, where a tool per question would each need its own.
   development windows are barred by class name, up the line of base classes. If an agent's press opens one,
   it is closed again, since it would only hold the clock. RimMCP's settings also refuse to draw during a
   read, whatever window a mod shows them in. Development buttons are known by their labels. God mode adds
-  some that have none, such as a bare "+" that trains an animal, so no inspect tab opens while it is on.
+  some that have none, such as a bare "+" that trains an animal, so no tab or card opens while it is on.
 - **Main tabs open every other window.** Policies, auto-slaughter, medical defaults, reward preferences and
   reforming an ideoligion hang on a button in a tab, so `open_window` opens tabs and needs no list of
   windows. A tab reaches what most tools do, so it needs every tool for running the colony to be on.
-  Otherwise it would be a way around a tool that was turned off. Inspect tabs follow the same
-  rule.
+  Otherwise it would be a way around a tool that was turned off. The information card and inspect tabs
+  follow the same rule.
 - **An inspect tab is read as the window the game draws it in.** The game has over 40 kinds of tab and mods add
   more, each with buttons no tool has, so they are read like any window. The game makes that window
   anew whenever it starts to draw a tab, so it is looked up (`WindowHandle`) and not kept. Tips, alerts

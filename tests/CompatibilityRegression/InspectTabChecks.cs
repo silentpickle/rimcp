@@ -9,7 +9,7 @@ using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
-// Inspect tabs opened as windows: what is refused, whose tab is read, and which
+// Inspect tabs and information cards opened as windows: what is refused, whose tab is read, and which
 // window on the stack is that tab's. Drawing one needs a running game.
 internal static partial class Program
 {
@@ -108,14 +108,14 @@ internal static partial class Program
         };
         object[][] taken =
         {
-            new object[] { "Tab", "Animals" }, new object[] { "MechanitorId", "Human1", "Group", 1 },
+            new object[] { "Tab", "Animals" }, new object[] { "MechanitorId", "Human1", "Group", 1 }, new object[] { "ThingId", "Human1", "Card", true },
             new object[] { "ThingId", "Human1", "Inspect", "gear" }, new object[] { "ZoneId", "zone:0:1", "Inspect", "fishing" },
             new object[] { "WorldObjectId", 0, "Inspect", "items" }, new object[] { "Tile", "12", "Inspect", "terrain" }, new object[] { "ThingId", "Human1" }
         };
         object[][] refused =
         {
             Array.Empty<object>(), new object[] { "Tab", "Animals", "ThingId", "Human1" }, new object[] { "Tile", "12", "WorldObjectId", 0 }, new object[] { "Inspect", "gear" },
-            new object[] { "Tab", "Animals", "Inspect", "gear" }
+            new object[] { "Tile", "12", "Card", true }, new object[] { "ThingId", "Human1", "Card", true, "Inspect", "gear" }, new object[] { "Tab", "Animals", "Inspect", "gear" }
         };
         foreach (object[] fields in taken) Check(wrong(fields) == null, "taken: " + string.Join(" ", fields) + ", not " + wrong(fields));
         foreach (object[] fields in refused) Check(wrong(fields) != null, "refused: " + string.Join(" ", fields));

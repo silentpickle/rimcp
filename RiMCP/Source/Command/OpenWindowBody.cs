@@ -19,6 +19,9 @@ namespace RiMCP.Command
         [DataMember(Name = "thingId")]
         public string ThingId { get; set; }
 
+        [DataMember(Name = "card")]
+        public bool? Card { get; set; }
+
         [DataMember(Name = "zoneId")]
         public string ZoneId { get; set; }
 
@@ -44,7 +47,11 @@ namespace RiMCP.Command
         {
             if (new[] { Given(Tab), Given(MechanitorId), Given(ThingId), Given(ZoneId), Given(Tile), WorldObjectId.HasValue }.Count(each => each) != 1)
             {
-                return "Give one thing to open: tab, a main tab such as Animals; mechanitorId with group; or thingId, zoneId, worldObjectId or tile with inspect.";
+                return "Give one thing to open: tab, a main tab such as Animals; mechanitorId with group; thingId with card or inspect; or zoneId, worldObjectId or tile with inspect.";
+            }
+            if (Card == true && (!Given(ThingId) || Inspect != null))
+            {
+                return "card opens the information card of a thingId; give it without inspect.";
             }
             return Inspect != null && (Given(Tab) || Given(MechanitorId)) ? "inspect names a tab of a thingId, zoneId, worldObjectId or tile." : null;
         }

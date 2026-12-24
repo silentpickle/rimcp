@@ -12,7 +12,7 @@ using static RiMCP.Util.GameText;
 namespace RiMCP.Command
 {
     // Opens a main tab, whose buttons lead to every window that has no button on a thing, the one window
-    // that hangs on a mechanitor's control group, or an inspect tab.
+    // that hangs on a mechanitor's control group, a thing's information card, or an inspect tab.
     // get_dialog then pages through whatever dialog is open. Why: docs/DESIGN.md#any-window
     internal static class OpenWindowService
     {
@@ -45,7 +45,7 @@ namespace RiMCP.Command
             {
                 CommandUtil.RequireCurrentMap(context);
             }
-            RequestKey key = RequestKey.For(Tool, requestId, context.Map, body.Tab, body.MechanitorId, body.Group, body.ThingId, body.ZoneId, body.WorldObjectId, body.Tile, body.Inspect);
+            RequestKey key = RequestKey.For(Tool, requestId, context.Map, body.Tab, body.MechanitorId, body.Group, body.ThingId, body.Card, body.ZoneId, body.WorldObjectId, body.Tile, body.Inspect);
             return CommandReceipts.Once(context, key, () => Open(context, body));
         }
 
@@ -60,8 +60,8 @@ namespace RiMCP.Command
                 return OpenRecharge(context, body);
             }
             Refuse(Closed(BridgeRuntime.Access));
-            Refuse(DebugSettings.godMode ? "God mode is on, and tabs then have development buttons that look like the game's own. Try again once the player turns it off." : null);
-            return InspectTabOpener.Open(InspectTarget(body), body.Inspect);
+            Refuse(DebugSettings.godMode ? "God mode is on, and tabs and information cards then have development buttons that look like the game's own. Try again once the player turns it off." : null);
+            return body.Card == true ? OpenCard(context, body.ThingId) : InspectTabOpener.Open(InspectTarget(body), body.Inspect);
         }
 
         public static BridgeResponse GetDialog(BridgeRequest request, RouteMatch route)
@@ -157,6 +157,41 @@ namespace RiMCP.Command
             return Report("Opened recharge settings", "Recharge settings", new ActionOrigin(), mechanitor, () => Find.WindowStack.Add(new Dialog_RechargeSettings(group)));
         }
 
+        // Its Permits tab is where a titled colonist's permit points are spent.
+        private static CommandResult OpenCard(CommandContext context, string id)
+        {
+            Thing thing = CardThing(context, id);
+            string subject = "information card of " + Clean(thing.LabelShortCap);
+            AgentLog.About("Open the " + subject, thing);
+            RequireNoCard();
+            // One in a caravan can't be selected on a map, as the subject of a press is.
+            return Report("Opened the " + subject, "Information card", new ActionOrigin(), thing.Spawned ? thing : null, () => Find.WindowStack.Add(new Dialog_InfoCard(thing)));
+        }
+
+        // Anything in sight on a map, and the colony's own people and animals wherever they are.
+        private static Thing CardThing(CommandContext context, string id)
+        {
+            Thing thing = CameraCommandService.FindThing(null, id) ?? CommandUtil.FindColonyPawn(context, id);
+            Pawn pawn = thing as Pawn;
+            if (thing == null || pawn != null && pawn.IsHiddenFromPlayer())
+            {
+                throw new CommandException(HttpStatus.NotFound, "No visible thing or colony member '" + id + "'.");
+            }
+            return thing;
+        }
+
+        private static void RequireNoCard()
+        {
+            Dialog_InfoCard open = Find.WindowStack.WindowOfType<Dialog_InfoCard>();
+            if (open == null)
+            {
+                return;
+            }
+            Interaction owner = Interactions.OwnerOf(open);
+            Refuse(owner == null ? "The player has an information card open, and only one can be; try again when they close it."
+                : "An information card is already open as " + owner.Id + "; close it first with answer_dialog and cancel.");
+        }
+
         private static object InspectTarget(OpenWindowBody body)
         {
             if (body.WorldObjectId.HasValue)
@@ -185,7 +220,9 @@ namespace RiMCP.Command
         private static CommandResult Report(string done, string subject, ActionOrigin origin, Thing selected, Action open)
         {
             List<Window> before = FollowUps.Snapshot();
+            PlayerView view = PlayerView.Now();
             open();
+            view?.GiveBackTool();
             List<Window> opened = FollowUps.OpenedSince(before);
             if (opened.Count == 0)
             {
