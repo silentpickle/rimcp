@@ -254,6 +254,7 @@ loaded game.
 - **A fixed stretch:** `hours` from 0.01 to 24. 0.01 hours (25 ticks) follows a fight closely.
 - **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
   condition, a blocking window, manual time control, or a load ends it.
+- **Speed:** give `speed` every time. Without it a run goes at Superfast.
 - **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
   `temperature`, `hostiles`, `lowFood`, `threatLetter` and `choiceLetter` (a letter with options
   that waits for an answer: a joiner, refugee or ransom offer; its event carries `letterId` for
@@ -274,6 +275,7 @@ exists won't stop the run.
 ```json
 {
   "untilStopped": true,
+  "speed": "Normal",
   "digest": true,
   "stopOn": ["death", "downed", "injured", "mentalBreak", "breakRisk", "temperature",
              "hostiles", "lowFood", "threatLetter", "built"],

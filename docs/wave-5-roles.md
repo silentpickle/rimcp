@@ -19,11 +19,10 @@ Keep the bridge token and broad proxy configuration in the trusted runner. The l
 | Role | `RIMCP_TOOL_GROUPS` | `RIMCP_TOOLS` |
 | --- | --- | --- |
 | Main | `observe,time,decisions,orders,pawnControl,gameSetup` | Omit when groups cover the assignment |
-| Steward | `observe` | `set_work_priorities` for the initial trial. Add individual administration tools as standing duties expand. |
+| Steward (`steward`) | Omit | `get_game_context,list_threats,list_work,list_pawns,get_pawn,get_construction,list_production,list_buildings,get_environment,set_work_priorities,set_pawn_assignment,assign_owner` |
 | Scribe | Omit | `get_game_context,get_turn_digest,get_events,get_colony_status,get_advance,get_operation,list_saves,get_game_log` |
-| Sentinel (`sentinel`) | Omit | `get_game_context,get_turn_digest,get_advance,get_events,list_threats` |
-| Land advisor (`land-advisor`) | Omit | `get_game_context,get_map_survey,list_resources,check_placement` |
-| Builder (`builder`) | Omit | `get_game_context,get_map_survey,check_placement,list_buildings,list_resources`. Add `place_blueprint` only for an assignment that includes order submission. |
+| Tactician (`tactician`) | Omit | `get_game_context,list_threats,list_pawns,get_pawn,get_map_view,get_map_survey,list_buildings,get_environment,find_things,preview_fight,preview_rescue,list_world,list_caravans,get_caravan_candidates,preview_caravan_draft,preview_caravan_route` |
+| Land advisor (`land-advisor`) | Omit | `get_game_context,get_map_survey,get_map_view,list_resources,check_placement,place_blueprint`. `place_blueprint` can also submit, so tell the role to keep `preview: true`. |
 | Researcher (`researcher`) | Omit | `get_game_context,get_research,search_defs,get_def`. Configure RimSage or Rimdex Reference separately if used. |
 
 For scribe sessions with no diagnostics assignment, omit `get_game_log` from the comma-separated list. An exact list avoids enabling other diagnostic commands, including `export_reference`.
@@ -34,7 +33,7 @@ Most maintenance roles can work from evidence supplied by main. Give them live r
 
 Use a passive work and schedule sweep at the first stable opening checkpoint. Send current jobs, relevant work flags, schedule blocks, pending work and known blockers. Ask for one recommendation and the evidence that would justify changing it. At Tedshobrad, a zero-call Luna review kept automatic work and the shared schedule. The idle constructor's generator job resumed once steel became available. Main can gather that evidence with `list_work` (`sweep: true`) and `get_construction`. In the November 27 fixture, a zero-call Sonnet steward held settings after `get_construction` showed a plasteel shortfall rather than a priority problem.
 
-Optional specialists can be assigned when a specific question or task comes up. Give Sentinel watcher stops and digests from main. Give Builder a scoped assignment and avoid overlapping writes with Steward. Builder can use the read-only placement check first. The `place_blueprint` tool supports both preview and submission, so granting it allows both.
+Send a specialist when a specific question comes up, and none while someone is in contact, bleeding or fighting a home fire: the answer would come too late. What each role does is in the [getting-started guide](getting-started.md#keep-the-game-moving).
 
 Assignments and reports should carry load ID, map ID, and evidence ticks. A role identifies the tick of each consequential observation or action receipt and, when available, its latest context tick and pause state before reporting. Main compares that evidence with current context and intervening actions before using it. Same-tick mutations can occur while paused; a timestamp alone does not establish freshness. Send urgent warnings immediately, and recheck action-specific preconditions. When a load changes, discard earlier evidence; for a report spanning several ticks, give each observation its own tick.
 

@@ -1050,7 +1050,7 @@ Run up to 24 in-game hours or set untilStopped and omit hours to keep playing un
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `untilStopped` | boolean |  | Allow hours to be omitted. With no hours, keeps playing until a watcher, manual time control, or a blocking window ends it. |
+| `untilStopped` | boolean |  | Allow hours to be omitted. With no hours, keeps playing until a watcher, manual time control, or a blocking window ends it. Give speed too: it defaults to Superfast. |
 | `digest` | boolean |  | Return the bounded turn digest. Run id and status are under data.advance. Decision options are under data.blockingDetails when present. If omitted for size, read get_game_context. |
 | `hours` | number; 0.01–24 |  | In-game hours to run, from 0.01 to 24. One hour is 2,500 ticks, about 42 seconds at Normal speed; 0.01 hours is 25 ticks, for following a fight closely. |
 | `speed` | string; one of `Normal`, `Fast`, `Superfast`, `Ultrafast` |  | Speed while running. Defaults to Superfast. The game still drops to normal speed during danger, as it does for players. Ultrafast needs development mode. |
