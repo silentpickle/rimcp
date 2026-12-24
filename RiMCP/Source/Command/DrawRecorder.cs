@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -12,6 +13,7 @@ namespace RiMCP.Command
     {
         private const float BoxSide = 24f;
         private const float SameColor = 0.005f;
+        private static readonly PropertyInfo Anchor = typeof(Text).GetProperty("Anchor", BindingFlags.Static | BindingFlags.Public);
 
         public static DrawRecording Active;
 
@@ -29,7 +31,23 @@ namespace RiMCP.Command
 
         private static void Label(Rect __0, string __1)
         {
-            Active?.Show(new DrawnMark { Kind = DrawnKind.Label, Rect = __0, Text = __1 });
+            Active?.Show(new DrawnMark { Kind = DrawnKind.Label, Rect = Filled(__0, __1), Text = __1 });
+        }
+
+        // The part of a tall box that its words take up, so that a name in one still stands on its line.
+        private static Rect Filled(Rect box, string text)
+        {
+            if (box.height > DrawnPlaces.TallestLine && IsAtTop() && !string.IsNullOrEmpty(text))
+            {
+                box.height = Mathf.Min(box.height, Text.CalcHeight(text, box.width));
+            }
+            return box;
+        }
+
+        // Through reflection, as the anchor's type lives in an assembly the mod doesn't build against.
+        private static bool IsAtTop()
+        {
+            return Anchor.GetValue(null, null).ToString().StartsWith("Upper", StringComparison.Ordinal);
         }
 
         private static void ContentLabel(Rect __0, GUIContent __1)

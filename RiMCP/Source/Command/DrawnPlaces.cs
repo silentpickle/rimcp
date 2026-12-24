@@ -6,7 +6,7 @@ namespace RiMCP.Command
     internal static class DrawnPlaces
     {
         private const float SameEdge = 1.5f;
-        private const float TallestLine = 64f;
+        public const float TallestLine = 64f;
         private const float WidestColumn = 360f;
         private const float HeldArea = 1.2f;
         private const float HalfOver = 0.5f;
