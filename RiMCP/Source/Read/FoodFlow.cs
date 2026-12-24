@@ -97,6 +97,8 @@ namespace RiMCP.Read
     {
         // A plant grows from a quarter to four fifths of the day (Plant.Resting).
         private const float GrowingShareOfDay = 0.55f;
+        // Rows at most, so that a colony with many small fields doesn't push the food out of the status.
+        private const int MaxCrops = 4;
 
         public static object Of(Map map)
         {
@@ -106,6 +108,7 @@ namespace RiMCP.Read
                 .GroupBy(plant => plant.def)
                 .Select(Row)
                 .OrderByDescending(row => (double)row["nutritionWhenGrown"])
+                .Take(MaxCrops)
                 .ToArray();
             return crops.Length == 0 ? null : crops;
         }

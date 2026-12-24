@@ -30,7 +30,7 @@ All notable changes to this project are documented in this file.
 
 - The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
 
-- `get_colony_status` `food` adds `flow` (nutrition eaten, meals cooked and plants harvested per day, from the game's own pawn records) and `standingCrops` (each sown food crop: plants, ripe ones, nutrition when full grown, days to go). `trend` still says only how the stock moved.
+- `get_colony_status` `food` adds `flow` (nutrition eaten, meals cooked and plants harvested per day, from the game's own pawn records) and `standingCrops` (the four largest sown food crops: plants, ripe ones, nutrition when full grown, days to go). `trend` still says only how the stock moved.
 
 - `get_anomaly` (Observe), with the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated, the entities discovered, dark research, each holding platform's containment, escape risk and study, and what else on the map can be studied.
 
