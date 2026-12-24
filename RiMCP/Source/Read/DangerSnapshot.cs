@@ -35,6 +35,9 @@ namespace RiMCP.Read
         public int UrgentlyHungry;
         public int Exposed;
         public bool LowFood;
+        // Stored human-edible nutrition, and how much the game's Low food alert wants.
+        public float StoredNutrition;
+        public float WantedNutrition;
         public FoodSummary Food;
         public ThreatReadService.ThreatCounts Threats;
         public List<WorkGap> Work = new List<WorkGap>();
@@ -74,7 +77,9 @@ namespace RiMCP.Read
                 return snapshot;
             }
             snapshot.Threats = ThreatReadService.CountThreats(map);
-            snapshot.LowFood = ColonyDangers.LowFood(map, food != null ? food.Stored.Total : FoodSample.Take(map).Total);
+            snapshot.StoredNutrition = food != null ? food.Stored.Total : FoodSample.Take(map).Total;
+            snapshot.WantedNutrition = ColonyDangers.WantedNutrition(map);
+            snapshot.LowFood = ColonyDangers.LowFood(map, snapshot.StoredNutrition);
             snapshot.Work = map.IsPlayerHome ? WorkGaps.Uncovered(map, food) : snapshot.Work;
             snapshot.ReadProbes(map, pawns, food);
             return snapshot;
@@ -297,8 +302,9 @@ namespace RiMCP.Read
             {
                 return;
             }
-            rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is below the game's Low food threshold of 4 per colonist.",
-                (int)ResourceReadService.StoredHumanNutrition(map), "list_resources", null));
+            rows.Add(Row("resources", "lowFood", DangerLevel.Major, "Stored human-edible nutrition is " + System.Math.Round(StoredNutrition, 1)
+                + ", below the game's Low food threshold of " + WantedNutrition + " (" + FoodSummary.LowPerColonist + " per colonist): count is the nutrition still needed.",
+                (int)System.Math.Ceiling(WantedNutrition - StoredNutrition), "list_resources", null));
         }
 
         private void AddRottingRow(List<Dictionary<string, object>> rows)

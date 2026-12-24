@@ -68,6 +68,7 @@ internal static partial class Program
         Check(Decide("MedicineSupply", "Level", 0, 0, true) == "None", "no colonists, no medicine danger");
         List<Dictionary<string, object>> rows = ProbeRows("MedicineProbe", "Medicine", 0, "Colonists", 2, "NeedTending", 1);
         Check(rows.Count == 1 && RowSummary(rows[0]) == "medicineDays|major|0", "the medicine row: " + Json.Serialize(rows));
+        Check(((string)rows[0]["label"]).Contains("stored or loose"), "the row says that loose medicine counts too: " + rows[0]["label"]);
         Check(((string)rows[0]["label"]).Contains("1 need tending now"), "the row says who needs tending: " + rows[0]["label"]);
         Check(ProbeRows("MedicineProbe", "Medicine", TenMedicine, "Colonists", FiveColonists).Count == 0, "enough medicine makes no row");
     }

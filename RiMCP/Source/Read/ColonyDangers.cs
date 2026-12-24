@@ -143,7 +143,12 @@ namespace RiMCP.Read
         public static bool LowFood(Map map, float storedNutrition)
         {
             return map.IsPlayerHome && map.mapPawns.AnyColonistSpawned
-                && storedNutrition < FoodSummary.LowPerColonist * map.mapPawns.FreeColonistsSpawnedCount;
+                && storedNutrition < WantedNutrition(map);
+        }
+
+        public static float WantedNutrition(Map map)
+        {
+            return FoodSummary.LowPerColonist * map.mapPawns.FreeColonistsSpawnedCount;
         }
 
         // A colonist (or mech) who could take this work as the game's menus check it: not downed
