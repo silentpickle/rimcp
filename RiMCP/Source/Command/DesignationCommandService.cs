@@ -92,7 +92,8 @@ namespace RiMCP.Command
                 Designator = () => new Designator_Deconstruct(),
                 IsCandidate = (thing, tool) => thing.def.category == ThingCategory.Building && !thing.def.mineable,
                 IsSatisfied = (thing, tool) => HasDesignation(thing, DesignationDefOf.Deconstruct),
-                Refusal = thing => "This cannot be deconstructed."
+                Refusal = thing => "This cannot be deconstructed.",
+                TakesDown = true
             },
             // Cancel removes the orders on a thing, or a blueprint or frame itself. It holds once
             // the game's cancel tool finds nothing left to cancel.
@@ -247,9 +248,13 @@ namespace RiMCP.Command
             private readonly DesignationKind kind;
             private readonly Designator designator;
             private readonly Map map;
+            // Null for an order that takes nothing down.
+            private readonly PowerRemoval power;
             private readonly List<object> results = new List<object>();
             private readonly List<Thing> considered = new List<Thing>();
             private readonly List<Thing> designated = new List<Thing>();
+            // Things the order holds on, whether given now or before.
+            private readonly List<Thing> ordered = new List<Thing>();
             private readonly List<string> refusals = new List<string>();
             private int applied, satisfied, rejected, outside, skipped;
 
@@ -258,6 +263,7 @@ namespace RiMCP.Command
                 this.kind = kind;
                 this.designator = designator;
                 this.map = map;
+                power = kind.TakesDown ? new PowerRemoval(map) : null;
             }
 
             // Each distinct id once, in the order given; ids not found among the kind's visible targets are rejected.
@@ -354,6 +360,10 @@ namespace RiMCP.Command
                 {
                     considered.Add(thing);
                 }
+                if (outcome != "rejected")
+                {
+                    ordered.Add(thing);
+                }
                 if (outcome == "applied")
                 {
                     designated.Add(thing);
@@ -375,6 +385,7 @@ namespace RiMCP.Command
 
             public BridgeResponse Reply(CommandContext context)
             {
+                Dictionary<string, object> warning = power?.Warning(ordered);
                 return CommandEnvelope.Ok(context, applied > 0, Dto.Obj(
                     Dto.Field("kind", kind.Name),
                     Dto.Field("applied", applied),
@@ -382,7 +393,8 @@ namespace RiMCP.Command
                     Dto.Field("rejectedCount", rejected),
                     Dto.Field("results", results.ToArray()),
                     Dto.Field("notProcessed", skipped > 0 ? (object)skipped : null),
-                    Dto.Field("outsideMap", outside > 0 ? (object)outside : null)));
+                    Dto.Field("outsideMap", outside > 0 ? (object)outside : null),
+                    Dto.Field("warnings", warning == null ? null : new object[] { warning })));
             }
         }
 
@@ -394,6 +406,8 @@ namespace RiMCP.Command
             public Func<Thing, Designator, bool> IsCandidate;
             public Func<Thing, Designator, bool> IsSatisfied;
             public Func<Thing, string> Refusal;
+            // The order removes a building, so what that does to the power is checked.
+            public bool TakesDown;
         }
 
         [DataContract]
