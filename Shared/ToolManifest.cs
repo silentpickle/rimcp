@@ -1282,6 +1282,7 @@ namespace RiMCP.Shared
             props["remove"] = CellRects("Cells to remove from the zone.");
             props["delete"] = Bool("Delete the whole zone given by zoneId.");
             props["label"] = Str("New name for the zone.");
+            props["color"] = Str("With a new plan: its color, a ColorDef such as PlanBlue. A wrong one is refused with the list.");
             props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries when creating or deleting: a repeat returns the first result." + RetryWindow));
             return ObjectSchema(props);
         }
@@ -1291,7 +1292,6 @@ namespace RiMCP.Shared
             Dictionary<string, object> props = MapProperty();
             props["zoneId"] = Str("Stockpile zone id from list_zones. Give this or buildingId.");
             props["buildingId"] = Str("Storage building id, such as a shelf, from list_buildings. Give this or zoneId.");
-            props["color"] = Str("With a new plan: its color, a ColorDef such as PlanBlue. A wrong one is refused with the list.");
             props["priority"] = EnumString("Hauling priority.", "Low", "Normal", "Preferred", "Important", "Critical");
             props["allowAll"] = Bool("Allow everything the storage can hold, before allow and disallow.");
             props["disallowAll"] = Bool("Allow nothing, before allow and disallow.");
