@@ -50,13 +50,8 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'assignments'.");
             }
 
-            Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.Schedule);
             Attempt(pawn, "schedule");
-            if (pawn.timetable == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Pawn has no timetable.");
-            }
-
             object previousSchedule = PawnReadService.SerializeSchedule(pawn);
             ScheduleAssignment[] assignments = ParseScheduleAssignments(body.Assignments);
             List<object> changedHours = new List<object>();
@@ -95,51 +90,31 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'policyId'.");
             }
 
-            Pawn pawn = ResolveManagedPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, policyKind + " policy");
             Attempt(pawn, policyKind + " policy");
             Policy previous;
             Policy current;
             switch (policyKind)
             {
                 case "apparel":
-                    if (pawn.outfits == null)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Pawn has no apparel policy tracker.");
-                    }
                     ApparelPolicy apparelPolicy = ResolvePolicy(Current.Game.outfitDatabase == null ? null : Current.Game.outfitDatabase.AllOutfits, body.PolicyId, "Apparel policy");
                     previous = pawn.outfits.CurrentApparelPolicy;
                     pawn.outfits.CurrentApparelPolicy = apparelPolicy;
                     current = pawn.outfits.CurrentApparelPolicy;
                     break;
                 case "food":
-                    if (pawn.foodRestriction == null)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Pawn has no food policy tracker.");
-                    }
-                    if (!pawn.foodRestriction.Configurable)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Pawn food policy is not configurable.");
-                    }
                     FoodPolicy foodPolicy = ResolvePolicy(Current.Game.foodRestrictionDatabase == null ? null : Current.Game.foodRestrictionDatabase.AllFoodRestrictions, body.PolicyId, "Food policy");
                     previous = pawn.foodRestriction.CurrentFoodPolicy;
                     pawn.foodRestriction.CurrentFoodPolicy = foodPolicy;
                     current = pawn.foodRestriction.CurrentFoodPolicy;
                     break;
                 case "drug":
-                    if (pawn.drugs == null)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Pawn has no drug policy tracker.");
-                    }
                     DrugPolicy drugPolicy = ResolvePolicy(Current.Game.drugPolicyDatabase == null ? null : Current.Game.drugPolicyDatabase.AllPolicies, body.PolicyId, "Drug policy");
                     previous = pawn.drugs.CurrentPolicy;
                     pawn.drugs.CurrentPolicy = drugPolicy;
                     current = pawn.drugs.CurrentPolicy;
                     break;
                 case "reading":
-                    if (pawn.reading == null)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Pawn has no reading policy tracker.");
-                    }
                     ReadingPolicy readingPolicy = ResolvePolicy(Current.Game.readingPolicyDatabase == null ? null : Current.Game.readingPolicyDatabase.AllReadingPolicies, body.PolicyId, "Reading policy");
                     previous = pawn.reading.CurrentPolicy;
                     pawn.reading.CurrentPolicy = readingPolicy;
@@ -160,9 +135,9 @@ namespace RiMCP.Command
 
         private static BridgeResponse SetMedicalCare(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
-            Pawn pawn = ResolveManagedPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.MedicalCare);
             Attempt(pawn, "medical care");
-            Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
+            Pawn_PlayerSettings settings = pawn.playerSettings;
             MedicalCareCategory care = ParseEnum<MedicalCareCategory>(body.Care, "care", "Medical care");
             MedicalCareCategory previous = settings.medCare;
             settings.medCare = care;
@@ -182,16 +157,11 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
             }
 
-            Pawn pawn = ResolveManagedPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.SelfTend);
             Attempt(pawn, "self-tend");
-            Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
-            // Mirrors HealthCardUtility: the toggle exists only for non-baby colonists, and
-            // enabling it is rejected for pawns that can never do Doctor work.
-            if (!pawn.IsColonist || pawn.DevelopmentalStage.Baby())
-            {
-                throw new CommandException(HttpStatus.Conflict, "Self-tend is only available for colonists.");
-            }
+            Pawn_PlayerSettings settings = pawn.playerSettings;
             bool previous = settings.selfTend;
+            // As HealthCardUtility: the toggle turns itself off again for a pawn that can never do Doctor work.
             if (body.Enabled.Value && !previous && pawn.WorkTypeIsDisabled(WorkTypeDefOf.Doctor))
             {
                 throw new CommandException(HttpStatus.Conflict, "Pawn can never do Doctor work, so self-tend cannot be enabled.");
@@ -213,14 +183,9 @@ namespace RiMCP.Command
 
         private static BridgeResponse SetHostilityResponse(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
-            Pawn pawn = ResolveManagedPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.HostilityResponse);
             Attempt(pawn, "hostility response");
-            Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
-            if (!settings.UsesConfigurableHostilityResponse)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Pawn does not use configurable hostility response.");
-            }
-
+            Pawn_PlayerSettings settings = pawn.playerSettings;
             HostilityResponseMode mode = ParseEnum<HostilityResponseMode>(body.Mode, "mode", "Hostility response mode");
             HostilityResponseMode previous = settings.hostilityResponse;
             settings.hostilityResponse = mode;
@@ -240,24 +205,28 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'areaId'.");
             }
 
-            Pawn pawn = ResolveManagedPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.AllowedArea);
             Attempt(pawn, "allowed area");
-            Pawn_PlayerSettings settings = RequirePlayerSettings(pawn);
-            if (!settings.SupportsAllowedAreas)
+            Pawn_PlayerSettings settings = pawn.playerSettings;
+            Map map = pawn.MapHeld;
+            if (map == null)
             {
-                throw new CommandException(HttpStatus.Conflict, "Pawn does not support allowed areas.");
+                throw new CommandException(HttpStatus.Conflict, "An allowed area belongs to a map, and " + AgentLog.Name(pawn) + " is not on one.");
             }
 
             Area previous = settings.AreaRestrictionInPawnCurrentMap;
-            Area current = ResolveAllowedArea(context.Map, body.AreaId);
+            Area current = ResolveAllowedArea(map, body.AreaId);
             settings.AreaRestrictionInPawnCurrentMap = current;
+            string note = current == null ? null : PawnSettingRules.AreaNote(pawn, current);
             Report(pawn, "allowed area", settings.AreaRestrictionInPawnCurrentMap == null ? "unrestricted" : settings.AreaRestrictionInPawnCurrentMap.Label, previous != settings.AreaRestrictionInPawnCurrentMap);
 
             return CommandEnvelope.Ok(context, previous != settings.AreaRestrictionInPawnCurrentMap, Dto.Obj(
                 Dto.Field("assignmentKind", "allowedArea"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
-                Dto.Field("previousAllowedArea", PawnReadService.SerializeAllowedArea(previous, context.Map)),
-                Dto.Field("allowedArea", PawnReadService.SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, context.Map))));
+                Dto.Field("previousAllowedArea", PawnReadService.SerializeAllowedArea(previous, map)),
+                Dto.Field("allowedArea", PawnReadService.SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, map)),
+                Dto.Field("respectedNow", current == null ? (bool?)null : note == null),
+                Dto.Field("note", note)));
         }
 
         private static BridgeResponse SetCarryMedicine(CommandContext context, string pawnId, SetPawnAssignmentBody body)
@@ -271,12 +240,8 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Medicine carry count must be between 0 and 3.");
             }
 
-            Pawn pawn = CommandUtil.ResolvePlayerControlledPawn(context, pawnId);
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.CarryMedicine);
             Attempt(pawn, "medicine to carry");
-            if (pawn.inventoryStock == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Pawn has no inventory stock tracker.");
-            }
 
             InventoryStockGroupDef group = InventoryStockGroupDefOf.Medicine;
             if (group == null)
@@ -409,23 +374,15 @@ namespace RiMCP.Command
             return normalized;
         }
 
-        private static Pawn ResolveManagedPawn(CommandContext context, string pawnId)
+        private static Pawn ResolveFor(CommandContext context, string pawnId, string setting)
         {
-            Pawn pawn = CommandUtil.ResolveSpawnedPawn(context, pawnId);
-            if (!pawn.IsPlayerControlled && !pawn.IsPrisonerOfColony && !pawn.IsColonyAnimal)
+            Pawn pawn = CommandUtil.ResolveColonyPawn(context, pawnId);
+            string refusal = PawnSettingRules.Refusal(setting, PawnStanding.Of(pawn));
+            if (refusal != null)
             {
-                throw new CommandException(HttpStatus.Conflict, "Pawn is not managed by the colony.");
+                throw new CommandException(HttpStatus.Conflict, refusal);
             }
             return pawn;
-        }
-
-        private static Pawn_PlayerSettings RequirePlayerSettings(Pawn pawn)
-        {
-            if (pawn.playerSettings == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Pawn has no player settings.");
-            }
-            return pawn.playerSettings;
         }
 
         private static T ParseEnum<T>(string value, string fieldName, string kind) where T : struct

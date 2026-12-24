@@ -31,6 +31,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

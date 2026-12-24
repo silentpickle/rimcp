@@ -44,3 +44,12 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Pawn settings
+
+- **One rule per setting, not one per pawn.** "Managed by the colony" is no single thing in the game:
+  a guest has medical care and no allowed area, and a colonist in a mental break keeps every setting
+  though the player can't order them. Each rule is read from the tab that shows the setting.
+- **A refusal names what can be set.** The same rules, run over the pawn, give the list.
+- **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
+  ignores it until the break ends, which an agent keeping a pawn indoors has to know.
