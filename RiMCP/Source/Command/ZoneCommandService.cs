@@ -21,6 +21,10 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
+            if (PlanCommandService.Handles(body))
+            {
+                return PlanCommandService.Set(context, body);
+            }
             ZoneEdit edit = new ZoneEdit { Body = body, Map = context.Map, Kind = ParseZoneKind(body.Kind) };
             // Every rectangle is checked before anything changes, so a malformed request changes nothing.
             edit.AddCells = CommandCells.FromRects(body.Add, edit.Map, "add", out edit.AddOutside);
@@ -45,7 +49,7 @@ namespace RiMCP.Command
             string kind = ZoneKinds.FirstOrDefault(candidate => string.Equals(candidate, requested.Trim(), StringComparison.OrdinalIgnoreCase));
             if (kind == null)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be stockpile or growing.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be stockpile, growing or plan.");
             }
             return kind;
         }
@@ -735,7 +739,7 @@ namespace RiMCP.Command
 
         // name is how the zone or area is called, such as 'Stockpile 1' or the Home area; null when
         // it was not created.
-        private static void ReportCells(string name, string kind, bool created, CellOutcomes added, CellOutcomes removed, int dropped, bool renamed, List<AgentTarget> where)
+        internal static void ReportCells(string name, string kind, bool created, CellOutcomes added, CellOutcomes removed, int dropped, bool renamed, List<AgentTarget> where)
         {
             List<string> parts = new List<string>();
             if (added.Applied > 0)
@@ -975,7 +979,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        private sealed class SetZoneBody
+        internal sealed class SetZoneBody
         {
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }
@@ -997,6 +1001,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "label")]
             public string Label { get; set; }
+
+            [DataMember(Name = "color")]
+            public string Color { get; set; }
 
             [DataMember(Name = "requestId")]
             public string RequestId { get; set; }

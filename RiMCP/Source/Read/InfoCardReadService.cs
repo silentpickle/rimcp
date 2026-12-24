@@ -138,6 +138,8 @@ namespace RiMCP.Read
                 Dto.Field("stuff", (thing?.Stuff ?? subject.Stuff)?.defName),
                 Dto.Field("prerequisites", Prerequisites(def)),
                 Dto.Field("parts", Parts(def, thing, query.Wants("buttons"))),
+                Dto.Field("art", query.Wants("art") ? ArtRead.Art(thing) : null),
+                Dto.Field("book", query.Wants("art") ? ArtRead.Book(thing) : null),
                 Dto.Field("stats", page.Items.Select(entry => Describe(entry, statRequest, explain)).ToArray())),
                 page.Truncated, page.NextCursor, "stats");
         }

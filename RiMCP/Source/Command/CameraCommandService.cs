@@ -115,6 +115,12 @@ namespace RiMCP.Command
             quietUntil = now + seconds + PanGraceSeconds;
         }
 
+        // Seconds until the last agent move reaches its target.
+        public static float ArrivesIn(float now)
+        {
+            return Math.Max(0f, quietUntil - PanGraceSeconds - now);
+        }
+
         // Whether the last agent move has had time to finish.
         public static bool Settled(float now)
         {
@@ -226,9 +232,18 @@ namespace RiMCP.Command
             {
                 return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, Held(hold.Value));
             }
+            Sight sight = Look(body);
+            CameraTour.Interrupt();
+            return CommandEnvelope.Ok(CommandUtil.ContextFor(sight.Map?.uniqueID.ToString()), false, sight.Reply);
+        }
+
+        // Moves the camera to what the body names and opens its inspect tab, whoever had the camera last.
+        internal static Sight Look(FocusCameraBody body)
+        {
             if (body.WorldObjectId.HasValue)
             {
-                return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, FocusWorld(body));
+                WorldObject target = WorldTarget(body.WorldObjectId.Value);
+                return new Sight(null, target, FocusWorld(target, body.Inspect));
             }
             Focus focus = Resolve(body);
             CameraView? previous = CameraWatch.Current();
@@ -238,7 +253,18 @@ namespace RiMCP.Command
             {
                 CameraInspect.Show(focus.Target, body.Inspect, reply);
             }
-            return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, reply);
+            return new Sight(focus.Map, focus.Target, reply);
+        }
+
+        // Refuses a body whose target can't be seen now, without moving the camera.
+        internal static void RequireTarget(FocusCameraBody body)
+        {
+            if (body.WorldObjectId.HasValue)
+            {
+                WorldTarget(body.WorldObjectId.Value);
+                return;
+            }
+            Resolve(body);
         }
 
         internal static void RequireGame()
@@ -262,9 +288,8 @@ namespace RiMCP.Command
         }
 
         // The world view, turned to a caravan, settlement or site. It always cuts, as the game does.
-        private static Dictionary<string, object> FocusWorld(FocusCameraBody body)
+        private static Dictionary<string, object> FocusWorld(WorldObject target, string inspect)
         {
-            WorldObject target = WorldTarget(body.WorldObjectId.Value);
             CameraView? previous = CameraWatch.Current();
             CameraFollow.OnFocus(target);
             ShowWorld(target);
@@ -278,9 +303,9 @@ namespace RiMCP.Command
             {
                 reply["previous"] = View(previous.Value, Find.CameraDriver.config);
             }
-            if (body.Inspect != null)
+            if (inspect != null)
             {
-                CameraInspect.Show(target, body.Inspect, reply);
+                CameraInspect.Show(target, inspect, reply);
             }
             return reply;
         }
@@ -515,6 +540,22 @@ namespace RiMCP.Command
                 Dto.Field("zoom", CameraZoom.Level(view.Size, config.sizeRange.min, config.sizeRange.max)));
         }
 
+        // What the camera was turned to: the map it is on, null in the world view, and the thing, zone or
+        // world object, null for a bare cell.
+        internal sealed class Sight
+        {
+            public readonly Map Map;
+            public readonly object Target;
+            public readonly Dictionary<string, object> Reply;
+
+            public Sight(Map map, object target, Dictionary<string, object> reply)
+            {
+                Map = map;
+                Target = target;
+                Reply = reply;
+            }
+        }
+
         private sealed class Focus
         {
             public readonly Map Map;
@@ -533,7 +574,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        internal sealed class FocusCameraBody
+        internal class FocusCameraBody
         {
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }

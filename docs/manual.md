@@ -203,6 +203,11 @@ Start every session with `get_game_context`, then `get_colony_status` or `get_tu
 Dangers are defined once: the digest's `risks` counts them, and `get_colony_status` `topRisks` and
 `list_threats` `dangers` list them. Drill down only when a decision needs more.
 
+`get_history` is the History tab: this map's wealth split into items, buildings, and colonists and
+animals, and the colony's counts of threats, raids, damage and deaths. `include: ["graphs"]` adds the
+tab's graphs as a few `[day, value]` points for each curve, and `"milestones"` the events marked along
+them; `days` limits both to the last so many days.
+
 `list_threats` `threats` has a row for each waking hostile pawn, manhunter, hunting predator and fire in
 the home area, and one `hostileSite` row for each mechanoid cluster, turret nest or hive, asleep or
 awake. Read a site's `state`, `ticksLeft` and `turretRange` before sending anyone past it.
@@ -369,10 +374,18 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
    cells; `as: "cells"` gives exact per-cell data for up to 64 cells.
 3. Layers: `roof`, `designations`, `terrain`, `fertility`, `passable`, `zone`, `area`, `room`,
    `temperature`, `building`, `blueprint`, `item`, `plant`, `pawn`, `effects` (a cooler's, lamp's or
-   turret's overlay), and derived `soilPatch`, `ore`, `buildSite`, `reach` and `chokepoints`. Derived
+   turret's overlay), `light`, `beauty`, `pathCost`, `snow`, `gas`, `pollution`, `filth`, `plan`
+   (the player's planning marks), and derived `soilPatch`, `ore`, `buildSite`, `reach` and `chokepoints`. Derived
    layers report `derivedTick`; pass `refreshDerived: true` after a change while paused.
+   For what the game says of the cell under the mouse, read one cell: `as: "cells"`, `x`, `z`, and
+   layers such as `terrain`, `roof`, `light`, `beauty`, `fertility` and `pathCost` (the ticks the cell
+   adds to a step).
 4. Inspect what you found: `list_buildings` (`scope: "map"` includes non-colony structures and ore),
    `find_things`, `list_plants`, then `get_building` or `get_info` on an ID.
+
+`get_environment` lists the rooms; `include: ["roomStats"]` adds how the game rates each one, as a
+score with the game's words, and whose bedroom it is. `get_info` on a thing takes `include: ["art"]`:
+an artwork's title, author and what it depicts, or a book's title and text.
 
 Fogged cells return only coordinates. Nothing reveals what the player can't see.
 
@@ -576,6 +589,11 @@ a stockpile's or shelf's priority and what it accepts. `set_growing_zone` choose
 why nothing grows (night rest, season, no grower). `list_zones`, `get_zone` and `list_resources` read
 them. `assign_owner` assigns beds, thrones and other owned buildings.
 
+`set_zone` with `kind: "plan"` draws planning marks, which order nothing: they show the player where
+something is meant to go. `list_zones` with `include: ["plans"]` lists the marks on the map, the
+player's too, and their ids work with `get_zone` and `set_zone` (`add`, `remove`, `label`, `delete`).
+A cell in another plan is refused, so an agent never paints over the player's marks by accident.
+
 ### Animals
 
 `designate_animal` marks one animal to be hunted, tamed, slaughtered or released to the wild; wild people are tamed this way, since
@@ -590,6 +608,11 @@ species to keep, with `limits` such as `{"males": 1, "females": 6}`; -1 is no li
 keeps its value. When animals would be slaughtered at once, the call is refused with their names until
 `accept: true`. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
 `include: ["assignments"]` shows an animal's settings under `animal`.
+
+`get_pawn` or `list_pawns` with `include: ["animal"]` gives an animal's row in the Animals or Wildlife
+tab. A tame one has its life stage, pregnancy, order, who it is bonded to, its master and whether it
+follows. A wild one has the chance it takes revenge when hurt or when taming fails, and the handling
+skill it needs.
 
 ### Mechs
 
@@ -621,7 +644,8 @@ level, `next` with the entities the next level needs, and `canActivate` or the g
 `cannotActivate`. `codex` names the entities discovered, out of how many. `platforms` lists each
 holding platform on the map: its strength, what its entity needs (`contained`), the average days
 between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
-be studied. Studying is a right-click order; activating the monolith is still the player's.
+be studied. `include: ["studyNotes"]` adds the text of each one's Study notes tab. Studying is a right-click
+order; activating the monolith is still the player's.
 
 `set_pawn_assignment` sets what is done with an entity on a platform, by the entity's id: `containment` with
 `mode` `MaintainOnly`, `Study`, `Release` or `Execute`, and `extractBioferrite` with `enabled`. Letting it loose or
@@ -834,6 +858,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 
 - `search_defs` and `get_def` read loaded definitions, mods' included. `get_info` reads info-card
   stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
+- `search_defs` with `architect: "Furniture"` lists what that category of the Architect menu offers to
+  build now, each with its fixed `cost`, and `material` for how much of a material of choice.
 - `export_reference` writes the building catalog, the research tree with what each project unlocks,
   setup lists, trait degrees, work types and xenotypes as JSON under the game's save-data folder.
 - `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar
@@ -855,8 +881,15 @@ read them, since it keeps only 150 social entries. Misses and similar small comb
 in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
 
 `get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
-certainty, abilities, inspiration, a child's growth tier, and life records such as kills. It also answers for the
+certainty, abilities, inspiration, a child's growth tier, and life records such as kills. With Royalty
+it has `royalty`: honor, the next title and its price, permits with what is left of their cooldown, the
+heir, and what the title demands of the throne room and bedroom, met or not. It also answers for the
 members of the colony's caravans and for anyone being carried; `away` says where they are.
+
+For someone dead, `get_pawn` takes their id or the corpse's, and says where the body lies. `include`
+`health` (as it was at death), `skills`, `gear`, `relations`, `bio` or `log` for what the corpse's own
+tabs show. What is in a casket nobody has opened stays unknown, as it is to the player:
+`get_building` gives `contents.unknown`.
 
 ### Camera and screen
 
@@ -866,7 +899,9 @@ role, up to 30 `pawns` (the colony's people first), `fires` and human `corpses`.
 gives the `objects` in view. `selected`, `inspectTabs` and `inspectTab` describe the selection and its
 panes, `mainTab` the tab open along the bottom, and `windows` anything open over the game.
 `player.movedCameraSecondsAgo` tells an empty view the player chose from one nobody did. Things under
-fog are left out, as they are for the player.
+fog are left out, as they are for the player. `include: ["readouts"]` adds the readouts at the edge of
+the map as the player reads them: date, hour, season, weather, outdoor temperature, conditions, a raid
+countdown and the alerts.
 
 `focus_camera` moves the camera to a pawn, building, item or cell, panning or cutting, at one of the
 game's zoom levels. For a few seconds after the player moves the camera, agent moves wait (`held`,
@@ -884,6 +919,13 @@ the target is gone or out of sight, you send `stop: true`, `focus_camera` looks 
 the player pans, zooms or changes the view; the player then has the camera for the usual few seconds.
 `get_screen` gives `follow`, with `reason` once it has ended. A pawn who is carried or dies is followed
 as its carrier or corpse.
+
+`play_tour` shows a list of `shots` one after another and returns at once. A shot takes what
+`focus_camera` takes, with `hold` (seconds to stay once the camera is there, 5 by default) and an
+optional `caption`. A pawn or a caravan is followed while it is held, and a target gone by its turn is
+passed over and listed in `skipped`. Call it with no arguments to read the shot that is on, the seconds
+left, or how the last tour ended; `get_screen` gives the same as `tour`. `stop: true` ends it. So does
+the player, the moment they pan, zoom or change the view, and so does any other camera call.
 
 `set_caption` shows viewers a line of `text` as a subtitle over the game, under the agent's name, for
 `seconds` (20 by default). A new line replaces that agent's last, and `clear: true` takes it away. It

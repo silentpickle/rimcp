@@ -18,6 +18,7 @@ namespace RiMCP.Read
         {
             Part("title", pawn => pawn.story == null ? null : pawn.story.TitleCap),
             Part("royalTitle", RoyalTitle),
+            Part("royalty", RoyaltyRead.Describe),
             Part("xenotype", pawn => Genes(pawn) == null ? null : pawn.genes.XenotypeLabelCap),
             Part("genes", pawn => Genes(pawn)),
             Part("certainty", Certainty),

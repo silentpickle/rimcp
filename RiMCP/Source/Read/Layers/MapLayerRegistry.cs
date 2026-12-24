@@ -79,7 +79,16 @@ namespace RiMCP.Read
             Things("blueprint", thing => thing is Blueprint || thing is Frame),
             Things("item", thing => thing.def.category == ThingCategory.Item),
             Things("plant", thing => thing is Plant),
-            Things("pawn", thing => thing is Pawn)
+            Things("pawn", thing => thing is Pawn pawn && !pawn.IsHiddenFromPlayer()),
+            new MapLayer("light", CellReadout.LightSymbol, Unmarked, CellReadout.LightMeanings, (cell, map) => Math.Round(map.glowGrid.GroundGlowAt(cell), CellReadout.ShareDigits)),
+            new MapLayer("beauty", CellReadout.BeautySymbol, Unmarked, CellReadout.BeautyMeanings, (cell, map) => Math.Round(BeautyUtility.CellBeauty(cell, map), CellReadout.BeautyDigits)),
+            new MapLayer("pathCost", CellReadout.PathSymbol, Unmarked, CellReadout.PathMeanings, CellReadout.PathCost),
+            new MapLayer("snow", CellReadout.SnowSymbol, Unmarked, CellReadout.SnowMeanings, (cell, map) => Math.Round(map.snowGrid.GetDepth(cell), CellReadout.ShareDigits)),
+            Flag("gas", (cell, map) => map.gasGrid.AnyGasAt(cell), "gas", "clear air", CellReadout.Gases),
+            Flag("pollution", (cell, map) => cell.IsPolluted(map), "polluted", "clean ground"),
+            Things("filth", thing => thing is Filth),
+            Flag(PlanMarks.Kind, (cell, map) => map.planManager.PlanAt(cell) != null, "planned", "no plan",
+                (cell, map) => map.planManager.TryGetPlan(cell, out Plan plan) ? PlanMarks.Id(plan) : null)
         };
         private static readonly Dictionary<string, MapLayer> ByName = Layers.ToDictionary(layer => layer.Name, StringComparer.OrdinalIgnoreCase);
 

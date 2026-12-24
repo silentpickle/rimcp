@@ -13,7 +13,7 @@ namespace RiMCP.Command
     // set_caption: an agent's current plan as a subtitle for viewers, apart from tell_player's notes.
     internal static class CaptionCommandService
     {
-        private const string Unnamed = "An agent";
+        internal const string Unnamed = "An agent";
 
         public static BridgeResponse SetCaption(BridgeRequest request, RouteMatch route)
         {
@@ -26,16 +26,23 @@ namespace RiMCP.Command
             {
                 return Reply(CaptionStrip.Clear(who), null);
             }
-            if (RiMCPMod.Settings != null && RiMCPMod.Settings.AgentMessages == AgentActivity.MessagesOff)
+            string refusal = Refusal();
+            if (refusal != null)
             {
-                return Reply(false, "The player turned agent messages off in RimMCP settings.");
-            }
-            if (!AgentOverlay.Showing)
-            {
-                return Reply(false, "The RimMCP button is hidden, and captions are drawn with it.");
+                return Reply(false, refusal);
             }
             CaptionStrip.Set(who, text, body.Seconds ?? CaptionShape.DefaultSeconds, now);
             return Reply(true, null);
+        }
+
+        // Why captions can't be seen now, or null.
+        internal static string Refusal()
+        {
+            if (RiMCPMod.Settings != null && RiMCPMod.Settings.AgentMessages == AgentActivity.MessagesOff)
+            {
+                return "The player turned agent messages off in RimMCP settings.";
+            }
+            return AgentOverlay.Showing ? null : "The RimMCP button is hidden, and captions are drawn with it.";
         }
 
         // The text to show, or null when clearing.

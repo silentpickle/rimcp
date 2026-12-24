@@ -73,7 +73,7 @@ namespace RiMCP.Read
                 return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
             }
             Pawn away = AwayPawns.Find(context.Map, id);
-            return away == null ? DeadPawnRead.Describe(id)
+            return away == null ? DeadPawnRead.Describe(id, context.Request)
                 : ReadProjection.Serialize(fields, away, () => SerializeAway(away, detail, context.Request, fields));
         }
 
@@ -157,6 +157,10 @@ namespace RiMCP.Read
             if (fields.Includes("log"))
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
+            }
+            if (fields.Includes("animal"))
+            {
+                dto["animal"] = AnimalTab.Describe(pawn);
             }
         }
 
@@ -293,6 +297,10 @@ namespace RiMCP.Read
             if (FullOrAsked(detail, request, "training"))
             {
                 dto["training"] = SerializeTraining(pawn);
+            }
+            if (pawn.IsAnimal && FullOrAsked(detail, request, "animal"))
+            {
+                dto["animal"] = AnimalTab.Describe(pawn);
             }
             if (FullOrAsked(detail, request, "gear"))
             {

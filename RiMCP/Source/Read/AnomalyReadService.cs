@@ -21,6 +21,7 @@ namespace RiMCP.Read
             {
                 throw new BridgeException(HttpStatus.Conflict, "The Anomaly expansion is not active in this game.");
             }
+            bool notes = context.Request.Wants("studyNotes");
             List<Building_HoldingPlatform> platforms = context.Map.listerBuildings.AllBuildingsColonistOfClass<Building_HoldingPlatform>().ToList();
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("playstyle", Find.Storyteller.difficulty.AnomalyPlaystyleDef.defName),
@@ -28,8 +29,8 @@ namespace RiMCP.Read
                 Dto.Field("monolith", Monolith(Find.Anomaly)),
                 Dto.Field("codex", DefDatabase<EntityCategoryDef>.AllDefsListForReading.Select(Codex).ToArray()),
                 Dto.Field("research", Find.ResearchManager.CurrentAnomalyKnowledgeProjects.Select(Research).ToArray()),
-                Dto.Field("platforms", platforms.Select(Platform).ToArray()),
-                Dto.Field("study", Studiable(context.Map, platforms).ToArray())));
+                Dto.Field("platforms", platforms.Select(platform => Platform(platform, notes)).ToArray()),
+                Dto.Field("study", Studiable(context.Map, platforms, notes).ToArray())));
         }
 
         private static Dictionary<string, object> Monolith(GameComponent_Anomaly anomaly)
@@ -93,7 +94,7 @@ namespace RiMCP.Read
                 Dto.Field("knowledgeCost", project == null ? null : (object)project.knowledgeCost));
         }
 
-        private static Dictionary<string, object> Platform(Building_HoldingPlatform platform)
+        private static Dictionary<string, object> Platform(Building_HoldingPlatform platform, bool notes)
         {
             Dictionary<string, object> dto = SummaryDto.ThingWithPosition(platform);
             CompEntityHolder holder = platform.GetComp<CompEntityHolder>();
@@ -113,7 +114,7 @@ namespace RiMCP.Read
             dto["escapeEveryDays"] = EscapeDays(escape);
             dto["activity"] = activity == null ? null : (object)Math.Round(activity.ActivityLevel, PercentDigits);
             CompStudiable study = held.GetComp<CompStudiable>();
-            dto["study"] = study == null ? null : Study(study);
+            dto["study"] = study == null ? null : Study(study, notes);
             CompHoldingPlatformTarget target = held.GetComp<CompHoldingPlatformTarget>();
             dto["containmentMode"] = target?.containmentMode.ToString();
             dto["extractBioferrite"] = target?.extractBioferrite;
@@ -134,7 +135,7 @@ namespace RiMCP.Read
 
         // What else on the map can be studied, such as the monolith or an obelisk. What a platform
         // holds is in its own row.
-        private static IEnumerable<object> Studiable(Map map, IEnumerable<Building_HoldingPlatform> platforms)
+        private static IEnumerable<object> Studiable(Map map, IEnumerable<Building_HoldingPlatform> platforms, bool notes)
         {
             return Find.StudyManager.GetStudiableThingsAndPlatforms(map)
                 .Except(platforms)
@@ -145,12 +146,12 @@ namespace RiMCP.Read
                 .Select(found =>
                 {
                     Dictionary<string, object> dto = SummaryDto.ThingWithPosition(found.thing);
-                    dto["study"] = Study(found.study);
+                    dto["study"] = Study(found.study, notes);
                     return (object)dto;
                 });
         }
 
-        private static Dictionary<string, object> Study(CompStudiable study)
+        private static Dictionary<string, object> Study(CompStudiable study, bool notes)
         {
             string reason;
             bool ever = study.EverStudiable(out reason);
@@ -162,7 +163,8 @@ namespace RiMCP.Read
                 Dto.Field("nextInHours", study.TicksTilNextStudy > 0 ? (object)Hours(study.TicksTilNextStudy) : null),
                 Dto.Field("knowledgeCategory", category == null ? null : category.defName),
                 Dto.Field("knowledgeGained", category == null ? null : (object)Math.Round(study.anomalyKnowledgeGained, 1)),
-                Dto.Field("progress", study.Props.Completable ? (object)Math.Round(study.ProgressPercent, PercentDigits) : null));
+                Dto.Field("progress", study.Props.Completable ? (object)Math.Round(study.ProgressPercent, PercentDigits) : null),
+                Dto.Field("notes", notes && study.StudyUnlocked() ? StudyNotes.Describe(study.parent) : null));
         }
 
         private static double Hours(int ticks)

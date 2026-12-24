@@ -12,7 +12,8 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.FromMap(request);
 
-            IEnumerable<ZoneRecord> source = ZoneRecords(context.Map)
+            IEnumerable<ZoneRecord> plans = context.Request.Wants("plans") ? PlanRecords(context.Map) : Enumerable.Empty<ZoneRecord>();
+            IEnumerable<ZoneRecord> source = ZoneRecords(context.Map).Concat(plans)
                 .OrderBy(record => record.Kind)
                 .ThenBy(record => record.Label);
             Page<ZoneRecord> page = new Page<ZoneRecord>(source, context.Request);
@@ -27,7 +28,7 @@ namespace RiMCP.Read
             ReadContext context = ReadContext.FromMap(request);
             string id = route["id"];
 
-            ZoneRecord record = ZoneRecords(context.Map).FirstOrDefault(zone => zone.Id == id);
+            ZoneRecord record = ZoneRecords(context.Map).Concat(PlanRecords(context.Map)).FirstOrDefault(zone => zone.Id == id);
             if (record == null)
             {
                 return BridgeResponse.Error(HttpStatus.NotFound, "Zone not found.");
@@ -70,6 +71,11 @@ namespace RiMCP.Read
             }
         }
 
+        private static IEnumerable<ZoneRecord> PlanRecords(Map map)
+        {
+            return map.planManager.AllPlans.Select(ZoneRecord.ForPlan);
+        }
+
         private static object SerializeZone(ZoneRecord record, ReadDetail detail)
         {
             Dictionary<string, object> dto = Dto.Obj(
@@ -95,6 +101,10 @@ namespace RiMCP.Read
                 dto["area"] = Dto.Obj(
                     Dto.Field("assignable", record.Area.AssignableAsAllowed()),
                     Dto.Field("color", ReadUtil.Color(record.Area.Color)));
+            }
+            if (record.Plan != null)
+            {
+                dto["plan"] = PlanMarks.Marks(record.Plan);
             }
 
             if (detail == ReadDetail.Full)
@@ -129,13 +139,34 @@ namespace RiMCP.Read
             public IEnumerable<IntVec3> Cells;
             public Zone Zone;
             public Area Area;
+            public Plan Plan;
 
             // RimWorld shuffles a zone's cells the first time they are read after a load, so the reply
             // lists them in map order, south to north and then west to east, as an area's active cells
             // come. The representative cell is the first of those, so it is the same after every load.
+            private static List<IntVec3> InMapOrder(IEnumerable<IntVec3> cells)
+            {
+                return cells.OrderBy(cell => cell.z).ThenBy(cell => cell.x).ToList();
+            }
+
+            public static ZoneRecord ForPlan(Plan plan)
+            {
+                List<IntVec3> cells = InMapOrder(plan.Cells);
+                return new ZoneRecord
+                {
+                    Id = PlanMarks.Id(plan),
+                    Kind = PlanMarks.Kind,
+                    Label = plan.label,
+                    CellCount = cells.Count,
+                    RepresentativeCell = cells.Count == 0 ? (IntVec3?)null : cells[0],
+                    Cells = cells,
+                    Plan = plan
+                };
+            }
+
             public static ZoneRecord ForZone(Map map, Zone zone)
             {
-                List<IntVec3> cells = zone.Cells.OrderBy(cell => cell.z).ThenBy(cell => cell.x).ToList();
+                List<IntVec3> cells = InMapOrder(zone.Cells);
                 string kind = zone is Zone_Stockpile ? "stockpile" : zone is Zone_Growing ? "growing" : "zone";
                 return new ZoneRecord
                 {

@@ -229,7 +229,7 @@ namespace RiMCP.Read
             }
             foreach (Pawn other in map.mapPawns.AllPawnsSpawned)
             {
-                if (colonists.Contains(other) || !view.Contains(other.Position) || other.Position.Fogged(map) || symbols.ContainsKey(other.Position))
+                if (colonists.Contains(other) || !view.Contains(other.Position) || other.Position.Fogged(map) || symbols.ContainsKey(other.Position) || other.IsHiddenFromPlayer())
                 {
                     continue;
                 }

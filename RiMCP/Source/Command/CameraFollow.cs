@@ -238,6 +238,15 @@ namespace RiMCP.Command
             }
         }
 
+        // Ends this follow if it is the one still going.
+        public static void Release(FollowTarget target)
+        {
+            if (active != null && active == target)
+            {
+                End(Stopped, Time.realtimeSinceStartup);
+            }
+        }
+
         private static void End(string reason, float now)
         {
             ended = active.Describe();
@@ -282,7 +291,9 @@ namespace RiMCP.Command
             {
                 return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, CameraCommandService.Held(hold.Value));
             }
-            Begin(body.WorldObjectId.HasValue ? StartWorld(body.WorldObjectId.Value) : StartMap(body, now), now);
+            FollowTarget target = body.WorldObjectId.HasValue ? (FollowTarget)StartWorld(body.WorldObjectId.Value) : StartMap(body, now);
+            CameraTour.Interrupt();
+            Begin(target, now);
             return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, Describe(now));
         }
 
@@ -295,7 +306,7 @@ namespace RiMCP.Command
             return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, Describe(now) ?? Dto.Obj(Dto.Field("following", false)));
         }
 
-        private static void Begin(FollowTarget target, float now)
+        internal static void Begin(FollowTarget target, float now)
         {
             active = target;
             game = Current.Game;

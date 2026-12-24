@@ -25,6 +25,10 @@ namespace RiMCP.Read
         public static BridgeResponse SearchDefs(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
+            if (!string.IsNullOrWhiteSpace(context.Request.Get("architect")))
+            {
+                return SearchArchitect(context);
+            }
             string kind = string.IsNullOrWhiteSpace(context.Request.Get("kind")) ? "thing" : context.Request.Get("kind");
             string query = context.Request.Get("query") ?? "";
             string category = context.Request.Get("category");
@@ -62,6 +66,16 @@ namespace RiMCP.Read
                 Dto.Field("defs", page.Items.Select(def => SerializeDef(def, ReadDetail.Summary)).ToArray())),
                 page.Truncated,
                 page.NextCursor, "defs");
+        }
+
+        private static BridgeResponse SearchArchitect(ReadContext context)
+        {
+            string category = context.Request.Get("architect");
+            string query = context.Request.Get("query") ?? "";
+            Page<BuildableDef> page = new Page<BuildableDef>(ArchitectMenu.Offered(category).Where(def => MatchesQuery(def, query)), context.Request);
+            return ReadEnvelope.Ok(context, Dto.Obj(
+                Dto.Field("architect", category),
+                Dto.Field("defs", page.Items.Select(ArchitectMenu.Row).ToArray())), page.Truncated, page.NextCursor, "defs");
         }
 
         public static BridgeResponse GetDef(BridgeRequest request, RouteMatch route)
@@ -370,6 +384,11 @@ namespace RiMCP.Read
                     Dto.Field("toStringStyle", stat.toStringStyle.ToString()));
             }
             TerrainDef terrain = def as TerrainDef;
+            BuildableDef buildable = def as BuildableDef;
+            if (detail != ReadDetail.Summary && buildable?.designationCategory != null)
+            {
+                dto["build"] = ArchitectMenu.Placement(buildable);
+            }
             if (terrain != null)
             {
                 dto["terrain"] = Dto.Obj(

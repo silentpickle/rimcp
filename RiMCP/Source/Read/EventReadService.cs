@@ -126,6 +126,12 @@ namespace RiMCP.Read
             return shorter;
         }
 
+        // The alerts at the right of the screen, worst first, without what they concern.
+        internal static string[] AlertLabels()
+        {
+            return Alerts(false).Select(alert => (string)alert["label"]).ToArray();
+        }
+
         private static List<Dictionary<string, object>> Alerts(bool full)
         {
             var alerts = new List<Dictionary<string, object>>();

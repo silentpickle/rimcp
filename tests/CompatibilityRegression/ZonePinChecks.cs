@@ -46,7 +46,7 @@ internal static partial class Program
         yield return ZoneCaseOf("{\"requestId\":\" \"}", "400 Field 'requestId' must be 1 to 100 characters. | about -");
         yield return ZoneCaseOf("{\"mapId\":\"9\"}", "404 No map '9'; the maps are 7, 8. | about -");
         yield return ZoneCaseOf("{\"mapId\":\"8\"}", "409 This command acts on the map shown in game (map 7). Switch to map 8 in game first. | about -");
-        yield return ZoneCaseOf("{\"kind\":\"pasture\"}", "400 Field 'kind' must be stockpile or growing. | about -");
+        yield return ZoneCaseOf("{\"kind\":\"pasture\"}", "400 Field 'kind' must be stockpile, growing or plan. | about -");
         yield return ZoneCaseOf("{\"kind\":\"stockpile\",\"add\":[{\"x\":1}]}", "400 Field 'add[0]' needs x and z. | about -");
         yield return ZoneCaseOf("{\"kind\":\"stockpile\",\"add\":[{\"x\":1,\"z\":1,\"width\":61}]}", "400 Field 'add[0]' width and height must be 1 to 60. | about -");
         yield return ZoneCaseOf("{\"zoneId\":\"zone:7:1\",\"remove\":[null]}", "400 Field 'remove[0]' needs x and z. | about -");
@@ -78,7 +78,7 @@ internal static partial class Program
     {
         yield return ZoneCaseOf("{\"requestId\":\"\",\"mapId\":\"9\"}", "400 Field 'requestId' must be 1 to 100 characters. | about -");
         yield return ZoneCaseOf("{\"mapId\":\"9\",\"kind\":\"pasture\"}", "404 No map '9'; the maps are 7, 8. | about -");
-        yield return ZoneCaseOf("{\"kind\":\"pasture\",\"add\":[{}]}", "400 Field 'kind' must be stockpile or growing. | about -");
+        yield return ZoneCaseOf("{\"kind\":\"pasture\",\"add\":[{}]}", "400 Field 'kind' must be stockpile, growing or plan. | about -");
         yield return ZoneCaseOf("{\"kind\":\"stockpile\",\"add\":[{}],\"remove\":[{}]}", "400 Field 'add[0]' needs x and z. | about -");
         yield return ZoneCaseOf("{\"zoneId\":\"zone:7:9\",\"delete\":true,\"remove\":[{}]}", "400 Field 'remove[0]' needs x and z. | about -");
         yield return ZoneCaseOf("{\"zoneId\":\"zone:7:9\",\"delete\":true,\"add\":[]}", "400 Delete cannot be combined with add or remove. | about -");
