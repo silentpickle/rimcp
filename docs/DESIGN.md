@@ -210,6 +210,11 @@ read at once, where a tool per question would each need its own.
 
 ## Caravan orders
 
+- **A caravan formed with a destination only travels there.** As it leaves, the game gives it the first option the
+  world map offers at the destination: attacking a hostile town, entering a site, holding peace talks. A player reads
+  that order in a message; an agent that named a town as a way point would start a battle. So RimMCP drops the order
+  the moment the caravan leaves, and an arrival is always asked for with `set_caravan_route`. The watch is not saved: a
+  game loaded while the caravan packs keeps the game's own order, which `list_caravans` shows as `arrivalAction`.
 - **One tool for the caravan's other buttons.** Pause, resume, stop, merge and split each take few
   arguments, so `order_caravan` has an `action` for each. Travel stays in `set_caravan_route`, which
   previews a route, and dropping cargo stays apart because it destroys things.

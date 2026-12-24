@@ -105,6 +105,7 @@ namespace RiMCP.Command
                 {
                     Lord lord = draft.Pawns.Select(CaravanFormingUtility.GetFormAndSendCaravanLord).FirstOrDefault(each => each != null);
                     result["outcome"] = "packing";
+                    PlainDepartures.Expect(draft.Pawns);
                     result["formationId"] = lord?.loadID;
                 }
                 AgentLog.Done(draft.Reforming ? "Reformed the caravan" : "Started packing a caravan");
