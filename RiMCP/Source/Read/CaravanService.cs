@@ -99,7 +99,7 @@ namespace RiMCP.Read
             return new CommandResult(true, result);
         }
 
-        private static Caravan RequireCaravan(string value)
+        internal static Caravan RequireCaravan(string value)
         {
             if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
             {

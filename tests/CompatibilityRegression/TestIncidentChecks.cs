@@ -20,6 +20,7 @@ internal static partial class Program
         Test("E1_setting_hides", CheckTestIncidentHidden);
         Test("E1_incident_arguments", CheckTestIncidentArguments);
         Test("E1_wanderer_join", CheckWandererJoinKind);
+        Test("E1_fixture_kinds", CheckFixtureKinds);
     }
 
     private static void CheckTestIncidentGate()
@@ -95,6 +96,22 @@ internal static partial class Program
         Check(validate("{\"kind\":\"wandererJoin\",\"points\":50}") != null, "points apply only to raids");
         Check(validate("{\"kind\":\"wandererJoin\",\"traderKind\":\"Caravan_Outlander_BulkGoods\"}") != null, "traderKind applies only to traders");
         Check(validate("{\"kind\":\"wandererJoin\",\"x\":3,\"z\":4}") != null, "a cell applies only to fire");
+    }
+
+    // Kinds that take any incident or act on one pawn need their own argument and refuse the others'.
+    private static void CheckFixtureKinds()
+    {
+        Func<string, string> validate = IncidentValidator();
+        Check(validate("{\"kind\":\"incident\",\"incidentDef\":\"MechCluster\",\"points\":500}") == null, "any incident with points is valid");
+        Check(validate("{\"kind\":\"incident\",\"incidentDef\":\"CaravanMeeting\",\"caravanId\":\"WorldObject_1\"}") == null, "an incident on a caravan is valid");
+        Check(validate("{\"kind\":\"incident\"}").Contains("incidentDef"), "an incident without its def is refused");
+        Check(validate("{\"kind\":\"raid\",\"incidentDef\":\"MechCluster\"}") != null, "incidentDef applies only to incident");
+        Check(validate("{\"kind\":\"raid\",\"caravanId\":\"WorldObject_1\"}") != null, "caravanId applies only to incident");
+        Check(validate("{\"kind\":\"wound\",\"pawnId\":\"Human1\"}") == null, "a wound on a pawn is valid");
+        Check(validate("{\"kind\":\"wound\"}").Contains("pawnId"), "a wound without a pawn is refused");
+        Check(validate("{\"kind\":\"mentalBreak\",\"pawnId\":\"Human1\",\"stateDef\":\"Berserk\"}") == null, "a named break is valid");
+        Check(validate("{\"kind\":\"wound\",\"pawnId\":\"Human1\",\"stateDef\":\"Berserk\"}") != null, "stateDef applies only to mentalBreak");
+        Check(validate("{\"kind\":\"fire\",\"pawnId\":\"Human1\"}") != null, "pawnId applies only to the pawn kinds");
     }
 
     private static void CheckTestIncidentArguments()

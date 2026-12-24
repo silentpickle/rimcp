@@ -421,7 +421,7 @@ namespace RiMCP.Shared
                 RouteOnly("tools", "GET", "/v1/tools"),
                 RouteOnly("access", "GET", "/v1/access"),
                 RouteOnly("agent-log", "GET", "/v1/agent-log"),
-                Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, or wandererJoin (a joiner's choice letter, for the choiceLetter stop). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "requestId")),
+                Post(ToolGroups.Diagnostics, "spawn-test-incident", "spawn_test_incident", "Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, wandererJoin (a joiner's choice letter, for the choiceLetter stop), incident (any IncidentDef by incidentDef, such as MechCluster, on the map or on caravanId, with optional points), mentalBreak (pawnId, optional stateDef) or wound (pawnId: bleeding cuts). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.", "/v1/debug/incident", SpawnTestIncidentInput(), Mutation(false, true), Body("mapId", "kind", "traderKind", "points", "x", "z", "incidentDef", "caravanId", "pawnId", "stateDef", "requestId")),
                 Get(ToolGroups.Observe, "preview-trade", "preview_trade", "Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. With gift true it lists who can take a gift instead, including a hostile settlement a caravan waits at, and with traderId the faction's goodwill and what the colony can give, with the value of each. Opens no window; use commit_trade to trade or give.", "/v1/trade", TradePreviewInput(), "traderId", "negotiatorId", "query", "gift"),
                 Post(ToolGroups.Orders, "commit-trade", "commit_trade", "Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.", "/v1/trade", TradeCommitInput(), Mutation(false, true), Body("mapId", "traderId", "negotiatorId", "lines", "gift", "requestId"))
             };
@@ -1614,11 +1614,15 @@ namespace RiMCP.Shared
         private static Dictionary<string, object> SpawnTestIncidentInput()
         {
             Dictionary<string, object> props = MapProperty();
-            props["kind"] = EnumString("Incident to fire.", "orbitalTrader", "traderCaravan", "raid", "kidnapRaid", "fire", "solarFlare", "wandererJoin");
+            props["kind"] = EnumString("Incident to fire.", "orbitalTrader", "traderCaravan", "raid", "kidnapRaid", "fire", "solarFlare", "wandererJoin", "incident", "mentalBreak", "wound");
             props["traderKind"] = Str("Optional TraderKindDef defName for orbitalTrader (an orbital kind) or traderCaravan; the game picks one when omitted.");
-            props["points"] = Int("Optional raid points for raid or kidnapRaid; defaults to the storyteller's points now.", 1, MaxTestRaidPoints);
+            props["points"] = Int("Optional points for raid, kidnapRaid or incident; defaults to the storyteller's points now.", 1, MaxTestRaidPoints);
             props["x"] = Int("Fire cell x; give with z.", 0, MaxCellCoordinate);
             props["z"] = Int("Fire cell z; give with x.", 0, MaxCellCoordinate);
+            props["incidentDef"] = Str("For incident: the IncidentDef defName.");
+            props["caravanId"] = Str("For incident: fire it on this caravan instead of the map, such as CaravanMeeting.");
+            props["pawnId"] = Str("For mentalBreak and wound: the pawn's id.");
+            props["stateDef"] = Str("For mentalBreak: a MentalStateDef defName; defaults to Wander_Sad.");
             props["requestId"] = SafeRetry();
             return ObjectSchema(props, "kind");
         }

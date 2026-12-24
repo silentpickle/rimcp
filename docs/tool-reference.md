@@ -76,7 +76,7 @@ something.
 | Diagnostics | [`export_reference`](#export_reference) | Write loaded building, research, and setup catalogs as JSON under RimWorld's save-data folder. |
 | Diagnostics | [`get_game_log`](#get_game_log) | Recent in-game log entries, newest first (not the full Player.log). |
 | Diagnostics | [`get_game_settings`](#get_game_settings) | Global game options and the colony's storyteller and difficulty, with the choices. |
-| Diagnostics | [`spawn_test_incident`](#spawn_test_incident) | Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, or wandererJoin (a joiner's choice letter, for the choiceLetter stop). |
+| Diagnostics | [`spawn_test_incident`](#spawn_test_incident) | Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, wandererJoin (a joiner's choice letter, for the choiceLetter stop), incident (any IncidentDef by incidentDef, such as MechCluster, on the map or on caravanId, with optional points), mentalBreak (pawnId, optional stateDef) or wound (pawnId: bleeding cuts). |
 | Time | [`set_game_speed`](#set_game_speed) | Pause the game or set its speed. |
 | Time | [`advance_time`](#advance_time) | Run up to 24 in-game hours or set untilStopped and omit hours to keep playing until a watcher stops time. |
 | Administration | [`set_bill`](#set_bill) | Update (mode=update) or delete (mode=delete) a bill by id. |
@@ -1014,16 +1014,20 @@ No parameters besides `maxBytes`.
 
 *Diagnostics · changes the game, destructive*
 
-Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, or wandererJoin (a joiner's choice letter, for the choiceLetter stop). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.
+Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, wandererJoin (a joiner's choice letter, for the choiceLetter stop), incident (any IncidentDef by incidentDef, such as MechCluster, on the map or on caravanId, with optional points), mentalBreak (pawnId, optional stateDef) or wound (pawnId: bleeding cuts). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `kind` | string; one of `orbitalTrader`, `traderCaravan`, `raid`, `kidnapRaid`, `fire`, `solarFlare`, `wandererJoin` | yes | Incident to fire. |
+| `kind` | string; one of `orbitalTrader`, `traderCaravan`, `raid`, `kidnapRaid`, `fire`, `solarFlare`, `wandererJoin`, `incident`, `mentalBreak`, `wound` | yes | Incident to fire. |
 | `traderKind` | string |  | Optional TraderKindDef defName for orbitalTrader (an orbital kind) or traderCaravan; the game picks one when omitted. |
-| `points` | integer; 1–10000 |  | Optional raid points for raid or kidnapRaid; defaults to the storyteller's points now. |
+| `points` | integer; 1–10000 |  | Optional points for raid, kidnapRaid or incident; defaults to the storyteller's points now. |
 | `x` | integer; 0–1000 |  | Fire cell x; give with z. |
 | `z` | integer; 0–1000 |  | Fire cell z; give with x. |
+| `incidentDef` | string |  | For incident: the IncidentDef defName. |
+| `caravanId` | string |  | For incident: fire it on this caravan instead of the map, such as CaravanMeeting. |
+| `pawnId` | string |  | For mentalBreak and wound: the pawn's id. |
+| `stateDef` | string |  | For mentalBreak: a MentalStateDef defName; defaults to Wander_Sad. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

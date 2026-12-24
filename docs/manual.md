@@ -546,7 +546,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 - `export_reference` writes the building catalog, research tree and setup lists as JSON under the
   game's save-data folder.
 - `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar
-  flare now, for setting up a test on a disposable save. It needs **Test incidents** on the Safety
+  flare now, any other incident by its `incidentDef` (on the map or on a caravan), or a mental break
+  or a bleeding wound on one pawn, for setting up a test on a disposable save. It needs **Test incidents** on the Safety
   tab and the game's development mode, and answers the new letter ids and, for a ship, its
   `traderId`.
 - `list_mods`, `get_mod` and `get_game_log` help when something misbehaves. `get_game_settings` and

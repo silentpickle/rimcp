@@ -22,12 +22,15 @@ namespace RiMCP.Command
         public const string Fire = "fire";
         public const string SolarFlare = "solarFlare";
         public const string WandererJoin = "wandererJoin";
+        public const string Incident = "incident";
+        public const string MentalBreak = "mentalBreak";
+        public const string Wound = "wound";
         public const int MaxRaidPoints = 10000;
         public const float StartingFireSize = 0.5f;
         // Cells tried at random in the home area before a fire with no cell gives up.
         public const int FireCellTries = 50;
 
-        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin };
+        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin, Incident, MentalBreak, Wound };
 
         private static readonly Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>> Firers =
             new Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>>
@@ -38,7 +41,10 @@ namespace RiMCP.Command
                 { KidnapRaid, FireKidnapRaid },
                 { Fire, StartFire },
                 { SolarFlare, FireSolarFlare },
-                { WandererJoin, FireWandererJoin }
+                { WandererJoin, FireWandererJoin },
+                { Incident, TestFixtures.FireAny },
+                { MentalBreak, TestFixtures.BreakPawn },
+                { Wound, TestFixtures.WoundPawn }
             };
 
         public static BridgeResponse Spawn(BridgeRequest request, RouteMatch route)
@@ -57,7 +63,7 @@ namespace RiMCP.Command
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For(TestTools.SpawnTestIncident, requestId, context.Map, body.Kind, body.TraderKind, body.Points, body.X, body.Z);
+            RequestKey key = RequestKey.For(TestTools.SpawnTestIncident, requestId, context.Map, body.Kind, body.TraderKind, body.Points, body.X, body.Z, body.IncidentDef, body.CaravanId, body.PawnId, body.StateDef);
             return CommandReceipts.Once(context, key, () => Run(context.Map, body));
         }
 
@@ -68,7 +74,7 @@ namespace RiMCP.Command
             {
                 return "Pass kind: one of " + string.Join(", ", Kinds) + ".";
             }
-            return PointsRefusal(body) ?? TraderKindRefusal(body) ?? CellRefusal(body);
+            return PointsRefusal(body) ?? TraderKindRefusal(body) ?? CellRefusal(body) ?? IncidentRefusal(body) ?? PawnRefusal(body);
         }
 
         private static string PointsRefusal(IncidentBody body)
@@ -81,7 +87,27 @@ namespace RiMCP.Command
             {
                 return "points must be 1 to " + MaxRaidPoints + ".";
             }
-            return body.Kind == Raid || body.Kind == KidnapRaid ? null : "points applies only to raid and kidnapRaid.";
+            return body.Kind == Raid || body.Kind == KidnapRaid || body.Kind == Incident ? null : "points applies only to raid, kidnapRaid and incident.";
+        }
+
+        private static string IncidentRefusal(IncidentBody body)
+        {
+            bool any = body.Kind == Incident;
+            if (any && string.IsNullOrWhiteSpace(body.IncidentDef))
+            {
+                return "incident needs incidentDef, an IncidentDef defName such as MechCluster.";
+            }
+            return any || (body.IncidentDef == null && body.CaravanId == null) ? null : "incidentDef and caravanId apply only to incident.";
+        }
+
+        private static string PawnRefusal(IncidentBody body)
+        {
+            bool onPawn = body.Kind == MentalBreak || body.Kind == Wound;
+            if (onPawn != !string.IsNullOrWhiteSpace(body.PawnId))
+            {
+                return onPawn ? body.Kind + " needs pawnId." : "pawnId applies only to mentalBreak and wound.";
+            }
+            return body.StateDef == null || body.Kind == MentalBreak ? null : "stateDef applies only to mentalBreak.";
         }
 
         private static string TraderKindRefusal(IncidentBody body)
@@ -223,15 +249,15 @@ namespace RiMCP.Command
             return IntVec3.Invalid;
         }
 
-        private static IncidentParms Parms(IncidentDef def, Map map)
+        public static IncidentParms Parms(IncidentDef def, IIncidentTarget target)
         {
-            IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, map);
-            parms.target = map;
+            IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, target);
+            parms.target = target;
             parms.forced = true;
             return parms;
         }
 
-        private static Dictionary<string, object> Execute(IncidentDef def, IncidentParms parms)
+        public static Dictionary<string, object> Execute(IncidentDef def, IncidentParms parms)
         {
             bool fired = def.Worker.TryExecute(parms);
             return Dto.Obj(Dto.Field("fired", fired), Dto.Field("incident", def.defName),
@@ -261,6 +287,10 @@ namespace RiMCP.Command
             [DataMember(Name = "points")] public int? Points { get; set; }
             [DataMember(Name = "x")] public int? X { get; set; }
             [DataMember(Name = "z")] public int? Z { get; set; }
+            [DataMember(Name = "incidentDef")] public string IncidentDef { get; set; }
+            [DataMember(Name = "caravanId")] public string CaravanId { get; set; }
+            [DataMember(Name = "pawnId")] public string PawnId { get; set; }
+            [DataMember(Name = "stateDef")] public string StateDef { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
         }
     }
