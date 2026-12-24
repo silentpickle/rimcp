@@ -131,6 +131,8 @@ internal static partial class Program
             Player.def = new FactionDef { isPlayer = true };
             var factions = Blank<FactionManager>();
             SetSightField(factions, "ofPlayer", Player);
+            SetSightField(factions, "allFactions", new List<Faction> { Player });
+            factions.goodwillSituationManager = new GoodwillSituationManager();
             var world = Blank<World>();
             world.factionManager = factions;
             SetSightField(Game, "worldInt", world);
@@ -188,6 +190,16 @@ internal static partial class Program
             stay.affectedPawns = new List<Pawn> { pawn };
             stay.extraFaction = new ExtraFaction(Blank<Faction>(), ExtraFactionType.HomeFaction);
             Game.questManager.ExtraFactionQuestParts.Add(stay);
+        }
+
+        // Another faction, hostile to the player's.
+        public Faction Meet(FactionDef def, bool temporary)
+        {
+            var faction = Blank<Faction>();
+            faction.def = def;
+            faction.temporary = temporary;
+            SetSightField(faction, "relations", new List<FactionRelation> { new FactionRelation(Player, FactionRelationKind.Hostile) });
+            return faction;
         }
 
         public static void Show(Pawn pawn)

@@ -799,7 +799,7 @@ Visible plants with cell, growth, harvestability, yield availability, base yield
 
 *Observe · read-only*
 
-List factions and world objects. Each faction gives its goodwill toward the colony (left out for hidden and temporary factions) and whether it is defeated (no bases left). Each object gives tilesFromHome, the straight-line distance to the nearest home map; preview_caravan_route gives travel time. Filter objects by kind for campaign planning. include=["factionTies"] adds what each faction's row in the Factions tab shows: leader, relation with the colony, the goodwill it drifts to (naturalGoodwill), and which other factions are its enemies.
+List factions and world objects. Each faction gives its goodwill toward the colony (left out for hidden and temporary factions) and whether it is defeated (no bases left). Each object gives tilesFromHome, the straight-line distance to the nearest home map; preview_caravan_route gives travel time. Filter objects by kind for campaign planning. include=["factionTies"] adds what each faction's row in the Factions tab shows: leader, relation with the colony, the goodwill it drifts to (naturalGoodwill, left out for a permanent enemy), and which other factions are its enemies.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -55,6 +55,7 @@ internal static partial class Program
         Test("VS14_tour_map", CheckTourMap);
         Test("VS15_closed_map", CheckClosedMap);
         Test("VS16_packed_art", CheckPackedArt);
+        Test("VS17_faction_ties", CheckFactionTies);
     }
 
     private static void CheckPathSymbols()
@@ -263,6 +264,27 @@ internal static partial class Program
         ((List<Thing>)typeof(ThingOwner<Thing>).GetField("innerList", SightFields).GetValue(inside)).Add(sculpture);
         Check(ReferenceEquals(found(sculpture), art), "a standing sculpture");
         Check(ReferenceEquals(found(packed), art), "a packed one");
+    }
+
+    // The row of each faction in the Factions tab: a relation for all of them, and the goodwill it drifts to only
+    // where goodwill can move.
+    private static void CheckFactionTies()
+    {
+        WithSightGame(sight =>
+        {
+            Func<bool, bool, Dictionary<string, object>> ties = (permanentEnemy, temporary) =>
+            {
+                var row = new Dictionary<string, object>();
+                Invoke("RiMCP.Read.FactionTies", "AddTo", row, sight.Meet(new FactionDef { permanentEnemy = permanentEnemy }, temporary));
+                return row;
+            };
+            Dictionary<string, object> neighbors = ties(false, false);
+            Check(Equals(neighbors["relation"], "Hostile") && neighbors.ContainsKey("naturalGoodwill"), "an ordinary faction: " + Json.Serialize(neighbors));
+            Dictionary<string, object> pirates = ties(true, false);
+            Check(Equals(pirates["relation"], "Hostile") && !pirates.ContainsKey("naturalGoodwill"), "a permanent enemy: " + Json.Serialize(pirates));
+            Dictionary<string, object> guests = ties(false, true);
+            Check(guests.ContainsKey("relation") && !guests.ContainsKey("naturalGoodwill"), "a quest's faction: " + Json.Serialize(guests));
+        });
     }
 
     private static string[] ShotMaps(string shots)
