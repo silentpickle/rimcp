@@ -296,6 +296,25 @@ read at once, where a tool per question would each need its own.
 - **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
   ignores it until the break ends, which an agent keeping a pawn indoors has to know.
 
+## Animals and captives
+
+- **They are pawn settings.** The Animals, Prisoner and Slave tabs' controls are kinds of
+  `set_pawn_assignment`, so one rule table says what each pawn takes, one refusal lists the rest, and
+  `set_pawn_assignments` sets them for many. What the tabs mark on the map (slaughter, release) stays in
+  `designate_animal`, and sterilizing in `set_operation`, because that is what each is in the game.
+- **Auto-slaughter limits are named by an animal.** They belong to a species on a map, not to a pawn. Any
+  animal of the species stands for it, which saves a tool and a list of species to choose from.
+- **`accept` answers a question the game would ask, or a death.** The refusal says what would happen: a
+  warden's execution, an animal of another faction killed or freed, or limits that mark animals for
+  slaughter at once. The limits are tried, the game's own list is read, and they are put back when the
+  answer is still missing, so the names in the refusal are the ones that would die.
+- **Freeing needs no `accept`.** Release and Emancipate say what they do, and nothing happens until a
+  warden acts, so the mode can still be changed. Both are still one person at a time.
+- **A prisoner's checkboxes run the tab's own code.** Hemogen farm also books or drops an operation, and
+  a mod's mode may do something else.
+- **There is no goal to set for resistance, will or suppression.** The game has none; it has modes that
+  lower or raise them. The reads show how far along each is.
+
 ## Attacks and war
 
 - **The game is not asked twice.** The game's own menu warns before an attack on a faction that is

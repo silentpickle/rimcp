@@ -19,8 +19,8 @@ namespace RiMCP.Command
         // Refused pawns named under each reason; the count covers them all.
         private const int MaxNamedPerReason = 20;
 
-        // Freeing or killing a prisoner can't be taken back, so each is a choice about one prisoner.
-        private static readonly string[] OneAtATimeModes = { "Release", "Execution" };
+        // Freeing or killing a prisoner or slave can't be taken back, so each is a choice about one person.
+        private static readonly string[] OneAtATimeModes = { "Release", "Execution", "Emancipate", "Execute" };
 
         public static BridgeResponse SetAssignments(BridgeRequest request, RouteMatch route)
         {
@@ -54,8 +54,8 @@ namespace RiMCP.Command
             {
                 return "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", ReadShape.PawnFilters) + ".";
             }
-            bool oneAtATime = kind == PawnSettingRules.PrisonerInteraction && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
-            return oneAtATime ? interactionMode + " can't be taken back once done, so set it one prisoner at a time with set_pawn_assignment." : null;
+            bool oneAtATime = (kind == PawnSettingRules.PrisonerInteraction || kind == PawnSettingRules.SlaveInteraction) && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
+            return oneAtATime ? interactionMode + " can't be taken back once done, so set it one person at a time with set_pawn_assignment." : null;
         }
 
         // An empty list names nobody, so the filter decides.

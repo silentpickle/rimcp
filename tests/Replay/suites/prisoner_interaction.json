@@ -122,6 +122,7 @@
     "pawnId": "Human68376",
     "assignmentKind": "prisonerInteraction",
     "interactionModeDefName": "Execution",
+    "accept": true,
     "maxBytes": 32768
    },
    "mutates": true
