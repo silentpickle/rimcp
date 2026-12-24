@@ -87,8 +87,13 @@ namespace RiMCP.Read
 
         public string Encode()
         {
-            string raw = string.Join("\n", new[] { Version, LoadId ?? "", IssueTick.ToString(), Frame.ToString(), Look.ToString(), MessageId.ToString(), Tick.ToString() }.Concat(Ids.OrderBy(id => id, StringComparer.Ordinal)).ToArray());
+            string raw = string.Join("\n", new[] { Version, LoadId ?? "", Number(IssueTick), Number(Frame), Number(Look), Number(MessageId), Number(Tick) }.Concat(Ids.OrderBy(id => id, StringComparer.Ordinal)).ToArray());
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(raw)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        private static string Number(int value)
+        {
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
         public static HistoryCursor Decode(string text)
@@ -101,8 +106,7 @@ namespace RiMCP.Read
             int[] numbers = new int[HeaderParts - FirstNumberPart];
             for (int i = 0; i < numbers.Length; i++)
             {
-                // As int.Parse reads them: the current culture, with a sign and surrounding space allowed.
-                if (!int.TryParse(parts[FirstNumberPart + i], NumberStyles.Integer, NumberFormatInfo.CurrentInfo, out numbers[i]))
+                if (!int.TryParse(parts[FirstNumberPart + i], NumberStyles.Integer, CultureInfo.InvariantCulture, out numbers[i]))
                 {
                     throw Refused();
                 }

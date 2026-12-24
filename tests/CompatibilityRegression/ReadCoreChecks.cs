@@ -42,6 +42,7 @@ internal static partial class Program
         Test("Q1_cursor_round", CheckCursorRoundTrip);
         Test("Q1_cursor_refusals", CheckCursorRefusals);
         Test("Q1_cursor_numbers", CheckCursorNumbers);
+        Test("Q1_cursor_culture", CheckCursorCulture);
         Test("Q2_revision_flow", CheckRevisionFlow);
         Test("Q2_revision_refusals", CheckRevisionRefusals);
         Test("Q2_revision_budget", CheckRevisionBudget);
@@ -123,6 +124,25 @@ internal static partial class Program
         string plusSlash = EncodeCursor(NewCursor("ÿþ>?", 1, 1, 1, 1, 1));
         Check(plusSlash.IndexOf('-') >= 0 || plusSlash.IndexOf('_') >= 0, "the pin needs a cursor whose base64 has + or /");
         Check(DescribeCursor(DecodeCursor(plusSlash)) == "ÿþ>?|1|1|1|1|1|", "url-safe characters map back");
+    }
+
+    private static void CheckCursorCulture()
+    {
+        object cursor = NewCursor("L", 1, 2, 3, -1, 5);
+        string plain = EncodeCursor(cursor);
+        CultureInfo before = CultureInfo.CurrentCulture;
+        CultureInfo odd = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        odd.NumberFormat.NegativeSign = "~";
+        CultureInfo.CurrentCulture = odd;
+        try
+        {
+            Check(EncodeCursor(cursor) == plain, "a cursor is written the same in every culture");
+            Check(DescribeCursor(DecodeCursor(plain)).Contains("|-1|"), "a cursor is read the same in every culture");
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     private static void CheckCursorRefusals()
