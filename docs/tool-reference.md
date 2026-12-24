@@ -1103,20 +1103,24 @@ No parameters besides `maxBytes`.
 
 *Diagnostics · changes the game, destructive*
 
-Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, wandererJoin (a joiner's choice letter, for the choiceLetter stop), incident (any IncidentDef by incidentDef, such as MechCluster, on the map or on caravanId, with optional points), mentalBreak (pawnId, optional stateDef) or wound (pawnId: bleeding cuts). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.
+Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, wandererJoin (a joiner's choice letter, for the choiceLetter stop), incident (any IncidentDef by incidentDef, such as MechCluster, on the map or on caravanId, with optional points), mentalBreak (pawnId, optional stateDef) or wound (pawnId: bleeding cuts). Other kinds put in what a check needs: thing (def, optional stuff, count and cell: a finished, fueled building of the colony's, or a stack), pawn (a PawnKindDef as def, optional age and cell: the colony's own), quest (a QuestScriptDef as def, optional count as points), birthday (pawnId), favor (pawnId, count of honor) or need (pawnId, a NeedDef as def, count as percent). Needs development mode and the Test incidents setting, off by default. Returns whether it fired, its letterIds, and for orbitalTrader the traderId for preview_trade.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `kind` | string; one of `orbitalTrader`, `traderCaravan`, `raid`, `kidnapRaid`, `fire`, `solarFlare`, `wandererJoin`, `incident`, `mentalBreak`, `wound` | yes | Incident to fire. |
+| `kind` | string; one of `orbitalTrader`, `traderCaravan`, `raid`, `kidnapRaid`, `fire`, `solarFlare`, `wandererJoin`, `incident`, `mentalBreak`, `wound`, `thing`, `pawn`, `quest`, `birthday`, `favor`, `need` | yes | Incident to fire. |
 | `traderKind` | string |  | Optional TraderKindDef defName for orbitalTrader (an orbital kind) or traderCaravan; the game picks one when omitted. |
 | `points` | integer; 1–10000 |  | Optional points for raid, kidnapRaid or incident; defaults to the storyteller's points now. |
-| `x` | integer; 0–1000 |  | Fire cell x; give with z. |
-| `z` | integer; 0–1000 |  | Fire cell z; give with x. |
+| `x` | integer; 0–1000 |  | Cell x for fire, thing or pawn; give with z. |
+| `z` | integer; 0–1000 |  | Cell z for fire, thing or pawn; give with x. |
 | `incidentDef` | string |  | For incident: the IncidentDef defName. |
 | `caravanId` | string |  | For incident: fire it on this caravan instead of the map, such as CaravanMeeting. |
-| `pawnId` | string |  | For mentalBreak and wound: the pawn's id. |
+| `pawnId` | string |  | For mentalBreak, wound, birthday, favor and need: the pawn's id. |
 | `stateDef` | string |  | For mentalBreak: a MentalStateDef defName; defaults to Wander_Sad. |
+| `def` | string |  | For thing a ThingDef, for pawn a PawnKindDef, for quest a QuestScriptDef, for need a NeedDef. |
+| `stuff` | string |  | For thing: the material's ThingDef; defaults to the game's default. |
+| `count` | integer; 0–1000 |  | For thing the stack, for quest its points, for favor the honor, for need the percent. |
+| `age` | integer; 0–100 |  | For pawn: age in years. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

@@ -30,7 +30,10 @@ namespace RiMCP.Command
         // Cells tried at random in the home area before a fire with no cell gives up.
         public const int FireCellTries = 50;
 
-        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin, Incident, MentalBreak, Wound };
+        public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin, Incident, MentalBreak, Wound,
+            TestSpawns.Thing, TestSpawns.Pawn, TestSpawns.Quest, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need };
+        private static readonly string[] PawnKinds = { MentalBreak, Wound, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need };
+        private static readonly string[] CellKinds = { Fire, TestSpawns.Thing, TestSpawns.Pawn };
 
         private static readonly Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>> Firers =
             new Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>>
@@ -44,7 +47,13 @@ namespace RiMCP.Command
                 { WandererJoin, FireWandererJoin },
                 { Incident, TestFixtures.FireAny },
                 { MentalBreak, TestFixtures.BreakPawn },
-                { Wound, TestFixtures.WoundPawn }
+                { Wound, TestFixtures.WoundPawn },
+                { TestSpawns.Thing, TestSpawns.SpawnThing },
+                { TestSpawns.Pawn, TestSpawns.SpawnPawn },
+                { TestSpawns.Quest, TestSpawns.OfferQuest },
+                { TestSpawns.Birthday, TestSpawns.HaveBirthday },
+                { TestSpawns.Favor, TestSpawns.GiveFavor },
+                { TestSpawns.Need, TestSpawns.SetNeed }
             };
 
         public static BridgeResponse Spawn(BridgeRequest request, RouteMatch route)
@@ -63,7 +72,7 @@ namespace RiMCP.Command
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For(TestTools.SpawnTestIncident, requestId, context.Map, body.Kind, body.TraderKind, body.Points, body.X, body.Z, body.IncidentDef, body.CaravanId, body.PawnId, body.StateDef);
+            RequestKey key = RequestKey.For(TestTools.SpawnTestIncident, requestId, context.Map, body.Kind, body.TraderKind, body.Points, body.X, body.Z, body.IncidentDef, body.CaravanId, body.PawnId, body.StateDef, body.Def, body.Stuff, body.Count, body.Age);
             return CommandReceipts.Once(context, key, () => Run(context.Map, body));
         }
 
@@ -74,7 +83,7 @@ namespace RiMCP.Command
             {
                 return "Pass kind: one of " + string.Join(", ", Kinds) + ".";
             }
-            return PointsRefusal(body) ?? TraderKindRefusal(body) ?? CellRefusal(body) ?? IncidentRefusal(body) ?? PawnRefusal(body);
+            return PointsRefusal(body) ?? TraderKindRefusal(body) ?? CellRefusal(body) ?? IncidentRefusal(body) ?? PawnRefusal(body) ?? TestSpawns.Refusal(body);
         }
 
         private static string PointsRefusal(IncidentBody body)
@@ -102,10 +111,10 @@ namespace RiMCP.Command
 
         private static string PawnRefusal(IncidentBody body)
         {
-            bool onPawn = body.Kind == MentalBreak || body.Kind == Wound;
+            bool onPawn = PawnKinds.Contains(body.Kind);
             if (onPawn != !string.IsNullOrWhiteSpace(body.PawnId))
             {
-                return onPawn ? body.Kind + " needs pawnId." : "pawnId applies only to mentalBreak and wound.";
+                return onPawn ? body.Kind + " needs pawnId." : "pawnId applies only to " + string.Join(", ", PawnKinds) + ".";
             }
             return body.StateDef == null || body.Kind == MentalBreak ? null : "stateDef applies only to mentalBreak.";
         }
@@ -122,7 +131,7 @@ namespace RiMCP.Command
             {
                 return "Pass both x and z, or neither.";
             }
-            return !body.X.HasValue || body.Kind == Fire ? null : "x and z apply only to fire.";
+            return !body.X.HasValue || CellKinds.Contains(body.Kind) ? null : "x and z apply only to " + string.Join(", ", CellKinds) + ".";
         }
 
         private static CommandResult Run(Map map, IncidentBody body)
@@ -291,6 +300,10 @@ namespace RiMCP.Command
             [DataMember(Name = "caravanId")] public string CaravanId { get; set; }
             [DataMember(Name = "pawnId")] public string PawnId { get; set; }
             [DataMember(Name = "stateDef")] public string StateDef { get; set; }
+            [DataMember(Name = "def")] public string Def { get; set; }
+            [DataMember(Name = "stuff")] public string Stuff { get; set; }
+            [DataMember(Name = "count")] public int? Count { get; set; }
+            [DataMember(Name = "age")] public int? Age { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
         }
     }

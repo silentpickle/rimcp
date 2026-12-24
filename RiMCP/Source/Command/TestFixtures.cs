@@ -45,19 +45,19 @@ namespace RiMCP.Command
             return PawnResult(pawn, pawn.health.hediffSet.BleedRateTotal > 0f, "The cuts left no bleeding wound.");
         }
 
-        private static Dictionary<string, object> PawnResult(Pawn pawn, bool worked, string declined)
+        public static Dictionary<string, object> PawnResult(Pawn pawn, bool worked, string declined)
         {
             return Dto.Obj(Dto.Field("fired", worked), Dto.Field("incident", null), Dto.Field("pawnId", ReadUtil.ThingId(pawn)),
                 Dto.Field("mentalState", pawn.MentalStateDef?.defName), Dto.Field("downed", pawn.Downed),
                 Dto.Field("declined", worked ? null : declined));
         }
 
-        private static Pawn RequirePawn(Map map, string id)
+        public static Pawn RequirePawn(Map map, string id)
         {
             return PawnReadService.FindPawn(map, id) ?? throw new CommandException(HttpStatus.NotFound, "No pawn '" + id + "' on this map.");
         }
 
-        private static T Named<T>(string defName) where T : Def
+        public static T Named<T>(string defName) where T : Def
         {
             return DefDatabase<T>.GetNamedSilentFail(defName)
                 ?? throw new CommandException(HttpStatus.NotFound, "No " + typeof(T).Name + " '" + defName + "'.");

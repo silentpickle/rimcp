@@ -21,6 +21,7 @@ internal static partial class Program
         Test("E1_incident_arguments", CheckTestIncidentArguments);
         Test("E1_wanderer_join", CheckWandererJoinKind);
         Test("E1_fixture_kinds", CheckFixtureKinds);
+        Test("E1_spawn_kinds", CheckSpawnKinds);
     }
 
     private static void CheckTestIncidentGate()
@@ -112,6 +113,20 @@ internal static partial class Program
         Check(validate("{\"kind\":\"mentalBreak\",\"pawnId\":\"Human1\",\"stateDef\":\"Berserk\"}") == null, "a named break is valid");
         Check(validate("{\"kind\":\"wound\",\"pawnId\":\"Human1\",\"stateDef\":\"Berserk\"}") != null, "stateDef applies only to mentalBreak");
         Check(validate("{\"kind\":\"fire\",\"pawnId\":\"Human1\"}") != null, "pawnId applies only to the pawn kinds");
+    }
+
+    // The kinds that put something into the game.
+    private static void CheckSpawnKinds()
+    {
+        Func<string, string> validate = IncidentValidator();
+        Check(validate("{\"kind\":\"thing\",\"def\":\"TransportPod\",\"x\":3,\"z\":4}") == null, "a thing at a cell is valid");
+        Check(validate("{\"kind\":\"thing\"}").Contains("needs def"), "a thing without its def is refused");
+        Check(validate("{\"kind\":\"pawn\",\"def\":\"Colonist\",\"age\":7}") == null, "a child is valid");
+        Check(validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"age\":7}").Contains("age applies only to pawn"), "age applies only to pawn");
+        Check(validate("{\"kind\":\"favor\",\"pawnId\":\"Human1\"}").Contains("needs count"), "favor needs its count");
+        Check(validate("{\"kind\":\"need\",\"pawnId\":\"Mech1\",\"def\":\"MechEnergy\",\"count\":10}") == null, "a need at a percent is valid");
+        Check(validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"count\":1000}") == null && validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"count\":1001}") != null, "count has its limit");
+        Check(validate("{\"kind\":\"birthday\"}").Contains("pawnId"), "a birthday needs its pawn");
     }
 
     private static void CheckTestIncidentArguments()
