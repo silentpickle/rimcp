@@ -13,6 +13,10 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   keeps the pause they expect.
 - **A run waits through a window only the player can answer.** Ending it would pause the game and
   leave nobody to start the next one. A window agents can answer ends the run as before.
+- **A letter on its last tick is taken off the list once its window is open.** The game opens such a
+  letter whenever nothing holds the clock, and does it again before the tick can pass, so letting go
+  of the window alone never moves the clock. The game drops the letter one tick later anyway, and the
+  open window keeps its choices. The reopened copy gets its own grace, so these take two.
 
 ## Gifts
 

@@ -14,6 +14,7 @@ namespace RiMCP.Command
         private static readonly HoldTimer Timer = new HoldTimer(GraceSeconds);
         private static readonly List<Window> Released = new List<Window>();
         private static Vector3 lastMouse;
+        private static bool letGo;
 
         public static void Update()
         {
@@ -22,13 +23,16 @@ namespace RiMCP.Command
             if (!BridgeRuntime.UnattendedPlay || Current.ProgramState != ProgramState.Playing)
             {
                 Timer.Step(false, playerPresent, Time.realtimeSinceStartup);
+                letGo = false;
                 return;
             }
 
             List<Window> holding = BlockingWindows.Now();
+            RetireReopened(holding.Count > 0);
             if (Timer.Step(holding.Count > 0, playerPresent, Time.realtimeSinceStartup))
             {
                 holding.ForEach(Release);
+                letGo = true;
             }
         }
 
@@ -43,6 +47,27 @@ namespace RiMCP.Command
         {
             Released.Where(window => !window.IsOpen).ToList().ForEach(window => window.forcePause = true);
             Released.RemoveAll(window => !window.IsOpen);
+        }
+
+        // Once a hold is let go, the game opens the first letter on its last tick again before that tick
+        // can pass, so the clock would never move. Its window is on screen now; the letter is done.
+        private static void RetireReopened(bool held)
+        {
+            if (!letGo)
+            {
+                return;
+            }
+            Letter due = Find.LetterStack.LettersListForReading.FirstOrDefault(letter => letter.ShouldAutomaticallyOpenLetter);
+            if (due == null)
+            {
+                letGo = false;
+                return;
+            }
+            if (held)
+            {
+                Find.LetterStack.RemoveLetter(due);
+                letGo = false;
+            }
         }
 
         private static void Release(Window window)

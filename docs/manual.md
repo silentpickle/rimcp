@@ -294,7 +294,9 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   go after a minute without the player's mouse or keyboard, whatever the window is and whichever mod
   it came from. Nothing is answered: the window stays open and `get_advance` lists it in
   `waitingWindows`. A run goes on through a window only the player can answer; one that agents can
-  answer still ends the run. A choice left open is lost if the game is closed or a save is loaded.
+  answer still ends the run. A letter that has run out of time takes two minutes, because the game
+  opens it a second time. A choice left open is lost if the game is closed, a save is loaded, or the
+  game opens another window of the same kind.
 - **Follow-up questions.** A command that triggers an "are you sure?" returns it in `dialogs`, or
   comes back `awaitingInput`. Answer with `answer_dialog`, or leave it on screen for the player.
   Once the player answers or the page changes, the agent's answer is refused.
