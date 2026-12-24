@@ -99,7 +99,8 @@ namespace RiMCP.Read
         // The filter's pawns, with those inside something, as list_pawns gives them.
         public static IEnumerable<PawnRole> EveryoneIn(Map map, string filter)
         {
-            return PawnsForFilter(map, filter).Concat(Matching(PawnGroups.Held(map), filter))
+            IEnumerable<Pawn> held = map == null ? Enumerable.Empty<Pawn>() : PawnGroups.Held(map);
+            return PawnsForFilter(map, filter).Concat(Matching(held, filter))
                 .OrderBy(row => row.Role).ThenBy(row => row.Pawn.LabelShortCap);
         }
 

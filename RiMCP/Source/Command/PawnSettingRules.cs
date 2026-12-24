@@ -257,7 +257,7 @@ namespace RiMCP.Command
                     return kind.Value;
                 }
             }
-            return pawn.OfColony ? "one of the colony" : "one of " + (pawn.Faction ?? "no faction");
+            return pawn.OfColony ? "one of the colony" : "a pawn of " + (pawn.Faction ?? "no faction");
         }
 
         private static KeyValuePair<string, Func<PawnStanding, string>> Rule(string setting, Func<PawnStanding, string> refusal)

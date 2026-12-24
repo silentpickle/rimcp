@@ -169,7 +169,7 @@ internal static partial class Program
             "Can't set allowedArea: allowed areas are only for the colony's own free people, animals and mechs, and this is a guest. What can be set: food policy, medicalCare.",
             "a refusal gives the reason and what can be set");
         CheckGolden((string)Invoke(SettingRules, "Refusal", "drug policy", HumanStanding()),
-            "Can't set drug policy: the Assign and Schedule tabs list only the colony's own people, and this is one of no faction. The game has no settings for this pawn.",
+            "Can't set drug policy: the Assign and Schedule tabs list only the colony's own people, and this is a pawn of no faction. The game has no settings for this pawn.",
             "a pawn that takes no setting");
     }
 

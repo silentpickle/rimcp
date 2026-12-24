@@ -1220,7 +1220,7 @@ Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 low
 
 *Administration · changes the game, retry-safe*
 
-Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction.
+Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

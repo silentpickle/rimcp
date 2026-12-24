@@ -73,7 +73,7 @@ namespace RiMCP.Read
                 case "inspectText": return InspectText(thing);
                 case "id": return ReadUtil.ThingId(thing);
                 case "def": return thing.def.defName;
-                case "cell": return Dto.Obj(Dto.Field("x", thing.Position.x), Dto.Field("z", thing.Position.z));
+                case "cell": return Dto.Obj(Dto.Field("x", thing.PositionHeld.x), Dto.Field("z", thing.PositionHeld.z));
                 default:
                     native = native ?? (Dictionary<string, object>)describe();
                     return native.TryGetValue(field, out object value) ? value : null;
