@@ -19,13 +19,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `M4_funeral_error` in `tests/Replay/suites/rituals.json` pins today's exception; the fix changes it, in its own `fix:`
   commit. Small.
 
-### A refused `designate` still leaves an agent log entry
-
-- **Where:** `RiMCP/Source/Command/DesignationCommandService.cs`, `Designate` and `DesignationRun`.
-- **What:** the 301-ids refusal and the rectangle refusals come after the agent log's "About" entry is written, so a
-  refused call still leaves an entry.
-- **Fix:** check the targets before the entry. A small `fix:` commit.
-
 ### History cursors depend on the machine's number format
 
 - **Where:** `RiMCP/Source/Read/EventHistory.cs`, `HistoryCursor`: `Decode` parses with `NumberFormatInfo.CurrentInfo`,
