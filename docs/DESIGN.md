@@ -52,6 +52,28 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   so after one trade by hand `TradeSession.Active` stays true for good.
 - **Windows the player opened are not offered for closing**, except the trade window: they are the
   player's to finish.
+## Operations
+
+- **Their own tools, not `set_bill`.** A booked operation is a bill on a pawn, but it has a body part, a
+  patient and warnings, and no repeat, radius or store settings. Sharing a tool would leave most of its
+  arguments meaningless for one half.
+- **The offered list is built again, not read from the tab.** The game builds it inside the code that draws
+  the Health tab, so it can't be called. `SurgeryOptions` makes the same calls in the same order
+  (`AvailableNow`, `AvailableReport`, `PotentiallyMissingIngredients`, `GetPartsToApplyOn`,
+  `AvailableOnNow`). Who can be operated on is the tab's own check, called with the pawn selected.
+- **Booking is the tab's call.** `HealthCardUtility.CreateSurgeryBill` does the rest, with its messages on, so
+  a watching player sees what they would after a click. The exception is a colony where nobody has the
+  skill: the game then opens a window that stops the clock, so the messages stay off and the
+  `noSkilledDoctor` warning says it.
+- **The game's questions become warnings.** A question left open in a window would stop the clock, and the
+  caller would learn of it only after booking. The preview asks the same functions first.
+- **`accept` covers more than the game asks about.** The game books an organ harvest or an execution at one
+  click, because a player sees the label and the patient. An agent can pick a wrong part number, so
+  whatever kills, takes a natural part or can't be taken back needs `accept`, as does harm to a faction.
+- **The success chance runs on a bill that is never booked.** The game works it out from a bill and the
+  medicine used. `SurgeryDoctors` makes one with the parameterless constructor, which takes no id from the
+  game, and puts in the best allowed medicine. The same bill answers whether a doctor may do it, so booked
+  and offered rows agree.
 
 ## Mech control groups
 

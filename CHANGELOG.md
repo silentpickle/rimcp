@@ -40,6 +40,7 @@ All notable changes to this project are documented in this file.
 
 - `get_building` lists the `contents` of every building that holds things (caskets, growth vats, biosculpter pods, scanners, extractors, gestators, transport pods, bookcases, frames), with the inspector's `status` text; these answered `supported: false` before. A gestator also gives its `activeBill`.
 - A mech gestator's bill shows `forming`: stage, cycles, time left in the cycle and its mechanitor. A `noWorker` blocker adds the game's own `reasons`.
+- **Operations.** `list_operations` (Observe) reads the Health tab's Operations list for a colonist, slave, prisoner, guest or animal: what is booked, in order, with the doctor who could do it and what is missing, and what can be booked now, with each body part, the game's reason when it is greyed out, and the best doctor's success chance. `set_operation` (Administration) books, cancels, reorders, suspends and resumes them, including giving a drug to a patient who can't get up. `preview: true` gives the warnings first. One that angers a faction, kills, or can't be undone is refused until `accept: true`.
 
 ### Changed
 
