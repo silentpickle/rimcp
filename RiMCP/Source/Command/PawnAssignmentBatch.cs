@@ -54,7 +54,7 @@ namespace RiMCP.Command
             {
                 return "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", ReadShape.PawnFilters) + ".";
             }
-            bool oneAtATime = kind == "prisonerinteraction" && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
+            bool oneAtATime = kind == PawnSettingRules.PrisonerInteraction && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
             return oneAtATime ? interactionMode + " can't be taken back once done, so set it one prisoner at a time with set_pawn_assignment." : null;
         }
 
@@ -62,7 +62,7 @@ namespace RiMCP.Command
         {
             string[] ids = body.PawnIds ?? PawnReadService.EveryoneIn(context.Map, body.Filter).Select(row => ReadUtil.ThingId(row.Pawn)).ToArray();
             List<PawnOutcome> outcomes = ids.Distinct().Select(id => ApplyToOne(context, id, kind, body)).ToList();
-            return new CommandResult(outcomes.Any(outcome => outcome.Changed), BatchReply(body.AssignmentKind.Trim(), outcomes));
+            return new CommandResult(outcomes.Any(outcome => outcome.Changed), BatchReply(kind, outcomes));
         }
 
         // A refused pawn is an exception from the handler, as the single tool reports it; here it

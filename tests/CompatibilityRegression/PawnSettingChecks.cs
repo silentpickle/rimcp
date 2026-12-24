@@ -11,7 +11,7 @@ internal static partial class Program
 {
     private const string SettingRules = "RiMCP.Command.PawnSettingRules";
     private const string StandingType = "RiMCP.Command.PawnStanding";
-    private const string AllSettings = "schedule,apparel policy,food policy,drug policy,reading policy,medicalCare,selfTend,hostilityResponse,allowedArea,carryMedicine";
+    private const string AllSettings = "schedule,apparel policy,food policy,drug policy,reading policy,medicalCare,selfTend,hostilityResponse,allowedArea,carryMedicine,clearForcedApparel";
 
     private static void RegisterPawnSettingChecks()
     {
@@ -25,6 +25,7 @@ internal static partial class Program
         Test("PN8_filter_names", CheckPawnFilterNames);
         Test("PN9_batch_refusals", CheckBatchRefusals);
         Test("PN10_batch_reply", CheckBatchReply);
+        Test("PN11_kind_names", CheckAssignmentKindNames);
     }
 
     private static void CheckBatchRefusals()
@@ -33,15 +34,15 @@ internal static partial class Program
         Func<string[], string, string, string, string> refusal = (ids, filter, kind, mode) => (string)Invoke(PrisonerService, "BatchRefusal", ids, filter, kind, mode);
         string[] one = { "Human1" };
         string[] blank = { " " };
-        Check(refusal(one, null, "allowedarea", null) == null && refusal(null, "Colonists", "allowedarea", null) == null, "pawnIds or a filter is enough");
+        Check(refusal(one, null, "allowedArea", null) == null && refusal(null, "Colonists", "allowedArea", null) == null, "pawnIds or a filter is enough");
         Check(refusal(null, null, "schedule", null) != null && refusal(one, "colonists", "schedule", null) != null, "neither and both are refused");
         Check(refusal(Enumerable.Repeat("Human1", TooManyPawns).ToArray(), null, "schedule", null) != null, "the batch has a limit");
         Check(refusal(blank, null, "schedule", null) != null, "an empty id is refused");
         Check(refusal(null, "robots", "schedule", null).Contains("mechs"), "an unknown filter lists the known ones");
-        Check(refusal(null, "prisoners", "prisonerinteraction", "Convert") == null, "prisoners can be set to Convert together");
+        Check(refusal(null, "prisoners", "prisonerInteraction", "Convert") == null, "prisoners can be set to Convert together");
         foreach (string mode in new[] { "Release", "execution" })
         {
-            Check(refusal(one, null, "prisonerinteraction", mode) != null, mode + " is one prisoner at a time");
+            Check(refusal(one, null, "prisonerInteraction", mode) != null, mode + " is one prisoner at a time");
         }
     }
 
@@ -70,6 +71,14 @@ internal static partial class Program
         Check((string)rejected["reason"] == "a guest" && string.Join(",", (string[])rejected["pawns"]) == "Cy,Di", "a refusal says who and why");
         var note = (Dictionary<string, object>)((object[])reply["notes"]).Single();
         Check(string.Join(",", (string[])note["pawns"]) == "Ana", "a note names its pawn");
+    }
+
+    private static void CheckAssignmentKindNames()
+    {
+        Func<string, string> kind = name => (string)Invoke(PrisonerService, "NormalizeAssignmentKind", name);
+        Check(kind("allowed_area") == "allowedArea" && kind(" Medical-Care ") == "medicalCare", "a kind is found in any spelling the tools have taken");
+        ExpectCommandError(BadRequest400, () => kind("mood"));
+        ExpectCommandError(BadRequest400, () => kind(" "));
     }
 
     private static string RolesMatching(string filter)

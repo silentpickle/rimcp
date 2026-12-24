@@ -111,6 +111,7 @@ namespace RiMCP.Command
         public const string HostilityResponse = "hostilityResponse";
         public const string AllowedArea = "allowedArea";
         public const string CarryMedicine = "carryMedicine";
+        public const string ClearForcedApparel = "clearForcedApparel";
         public const string PrisonerInteraction = "prisonerInteraction";
 
         private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
@@ -125,6 +126,7 @@ namespace RiMCP.Command
             Rule(HostilityResponse, pawn => pawn.ChoosesHostility ? null : "a hostility response is only for free colonists, and this is " + Kind(pawn)),
             Rule(AllowedArea, AreaRefusal),
             Rule(CarryMedicine, pawn => TabRefusal(pawn, pawn.HasStock)),
+            Rule(ClearForcedApparel, pawn => TabRefusal(pawn, pawn.HasApparelPolicy)),
             Rule(PrisonerInteraction, pawn => pawn.Prisoner ? null : "this is not a prisoner of the colony"),
         };
 

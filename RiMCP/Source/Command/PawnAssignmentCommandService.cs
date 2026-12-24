@@ -11,6 +11,20 @@ namespace RiMCP.Command
 {
     internal static partial class PawnAssignmentCommandService
     {
+        private static readonly Dictionary<string, Func<CommandContext, string, SetPawnAssignmentBody, CommandResult>> Kinds =
+            new Dictionary<string, Func<CommandContext, string, SetPawnAssignmentBody, CommandResult>>
+            {
+                { PawnSettingRules.Schedule, SetSchedule },
+                { "policy", SetPolicy },
+                { PawnSettingRules.MedicalCare, SetMedicalCare },
+                { PawnSettingRules.SelfTend, SetSelfTend },
+                { PawnSettingRules.HostilityResponse, SetHostilityResponse },
+                { PawnSettingRules.AllowedArea, SetAllowedArea },
+                { PawnSettingRules.CarryMedicine, SetCarryMedicine },
+                { PawnSettingRules.ClearForcedApparel, ClearForcedApparel },
+                { PawnSettingRules.PrisonerInteraction, SetPrisonerInteraction },
+            };
+
         public static BridgeResponse SetAssignment(BridgeRequest request, RouteMatch route)
         {
             string assignmentKind = NormalizeAssignmentKind(route["assignmentKind"]);
@@ -24,27 +38,7 @@ namespace RiMCP.Command
 
         private static CommandResult Apply(CommandContext context, string pawnId, string assignmentKind, SetPawnAssignmentBody body)
         {
-            switch (assignmentKind)
-            {
-                case "schedule":
-                    return SetSchedule(context, pawnId, body);
-                case "policy":
-                    return SetPolicy(context, pawnId, body);
-                case "medicalcare":
-                    return SetMedicalCare(context, pawnId, body);
-                case "selftend":
-                    return SetSelfTend(context, pawnId, body);
-                case "hostilityresponse":
-                    return SetHostilityResponse(context, pawnId, body);
-                case "allowedarea":
-                    return SetAllowedArea(context, pawnId, body);
-                case "carrymedicine":
-                    return SetCarryMedicine(context, pawnId, body);
-                case "prisonerinteraction":
-                    return SetPrisonerInteraction(context, pawnId, body);
-                default:
-                    throw new CommandException(HttpStatus.BadRequest, "Unknown assignment kind.");
-            }
+            return Kinds[assignmentKind](context, pawnId, body);
         }
 
         private static CommandResult SetSchedule(CommandContext context, string pawnId, SetPawnAssignmentBody body)
@@ -271,6 +265,21 @@ namespace RiMCP.Command
                 Dto.Field("carryMedicine", current)));
         }
 
+        // The Assign tab's Clear button beside the apparel policy: what the pawn was ordered to wear
+        // stays on until then, whatever the policy says.
+        private static CommandResult ClearForcedApparel(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        {
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.ClearForcedApparel);
+            Attempt(pawn, "forced apparel");
+            string[] cleared = PawnReadService.ForcedApparel(pawn);
+            pawn.outfits.forcedHandler.Reset();
+            Report(pawn, "forced apparel", "none", cleared != null);
+            return new CommandResult(cleared != null, Dto.Obj(
+                Dto.Field("assignmentKind", PawnSettingRules.ClearForcedApparel),
+                Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
+                Dto.Field("cleared", cleared)));
+        }
+
         private static CommandResult SetPrisonerInteraction(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
             PrisonerInteractionModeDef interactionMode = CommandUtil.ResolveDef<PrisonerInteractionModeDef>(
@@ -342,21 +351,13 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing assignment kind.");
             }
 
-            string normalized = assignmentKind.Trim().Replace("_", "").Replace("-", "").ToLowerInvariant();
-            switch (normalized)
+            string normalized = assignmentKind.Trim().Replace("_", "").Replace("-", "");
+            string kind = Kinds.Keys.FirstOrDefault(name => string.Equals(name, normalized, StringComparison.OrdinalIgnoreCase));
+            if (kind == null)
             {
-                case "schedule":
-                case "policy":
-                case "medicalcare":
-                case "selftend":
-                case "hostilityresponse":
-                case "allowedarea":
-                case "carrymedicine":
-                case "prisonerinteraction":
-                    return normalized;
-                default:
-                    throw new CommandException(HttpStatus.BadRequest, "Assignment kind must be schedule, policy, medicalCare, selfTend, hostilityResponse, allowedArea, carryMedicine, or prisonerInteraction.");
+                throw new CommandException(HttpStatus.BadRequest, "Assignment kind must be one of " + string.Join(", ", Kinds.Keys) + ".");
             }
+            return kind;
         }
 
         private static string NormalizePolicyKind(string policyKind)

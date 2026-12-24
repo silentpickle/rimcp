@@ -26,6 +26,7 @@ All notable changes to this project are documented in this file.
 - `get_pawn` and `list_pawns` give `certainty` (0 to 1) with a pawn's `ideoligion`, whoever the pawn is, and a prisoner's `convertTo`: the ideoligion a Convert prisoner is being converted to.
 
 - `set_pawn_assignments` gives one setting to many pawns in a call, named by `pawnIds` (up to 100) or by a `list_pawns` `filter`, such as one allowed area for every colonist. It takes `set_pawn_assignment`'s fields and a `requestId`. The reply names who changed, groups who was refused by reason, and passes on notes such as a pawn whose mental break ignores the area. Release and Execution are refused here and stay one prisoner at a time.
+- `set_pawn_assignment` kind `clearForcedApparel`, the Assign tab's Clear button: a pawn ordered to wear something keeps it on whatever its apparel policy says, until this. `include: ["assignments"]` lists what is forced in `forcedApparel`.
 - `list_pawns` filters `mechs`, `ghouls`, `entities`, `babies`, `children`, `held` and `colony` (everyone who is the colony's: people, animals, mechs and ghouls). Every filter, and `get_pawn`, now also finds a pawn inside something, such as a cryptosleep casket, a holding platform or a kidnapper's arms, and says so in `heldBy`. A colony mech's `role` is `colonyMech` and a ghoul's is `ghoul`, where both were `other`; `get_colony_status` counts them under those names.
 
 ### Changed

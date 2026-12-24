@@ -87,7 +87,7 @@ something.
 | Administration | [`set_building_toggles`](#set_building_toggles) | Set one toggle, named by its label from list_gizmos (such as For guests or For prisoners), on up to 50 buildings in one call, without reading each building's gizmos first. |
 | Administration | [`set_target_temperature`](#set_target_temperature) | Set a heater's, cooler's or other thermostat's target temperature in °C directly, as its gizmos would step to it. |
 | Administration | [`set_pawn_work_priority`](#set_pawn_work_priority) | Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 lowest. |
-| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction. |
+| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction; or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. |
 | Administration | [`set_pawn_assignments`](#set_pawn_assignments) | Give one setting to many pawns at once, named by pawnIds or by a list_pawns filter, such as one allowed area for every colonist. |
 | Administration | [`set_animal_training`](#set_animal_training) | Set desired training flags for one colony animal by TrainableDef defName. |
 | Administration | [`set_research_project`](#set_research_project) | Set the current research project by ResearchProjectDef defName. |
@@ -1220,13 +1220,13 @@ Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 low
 
 *Administration · changes the game, retry-safe*
 
-Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
+Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction; or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnId` | string | yes | Pawn ThingID or load id. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `prisonerInteraction` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |
@@ -1252,7 +1252,7 @@ Give one setting to many pawns at once, named by pawnIds or by a list_pawns filt
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnIds` | array of string; 1–100 items |  | The pawns to set. Give this or filter. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `prisonerInteraction` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |

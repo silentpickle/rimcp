@@ -574,7 +574,16 @@ namespace RiMCP.Read
                 Dto.Field("hostilityResponse", settings == null || !settings.UsesConfigurableHostilityResponse ? null : settings.hostilityResponse.ToString()),
                 Dto.Field("allowedArea", settings == null ? null : SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, pawn.MapHeld)),
                 Dto.Field("carryMedicine", SerializeCarryMedicine(pawn)),
+                Dto.Field("forcedApparel", ForcedApparel(pawn)),
                 Dto.Field("prisonerInteraction", pawn.guest == null ? null : ReadUtil.Def(pawn.guest.ExclusiveInteractionMode)));
+        }
+
+        // What the pawn was ordered to wear and so keeps on, or null.
+        public static string[] ForcedApparel(Pawn pawn)
+        {
+            return pawn.outfits == null || !pawn.outfits.forcedHandler.SomethingIsForced
+                ? null
+                : pawn.outfits.forcedHandler.ForcedApparel.Select(apparel => apparel.LabelCap.StripTags()).ToArray();
         }
 
         public static object SerializeAssignmentOptions(Map map)
@@ -583,7 +592,7 @@ namespace RiMCP.Read
             return Dto.Obj(
                 Dto.Field("assignmentKinds", new[]
                 {
-                    "schedule", "policy", "medicalCare", "selfTend", "hostilityResponse", "allowedArea", "carryMedicine", "prisonerInteraction"
+                    "schedule", "policy", "medicalCare", "selfTend", "hostilityResponse", "allowedArea", "carryMedicine", "clearForcedApparel", "prisonerInteraction"
                 }),
                 Dto.Field("timeAssignments", DefDatabase<TimeAssignmentDef>.AllDefsListForReading
                     .OrderBy(def => def.defName)

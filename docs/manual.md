@@ -340,7 +340,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   kidnapper's arms, has `heldBy`; it takes no orders until it is out.
 - **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
   `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
-  `prisonerInteraction`. A pawn takes the settings the game shows for it: a guest takes medical care
+  `prisonerInteraction`; or `clearForcedApparel`, after which a pawn ordered to wear something follows
+  its apparel policy again. A pawn takes the settings the game shows for it: a guest takes medical care
   and a food policy, a colonist in a mental break takes everything. A refusal names what can be set.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
