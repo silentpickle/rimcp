@@ -24,8 +24,10 @@ namespace RiMCP.Command
 
         private sealed class Turn
         {
+            public WindowHandle Handle;
+            // The one joined for it; null until the game has drawn one.
             public Window Window;
-            public Action<GUI.WindowFunction> Work;
+            public Action<Window, GUI.WindowFunction> Work;
             // Told why when the window never came to draw.
             public Action<string> Lapsed;
             public float Until;
@@ -67,15 +69,16 @@ namespace RiMCP.Command
         }
 
         // False outside a request, when nothing would wait for the answer.
-        public static bool Ask(Window window, Action<GUI.WindowFunction> work, Action<string> lapsed)
+        public static bool Ask(WindowHandle handle, Action<Window, GUI.WindowFunction> work, Action<string> lapsed)
         {
             if (asking == null)
             {
                 return false;
             }
             asking.Open++;
-            Waiting.Add(new Turn { Window = window, Work = work, Lapsed = lapsed, Until = Time.realtimeSinceStartup + MostSeconds, Batch = asking });
-            Join(window);
+            Turn turn = new Turn { Handle = handle, Work = work, Lapsed = lapsed, Until = Time.realtimeSinceStartup + MostSeconds, Batch = asking };
+            Waiting.Add(turn);
+            Find(turn);
             return true;
         }
 
@@ -86,14 +89,29 @@ namespace RiMCP.Command
                 return;
             }
             float now = Time.realtimeSinceStartup;
-            foreach (Turn turn in Waiting.Where(each => now > each.Until || !each.Window.IsOpen).ToList())
+            foreach (Turn turn in Waiting.Where(each => now > each.Until || !each.Handle.IsOpen).ToList())
             {
-                Lapse(turn, turn.Window.IsOpen ? NotDrawn() : "The window closed.");
+                Lapse(turn, turn.Handle.IsOpen ? NotDrawn() : "The window closed.");
             }
+            Waiting.ForEach(Find);
+        }
+
+        // Joins the window a turn waits for once there is one, and again when the game has made another.
+        private static void Find(Turn turn)
+        {
+            Window window = turn.Handle.Now;
+            if (window == null || window == turn.Window)
+            {
+                return;
+            }
+            Window before = turn.Window;
+            turn.Window = window;
+            Join(window);
+            Leave(before);
         }
 
         // The player's own click or key goes first; the window is left alone until it is over.
-        private static bool PlayerActing()
+        public static bool PlayerActing()
         {
             return Input.anyKey || GUIUtility.hotControl != 0 || Enumerable.Range(0, MouseButtons).Any(Input.GetMouseButtonUp);
         }
@@ -125,11 +143,11 @@ namespace RiMCP.Command
 
         private static void TakeTurns(Window window, GUI.WindowFunction draw)
         {
-            if (Event.current == null || Event.current.type != EventType.Repaint || !window.IsOpen || PlayerActing())
+            if (Event.current == null || Event.current.type != EventType.Repaint || PlayerActing())
             {
                 return;
             }
-            foreach (Turn turn in Waiting.Where(each => each.Window == window).ToList())
+            foreach (Turn turn in Waiting.Where(each => each.Window == window && each.Handle.IsOpen).ToList())
             {
                 Take(turn, draw);
             }
@@ -141,7 +159,7 @@ namespace RiMCP.Command
             {
                 Under(turn.Batch, () =>
                 {
-                    turn.Work(draw);
+                    turn.Work(turn.Window, draw);
                     return true;
                 });
             }
@@ -174,20 +192,18 @@ namespace RiMCP.Command
         private static void Finish(Turn turn)
         {
             Waiting.Remove(turn);
-            if (Waiting.All(each => each.Window != turn.Window))
-            {
-                Leave(turn.Window);
-            }
+            Leave(turn.Window);
             if (--turn.Batch.Open == 0)
             {
                 turn.Batch.Done.Set();
             }
         }
 
+        // Gives a window its own delegate back once no turn waits for it.
         private static void Leave(Window window)
         {
             GUI.WindowFunction draw;
-            if (Joined.TryGetValue(window, out draw))
+            if (window != null && Waiting.All(each => each.Window != window) && Joined.TryGetValue(window, out draw))
             {
                 Drawing.SetValue(window, draw);
                 Joined.Remove(window);
