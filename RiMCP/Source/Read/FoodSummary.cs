@@ -19,7 +19,7 @@ namespace RiMCP.Read
 
         public FoodSample Stored;
         public FoodSample InPrison;
-        // Stored medicine and the free colonists it is for, for the days it lasts.
+        // Medicine on the map, stored or loose, and the free colonists it is for, for the days it lasts.
         public int Medicine;
         public int Colonists;
         public readonly FoodSample LooseAllowed = new FoodSample();

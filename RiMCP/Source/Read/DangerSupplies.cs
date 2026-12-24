@@ -5,7 +5,7 @@ using Verse;
 
 namespace RiMCP.Read
 {
-    // How long stored medicine lasts. The game has no medicine use rate: tending uses one medicine
+    // How long the medicine on the map lasts, stored or loose. The game has no medicine use rate: tending uses one medicine
     // per tend while someone needs it. MedicinePerColonistPerDay is RimMCP's planning estimate of
     // one medicine per colonist every five days, averaged over raids, illness and accidents; it
     // only sets when the row warns, and is named so it can be tuned in one place.
@@ -65,7 +65,7 @@ namespace RiMCP.Read
                 return;
             }
             float days = MedicineSupply.Days(Medicine, Colonists) ?? 0f;
-            string label = "Stored medicine lasts " + Math.Round(days, 1) + " days at " + MedicineSupply.MedicinePerColonistPerDay
+            string label = "All medicine on the map, stored or loose, lasts " + Math.Round(days, 1) + " days at " + MedicineSupply.MedicinePerColonistPerDay
                 + " per colonist a day" + (NeedTending > 0 ? ", and " + NeedTending + " need tending now" : "")
                 + ": make or buy medicine, or grow healroot.";
             rows.Add(DangerSnapshot.Row("resources", "medicineDays", level, label, Medicine, "list_resources", null));

@@ -465,6 +465,10 @@ mechanitor can't change them now. `set_mech_group` sets a group's `workMode`, mo
 into it with `mechIds`, or both; the reply gives `previousWorkMode` and `moved`. Only mechs in a
 group set to Escort leave with their mechanitor's caravan.
 
+A mech low on energy has `notRecharging`: `why` names what stops it and `rechargers` counts those for its
+kind by what stops each. `fullOfWastepacks` means that the packs have to be hauled out before the
+recharger takes another mech. A `mechsNotCharging` danger lists the mechs that waiting will not help.
+
 ### Research
 
 `get_research` shows the current project and what blocks it. `set_research_project` chooses one by

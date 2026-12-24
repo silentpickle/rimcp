@@ -3,15 +3,21 @@ using System.Collections.Generic;
 using System.Linq;
 using Verse;
 
-// Danger rows for what a colony could lose without being told: a pawn bleeding on its feet.
+// Danger rows for what a colony could lose without being told: a pawn bleeding on its feet, and
+// mechs that cannot recharge.
 internal static partial class Program
 {
     private const int HalfDayTicks = 30000;
+    private const float LowMechEnergy = 0.1f;
+    private const float MechShutdownEdge = 0.15f;
 
     private static void RegisterDangerGapChecks()
     {
         Test("DG1_bleed_level", CheckBleedLevel);
         Test("DG2_bleed_row", CheckBleedRow);
+        Test("DG3_charger_reason", CheckChargerReason);
+        Test("DG4_mech_reason", CheckMechReason);
+        Test("DG5_charge_row", CheckChargeRow);
     }
 
     private static void CheckBleedLevel()
@@ -30,5 +36,81 @@ internal static partial class Program
         Check(rows.Contains("\"code\":\"bleeding\",\"severity\":\"major\""), "the soonest to die sets the level: " + rows);
         Check(rows.IndexOf("Jesse", StringComparison.Ordinal) < rows.IndexOf("Scratched", StringComparison.Ordinal), "the soonest to die is named first: " + rows);
         Check(rows.Contains("\"ticksToBleedOut\":" + HalfDayTicks), "the row says how long is left: " + rows);
+    }
+
+    private static string ChargerReason(params object[] changed)
+    {
+        object facts = NewRead("ChargerFacts", "Powered", true, "InArea", true, "Reachable", true, "Reservable", true);
+        SetFields(facts, changed);
+        return (string)Invoke("RiMCP.Read.MechCharging", "ChargerBlock", facts);
+    }
+
+    private static string FromChargers(params string[] blocks)
+    {
+        return (string)Invoke("RiMCP.Read.MechCharging", "FromChargers", new object[] { blocks });
+    }
+
+    private static void CheckChargerReason()
+    {
+        Check(ChargerReason() == null, "nothing stops a working recharger");
+        Check(ChargerReason("FullOfWaste", true, "Powered", false) == "fullOfWastepacks", "a full recharger is full before it is unpowered");
+        Check(ChargerReason("Powered", false) == "noPower", "an unpowered recharger");
+        Check(ChargerReason("InArea", false, "Forbidden", true) == "outsideAllowedArea", "the area is why the game calls it forbidden");
+        Check(ChargerReason("Forbidden", true) == "forbidden", "a forbidden recharger");
+        Check(ChargerReason("Reachable", false) == "unreachable", "a walled-off recharger");
+        Check(ChargerReason("InUse", true) == "inUse", "a busy recharger");
+        Check(ChargerReason("Reservable", false) == "reserved", "a reserved recharger");
+        Check(FromChargers() == "noRecharger", "none for its kind");
+        Check(FromChargers("fullOfWastepacks", null) == "rechargerFree", "one free recharger is enough");
+        Check(FromChargers("fullOfWastepacks", "fullOfWastepacks", "inUse") == "waitingForRecharger", "a busy one will come free");
+        Check(FromChargers("noPower", "fullOfWastepacks", "fullOfWastepacks") == "fullOfWastepacks", "the commonest fault is the reason");
+    }
+
+    private static object MechFacts(float energy, params object[] changed)
+    {
+        object facts = NewRead("MechChargeFacts", "Controlled", true, "WorkMode", "Work", "Energy", energy, "ChargeBelow", Half);
+        SetFields(facts, changed);
+        return facts;
+    }
+
+    private static bool NeedsCharge(object facts)
+    {
+        return (bool)Invoke("RiMCP.Read.MechCharging", "NeedsCharge", facts);
+    }
+
+    private static string MechReason(object facts)
+    {
+        return (string)Invoke("RiMCP.Read.MechCharging", "MechBlock", facts);
+    }
+
+    private static void CheckMechReason()
+    {
+        Check(NeedsCharge(MechFacts(JustBelowHalf)), "below its group's range a mech needs to recharge");
+        Check(!NeedsCharge(MechFacts(Half)), "at the range it does not");
+        Check(!NeedsCharge(MechFacts(LowMechEnergy, "Charging", true)), "a mech on a recharger is seen to");
+        Check(NeedsCharge(MechFacts(LowMechEnergy, "ChargeBelow", 0f)), "a low mech is named though its group would not send it");
+        Check(MechReason(MechFacts(LowMechEnergy)) == null, "nothing stops a mech at work from going");
+        Check(MechReason(MechFacts(LowMechEnergy, "ChargeBelow", 0f)) == "aboveGroupChargeRange", "its group's range keeps it away");
+        Check(MechReason(MechFacts(LowMechEnergy, "WorkMode", "Escort")) == "escortMode", "Escort never sends a mech to recharge");
+        Check(MechReason(MechFacts(LowMechEnergy, "WorkMode", "SelfShutdown")) == "dormantMode", "a dormant mech stays put");
+        Check(MechReason(MechFacts(LowMechEnergy, "Drafted", true, "WorkMode", "Escort")) == "drafted", "the draft comes first");
+    }
+
+    private static List<Dictionary<string, object>> ChargeRows(float energy)
+    {
+        object probe = NewRead("MechChargeProbe");
+        object problem = NewRead("ChargeProblem", "Pawn", PinPawn("Militor 1", PinPawnNumber), "Energy", energy, "Why", "fullOfWastepacks");
+        ((System.Collections.IList)probe.GetType().GetField("Found").GetValue(probe)).Add(problem);
+        var rows = new List<Dictionary<string, object>>();
+        probe.GetType().GetMethod("AddRows").Invoke(probe, new object[] { rows });
+        return rows;
+    }
+
+    private static void CheckChargeRow()
+    {
+        Check(RowSummary(ChargeRows(LowMechEnergy).Single()) == "mechsNotCharging|major|1", "a mech near shutdown is major");
+        Check(RowSummary(ChargeRows(MechShutdownEdge).Single()) == "mechsNotCharging|minor|1", "above that it is minor");
+        Check(Json.Serialize(ChargeRows(LowMechEnergy)).Contains("\"why\":\"fullOfWastepacks\""), "the row says why");
+        Check(ProbeRows("MechChargeProbe").Count == 0, "no mechs in trouble, no row");
     }
 }

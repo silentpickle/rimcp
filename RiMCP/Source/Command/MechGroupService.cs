@@ -181,7 +181,25 @@ namespace RiMCP.Command
             return tracker.controlGroups.Select(group => Dto.Obj(
                 Dto.Field("group", group.Index),
                 Dto.Field("workMode", SummaryDto.Def(group.WorkMode)),
-                Dto.Field("mechs", group.MechsForReading.Select(SummaryDto.Pawn).ToArray()))).ToArray();
+                Dto.Field("rechargeBelowPercent", MechCharging.ToPercent(group.mechRechargeThresholds.min)),
+                Dto.Field("rechargeToPercent", MechCharging.ToPercent(group.mechRechargeThresholds.max)),
+                Dto.Field("mechs", group.MechsForReading.Select(DescribeMech).ToArray()))).ToArray();
+        }
+
+        private static Dictionary<string, object> DescribeMech(Pawn mech)
+        {
+            Dictionary<string, object> dto = SummaryDto.Pawn(mech);
+            int? energy = MechCharging.EnergyPercent(mech);
+            if (energy != null)
+            {
+                dto["energyPercent"] = energy;
+            }
+            ChargeProblem problem = MechCharging.Of(mech);
+            if (problem != null)
+            {
+                dto["notRecharging"] = problem.ToDto();
+            }
+            return dto;
         }
 
         [DataContract]
