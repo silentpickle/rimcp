@@ -140,6 +140,7 @@ internal static partial class Program
         RegisterRitualDialogChecks();
         RegisterNamingInputChecks();
         RegisterNewGameSetupChecks();
+        RegisterChoiceWindowChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();

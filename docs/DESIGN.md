@@ -134,6 +134,17 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a tool. Handing over goods a settlement asked for is one. A button that has its own tool, such as
   trading or attacking a settlement, is refused and names that tool.
 
+## Choice windows
+
+- **Picks are always the caller's.** A trait or a passion can't be taken back, so nothing is chosen by
+  default: `accept` without the full number of `picks` is refused, and the page lists every choice with
+  what the game says about it.
+- **`answer_letter` opens, `answer_dialog` answers.** A growth moment is a letter without options, so
+  `open: true` shows its window the way clicking the letter does. The same window also opens by itself on
+  the letter's last tick, and then the same answer works.
+- **One shape for windows that tick boxes.** `PickWindow` holds what differs. Windows that build a list of
+  goods or change an ideoligion are not picks; they need a tool of their own.
+
 ## Mech control groups
 
 - **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no

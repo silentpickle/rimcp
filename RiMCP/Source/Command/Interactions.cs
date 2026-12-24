@@ -108,7 +108,8 @@ namespace RiMCP.Command
             {
                 return TradeWindow.For(trade);
             }
-            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window);
+            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window) ??
+                GrowthDialog.For(window as RimWorld.Dialog_GrowthMomentChoices) ?? DryadCasteDialog.For(window as RimWorld.Dialog_ChangeDryadCaste);
         }
 
         // A window that stops the clock, which an agent's call opened and no adapter can fill in: it

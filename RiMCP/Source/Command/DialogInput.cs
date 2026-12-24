@@ -7,12 +7,14 @@ namespace RiMCP.Command
     internal sealed class DialogInput
     {
         public const string NamesField = "names";
+        public const string PicksField = "picks";
         public const string RolePawnsField = "rolePawns";
         public const string SpectatorIdsField = "spectatorIds";
 
         public static readonly DialogInput None = new DialogInput();
 
         public string[] Names;
+        public string[] Picks;
         public string[] RolePawns;
         public string[] SpectatorIds;
 
@@ -45,6 +47,7 @@ namespace RiMCP.Command
         private IEnumerable<KeyValuePair<string, string[]>> Fields()
         {
             yield return new KeyValuePair<string, string[]>(NamesField, Names);
+            yield return new KeyValuePair<string, string[]>(PicksField, Picks);
             yield return new KeyValuePair<string, string[]>(RolePawnsField, RolePawns);
             yield return new KeyValuePair<string, string[]>(SpectatorIdsField, SpectatorIds);
         }

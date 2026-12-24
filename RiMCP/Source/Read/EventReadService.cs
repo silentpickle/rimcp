@@ -173,7 +173,7 @@ namespace RiMCP.Read
             IEnumerable<Letter> shown = Find.LetterStack.LettersListForReading.Where(letter => letter.CanShowInLetterStack);
             return EventBudget.After(shown, letter => letter.ID, context.Request.OptionalInt("lettersAfter"))
                 .Select(letter => LetterRow(letter, context.Tick))
-                .Where(row => filter == AllLetters || Waits(row.ContainsKey("options"), row.ContainsKey("answeredBy"))).ToList();
+                .Where(row => filter == AllLetters || Waits(row.ContainsKey("options"), row.ContainsKey("reason"))).ToList();
         }
 
         internal static string LetterFilter(string value)
@@ -186,10 +186,10 @@ namespace RiMCP.Read
             return filter;
         }
 
-        // A letter waits for an answer when it has options, or a window only the player can answer.
-        internal static bool Waits(bool hasOptions, bool leftToPlayer)
+        // A letter waits for an answer when it has options, or a window of its own.
+        internal static bool Waits(bool hasOptions, bool ownWindow)
         {
-            return hasOptions || leftToPlayer;
+            return hasOptions || ownWindow;
         }
 
         private static Dictionary<string, object> LetterRow(Letter letter, int tick)
@@ -198,8 +198,8 @@ namespace RiMCP.Read
             Quest quest = choice == null || choice.quest == null || choice.quest.hidden ? null : choice.quest;
             List<LetterChoice> choices = choice == null ? new List<LetterChoice>() : LetterChoices.Of(choice);
             bool answerable = LetterChoices.Answerable(choices);
-            // A letter with its own window, which cannot be dismissed, is answered by the player.
-            bool leftToPlayer = choice == null && !letter.CanDismissWithRightClick;
+            // A letter with its own window, which cannot be dismissed, is answered there.
+            bool ownWindow = choice == null && !letter.CanDismissWithRightClick;
             return Dto.Obj(
                 Dto.Field("id", letter.ID),
                 Dto.Field("label", Clean(letter.Label.ToString())),
@@ -212,8 +212,8 @@ namespace RiMCP.Read
                 Dto.Field("canDismiss", letter.CanDismissWithRightClick),
                 Dto.Field("postedBy", AgentLog.PostedBy(letter.GetUniqueLoadID())),
                 Dto.Field("targets", Targets(letter.lookTargets)),
-                Dto.Field("answeredBy", leftToPlayer ? "player" : null),
-                Dto.Field("reason", leftToPlayer ? LeftToPlayer(letter) : null),
+                Dto.Field("answeredBy", ownWindow && !OpensForAgents(letter) ? "player" : null),
+                Dto.Field("reason", ownWindow ? LeftToPlayer(letter) : null),
                 Dto.Field("revision", answerable ? LetterChoices.Revision(GameContext.LoadId, letter, choices) : null),
                 Dto.Field("options", answerable ? Options(choices) : null));
         }
@@ -231,10 +231,15 @@ namespace RiMCP.Read
                 Dto.Field("disabledReason", option.DisabledReason))).ToArray();
         }
 
+        public static bool OpensForAgents(Letter letter)
+        {
+            return letter is ChoiceLetter_GrowthMoment && GrowthDialog.Complete;
+        }
+
         public static string LeftToPlayer(Letter letter)
         {
-            return letter is ChoiceLetter_GrowthMoment
-                ? "is answered in its own window, choosing what a child learns at a growth moment; agents cannot use it yet, so it is left to the player."
+            return OpensForAgents(letter)
+                ? "is answered in its own window, choosing what a child learns at a growth moment: answer_letter with open true gives it as a dialog."
                 : "opens its own window, which agents cannot answer yet; it is left to the player.";
         }
 

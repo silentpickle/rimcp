@@ -19,8 +19,8 @@ namespace RiMCP.Command
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             RequireGame();
             int letterId = ParseId(route["letterId"], "letterId");
-            RequestKey key = RequestKey.For("answer_letter", requestId, null, letterId, body.Option, body.Revision, body.Dismiss);
-            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => AnswerLetter(letterId, body));
+            RequestKey key = RequestKey.For("answer_letter", requestId, null, letterId, body.Option, body.Revision, body.Dismiss, body.Open);
+            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => body.Open == true ? OpenLetter(letterId, body) : AnswerLetter(letterId, body));
         }
 
         public static BridgeResponse RespondToQuest(BridgeRequest request, RouteMatch route)
@@ -53,7 +53,7 @@ namespace RiMCP.Command
             }
             int page = body.Page.Value;
             string interactionId = route["interactionId"];
-            var input = new DialogInput { Names = body.Names, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
+            var input = new DialogInput { Names = body.Names, Picks = body.Picks, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
             // Receipt first, so a retry is answered even after the dialog is forgotten.
             RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimId, body.AimX, body.AimZ, input.Key());
             return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
@@ -90,13 +90,43 @@ namespace RiMCP.Command
             });
         }
 
-        private static CommandResult AnswerLetter(int letterId, AnswerLetterBody body)
+        private static Letter WaitingLetter(int letterId)
         {
             Letter letter = Find.LetterStack.LettersListForReading.FirstOrDefault(each => each.ID == letterId && each.CanShowInLetterStack);
             if (letter == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "Letter " + letterId + " is not waiting: it was answered, dismissed, or expired. get_events lists the letters waiting.");
             }
+            return letter;
+        }
+
+        // For a letter answered in a window of its own: the window comes back as a dialog.
+        private static CommandResult OpenLetter(int letterId, AnswerLetterBody body)
+        {
+            if (body.Dismiss == true || !string.IsNullOrEmpty(body.Option))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give open on its own, without option or dismiss.");
+            }
+            Letter letter = WaitingLetter(letterId);
+            string label = letter.Label.ToString().StripTags();
+            AgentLog.About("Open the letter '" + label + "'", letter.lookTargets);
+            if (!EventReadService.OpensForAgents(letter))
+            {
+                throw new CommandException(HttpStatus.Conflict, "'" + label + "' " + (letter is ChoiceLetter ? "has its options in get_events; give option." : EventReadService.LeftToPlayer(letter)));
+            }
+            ActionOrigin origin = GameActions.Of(new[] { letter.GetType() });
+            Press.Check(origin);
+            List<Window> before = FollowUps.Snapshot();
+            letter.OpenLetter();
+            Dictionary<string, object> data = Dto.Obj(Dto.Field("letterId", letterId), Dto.Field("opened", true));
+            AgentLog.Done("Opened the letter '" + label + "'", letter.lookTargets);
+            FollowUps.Report(data, "answer_letter", label, FollowUps.OpenedSince(before), origin: origin);
+            return new CommandResult(true, data);
+        }
+
+        private static CommandResult AnswerLetter(int letterId, AnswerLetterBody body)
+        {
+            Letter letter = WaitingLetter(letterId);
             string label = letter.Label.ToString().StripTags();
             AgentLog.About((body.Dismiss == true ? "Dismiss" : "Answer") + " the letter '" + label + "'", letter.lookTargets);
             AgentLog.Decision();
@@ -398,6 +428,9 @@ namespace RiMCP.Command
             [DataMember(Name = "dismiss")]
             public bool? Dismiss { get; set; }
 
+            [DataMember(Name = "open")]
+            public bool? Open { get; set; }
+
             [DataMember(Name = "requestId")]
             public string RequestId { get; set; }
         }
@@ -441,6 +474,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "aimZ")]
             public int? AimZ { get; set; }
+
+            [DataMember(Name = "picks")]
+            public string[] Picks { get; set; }
 
             [DataMember(Name = "names")]
             public string[] Names { get; set; }

@@ -331,6 +331,17 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   for each field in order, to give your own. The window's own check decides, and its reason comes back.
   This covers the faction, settlement and gravship, babies, animals, mechs and colonists, and every
   rename window (areas, zones, storage, pens, bills, policies).
+- **Choice windows.** A child's growth moment and a gauranlen tree's caste list what can be ticked in
+  `fields`: each `role` says how many to `choose` and gives `choices` with ids. Answer `accept` with
+  `picks`. For a growth moment, `answer_letter` with `open: true` opens the letter's window first. The
+  choice can't be undone, and `cancel: true` leaves it for later until the letter runs out.
+- **Windows that still need the player.** Trade, caravan and pod loading windows are better reached by
+  their own tools where there is one (`preview_trade`, `preview_caravan_draft`). These have no other way
+  yet: loading transporters and map portals, the styling station, assembling or choosing a xenogerm,
+  reforming an ideoligion and moving colonists to one, new wanderers after the colony is lost, what to
+  take to an archonexus colony, auto-slaughter, policies, medical defaults, mech recharge settings,
+  reward preferences and color pickers. A mod's window needs the player unless it is one of the game's
+  kinds.
 - **Letters.** `get_events` lists alerts (with the pawns and places they concern), letters waiting
   (with a choice letter's options and `revision`), and the History tab page by page. Pass
   `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
