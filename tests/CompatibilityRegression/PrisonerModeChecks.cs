@@ -8,8 +8,8 @@ using RimWorld.Planet;
 using Verse;
 
 // set_pawn_assignment's prisoner mode checks (PawnAssignmentCommandService.ValidateInteractionMode) on a pawn and
-// modes built in the test, for the refusals the replay save cannot reach: a non-exclusive mode, a prisoner who cannot
-// be recruited, and classic ideoligion mode. Each case's mode refuses at every check from one point on, so the
+// modes built in the test, for the refusals the replay save cannot reach: a prisoner who cannot be recruited, and
+// classic ideoligion mode. A non-exclusive mode meets the same checks. Each case's mode refuses at every check from one point on, so the
 // message shows which check comes first. A mode that passes every check here would next read the game's mod config,
 // which fails under Mono for the rest of the run; so passing modes, the hemogenic check and the Anomaly checks stay
 // with the prisoner_interaction replay suite, and no case here sets the hemogenic flag.
@@ -19,7 +19,6 @@ internal static partial class Program
     private const string PrisonerService = "RiMCP.Command.PawnAssignmentCommandService";
     private const string PrisonerColonistTime = "RegressionColonistTime";
     private const float PrisonerColonistTicks = 1f;
-    private const string PrisonerNonExclusive = "CommandException 409 Non-exclusive prisoner interactions are not supported by this command.";
     private const string PrisonerWild = "CommandException 409 RegressionMode is not available for wild people: they are tamed, not recruited. Use designate_animal with action tame, and a colonist with Handling on tames them in their cell.";
     private const string PrisonerUnrecruitable = "CommandException 409 Interaction mode is not available for non-recruitable prisoners.";
     private const string PrisonerClassic = "CommandException 409 Interaction mode is not available in classic ideoligion mode.";
@@ -45,7 +44,7 @@ internal static partial class Program
             PrisonerCase("classic", () => PrisonerRefusal(PrisonerMode(), PrisonerPawn(plain, false, 0f))),
         };
         string actual = WithPrisonerGame(wild, true, () => string.Join(" || ", cases.Select(entry => entry.Key + "=" + entry.Value()).ToArray()));
-        string expected = "nonExclusive=" + PrisonerNonExclusive
+        string expected = "nonExclusive=" + PrisonerWild
             + " || wild=" + PrisonerWild
             + " || unrecruitable=" + PrisonerUnrecruitable
             + " || bloodfeederOffMap=" + PrisonerClassic

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Command;
 using Verse;
 using Verse.AI;
 using RiMCP.Util;
@@ -65,7 +66,7 @@ namespace RiMCP.Read
         {
             var remaining = new Dictionary<ThingDef, int>();
             var firstSite = new Dictionary<ThingDef, Thing>();
-            foreach (Thing site in sites)
+            foreach (Thing site in sites.Where(each => !(each is Blueprint_Install)))
             {
                 AddRemaining((IConstructible)site, site, remaining, firstSite);
             }
@@ -126,33 +127,57 @@ namespace RiMCP.Read
 
         private static Dictionary<string, object> Describe(Map map, Thing site)
         {
-            object[] needs = Needs(map, site);
+            Thing moved = (site as Blueprint_Install)?.MiniToInstallOrBuildingToReinstall;
+            object[] needs = moved == null ? Needs(map, site) : System.Array.Empty<object>();
             Pawn worker = Worker(map, site);
             BuilderCheck builders = Builders(map, site);
             Thing blocking = GenConstruct.FirstBlockingThing(site, null);
-            string verdict = Verdict(site, worker, builders, blocking, needs);
+            string verdict = worker == null && LeftForbidden(moved) ? Forbidden : Verdict(site, worker, builders, blocking, needs);
             Frame frame = site as Frame;
             Dictionary<string, object> dto = Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(site)),
                 Dto.Field("def", BuiltDef(site)?.defName),
                 Dto.Field("stage", frame != null ? "frame" : "blueprint"),
                 Dto.Field("cell", ReadUtil.Cell(site.Position)),
+                Dto.Field("moves", moved == null ? null : Moved(moved)),
                 Dto.Field("stuff", ((IConstructible)site).EntityToBuildStuff()?.defName),
                 Dto.Field("workLeft", frame == null ? null : (int?)frame.WorkLeft),
                 Dto.Field("verdict", verdict),
-                Dto.Field("worker", worker == null ? null : Dto.Obj(
-                    Dto.Field("id", ReadUtil.ThingId(worker)),
-                    Dto.Field("job", worker.CurJobDef?.defName))),
+                Dto.Field("worker", WorkerRow(worker)),
                 Dto.Field("needs", needs.Length == 0 ? null : needs),
-                Dto.Field("blockedBy", blocking == null ? null : Dto.Obj(
-                    Dto.Field("id", ReadUtil.ThingId(blocking)),
-                    Dto.Field("def", blocking.def.defName))),
+                Dto.Field("blockedBy", BlockingRow(blocking)),
                 Dto.Field("refusals", builders.Reasons.Count == 0 || builders.Able > 0 || blocking != null ? null : builders.Reasons.ToArray()));
             foreach (KeyValuePair<string, object> field in BuilderCounts(builders.Able, builders.Constructors, blocking != null))
             {
                 dto[field.Key] = field.Value;
             }
             return dto;
+        }
+
+        private static Dictionary<string, object> WorkerRow(Pawn worker)
+        {
+            return worker == null ? null : Dto.Obj(Dto.Field("id", ReadUtil.ThingId(worker)), Dto.Field("job", worker.CurJobDef?.defName));
+        }
+
+        private static Dictionary<string, object> BlockingRow(Thing blocking)
+        {
+            return blocking == null ? null : Dto.Obj(Dto.Field("id", ReadUtil.ThingId(blocking)), Dto.Field("def", blocking.def.defName));
+        }
+
+        // Nobody fetches a forbidden building, whatever the site is like.
+        private static bool LeftForbidden(Thing moved)
+        {
+            return moved != null && moved.IsForbidden(Faction.OfPlayer);
+        }
+
+        // What an install blueprint is for: the packed item, or the building where it still stands.
+        private static Dictionary<string, object> Moved(Thing moved)
+        {
+            return Dto.Obj(
+                Dto.Field("id", ReadUtil.ThingId(moved)),
+                Dto.Field("packed", moved is MinifiedThing),
+                Dto.Field("from", ReadUtil.Cell(moved.PositionHeld)),
+                Dto.Field("forbidden", LeftForbidden(moved) ? (bool?)true : null));
         }
 
         // While something is in the way, the game refuses every builder, so "builders: 0" beside
@@ -274,15 +299,18 @@ namespace RiMCP.Read
             public readonly List<object> Reasons = new List<object>();
         }
 
-        // Each colonist with Construction on, asked as the work giver asks.
+        // Each colonist with Construction on, asked as the work giver asks. Moving a building is also
+        // hauling work, and replanting a tree is growing.
         private static BuilderCheck Builders(Map map, Thing site)
         {
             var check = new BuilderCheck();
             var seen = new HashSet<string>();
-            foreach (Pawn pawn in map.mapPawns.FreeColonistsSpawned.Where(Constructs))
+            Thing moved = (site as Blueprint_Install)?.MiniToInstallOrBuildingToReinstall;
+            WorkTypeDef[] work = moved == null ? new[] { WorkTypeDefOf.Construction } : InstallWork.For(BuiltDef(site));
+            foreach (Pawn pawn in map.mapPawns.FreeColonistsSpawned.Where(pawn => work.Any(type => Does(pawn, type))))
             {
                 check.Constructors++;
-                string reason = Refusal(pawn, site);
+                string reason = moved == null ? Refusal(pawn, site) : MoveRefusal(pawn, site, moved);
                 if (reason == null)
                 {
                     check.Able++;
@@ -295,22 +323,35 @@ namespace RiMCP.Read
             }
             if (check.Able == 0 && check.Reasons.Count == 0)
             {
-                check.Reasons.Add(Dto.Obj(Dto.Field("reason", "No colonist who can act has Construction on.")));
+                check.Reasons.Add(Dto.Obj(Dto.Field("reason", "No colonist who can act has " + string.Join(" or ", work.Select(type => type.labelShort.CapitalizeFirst()).ToArray()) + " on.")));
             }
             return check;
         }
 
-        private static bool Constructs(Pawn pawn)
+        private static bool Does(Pawn pawn, WorkTypeDef work)
         {
             return !pawn.Downed && !pawn.Drafted && pawn.workSettings != null && pawn.workSettings.EverWork
-                && !pawn.WorkTypeIsDisabled(WorkTypeDefOf.Construction) && pawn.workSettings.WorkIsActive(WorkTypeDefOf.Construction);
+                && !pawn.WorkTypeIsDisabled(work) && pawn.workSettings.WorkIsActive(work);
         }
 
         // Null when the game would let this pawn work on the site now.
         private static string Refusal(Pawn pawn, Thing site)
         {
+            return Refused(() => GenConstruct.CanConstruct(site, pawn, WorkTypeDefOf.Construction));
+        }
+
+        // The same for a building to move, which the pawn must also be able to fetch.
+        private static string MoveRefusal(Pawn pawn, Thing site, Thing moved)
+        {
+            return Refused(() => GenConstruct.CanConstruct(site, pawn, checkSkills: false, forced: false, jobForReservation: JobDefOf.HaulToContainer))
+                ?? (moved.IsForbidden(pawn) ? "What is to be moved is forbidden." : null)
+                ?? Refused(() => pawn.CanReserveAndReach(moved, PathEndMode.ClosestTouch, pawn.NormalMaxDanger()));
+        }
+
+        private static string Refused(System.Func<bool> allows)
+        {
             JobFailReason.Clear();
-            bool able = GenConstruct.CanConstruct(site, pawn, WorkTypeDefOf.Construction);
+            bool able = allows();
             string reason = able ? null : JobFailReason.Reason ?? "The game gives no reason (for example, it cannot reserve or reach the site).";
             JobFailReason.Clear();
             return reason == null ? null : reason.StripTags();

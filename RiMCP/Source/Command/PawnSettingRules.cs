@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI.Group;
 
@@ -38,6 +39,17 @@ namespace RiMCP.Command
         public bool HasDrugPolicy;
         public bool HasReadingPolicy;
         public bool HasStock;
+        public bool Slave;
+        public bool KnowsObedience;
+        public bool KnowsDig;
+        public bool KnowsForage;
+        public bool AutoSlaughters;
+        public bool InCaravan;
+        public bool LastCaravanOwner;
+        public bool FreeOnMap;
+        public bool Lodger;
+        public bool Suckles;
+        public bool Downed;
 
         public static PawnStanding Of(Pawn pawn)
         {
@@ -46,6 +58,8 @@ namespace RiMCP.Command
             AddKind(standing, pawn);
             AddSettings(standing, pawn);
             AddTrackers(standing, pawn);
+            AddTraining(standing, pawn);
+            AddPlace(standing, pawn);
             return standing;
         }
 
@@ -56,6 +70,7 @@ namespace RiMCP.Command
             standing.HostedByColony = pawn.HostFaction == RimWorld.Faction.OfPlayer;
             standing.HostedByAnyone = pawn.HostFaction != null;
             standing.Prisoner = pawn.IsPrisonerOfColony;
+            standing.Slave = pawn.IsSlaveOfColony;
             standing.Colonist = pawn.IsColonist;
             standing.LockedApparel = pawn.IsQuestLodger() ? "QuestRelated_Outfit".Translate().Resolve() : null;
         }
@@ -95,6 +110,37 @@ namespace RiMCP.Command
             standing.HasReadingPolicy = pawn.reading != null;
             standing.HasStock = pawn.inventoryStock != null;
         }
+
+        private static void AddTraining(PawnStanding standing, Pawn pawn)
+        {
+            standing.KnowsObedience = Knows(pawn, TrainableDefOf.Obedience);
+            standing.KnowsDig = Knows(pawn, TrainableDefOf.Dig);
+            standing.KnowsForage = Knows(pawn, TrainableDefOf.Forage);
+            standing.AutoSlaughters = pawn.IsAnimal && AutoSlaughterManager.CanEverAutoSlaughter(pawn);
+        }
+
+        private static void AddPlace(PawnStanding standing, Pawn pawn)
+        {
+            Caravan caravan = pawn.GetCaravan();
+            standing.InCaravan = caravan != null;
+            standing.LastCaravanOwner = caravan != null && !caravan.PawnsListForReading.Any(other => other != pawn && caravan.IsOwner(other));
+            standing.FreeOnMap = pawn.IsFreeColonist && pawn.Spawned;
+            standing.Lodger = pawn.IsQuestLodger();
+            standing.Downed = pawn.Downed;
+            standing.Suckles = HasFeedingTab(pawn);
+        }
+
+        public static bool HasFeedingTab(Pawn pawn)
+        {
+            return pawn.foodRestriction != null && ChildcareUtility.CanSuckle(pawn, out _)
+                && ChildcareUtility.HasBreastfeedCompatibleFactions(RimWorld.Faction.OfPlayer, pawn);
+        }
+
+        // A trainable from an expansion that is off has no def.
+        private static bool Knows(Pawn pawn, TrainableDef trainable)
+        {
+            return trainable != null && pawn.playerSettings != null && pawn.training != null && pawn.training.HasLearned(trainable);
+        }
     }
 
     // Which settings the game lets the player change for a pawn. One rule per setting, each taken from
@@ -113,6 +159,21 @@ namespace RiMCP.Command
         public const string CarryMedicine = "carryMedicine";
         public const string ClearForcedApparel = "clearForcedApparel";
         public const string PrisonerInteraction = "prisonerInteraction";
+        public const string SlaveInteraction = "slaveInteraction";
+        public const string Master = "master";
+        public const string FollowDrafted = "followDrafted";
+        public const string FollowFieldwork = "followFieldwork";
+        public const string AnimalDig = "animalDig";
+        public const string AnimalForage = "animalForage";
+        public const string AutoSlaughter = "autoSlaughter";
+        public const string Banish = "banish";
+        public const string Containment = "containment";
+        public const string ExtractBioferrite = "extractBioferrite";
+        public const string BabyFeeder = "babyFeeder";
+        public const string BabyFood = "babyFood";
+
+        private const string NotHeld = "it is only for an entity on a holding platform";
+        private const string NotFed = "it is only for a baby the colony may feed";
 
         private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
         {
@@ -128,6 +189,18 @@ namespace RiMCP.Command
             Rule(CarryMedicine, pawn => TabRefusal(pawn, pawn.HasStock)),
             Rule(ClearForcedApparel, pawn => TabRefusal(pawn, pawn.HasApparelPolicy)),
             Rule(PrisonerInteraction, pawn => pawn.Prisoner ? null : "this is not a prisoner of the colony"),
+            Rule(SlaveInteraction, pawn => pawn.Slave ? null : "this is not a slave of the colony"),
+            Rule(Master, pawn => TrainedRefusal(pawn, pawn.KnowsObedience, "obedience")),
+            Rule(FollowDrafted, pawn => TrainedRefusal(pawn, pawn.KnowsObedience, "obedience")),
+            Rule(FollowFieldwork, pawn => TrainedRefusal(pawn, pawn.KnowsObedience, "obedience")),
+            Rule(AnimalDig, pawn => TrainedRefusal(pawn, pawn.KnowsDig, "digging")),
+            Rule(AnimalForage, pawn => TrainedRefusal(pawn, pawn.KnowsForage, "foraging")),
+            Rule(AutoSlaughter, SlaughterRefusal),
+            Rule(Banish, BanishRefusal),
+            Rule(Containment, pawn => pawn.OnPlatform ? null : NotHeld),
+            Rule(ExtractBioferrite, pawn => pawn.OnPlatform ? null : NotHeld),
+            Rule(BabyFeeder, pawn => pawn.Suckles ? null : NotFed),
+            Rule(BabyFood, pawn => pawn.Suckles ? null : NotFed),
         };
 
         // The first of these that is true says what the pawn is.
@@ -248,6 +321,39 @@ namespace RiMCP.Command
                 return "a pen animal has no allowed area; its pen keeps it in";
             }
             return pawn.TakesAreas && !pawn.MutantWithoutAreas ? null : "this kind of pawn takes no allowed area";
+        }
+
+        // The Animals tab's Master column and its checkboxes for a trained animal.
+        private static string TrainedRefusal(PawnStanding pawn, bool learned, string skill)
+        {
+            if (!pawn.Animal || !pawn.OfColony)
+            {
+                return "it is only for the colony's animals, and this is " + Kind(pawn);
+            }
+            return learned ? null : "the animal has not learned " + skill + "; set_animal_training has it taught";
+        }
+
+        private static string SlaughterRefusal(PawnStanding pawn)
+        {
+            if (!pawn.Animal || !pawn.OfColony)
+            {
+                return "it is only for the colony's animals, and this is " + Kind(pawn);
+            }
+            return pawn.AutoSlaughters ? null : "the game never slaughters a dryad or another faction's animal by itself";
+        }
+
+        // A caravan's Gear and Social tabs offer it for every member, and the Bio card for a colonist on a map.
+        private static string BanishRefusal(PawnStanding pawn)
+        {
+            if (pawn.InCaravan)
+            {
+                return pawn.LastCaravanOwner ? "the caravan needs one colonist to lead it" : null;
+            }
+            if (!pawn.FreeOnMap || pawn.Lodger)
+            {
+                return "off a caravan, the game banishes only the colony's free people on a map, and this is " + (pawn.Lodger ? "a quest lodger" : Kind(pawn));
+            }
+            return pawn.Downed ? "the game does not banish someone who is downed on a map" : null;
         }
 
         private static string Kind(PawnStanding pawn)

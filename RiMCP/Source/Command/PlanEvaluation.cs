@@ -23,7 +23,8 @@ namespace RiMCP.Command
 
         internal static IConstructible[] QueuedPlans(Map map)
         {
-            return Pending(map).OfType<IConstructible>().ToArray();
+            // A building being moved costs nothing, and the game logs an error when asked for its cost.
+            return Pending(map).Where(thing => !(thing is Blueprint_Install)).OfType<IConstructible>().ToArray();
         }
 
         internal static int QueuedNeed(IConstructible[] queued, ThingDef def)

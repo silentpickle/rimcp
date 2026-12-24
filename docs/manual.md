@@ -394,6 +394,14 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
   A schedule reads as blocks of hours: `from` 22 `to` 6 crosses midnight, and 0 to 0 is the whole day.
+- **Prisoners and slaves:** `prisonerInteraction` sets what wardens do with a prisoner: the main mode, or
+  with `enabled` a mode that runs beside it (`Bloodfeed`, `HemogenFarm`); `Convert` takes the
+  `ideoligionId` to convert to. `slaveInteraction` sets a slave's: `NoInteraction`, `Suppress`, `Imprison`
+  (which needs a prisoner bed), `Emancipate` or `Execute`. Killing one is refused until `accept: true`. `get_pawn`
+  shows a prisoner's `resistance` and `will`, and a slave's `suppressionPercent` and `rebellionMtbDays`.
+- **Babies:** `babyFeeder` with `feederId` and `mode` says who feeds a baby: `Never`, as `Childcare` work, or
+  `Urgent`, at once. `babyFood` with `foodDefName` and `enabled` allows a food or not. `get_pawn` with
+  `include: ["assignments"]` lists under `feeding` who differs from `Childcare` and which foods are off.
 - **Assign many:** `set_pawn_assignments` gives one setting to `pawnIds` or to everyone a
   `list_pawns` `filter` names, and says who was refused and why. To bring the colony indoors, set
   one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
@@ -424,6 +432,15 @@ the blueprints already queued are built, a room, bed, person or stockpile has no
 of the map. The row gives the size of the closed part, what is in it and the entry that closes it. Leave
 an opening, plan a door, or place the rest of the plan that opens it before the walls are built. A
 forbidden door doesn't count as a way out, and unexplored ground counts as closed.
+
+To install a packed building or move a standing one, give a placement `thingId` instead of `def`:
+`{"thingId": "Bed1234", "x": 40, "z": 52, "rotation": "east"}`. It is one order: a colonist packs the
+building, carries it and sets it down, keeping its quality. It costs no material and needs no
+research, and Construction or Hauling does the work (Growing for a tree). `find_things` lists packed
+buildings, and `check_placement` with the `thingId` finds where one fits. Moving a building that carries
+power warns with `cutsPower`. A second order for the same building replaces the first. `designate`
+`cancel` with the returned blueprint `id` leaves the building where it is. `get_construction` lists the
+move with `moves`: the building, whether it is packed, and where it is now.
 
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
 side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
@@ -561,10 +578,18 @@ them. `assign_owner` assigns beds, thrones and other owned buildings.
 
 ### Animals
 
-`designate_animal` sets hunt, tame or slaughter on one animal; wild people are tamed this way, since
+`designate_animal` marks one animal to be hunted, tamed, slaughtered or released to the wild; wild people are tamed this way, since
 they can't be recruited. A captured wild person's `get_pawn` prisoner block has `wildMan: true`
 and `tameDesignated`. `set_animal_training` sets training flags. `get_building` reads a pen's
 enclosure and nutrition.
+
+The rest of the Animals tab is `set_pawn_assignment`: `master` with `masterId` (a colonist, or `none`),
+`followDrafted`, `followFieldwork`, `animalDig` and `animalForage` with `enabled`, once the animal has learned
+the skill, and `medicalCare` and `allowedArea` as for people. `autoSlaughter` sets how many of the animal's
+species to keep, with `limits` such as `{"males": 1, "females": 6}`; -1 is no limit, and one left out
+keeps its value. When animals would be slaughtered at once, the call is refused with their names until
+`accept: true`. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
+`include: ["assignments"]` shows an animal's settings under `animal`.
 
 ### Mechs
 
@@ -597,6 +622,10 @@ level, `next` with the entities the next level needs, and `canActivate` or the g
 holding platform on the map: its strength, what its entity needs (`contained`), the average days
 between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
 be studied. Studying is a right-click order; activating the monolith is still the player's.
+
+`set_pawn_assignment` sets what is done with an entity on a platform, by the entity's id: `containment` with
+`mode` `MaintainOnly`, `Study`, `Release` or `Execute`, and `extractBioferrite` with `enabled`. Letting it loose or
+killing it is refused until `accept: true`. `get_anomaly` shows each platform's `containmentMode`.
 
 ### Quests
 
@@ -678,6 +707,13 @@ tile and cost goodwill with the faction of a settlement near it, which can turn 
 `description`. This is how to **hand over goods a settlement asked for** (a trade request quest) once
 the caravan has visited it, make camp, or call royal aid to the caravan. A question that follows, such
 as the one before goods are handed over, waits for `answer_dialog`.
+
+`order_caravan` `equip` gives a weapon or apparel to a member: `pawnId`, and `thing`, the item's id from
+`list_caravans` with `include: ["gear", "inventory"]`, whether it is cargo or on someone else. What it
+replaces goes to the cargo, and so does what `unequip` takes off. To leave someone behind,
+`set_pawn_assignment` `banish` works on any member of a caravan, and on a free colonist on a map. It is
+refused with the game's own question (what they take along, who will mind, whether they are left to
+die) until `accept: true`. It can't be undone.
 
 `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
 ambushes), and what it `forages` a day.

@@ -114,6 +114,9 @@ namespace RiMCP.Read
             dto["activity"] = activity == null ? null : (object)Math.Round(activity.ActivityLevel, PercentDigits);
             CompStudiable study = held.GetComp<CompStudiable>();
             dto["study"] = study == null ? null : Study(study);
+            CompHoldingPlatformTarget target = held.GetComp<CompHoldingPlatformTarget>();
+            dto["containmentMode"] = target?.containmentMode.ToString();
+            dto["extractBioferrite"] = target?.extractBioferrite;
             return dto;
         }
 

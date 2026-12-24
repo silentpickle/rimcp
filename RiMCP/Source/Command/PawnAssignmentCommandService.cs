@@ -23,7 +23,24 @@ namespace RiMCP.Command
                 { PawnSettingRules.CarryMedicine, SetCarryMedicine },
                 { PawnSettingRules.ClearForcedApparel, ClearForcedApparel },
                 { PawnSettingRules.PrisonerInteraction, SetPrisonerInteraction },
+                { PawnSettingRules.SlaveInteraction, SetSlaveInteraction },
+                { PawnSettingRules.Master, SetMaster },
+                { PawnSettingRules.FollowDrafted, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.FollowDrafted) },
+                { PawnSettingRules.FollowFieldwork, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.FollowFieldwork) },
+                { PawnSettingRules.AnimalDig, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.AnimalDig) },
+                { PawnSettingRules.AnimalForage, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.AnimalForage) },
+                { PawnSettingRules.AutoSlaughter, SetAutoSlaughter },
+                { PawnSettingRules.Banish, Banish },
+                { PawnSettingRules.Containment, SetContainment },
+                { PawnSettingRules.ExtractBioferrite, SetExtraction },
+                { PawnSettingRules.BabyFeeder, SetBabyFeeder },
+                { PawnSettingRules.BabyFood, SetBabyFood },
             };
+
+        public static string[] KindNames
+        {
+            get { return Kinds.Keys.ToArray(); }
+        }
 
         public static BridgeResponse SetAssignment(BridgeRequest request, RouteMatch route)
         {
@@ -291,25 +308,24 @@ namespace RiMCP.Command
             Attempt(pawn, "prisoner interaction");
             CommandUtil.RequireColonyPrisoner(pawn);
             ValidateInteractionMode(pawn, interactionMode);
+            if (interactionMode.isNonExclusiveInteraction)
+            {
+                return ToggleInteraction(pawn, interactionMode, body.Enabled);
+            }
 
             PrisonerInteractionModeDef previous = pawn.guest.ExclusiveInteractionMode;
-            bool changed = previous != interactionMode;
-            if (changed)
+            if (previous != interactionMode && interactionMode == PrisonerInteractionModeDefOf.Execution)
+            {
+                Consent.Require(body.Accept, ExecutionText(pawn));
+            }
+            // Without a target, WorkGiver_Warden_Convert never assigns a warden.
+            Ideo target = ConversionTarget(pawn, interactionMode, body.IdeoligionId);
+            bool changed = previous != interactionMode || pawn.guest.ideoForConversion != target;
+            if (previous != interactionMode)
             {
                 pawn.guest.SetExclusiveInteraction(interactionMode);
             }
-
-            // ITab_Pawn_Visitor picks the conversion target when Convert is selected.
-            // Without it, WorkGiver_Warden_Convert never assigns a warden.
-            if (interactionMode == PrisonerInteractionModeDefOf.Convert && pawn.guest.ideoForConversion == null)
-            {
-                Ideo primaryIdeo = Faction.OfPlayer.ideos == null ? null : Faction.OfPlayer.ideos.PrimaryIdeo;
-                if (primaryIdeo != null)
-                {
-                    pawn.guest.ideoForConversion = primaryIdeo;
-                    changed = true;
-                }
-            }
+            pawn.guest.ideoForConversion = target;
 
             Report(pawn, "prisoner interaction", pawn.guest.ExclusiveInteractionMode == null ? "none" : ReadUtil.DefLabel(pawn.guest.ExclusiveInteractionMode), changed);
             Dictionary<string, object> data = Dto.Obj(
@@ -317,9 +333,15 @@ namespace RiMCP.Command
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousInteractionMode", CommandUtil.DefSummary(previous)),
                 Dto.Field("interactionMode", CommandUtil.DefSummary(pawn.guest.ExclusiveInteractionMode)));
+            bool kills = interactionMode == PrisonerInteractionModeDefOf.Execution;
+            bool enslaves = interactionMode == PrisonerInteractionModeDefOf.Enslave;
+            string warning = kills || enslaves ? WardenWarning(pawn.MapHeld, kills, enslaves) : null;
+            if (warning != null)
+            {
+                data["warning"] = warning;
+            }
             if (interactionMode == PrisonerInteractionModeDefOf.Convert)
             {
-                Ideo target = pawn.guest.ideoForConversion;
                 data["conversionIdeoligion"] = target == null ? null : Dto.Obj(
                     Dto.Field("id", target.GetUniqueLoadID()),
                     Dto.Field("name", target.name));
@@ -479,7 +501,6 @@ namespace RiMCP.Command
         // The checks in the game's order; each gives its refusal, or null when the mode passes it.
         private static readonly Func<Pawn, PrisonerInteractionModeDef, string>[] InteractionModeChecks =
         {
-            (pawn, interactionMode) => NonExclusiveRefusal(interactionMode),
             WildManModeRefusal,
             RecruitableRefusal,
             BloodfeederRefusal,
@@ -487,11 +508,6 @@ namespace RiMCP.Command
             (pawn, interactionMode) => ClassicModeRefusal(interactionMode),
             AnomalyRefusal,
         };
-
-        private static string NonExclusiveRefusal(PrisonerInteractionModeDef interactionMode)
-        {
-            return interactionMode.isNonExclusiveInteraction ? "Non-exclusive prisoner interactions are not supported by this command." : null;
-        }
 
         private static string WildManModeRefusal(Pawn pawn, PrisonerInteractionModeDef interactionMode)
         {
@@ -637,6 +653,24 @@ namespace RiMCP.Command
 
             [DataMember(Name = "interactionModeDefName")]
             public string InteractionModeDefName { get; set; }
+
+            [DataMember(Name = "ideoligionId")]
+            public string IdeoligionId { get; set; }
+
+            [DataMember(Name = "masterId")]
+            public string MasterId { get; set; }
+
+            [DataMember(Name = "limits")]
+            public AutoSlaughterLimits Limits { get; set; }
+
+            [DataMember(Name = "feederId")]
+            public string FeederId { get; set; }
+
+            [DataMember(Name = "foodDefName")]
+            public string FoodDefName { get; set; }
+
+            [DataMember(Name = "accept")]
+            public bool? Accept { get; set; }
         }
 
         [DataContract]

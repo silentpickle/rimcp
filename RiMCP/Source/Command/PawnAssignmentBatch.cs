@@ -19,15 +19,16 @@ namespace RiMCP.Command
         // Refused pawns named under each reason; the count covers them all.
         private const int MaxNamedPerReason = 20;
 
-        // Freeing or killing a prisoner can't be taken back, so each is a choice about one prisoner.
-        private static readonly string[] OneAtATimeModes = { "Release", "Execution" };
+        // Freeing or killing a captive can't be taken back, so each is a choice about one of them.
+        private static readonly string[] OneAtATimeKinds = { PawnSettingRules.PrisonerInteraction, PawnSettingRules.SlaveInteraction, PawnSettingRules.Containment };
+        private static readonly string[] OneAtATimeModes = { "Release", "Execution", "Emancipate", "Execute" };
 
         public static BridgeResponse SetAssignments(BridgeRequest request, RouteMatch route)
         {
             SetPawnAssignmentsBody body = CommandUtil.ReadBody<SetPawnAssignmentsBody>(request);
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             string kind = NormalizeAssignmentKind(body.AssignmentKind);
-            string refusal = BatchRefusal(body.PawnIds, body.Filter, kind, body.InteractionModeDefName);
+            string refusal = BatchRefusal(body.PawnIds, body.Filter, kind, body.InteractionModeDefName ?? body.Mode);
             if (refusal != null)
             {
                 throw new CommandException(HttpStatus.BadRequest, refusal);
@@ -54,8 +55,12 @@ namespace RiMCP.Command
             {
                 return "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", ReadShape.PawnFilters) + ".";
             }
-            bool oneAtATime = kind == PawnSettingRules.PrisonerInteraction && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
-            return oneAtATime ? interactionMode + " can't be taken back once done, so set it one prisoner at a time with set_pawn_assignment." : null;
+            if (kind == PawnSettingRules.Banish)
+            {
+                return "Banishing can't be taken back, so do it one pawn at a time with set_pawn_assignment.";
+            }
+            bool oneAtATime = OneAtATimeKinds.Contains(kind) && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
+            return oneAtATime ? interactionMode + " can't be taken back once done, so set it one at a time with set_pawn_assignment." : null;
         }
 
         // An empty list names nobody, so the filter decides.

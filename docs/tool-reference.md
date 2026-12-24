@@ -22,7 +22,7 @@ something.
 | Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (all medicine on the map, stored or loose, at 0.2 a colonist a day). |
 | Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, bleeding, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, and more: the other danger rows by code, severity and count), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. |
 | Observe | [`list_pawns`](#list_pawns) | Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. |
-| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, and a prisoner's recruitment state. |
+| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. |
 | Observe | [`list_resources`](#list_resources) | Map resources grouped by def, with food, medicine, stack, forbidden, roof, and rot details. |
 | Observe | [`find_things`](#find_things) | Find haulable items (resources, food, medicine, weapons, apparel, chunks, corpses, minified buildings) with id, position, count, forbidden, and storage. |
 | Observe | [`get_map_survey`](#get_map_survey) | Whole-map priority overview, connected regions, and stable tile names. |
@@ -93,7 +93,7 @@ something.
 | Administration | [`set_target_temperature`](#set_target_temperature) | Set a heater's, cooler's or other thermostat's target temperature in °C directly, as its gizmos would step to it. |
 | Administration | [`set_operation`](#set_operation) | Book, cancel, reorder, suspend or resume an operation on a patient: surgery, or a drug a doctor gives. |
 | Administration | [`set_pawn_work_priority`](#set_pawn_work_priority) | Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 lowest. |
-| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction; or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. |
+| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); clear forced apparel, so a pawn goes back to its apparel policy after a wear order; banish a free colonist on a map, or any member of a caravan; what is done with an entity on a holding platform; or who feeds a baby and with what. |
 | Administration | [`set_pawn_assignments`](#set_pawn_assignments) | Give one setting to many pawns at once, named by pawnIds or by a list_pawns filter, such as one allowed area for every colonist. |
 | Administration | [`set_animal_training`](#set_animal_training) | Set desired training flags for one colony animal by TrainableDef defName. |
 | Administration | [`set_research_project`](#set_research_project) | Set the current research project by ResearchProjectDef defName. |
@@ -106,7 +106,7 @@ something.
 | Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. |
 | Orders | [`settle_caravan`](#settle_caravan) | Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). |
 | Orders | [`commit_launch`](#commit_launch) | Load, launch or unload pods or a shuttle from preview_launch. |
-| Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
+| Orders | [`designate_animal`](#designate_animal) | Mark one animal to be hunted, tamed, slaughtered or released to the wild, or clear its mark. |
 | Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
 | Orders | [`build_roof`](#build_roof) | Preview or designate a Build Roof area with completed or queued structural supports. |
@@ -204,7 +204,7 @@ Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and 
 
 *Observe · read-only*
 
-One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Two more come only by name, not with full: log, the latest 20 entries of the Log tab, social and combat, as it words them; and bio, with title, royal title, xenotype and active genes, certainty in its ideoligion, abilities, inspiration, a child's growth tier, guilt, and life records such as kills. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change. For someone dead it gives dead: true and corpse: its id, where it lies, and in: the grave or whatever holds it.
+One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Two more come only by name, not with full: log, the latest 20 entries of the Log tab, social and combat, as it words them; and bio, with title, royal title, xenotype and active genes, certainty in its ideoligion, abilities, inspiration, a child's growth tier, guilt, and life records such as kills. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change. For someone dead it gives dead: true and corpse: its id, where it lies, and in: the grave or whatever holds it.
 
 Pass one of these argument sets: `id`; or `ids`.
 
@@ -326,7 +326,8 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
+| `thingId` | string |  | Instead of def: a packed or standing building, to find where it could be installed or moved. |
+| `def` | string |  | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId. |
 | `stuff` | string |  | Material defName for buildings made from one, such as WoodLog or Steel. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `effects` | boolean |  | Capture supported stock effects at one explored cell. |
@@ -344,7 +345,7 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 
 *Observe · read-only*
 
-Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
+Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. A building being installed or moved is listed too, with moves (the packed item or building, and where it is now). Frames first; ids narrows to some.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -794,11 +795,11 @@ List factions and world objects. Each faction gives its goodwill toward the colo
 
 *Observe · read-only*
 
-Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first; "buttons" the buttons it shows where it is now, such as handing over goods a settlement asked for, making camp, or calling royal aid.
+Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first; "gear" what each person holds and wears, with ids; "buttons" the buttons it shows where it is now, such as handing over goods a settlement asked for, making camp, or calling royal aid.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `include` | array of string; one of `inventory`, `buttons` |  | Extra sections to add. |
+| `include` | array of string; one of `inventory`, `gear`, `buttons` |  | Extra sections to add. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 
@@ -1336,15 +1337,15 @@ Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 low
 
 ### `set_pawn_assignment`
 
-*Administration · changes the game, retry-safe*
+*Administration · changes the game, retry-safe, destructive*
 
-Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or prisoner interaction; or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
+Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); clear forced apparel, so a pawn goes back to its apparel policy after a wear order; banish a free colonist on a map, or any member of a caravan; what is done with an entity on a holding platform; or who feeds a baby and with what. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnId` | string | yes | Pawn ThingID or load id. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter`, `banish`, `containment`, `extractBioferrite`, `babyFeeder`, `babyFood` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |
@@ -1352,17 +1353,30 @@ Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, ho
 | `policyKind` | string; one of `apparel`, `food`, `drug`, `reading` |  | Required when assignmentKind is policy. Policy column to set. |
 | `policyId` | string |  | Required when assignmentKind is policy. Policy id returned by list_pawns include=["assignmentOptions"]. |
 | `care` | string; one of `NoCare`, `NoMeds`, `HerbalOrWorse`, `NormalOrWorse`, `Best` |  | Required when assignmentKind is medicalCare. Medical care category. |
-| `enabled` | boolean |  | Required when assignmentKind is selfTend. Whether self-tend should be enabled. |
-| `mode` | string; one of `Ignore`, `Attack`, `Flee` |  | Required when assignmentKind is hostilityResponse. Hostility response mode. |
+| `enabled` | boolean |  | Required for selfTend, followDrafted, followFieldwork, animalDig, animalForage, extractBioferrite, babyFood, and a prisoner mode that runs beside the main one (Bloodfeed, HemogenFarm). On or off. |
+| `mode` | string; one of `Ignore`, `Attack`, `Flee`, `MaintainOnly`, `Study`, `Release`, `Execute`, `Never`, `Childcare`, `Urgent` |  | Required for hostilityResponse (Ignore, Attack or Flee), containment of a held entity (MaintainOnly, Study, Release or Execute) and babyFeeder (Never, Childcare, or Urgent to go at once when the baby is hungry). |
+| `feederId` | string |  | Required when assignmentKind is babyFeeder. Who feeds the baby. |
+| `foodDefName` | string |  | Required when assignmentKind is babyFood. A food babies eat, such as BabyFood or Milk, allowed or not with enabled. |
 | `areaId` | string |  | Required when assignmentKind is allowedArea. Area id from assignmentOptions, or unrestricted to clear it. |
 | `count` | integer; 0–3 |  | Required when assignmentKind is carryMedicine. Medicine count to carry. |
 | `medicineDefName` | string |  | Optional when assignmentKind is carryMedicine. Medicine ThingDef defName from assignmentOptions; omit to keep the current medicine. |
-| `interactionModeDefName` | string |  | Required when assignmentKind is prisonerInteraction. PrisonerInteractionModeDef defName, such as AttemptRecruit, ReduceResistance, Convert, or Release. |
+| `interactionModeDefName` | string |  | Required for prisonerInteraction (such as AttemptRecruit, ReduceResistance, Convert, Enslave, Release or Execution) and slaveInteraction (NoInteraction, Suppress, Imprison, Emancipate or Execute). |
+| `ideoligionId` | string |  | Optional with prisonerInteraction Convert: which of the colony's ideoligions to convert to. Defaults to the one set before, else the main one. |
+| `masterId` | string |  | Required when assignmentKind is master. A colonist's id, or none. |
+| `limits` | object |  |  |
+| `limits.total` | integer; -1–9999 |  | Most animals of the species to keep; -1 is no limit. |
+| `limits.males` | integer; -1–9999 |  | Most adult males; -1 is no limit. |
+| `limits.malesYoung` | integer; -1–9999 |  | Most young males; -1 is no limit. |
+| `limits.females` | integer; -1–9999 |  | Most adult females; -1 is no limit. |
+| `limits.femalesYoung` | integer; -1–9999 |  | Most young females; -1 is no limit. |
+| `limits.pregnant` | boolean |  | Whether pregnant animals may be slaughtered. |
+| `limits.bonded` | boolean |  | Whether bonded animals may be slaughtered. |
+| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner, slave or entity, letting an entity loose, banishing, or limits that slaughter animals at once. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `set_pawn_assignments`
 
-*Administration · changes the game, retry-safe*
+*Administration · changes the game, retry-safe, destructive*
 
 Give one setting to many pawns at once, named by pawnIds or by a list_pawns filter, such as one allowed area for every colonist. Takes set_pawn_assignment's fields. The reply names who changed, and groups who was refused by reason; a refusal does not stop the rest.
 
@@ -1370,7 +1384,7 @@ Give one setting to many pawns at once, named by pawnIds or by a list_pawns filt
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnIds` | array of string; 1–100 items |  | The pawns to set. Give this or filter. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter`, `banish`, `containment`, `extractBioferrite`, `babyFeeder`, `babyFood` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |
@@ -1378,12 +1392,25 @@ Give one setting to many pawns at once, named by pawnIds or by a list_pawns filt
 | `policyKind` | string; one of `apparel`, `food`, `drug`, `reading` |  | Required when assignmentKind is policy. Policy column to set. |
 | `policyId` | string |  | Required when assignmentKind is policy. Policy id returned by list_pawns include=["assignmentOptions"]. |
 | `care` | string; one of `NoCare`, `NoMeds`, `HerbalOrWorse`, `NormalOrWorse`, `Best` |  | Required when assignmentKind is medicalCare. Medical care category. |
-| `enabled` | boolean |  | Required when assignmentKind is selfTend. Whether self-tend should be enabled. |
-| `mode` | string; one of `Ignore`, `Attack`, `Flee` |  | Required when assignmentKind is hostilityResponse. Hostility response mode. |
+| `enabled` | boolean |  | Required for selfTend, followDrafted, followFieldwork, animalDig, animalForage, extractBioferrite, babyFood, and a prisoner mode that runs beside the main one (Bloodfeed, HemogenFarm). On or off. |
+| `mode` | string; one of `Ignore`, `Attack`, `Flee`, `MaintainOnly`, `Study`, `Release`, `Execute`, `Never`, `Childcare`, `Urgent` |  | Required for hostilityResponse (Ignore, Attack or Flee), containment of a held entity (MaintainOnly, Study, Release or Execute) and babyFeeder (Never, Childcare, or Urgent to go at once when the baby is hungry). |
+| `feederId` | string |  | Required when assignmentKind is babyFeeder. Who feeds the baby. |
+| `foodDefName` | string |  | Required when assignmentKind is babyFood. A food babies eat, such as BabyFood or Milk, allowed or not with enabled. |
 | `areaId` | string |  | Required when assignmentKind is allowedArea. Area id from assignmentOptions, or unrestricted to clear it. |
 | `count` | integer; 0–3 |  | Required when assignmentKind is carryMedicine. Medicine count to carry. |
 | `medicineDefName` | string |  | Optional when assignmentKind is carryMedicine. Medicine ThingDef defName from assignmentOptions; omit to keep the current medicine. |
-| `interactionModeDefName` | string |  | Required when assignmentKind is prisonerInteraction. PrisonerInteractionModeDef defName, such as AttemptRecruit, ReduceResistance, Convert, or Release. |
+| `interactionModeDefName` | string |  | Required for prisonerInteraction (such as AttemptRecruit, ReduceResistance, Convert, Enslave, Release or Execution) and slaveInteraction (NoInteraction, Suppress, Imprison, Emancipate or Execute). |
+| `ideoligionId` | string |  | Optional with prisonerInteraction Convert: which of the colony's ideoligions to convert to. Defaults to the one set before, else the main one. |
+| `masterId` | string |  | Required when assignmentKind is master. A colonist's id, or none. |
+| `limits` | object |  |  |
+| `limits.total` | integer; -1–9999 |  | Most animals of the species to keep; -1 is no limit. |
+| `limits.males` | integer; -1–9999 |  | Most adult males; -1 is no limit. |
+| `limits.malesYoung` | integer; -1–9999 |  | Most young males; -1 is no limit. |
+| `limits.females` | integer; -1–9999 |  | Most adult females; -1 is no limit. |
+| `limits.femalesYoung` | integer; -1–9999 |  | Most young females; -1 is no limit. |
+| `limits.pregnant` | boolean |  | Whether pregnant animals may be slaughtered. |
+| `limits.bonded` | boolean |  | Whether bonded animals may be slaughtered. |
+| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner, slave or entity, letting an entity loose, banishing, or limits that slaughter animals at once. |
 | `filter` | string; one of `core`, `colony`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `babies`, `children`, `colonyAnimal`, `colonyAnimals`, `animals`, `colonyMech`, `colonyMechs`, `mechs`, `ghoul`, `ghouls`, `wildAnimal`, `wildAnimals`, `wildlife`, `hostile`, and 8 more |  | Set every pawn of this list_pawns filter instead, such as colonists. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
@@ -1596,13 +1623,14 @@ Load, launch or unload pods or a shuttle from preview_launch. load gives the gam
 
 *Orders · changes the game, retry-safe, destructive*
 
-Set or clear one animal's hunt, tame, or slaughter designation. Wild people can be tamed or hunted, as with the game's designators.
+Mark one animal to be hunted, tamed, slaughtered or released to the wild, or clear its mark. Wild people can be tamed or hunted, as with the game's designators. warning says when the animal is bonded to someone. Sterilizing is an operation: set_operation with recipe Sterilize.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnId` | string | yes | Animal pawn ThingID or load id. |
-| `action` | string; one of `hunt`, `tame`, `slaughter`, `none` | yes | Animal designation action. none clears hunt, tame, and slaughter designations. |
+| `action` | string; one of `hunt`, `tame`, `slaughter`, `release`, `none` | yes | Animal designation action. none clears any of the others. |
+| `accept` | boolean |  | Slaughter or release an animal that belongs to another faction, which costs goodwill. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `designate`
@@ -1695,13 +1723,14 @@ Lay floors, smooth natural stone, or mix finishes in a single request using sect
 
 *Orders · changes the game, retry-safe*
 
-Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side, a powered building that will get no power, and a plan that shuts a room, bed, person or stockpile in. check_placement finds spots. Acts on the map shown in game.
+Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. A placement with thingId instead of def installs a packed building or moves a standing one in one order, keeping its quality. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side, a powered building that will get no power, a plan that shuts a room, bed, person or stockpile in, and a move that cuts power where the building stands now (cutsPower). designate cancel on the returned id takes an order back. check_placement finds spots. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `placements` | array of object; 1–50 items | yes | Buildings to place, in order. |
-| `placements[].def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
+| `placements[].thingId` | string |  | Instead of def: a packed building from find_things to install, or a standing building from list_buildings to move. Takes only x, z and rotation, and replaces an earlier order for it. |
+| `placements[].def` | string |  | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId. |
 | `placements[].stuff` | string |  | Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `placements[].x` | integer; 0–1000 | yes | Position x. |
 | `placements[].z` | integer; 0–1000 | yes | Position z. |
@@ -1716,7 +1745,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].sides[].def` | string |  | Optional alternative building defName. |
 | `placements[].sides[].stuff` | string |  | Material for this edge. |
 | `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). A grid tile that walls elsewhere in the same request, such as partition lines, already hold up gets no column. Preview their positions first. |
-| `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
+| `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing, or for a standing building the way it faces now. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
 | `stages` | boolean |  | With preview, list the work room by room: walls, doors, roof, floor and furniture, each with what is left, its material, and what the colony is short of by then. |
@@ -1744,12 +1773,15 @@ Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what
 
 *Orders · changes the game, destructive*
 
-Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
+Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. equip gives thing, from the cargo or another member, to pawnId, and what it replaces goes to the cargo; unequip puts thing in the cargo. To banish a member, use set_pawn_assignment. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
-| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split`, `press` | yes | The order. |
+| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split`, `press`, `equip`, `unequip` | yes | The order. |
+| `pawnId` | string |  | For equip: the member who gets the item, from list_caravans. |
+| `thing` | string |  | For equip and unequip: the id of a weapon or apparel, from list_caravans include gear (worn or held) or inventory (cargo). |
+| `accept` | boolean |  | For equip: go ahead with a weapon that bonds to whoever takes it, after a refusal that says so. |
 | `button` | string |  | For press: the button's label, from list_caravans. |
 | `caravanIds` | array of integer; 0–2147483647; 1–100 items |  |  |
 | `pawnIds` | array of string; 1–100 items |  |  |

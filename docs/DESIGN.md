@@ -178,7 +178,21 @@ read at once, where a tool per question would each need its own.
 - **Rows are the Items tab's rows.** Goods that differ in quality, material or wear are separate, so
   a def that fits several is refused and an id is asked for.
 - **No tool moves goods between carriers or forbids them.** The game shares cargo out by itself and
-  has no such order for a caravan.
+  has no such order for a caravan. Weapons and apparel are given to a member with
+  [`order_caravan`](#caravan-gear).
+## Caravan gear
+
+- **The Gear tab does the moving.** A tab of our own is given the item as if it were being dragged and lets
+  go of it, so the game's checks, what it says when it refuses, and where replaced gear goes are all its
+  own. The player's open tab, and anything being dragged in it, is left alone.
+- **A persona weapon is asked about first.** The tab would ask in a window whose answer reads the caravan
+  selected at that moment, which an agent's later answer can't promise. So the question comes back as a
+  refusal, and `accept` presses Yes while the caravan is still selected.
+- **Banishing is a pawn setting, not a caravan order.** The game has one act with two buttons, the Bio
+  card's and the caravan tabs', so `set_pawn_assignment` has one kind that works in both places and is
+  refused where neither button is shown. The game's question, with what goes along and who minds, is
+  the refusal until `accept`.
+
 ## Ritual window
 
 - **The window is the preview.** Every ritual that asks for a cast opens the same game window
@@ -296,6 +310,27 @@ read at once, where a tool per question would each need its own.
 - **The area is set during a mental break, and the reply says it isn't obeyed.** The game stores it and
   ignores it until the break ends, which an agent keeping a pawn indoors has to know.
 
+## Animals and captives
+
+- **They are pawn settings.** The Animals, Prisoner and Slave tabs' controls are kinds of
+  `set_pawn_assignment`, so one rule table says what each pawn takes, one refusal lists the rest, and
+  `set_pawn_assignments` sets them for many. What the tabs mark on the map (slaughter, release) stays in
+  `designate_animal`, and sterilizing in `set_operation`, because that is what each is in the game.
+- **Auto-slaughter limits are named by an animal.** They belong to a species on a map, not to a pawn. Any
+  animal of the species stands for it, which saves a tool and a list of species to choose from.
+- **`accept` answers a question the game would ask, or a death.** The refusal says what would happen: a
+  warden's execution, an animal of another faction killed or freed, or limits that mark animals for
+  slaughter at once. The limits are tried, the game's own list is read, and they are put back when the
+  answer is still missing, so the names in the refusal are the ones that would die.
+- **Freeing needs no `accept`.** Release and Emancipate say what they do, and nothing happens until a
+  warden acts, so the mode can still be changed. Both are still one person at a time.
+- **A prisoner's checkboxes run the tab's own code.** Hemogen farm also books or drops an operation, and
+  a mod's mode may do something else.
+- **An entity on a platform and a baby take kinds of their own.** The Entity and Feeding tabs are pawn tabs like
+  the others. Letting an entity loose needs `accept`, unlike freeing a prisoner, because it attacks.
+- **There is no goal to set for resistance, will or suppression.** The game has none; it has modes that
+  lower or raise them. The reads show how far along each is.
+
 ## Attacks and war
 
 - **The game is not asked twice.** The game's own menu warns before an attack on a faction that is
@@ -373,6 +408,24 @@ read at once, where a tool per question would each need its own.
   person or stockpile is reported. An empty sealed gap, such as the space in a double wall, is not.
 - **It warns and does not refuse.** Sealing something in can be the point, and a door may come in the
   next call.
+
+## Moving buildings
+
+- **A move is a placement, not a tool of its own.** `place_blueprint` takes a `thingId` where it takes a
+  `def`, so a packed or standing building gets the same preview, warnings, receipts and place in a
+  larger plan as a new one. `check_placement` takes it too, and leaves the building itself out of what
+  is in the way.
+- **The game's tool judges the spot, and the order is given without it.** The tool reads what it places
+  from the selection, so the building is selected for the check and the player's selection put back. Its
+  own way of placing also puts away whatever tool the player is holding, so the two calls it makes are
+  made directly.
+- **A new order replaces the old one only once it is accepted.** The game's button drops the earlier order
+  as soon as it is pressed. A refused move would then lose an order that was fine, so an earlier order in
+  the way is named in the refusal, to be cancelled on purpose.
+- **Its old place opens and its power is gone.** Both checks count the building as taken away. It isn't
+  counted as power at the new place, since what it joins there depends on the grid by then.
+- **A standing building keeps its facing** unless a rotation is given. The game's button turns it to the
+  usual facing, which a player sees and an agent doesn't.
 
 ## Blazes
 

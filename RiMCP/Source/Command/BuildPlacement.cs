@@ -12,7 +12,7 @@ namespace RiMCP.Command
     // level, difficulty, prerequisite buildings) and GenConstruct.CanPlaceBlueprintAt for the spot,
     // which never places into unexplored cells. A position is the building's position cell as the
     // game defines it; footprintOffset gives the cells it covers from there.
-    internal sealed class BuildPlacement
+    internal class BuildPlacement
     {
         private static readonly string[] RotationNames = { "north", "east", "south", "west" };
 
@@ -34,6 +34,32 @@ namespace RiMCP.Command
             Stuff = def.MadeFromStuff ? tool.StuffDef : null;
         }
 
+        // For a building that exists already and only moves, so the build tool has no say.
+        protected BuildPlacement(ThingDef def, ThingDef stuff, Rot4 rotation)
+        {
+            Def = def;
+            Stuff = stuff;
+            Rotation = rotation;
+        }
+
+        // The packed item or building this moves; null when it builds a new one.
+        public virtual string MovedId
+        {
+            get { return null; }
+        }
+
+        // The building this takes from where it stands, if any.
+        public virtual Building Standing
+        {
+            get { return null; }
+        }
+
+        // The order to put the same building somewhere else, which this one replaces.
+        public virtual Blueprint_Install EarlierOrder
+        {
+            get { return null; }
+        }
+
         // field prefixes error messages, such as "placements[2].".
         public static BuildPlacement Resolve(string defName, string stuffName, string rotation, string field)
         {
@@ -51,21 +77,25 @@ namespace RiMCP.Command
             string note = stuffGiven && !def.MadeFromStuff ? IgnoredStuff(def.LabelCap, stuffName, field) : null;
             ThingDef stuff = stuffGiven && def.MadeFromStuff ? ResolveStuff(def, stuffName) : null;
 
-            Rot4 rot = def.defaultPlacingRot;
-            if (!string.IsNullOrWhiteSpace(rotation))
+            return new BuildPlacement(def, stuff, ReadRotation(def, rotation, def.defaultPlacingRot, field), note);
+        }
+
+        protected static Rot4 ReadRotation(ThingDef def, string rotation, Rot4 usual, string field)
+        {
+            if (string.IsNullOrWhiteSpace(rotation))
             {
-                Rot4? parsed = ParseRotation(rotation);
-                if (!parsed.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "rotation' must be north, east, south, or west.");
-                }
-                if (!def.rotatable && parsed.Value != def.defaultPlacingRot)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, def.LabelCap + " cannot be rotated; leave out " + field + "rotation.");
-                }
-                rot = parsed.Value;
+                return usual;
             }
-            return new BuildPlacement(def, stuff, rot, note);
+            Rot4? parsed = ParseRotation(rotation);
+            if (!parsed.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "rotation' must be north, east, south, or west.");
+            }
+            if (!def.rotatable && parsed.Value != usual)
+            {
+                throw new CommandException(HttpStatus.BadRequest, def.LabelCap + " cannot be rotated; leave out " + field + "rotation.");
+            }
+            return parsed.Value;
         }
 
         private static ThingDef ResolveStuff(ThingDef def, string stuffName)
@@ -105,7 +135,7 @@ namespace RiMCP.Command
         }
 
         // Why the architect menu would not offer this building now; null when it would.
-        public string Unavailable(Map map)
+        public virtual string Unavailable(Map map)
         {
             if (tool.Visible)
             {
@@ -135,9 +165,13 @@ namespace RiMCP.Command
         }
 
         // Why the building cannot go at this position; null when it can.
-        public string CannotPlaceAt(IntVec3 cell)
+        public virtual string CannotPlaceAt(IntVec3 cell)
         {
-            AcceptanceReport report = tool.CanDesignateCell(cell);
+            return ReasonOf(tool.CanDesignateCell(cell));
+        }
+
+        protected static string ReasonOf(AcceptanceReport report)
+        {
             if (report.Accepted)
             {
                 return null;
@@ -146,7 +180,7 @@ namespace RiMCP.Command
         }
 
         // A blueprint, frame or building of this def, material and rotation already at the position.
-        public Thing Existing(IntVec3 cell, Map map)
+        public virtual Thing Existing(IntVec3 cell, Map map)
         {
             foreach (Thing thing in cell.GetThingList(map))
             {
@@ -160,7 +194,7 @@ namespace RiMCP.Command
         }
 
         // Places a blueprint, or the finished building when it takes no work, and returns it.
-        public Thing Place(IntVec3 cell, Map map)
+        public virtual Thing Place(IntVec3 cell, Map map)
         {
             tool.DesignateSingleCell(cell);
             return Existing(cell, map);
@@ -176,12 +210,12 @@ namespace RiMCP.Command
             return Rect(GenAdj.OccupiedRect(cell, Rotation, Def.Size));
         }
 
-        public List<ThingDefCountClass> Cost()
+        public virtual List<ThingDefCountClass> Cost()
         {
             return Def.CostListAdjusted(Stuff, false);
         }
 
-        public object Describe()
+        public virtual Dictionary<string, object> Describe()
         {
             CellRect footprint = GenAdj.OccupiedRect(IntVec3.Zero, Rotation, Def.Size);
             return Dto.Obj(
@@ -201,6 +235,8 @@ namespace RiMCP.Command
         {
             List<object> blockers = new List<object>();
             List<BuildPlacement> list = placed.ToList();
+            blockers.AddRange(MovePlacement.MoveBlockers(map, list.OfType<MovePlacement>()));
+            list.RemoveAll(placement => placement is MovePlacement);
             foreach (ThingDef def in list.Select(placement => placement.Def).Distinct())
             {
                 AddWorkerBlocker(blockers, map, def, SkillDefOf.Construction, def.constructionSkillPrerequisite);

@@ -11,6 +11,9 @@ namespace RiMCP.Command
 {
     internal static class AnimalCommandService
     {
+        private const string Slaughter = "slaughter";
+        private const string Release = "release";
+
         public static BridgeResponse SetDesignation(BridgeRequest request, RouteMatch route)
         {
             string pawnId = route["pawnId"];
@@ -27,6 +30,7 @@ namespace RiMCP.Command
 
             DesignationDef target = DesignationForAction(action);
             ValidateDesignationAction(context.Map, pawn, action);
+            RequireFactionConsent(pawn, action, body.Accept);
 
             List<DesignationDef> previous = CurrentAnimalDesignations(context.Map, pawn);
             bool hadTarget = target != null && previous.Contains(target);
@@ -40,11 +44,6 @@ namespace RiMCP.Command
                 {
                     context.Map.designationManager.AddDesignation(new Designation(new LocalTargetInfo(pawn), target, null));
                 }
-                if (target == DesignationDefOf.Slaughter)
-                {
-                    // Designator_Slaughter cancels a pending release to the wild.
-                    context.Map.designationManager.TryRemoveDesignationOn(pawn, DesignationDefOf.ReleaseAnimalToWild);
-                }
                 AgentLog.Done(target == null ? "Cleared the orders on " + AgentLog.Name(pawn) : "Marked " + AgentLog.Name(pawn) + " to " + action, pawn);
             }
             else
@@ -55,7 +54,31 @@ namespace RiMCP.Command
             return CommandEnvelope.Ok(context, changed, Dto.Obj(
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousDesignations", previous.Select(def => def.defName).ToArray()),
-                Dto.Field("designation", CurrentAnimalDesignation(context.Map, pawn))));
+                Dto.Field("designation", CurrentAnimalDesignation(context.Map, pawn)),
+                Dto.Field("warning", action == Slaughter || action == Release ? BondWarning(pawn, action) : null)));
+        }
+
+        // The Animals tab asks before the colony kills or frees an animal that belongs to another faction.
+        private static void RequireFactionConsent(Pawn pawn, string action, bool? accept)
+        {
+            if ((action != Slaughter && action != Release) || pawn.HomeFaction == null || pawn.HomeFaction == Faction.OfPlayer)
+            {
+                return;
+            }
+            string question = action == Slaughter ? "AnimalSlaughterConfirm" : "AnimalReleaseConfirm";
+            Consent.Require(accept, question.Translate(pawn.Named("PAWN"), pawn.HomeFaction.Named("FACTION")).Resolve().StripTags());
+        }
+
+        // The message the game shows when the animal is bonded to someone, or null.
+        private static string BondWarning(Pawn pawn, string action)
+        {
+            Pawn bonded = pawn.relations?.GetFirstDirectRelationPawn(PawnRelationDefOf.Bond, other => !other.Dead);
+            if (bonded == null)
+            {
+                return null;
+            }
+            string message = action == Slaughter ? "MessageSlaughteringBondedAnimal" : "MessageReleaseBondedAnimal";
+            return message.Translate(pawn.LabelShort, bonded.LabelShort, pawn.Named("DESIGNATED"), bonded.Named("BONDED")).Resolve().StripTags();
         }
 
         public static BridgeResponse SetTraining(BridgeRequest request, RouteMatch route)
@@ -125,9 +148,9 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'action'.");
             }
             string normalized = action.Trim().ToLowerInvariant();
-            if (normalized != "hunt" && normalized != "tame" && normalized != "slaughter" && normalized != "none")
+            if (normalized != "hunt" && normalized != "tame" && normalized != Slaughter && normalized != Release && normalized != "none")
             {
-                throw new CommandException(HttpStatus.BadRequest, "Animal designation action must be hunt, tame, slaughter, or none.");
+                throw new CommandException(HttpStatus.BadRequest, "Animal designation action must be hunt, tame, slaughter, release, or none.");
             }
             return normalized;
         }
@@ -140,14 +163,16 @@ namespace RiMCP.Command
                     return DesignationDefOf.Hunt;
                 case "tame":
                     return DesignationDefOf.Tame;
-                case "slaughter":
+                case Slaughter:
                     return DesignationDefOf.Slaughter;
+                case Release:
+                    return DesignationDefOf.ReleaseAnimalToWild;
                 default:
                     return null;
             }
         }
 
-        // Mirrors CanDesignateThing on Designator_Hunt, Designator_Tame, and Designator_Slaughter.
+        // Mirrors CanDesignateThing on Designator_Hunt, Designator_Tame, Designator_Slaughter and Designator_ReleaseAnimalToWild.
         private static void ValidateDesignationAction(Map map, Pawn pawn, string action)
         {
             if (action != "none" && pawn.Position.Fogged(map))
@@ -184,15 +209,26 @@ namespace RiMCP.Command
                         throw new CommandException(HttpStatus.Conflict, "Animals with scaria cannot be tamed.");
                     }
                     return;
-                case "slaughter":
-                    CommandUtil.RequireColonyAnimal(pawn);
-                    if (pawn.InAggroMentalState)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Animal is in an aggressive mental state.");
-                    }
+                case Release:
+                case Slaughter:
+                    ValidateLoss(pawn, action);
                     return;
                 default:
                     return;
+            }
+        }
+
+        // Slaughtering or releasing one of the colony's own.
+        private static void ValidateLoss(Pawn pawn, string action)
+        {
+            CommandUtil.RequireColonyAnimal(pawn);
+            if (action == Release && !pawn.RaceProps.canReleaseToWild)
+            {
+                throw new CommandException(HttpStatus.Conflict, "The game does not let this kind of animal be released to the wild.");
+            }
+            if (action == Slaughter && pawn.InAggroMentalState)
+            {
+                throw new CommandException(HttpStatus.Conflict, "Animal is in an aggressive mental state.");
             }
         }
 
@@ -231,7 +267,8 @@ namespace RiMCP.Command
             {
                 DesignationDefOf.Hunt,
                 DesignationDefOf.Tame,
-                DesignationDefOf.Slaughter
+                DesignationDefOf.Slaughter,
+                DesignationDefOf.ReleaseAnimalToWild
             };
         }
 
@@ -288,6 +325,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "action")]
             public string Action { get; set; }
+
+            [DataMember(Name = "accept")]
+            public bool? Accept { get; set; }
         }
 
         [DataContract]

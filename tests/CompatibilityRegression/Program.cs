@@ -171,6 +171,7 @@ internal static partial class Program
         RegisterHostileSiteChecks();
         RegisterDangerGapChecks();
         RegisterPawnSettingChecks();
+        RegisterPlacingChecks();
         Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
         Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
         Test("unattended_hold_timer: a held clock is let go at the grace, and the player's input starts it again", CheckUnattendedHoldTimer);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Command;
 using RiMCP.Shared;
 using Verse;
 using RiMCP.Util;
@@ -171,6 +172,7 @@ namespace RiMCP.Read
             AddJobs(dto, pawn);
             dto["ideoligion"] = IdeoligionReadService.SerializePawnIdeoligionSummary(pawn);
             dto["prisoner"] = PawnDetails.Prisoner(pawn);
+            dto["slave"] = PawnDetails.Slave(pawn);
 
             AddCondition(dto, pawn, detail, request);
             AddCharacter(dto, pawn, detail, request);
@@ -614,7 +616,9 @@ namespace RiMCP.Read
                 Dto.Field("allowedArea", settings == null ? null : SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, pawn.MapHeld)),
                 Dto.Field("carryMedicine", SerializeCarryMedicine(pawn)),
                 Dto.Field("forcedApparel", ForcedApparel(pawn)),
-                Dto.Field("prisonerInteraction", pawn.guest == null ? null : ReadUtil.Def(pawn.guest.ExclusiveInteractionMode)));
+                Dto.Field("prisonerInteraction", pawn.guest == null ? null : ReadUtil.Def(pawn.guest.ExclusiveInteractionMode)),
+                Dto.Field("animal", PawnDetails.AnimalSettings(pawn)),
+                Dto.Field("feeding", PawnDetails.Feeding(pawn)));
         }
 
         // What the pawn was ordered to wear and so keeps on, or null.
@@ -629,10 +633,7 @@ namespace RiMCP.Read
         {
             InventoryStockGroupDef medicineGroup = InventoryStockGroupDefOf.Medicine;
             return Dto.Obj(
-                Dto.Field("assignmentKinds", new[]
-                {
-                    "schedule", "policy", "medicalCare", "selfTend", "hostilityResponse", "allowedArea", "carryMedicine", "clearForcedApparel", "prisonerInteraction"
-                }),
+                Dto.Field("assignmentKinds", PawnAssignmentCommandService.KindNames),
                 Dto.Field("timeAssignments", DefDatabase<TimeAssignmentDef>.AllDefsListForReading
                     .OrderBy(def => def.defName)
                     .Select(def => ReadUtil.Def(def))
@@ -664,6 +665,15 @@ namespace RiMCP.Read
                 Dto.Field("prisonerInteractionModes", DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading
                     .Where(def => !def.isNonExclusiveInteraction)
                     .OrderBy(def => def.defName)
+                    .Select(def => ReadUtil.Def(def))
+                    .ToArray()),
+                Dto.Field("prisonerSwitches", DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading
+                    .Where(def => def.isNonExclusiveInteraction)
+                    .OrderBy(def => def.defName)
+                    .Select(def => ReadUtil.Def(def))
+                    .ToArray()),
+                Dto.Field("slaveInteractionModes", DefDatabase<SlaveInteractionModeDef>.AllDefsListForReading
+                    .OrderBy(def => def.listOrder)
                     .Select(def => ReadUtil.Def(def))
                     .ToArray()));
         }

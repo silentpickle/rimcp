@@ -321,6 +321,10 @@ namespace RiMCP.Read
             {
                 dto["buttons"] = CaravanButtons.Describe(caravan);
             }
+            if (request.Wants("gear"))
+            {
+                dto["gear"] = CaravanGear.Describe(caravan);
+            }
             if (request.Wants("inventory"))
             {
                 dto["inventory"] = CaravanCargo.Describe(caravan);

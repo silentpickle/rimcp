@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RiMCP.Command;
 using Verse;
 
 namespace RiMCP.Read
@@ -17,6 +18,7 @@ namespace RiMCP.Read
         public const float FrayedBelow = 0.5f;
         public const float TatteredBelow = 0.2f;
         private const int MoodDigits = 1;
+        private const float Percent = 100f;
         private static readonly List<Thought> groups = new List<Thought>();
         private static readonly List<Thought> members = new List<Thought>();
 
@@ -140,9 +142,68 @@ namespace RiMCP.Read
                 Dto.Field("wildMan", wild ? (object)true : null),
                 Dto.Field("tameDesignated", wild ? (object)TameDesignated(pawn) : null),
                 Dto.Field("interactionMode", pawn.guest.ExclusiveInteractionMode?.defName),
+                Dto.Field("alsoOn", SwitchedOn(pawn)),
                 Dto.Field("convertTo", pawn.guest.ideoForConversion?.name),
                 Dto.Field("resistance", pawn.guest.resistance < 0f ? (double?)null : Math.Round(pawn.guest.resistance, MoodDigits)),
                 Dto.Field("will", pawn.guest.will < 0f ? (double?)null : Math.Round(pawn.guest.will, MoodDigits)));
+        }
+
+        // The modes that run beside the main one, such as hemogen farm; null when none is on.
+        private static string[] SwitchedOn(Pawn pawn)
+        {
+            string[] on = DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading
+                .Where(mode => mode.isNonExclusiveInteraction && pawn.guest.IsInteractionEnabled(mode))
+                .Select(mode => mode.defName).ToArray();
+            return on.Length == 0 ? null : on;
+        }
+
+        // The Slave tab: what the warden does, how far suppression has fallen, and how often the slave would rebel.
+        public static object Slave(Pawn pawn)
+        {
+            if (!pawn.IsSlaveOfColony || pawn.guest == null)
+            {
+                return null;
+            }
+            Need_Suppression suppression = pawn.needs?.TryGetNeed<Need_Suppression>();
+            float rebellionDays = SlaveRebellionUtility.InitiateSlaveRebellionMtbDays(pawn);
+            return Dto.Obj(
+                Dto.Field("interactionMode", pawn.guest.slaveInteractionMode?.defName),
+                Dto.Field("suppressionPercent", suppression == null ? (int?)null : (int)Math.Round(suppression.CurLevelPercentage * Percent)),
+                Dto.Field("rebellionMtbDays", rebellionDays < 0f ? (double?)null : Math.Round(rebellionDays, MoodDigits)),
+                Dto.Field("faction", pawn.SlaveFaction?.Name));
+        }
+
+        // The Animals tab's settings for one of the colony's animals.
+        public static object AnimalSettings(Pawn pawn)
+        {
+            if (!pawn.IsAnimal || pawn.Faction != Faction.OfPlayer || pawn.playerSettings == null)
+            {
+                return null;
+            }
+            Pawn_PlayerSettings settings = pawn.playerSettings;
+            AutoSlaughterConfig limits = pawn.MapHeld?.autoSlaughterManager.configs.FirstOrDefault(config => config.animal == pawn.def);
+            return Dto.Obj(
+                Dto.Field("master", settings.Master == null ? null : Dto.Obj(Dto.Field("id", ReadUtil.ThingId(settings.Master)), Dto.Field("name", ReadUtil.PawnName(settings.Master)))),
+                Dto.Field("followDrafted", settings.followDrafted),
+                Dto.Field("followFieldwork", settings.followFieldwork),
+                Dto.Field("animalDig", settings.animalDig),
+                Dto.Field("animalForage", settings.animalForage),
+                Dto.Field("autoSlaughter", limits == null ? null : AutoSlaughterLimits.Of(limits).DescribeIfAny()));
+        }
+
+        // A baby's Feeding tab, without what it shows for anyone not set apart: feeding as childcare work.
+        public static object Feeding(Pawn pawn)
+        {
+            if (!PawnStanding.HasFeedingTab(pawn))
+            {
+                return null;
+            }
+            return Dto.Obj(
+                Dto.Field("feeders", pawn.mindState.Autofeeders().Where(feeder => feeder != null).Select(feeder => Dto.Obj(
+                    Dto.Field("id", ReadUtil.ThingId(feeder)),
+                    Dto.Field("name", ReadUtil.PawnName(feeder)),
+                    Dto.Field("mode", pawn.mindState.AutofeedSetting(feeder).ToString()))).ToArray()),
+                Dto.Field("foodsNotAllowed", ITab_Pawn_Feeding.BabyConsumableFoods.Where(food => !pawn.foodRestriction.BabyFoodAllowed(food)).Select(food => food.defName).ToArray()));
         }
 
         private static bool TameDesignated(Pawn pawn)
