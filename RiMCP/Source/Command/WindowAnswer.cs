@@ -200,7 +200,7 @@ namespace RiMCP.Command
             }
             if (control.DisabledReason != null || GameActions.DevelopmentOnly(control.Text))
             {
-                throw new CommandException(HttpStatus.Conflict, "'" + control.Text + "' is unavailable. " + (control.DisabledReason == null ? GameActions.DevelopmentButton : ""));
+                throw new CommandException(HttpStatus.Conflict, "'" + control.Text + "' is unavailable. " + (GameActions.DevelopmentOnly(control.Text) ? GameActions.DevelopmentButton : ""));
             }
             string no = DrawnValue.Refusal(control, set);
             if (no != null)
