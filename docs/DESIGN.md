@@ -166,6 +166,9 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a guest has medical care and no allowed area, and a colonist in a mental break keeps every setting
   though the player can't order them. Each rule is read from the tab that shows the setting.
 - **A refusal names what can be set.** The same rules, run over the pawn, give the list.
+- **Setting many pawns at once runs the single tool for each.** The checks can't drift apart, and one
+  refused pawn doesn't stop the rest. Release and Execution are left out: neither can be taken back,
+  and a filter can name a prisoner the caller didn't think of.
 - **A pawn that is inside something is still listed.** A colonist in a casket or a baby being carried
   isn't on the game's list of standing pawns, so a filter that used only that list lost them. A pawn
   the player can't know of, such as one in a sealed ancient casket, stays out.

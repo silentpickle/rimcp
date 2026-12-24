@@ -10,7 +10,6 @@ namespace RiMCP.Command
     // What the setting rules need to know about a pawn, as plain values.
     internal sealed class PawnStanding
     {
-        public string Name;
         public string Faction;
         public bool OfColony;
         public bool HostedByColony;
@@ -42,7 +41,7 @@ namespace RiMCP.Command
 
         public static PawnStanding Of(Pawn pawn)
         {
-            var standing = new PawnStanding { Name = AgentLog.Name(pawn) };
+            var standing = new PawnStanding();
             AddSide(standing, pawn);
             AddKind(standing, pawn);
             AddSettings(standing, pawn);
@@ -112,6 +111,7 @@ namespace RiMCP.Command
         public const string HostilityResponse = "hostilityResponse";
         public const string AllowedArea = "allowedArea";
         public const string CarryMedicine = "carryMedicine";
+        public const string ClearForcedApparel = "clearForcedApparel";
         public const string PrisonerInteraction = "prisonerInteraction";
 
         private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
@@ -126,6 +126,7 @@ namespace RiMCP.Command
             Rule(HostilityResponse, pawn => pawn.ChoosesHostility ? null : "a hostility response is only for free colonists, and this is " + Kind(pawn)),
             Rule(AllowedArea, AreaRefusal),
             Rule(CarryMedicine, pawn => TabRefusal(pawn, pawn.HasStock)),
+            Rule(ClearForcedApparel, pawn => TabRefusal(pawn, pawn.HasApparelPolicy)),
             Rule(PrisonerInteraction, pawn => pawn.Prisoner ? null : "this is not a prisoner of the colony"),
         };
 
@@ -151,7 +152,7 @@ namespace RiMCP.Command
             }
             string[] open = Rules.Where(rule => rule.Value(pawn) == null).Select(rule => rule.Key).ToArray();
             string rest = open.Length == 0 ? "The game has no settings for this pawn." : "What can be set: " + string.Join(", ", open) + ".";
-            return "Can't set " + setting + " for " + pawn.Name + ": " + why.TrimEnd('.') + ". " + rest;
+            return "Can't set " + setting + ": " + why.TrimEnd('.') + ". " + rest;
         }
 
         // MainTabWindow_PawnTable's rows, without babies as the Assign, Schedule and Work tabs leave
@@ -258,7 +259,7 @@ namespace RiMCP.Command
                     return kind.Value;
                 }
             }
-            return pawn.OfColony ? "one of the colony" : "one of " + (pawn.Faction ?? "no faction");
+            return pawn.OfColony ? "one of the colony" : "a pawn of " + (pawn.Faction ?? "no faction");
         }
 
         private static KeyValuePair<string, Func<PawnStanding, string>> Rule(string setting, Func<PawnStanding, string> refusal)

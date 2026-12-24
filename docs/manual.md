@@ -357,11 +357,15 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   kidnapper's arms, has `heldBy`; it takes no orders until it is out.
 - **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
   `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
-  `prisonerInteraction`. A pawn takes the settings the game shows for it: a guest takes medical care
+  `prisonerInteraction`; or `clearForcedApparel`, after which a pawn ordered to wear something follows
+  its apparel policy again. A pawn takes the settings the game shows for it: a guest takes medical care
   and a food policy, a colonist in a mental break takes everything. A refusal names what can be set.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
   A schedule reads as blocks of hours: `from` 22 `to` 6 crosses midnight, and 0 to 0 is the whole day.
+- **Assign many:** `set_pawn_assignments` gives one setting to `pawnIds` or to everyone a
+  `list_pawns` `filter` names, and says who was refused and why. To bring the colony indoors, set
+  one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
 - **Areas:** `set_area` paints the Home area or an allowed area, or creates, renames or deletes one.
   Restrict every pawn you want kept safe, downed ones included, and keep food they will eat inside.
 - **Stalled work:** ask why before changing priorities. `get_construction` gives each site a verdict
