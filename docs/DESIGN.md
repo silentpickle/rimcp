@@ -400,14 +400,6 @@ read at once, where a tool per question would each need its own.
   see, so the menu and the refusal without an aim give that text.
 - **`asksTarget` is a hint, not a gate.** Some types give one option that asks and one that doesn't
   (an outfit stand), so an unmarked option can still ask.
-- **Lost power is found by working out the grids again without the buildings.** The game's own grid
-  only shows what is there now. The same two rules rebuild it: carriers join edge to edge, and a
-  building whose wire went reaches for the nearest carrier within 6 cells. A building is listed when it
-  is fed worse than before, so removing the last generator warns as well as cutting a line.
-- **A generator counts while it is switched on, whatever it makes now.** Otherwise every solar line
-  would look dead at night. Whether a grid has too little is judged on what it makes and uses now.
-- **The deconstruct order is given, then warned about.** It can be cancelled until a colonist does the
-  work, and `designate` has no preview.
 - **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
