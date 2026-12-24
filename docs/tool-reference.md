@@ -2031,7 +2031,7 @@ Answer the game's question during an operation, by confirmationId from get_opera
 
 ## Presentation
 
-Access group `presentation`. Move the camera to show viewers what agents are doing. It changes the view, never the colony, and waits while the player moves the camera.
+Access group `presentation`. Move the camera and show captions, cards and clean shots, so viewers see what agents are doing. It changes the view, never the colony, and waits while the player moves the camera.
 
 ### `focus_camera`
 

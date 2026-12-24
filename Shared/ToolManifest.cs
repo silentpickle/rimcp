@@ -128,7 +128,7 @@ namespace RiMCP.Shared
                 case Decisions: return "Answer letters and quest offers: who joins the colony, what comes to it, and which rewards.";
                 case GameSettings: return "Change the storyteller, difficulty, and global game options.";
                 case GameSetup: return "Save, load, and leave games, and set up new ones. It can abandon a colony or overwrite a save, so only Full control includes it.";
-                case Presentation: return "Move the camera to show viewers what agents are doing. It changes the view, never the colony, and waits while the player moves the camera.";
+                case Presentation: return "Move the camera and show captions, cards and clean shots, so viewers see what agents are doing. It changes the view, never the colony, and waits while the player moves the camera.";
                 default: return "";
             }
         }
