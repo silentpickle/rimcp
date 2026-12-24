@@ -43,4 +43,4 @@ The importers replace the checkout's local snapshots. Rebuild after importing an
 2. Call `read_csharp_symbol` with `{"typeName":"Plant","memberName":"CanYieldNow"}`, then `get_def_details` with `{"defName":"Plant_Rice","defType":"ThingDef","inheritance":"raw"}`. For arrival validation, read `CaravanArrivalAction_Enter.CanEnter`. Confirm the tool returns the implementation or XML.
 3. Pair the source result with a live read or disposable test before recording a gameplay finding. Record the source version, symbol, and observed outcome. The shipped XML index represents installed definitions before runtime mod patches.
 
-On November 27, the local RimSage stdio server returned the two C# methods and `Plant_Rice` XML. Both index versions were **1.6.4871 rev595**, and the C# hash matched the rev595 Steam installation. The disposable Wave 3 and 4 tests used **rev597**. To research that build, refresh the index from the rev597 installation and repeat the checks.
+On December 24, 2026 the local index was rebuilt from **1.7.5041 rev1065**: 1,331 def files and 9,256 C# files. Rebuild it after each game update, or it answers for the version before.
