@@ -217,6 +217,12 @@ namespace RiMCP.Command
             return CommandEnvelope.Ok(context, result.Changed, result.Data);
         }
 
+        // For a command that turned out refused after its first reply: it changed nothing and keeps nothing.
+        public static void Forget(RequestKey key)
+        {
+            receipts.RemoveAll(receipt => ReferenceEquals(receipt.Key, key));
+        }
+
         public static void ForgetOtherGames()
         {
             receipts.RemoveAll(receipt => !ReferenceEquals(receipt.Game, Current.Game));

@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.Serialization;
+using RimWorld;
+using RiMCP.Bridge;
+using RiMCP.Read;
+using RiMCP.Settings;
+using RiMCP.Shared;
+using Verse;
+using static RiMCP.Util.GameText;
+
+namespace RiMCP.Command
+{
+    // Opens a main tab, whose buttons lead to every window that has no button on a thing, and the one
+    // window that hangs on a mechanitor's control group. get_dialog then pages through whatever dialog
+    // is open. Why: docs/DESIGN.md#any-window
+    internal static class OpenWindowService
+    {
+        public const string Tool = "open_window";
+        private const string DialogField = "fields";
+
+        // These put the player's own pointer to work, or belong to the program.
+        private static readonly Dictionary<string, string> ShutTabs = new Dictionary<string, string>
+        {
+            { "Inspect", "It shows what the player has selected; focus_camera opens inspect tabs." },
+            { "Architect", "It places things with the player's mouse; use place_blueprint, designate and set_zone." },
+            { "Menu", "It holds saves, options and quitting, which are the player's; save_game and load_game have tools." }
+        };
+
+        // A main tab reaches what tools of all these groups do.
+        private static readonly string[] Groups = { ToolGroups.Administration, ToolGroups.Orders, ToolGroups.PawnControl, ToolGroups.Decisions };
+
+        public static BridgeResponse Open(BridgeRequest request, RouteMatch route)
+        {
+            OpenWindowBody body = CommandUtil.ReadBody<OpenWindowBody>(request);
+            string requestId = CommandUtil.ValidateRequestId(body.RequestId);
+            if (string.IsNullOrEmpty(body.Tab) == string.IsNullOrEmpty(body.MechanitorId))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give tab, a main tab such as Animals, or mechanitorId with group.");
+            }
+            CommandContext context = CommandUtil.ContextFor(null);
+            CommandUtil.RequireCurrentMap(context);
+            RequestKey key = RequestKey.For(Tool, requestId, context.Map, body.Tab, body.MechanitorId, body.Group);
+            return CommandReceipts.Once(context, key, () => body.Tab == null ? OpenRecharge(context, body) : OpenTab(body.Tab));
+        }
+
+        public static BridgeResponse GetDialog(BridgeRequest request, RouteMatch route)
+        {
+            ReadContext context = ReadContext.FromMap(request);
+            Interaction interaction = Interactions.OpenNow.FirstOrDefault(each => each.Id == route["interactionId"]);
+            if (interaction == null)
+            {
+                return BridgeResponse.Error(HttpStatus.NotFound, "No dialog '" + route["interactionId"] + "' is open. get_events lists the dialogs agents have open.");
+            }
+            Dictionary<string, object> data = (Dictionary<string, object>)Interactions.Describe(interaction);
+            DrawnPage shown = interaction.Dialog.View?.Page;
+            if (shown == null)
+            {
+                return ReadEnvelope.Ok(context, data);
+            }
+            string search = context.Request.Get("search");
+            Page<object> page = new Page<object>(WindowView.FieldRows(shown.Rows.Where(row => Mentions(row, search))), context.Request);
+            data[DialogField] = page.Items.ToArray();
+            data["options"] = WindowView.OptionRows(shown.Rows).ToArray();
+            data.Remove("omitted");
+            data.Remove("hint");
+            return ReadEnvelope.Ok(context, data, page.Truncated, page.NextCursor, DialogField);
+        }
+
+        // Why an answer to this dialog is held back now, or null.
+        public static string Withheld(Interaction interaction)
+        {
+            if (interaction.Tool == Tool)
+            {
+                return Closed(BridgeRuntime.Access);
+            }
+            bool nobodys = interaction.Tool == BlockingWindows.Tool && interaction.Dialog.View != null;
+            return nobodys && !WindowOwners.MayOffer(interaction.Dialog.Window)
+                ? "The player opened this window, so it is theirs to answer unless Unattended play is on and they are away."
+                : null;
+        }
+
+        // What is off that a main tab would give all the same, or null.
+        internal static string Closed(AccessState access)
+        {
+            ToolSpec off = ToolManifest.McpTools.FirstOrDefault(spec => Groups.Contains(spec.Group) && !access.AllowsTool(spec));
+            return off == null ? null : "A main tab can do what " + off.Name + " does, which is off in RimMCP settings, so agents cannot use main tabs.";
+        }
+
+        private static bool Mentions(DrawnRow row, string search)
+        {
+            return string.IsNullOrEmpty(search) || Has(row.Text, search) || row.Controls.Any(control => Has(control.Text, search) || Has(control.Value, search));
+        }
+
+        private static bool Has(string text, string search)
+        {
+            return text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static CommandResult OpenTab(string name)
+        {
+            MainButtonDef tab = FindTab(name);
+            string label = Clean(tab.LabelCap.Resolve());
+            AgentLog.About("Open the " + label + " tab");
+            ActionOrigin origin = GameActions.Of(new[] { tab.tabWindowClass });
+            Press.Check(origin);
+            Refuse(Closed(BridgeRuntime.Access));
+            MainButtonDef open = Find.MainTabsRoot.OpenTab;
+            if (open != null && open != MainButtonDefOf.Inspect)
+            {
+                RequireOurs(open);
+            }
+            return Report("Opened the " + label + " tab", label, origin, null, () => Find.MainTabsRoot.SetCurrentTab(tab));
+        }
+
+        private static void RequireOurs(MainButtonDef open)
+        {
+            Interaction owner = Interactions.OwnerOf(open.TabWindow);
+            if (owner == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "The player has the " + Clean(open.LabelCap.Resolve()) + " tab open, and only one can be; try again when they close it.");
+            }
+            Refuse(owner.Tool == Tool ? "Your " + Clean(open.LabelCap.Resolve()) + " tab is still open as " + owner.Id + "; close it first with answer_dialog and cancel." : null);
+        }
+
+        private static CommandResult OpenRecharge(CommandContext context, OpenWindowBody body)
+        {
+            Pawn mechanitor = CommandUtil.ResolvePlayerControlledPawn(context, body.MechanitorId);
+            AgentLog.About("Open recharge settings", mechanitor);
+            MechanitorControlGroup group = MechGroupService.GroupFor(mechanitor, body.Group);
+            Refuse(Closed(BridgeRuntime.Access));
+            return Report("Opened recharge settings", "Recharge settings", new ActionOrigin(), mechanitor, () => Find.WindowStack.Add(new Dialog_RechargeSettings(group)));
+        }
+
+        private static CommandResult Report(string done, string subject, ActionOrigin origin, Thing selected, Action open)
+        {
+            List<Window> before = FollowUps.Snapshot();
+            open();
+            List<Window> opened = FollowUps.OpenedSince(before);
+            if (opened.Count == 0)
+            {
+                throw new CommandException(HttpStatus.Conflict, "The game did not open it.");
+            }
+            Dictionary<string, object> data = Dto.Obj(Dto.Field("opened", subject));
+            AgentLog.Done(done, selected);
+            FollowUps.Report(data, Tool, subject, opened, null, selected, origin);
+            return new CommandResult(true, data);
+        }
+
+        private static MainButtonDef FindTab(string name)
+        {
+            List<MainButtonDef> tabs = DefDatabase<MainButtonDef>.AllDefsListForReading.Where(def => def.tabWindowClass != null).ToList();
+            MainButtonDef tab = tabs.FirstOrDefault(def => Named(def, name));
+            if (tab == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "No main tab '" + name + "'. The tabs are " + string.Join(", ", tabs.Where(Offered).Select(def => def.defName).ToArray()) + ".");
+            }
+            Refuse(ShutReason(tab.defName, tab.tabWindowClass));
+            Refuse(tab.Worker.Visible && !tab.Worker.Disabled ? null : "The game does not offer the " + tab.defName + " tab now.");
+            return tab;
+        }
+
+        private static bool Offered(MainButtonDef tab)
+        {
+            return ShutReason(tab.defName, tab.tabWindowClass) == null && tab.Worker.Visible;
+        }
+
+        internal static string ShutReason(string defName, Type window)
+        {
+            string reason;
+            return ShutTabs.TryGetValue(defName, out reason) ? "Agents cannot open the " + defName + " tab. " + reason : WindowDialog.Bar(window);
+        }
+
+        private static bool Named(MainButtonDef tab, string name)
+        {
+            return string.Equals(tab.defName, name.Trim(), StringComparison.OrdinalIgnoreCase) || string.Equals(Clean(tab.LabelCap.Resolve()), name.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void Refuse(string reason)
+        {
+            if (reason != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, reason);
+            }
+        }
+
+        [DataContract]
+        private sealed class OpenWindowBody
+        {
+            [DataMember(Name = "tab")]
+            public string Tab { get; set; }
+
+            [DataMember(Name = "mechanitorId")]
+            public string MechanitorId { get; set; }
+
+            [DataMember(Name = "group")]
+            public int? Group { get; set; }
+
+            [DataMember(Name = "requestId")]
+            public string RequestId { get; set; }
+        }
+    }
+}

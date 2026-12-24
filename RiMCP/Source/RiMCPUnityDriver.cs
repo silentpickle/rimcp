@@ -28,6 +28,8 @@ namespace RiMCP
         {
             PlayTime.Sample();
             UnattendedPlay.Update();
+            WindowOwners.Update();
+            WindowTurns.Update();
             AdvanceRunner.Update();
             OperationRunner.Update();
             Interactions.Update();

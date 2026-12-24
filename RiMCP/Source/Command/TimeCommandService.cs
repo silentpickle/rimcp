@@ -81,7 +81,7 @@ namespace RiMCP.Command
             RequireTickManager();
             // A dialog an agent's call opened holds the game paused until it is answered; a retry of
             // an earlier run still returns it.
-            Interaction waiting = Interactions.OpenNow.FirstOrDefault();
+            Interaction waiting = Interactions.OpenNow.FirstOrDefault(each => each.Dialog.HoldsClock);
             if (waiting != null && AdvanceRunner.Recall(body.RequestId) == null)
             {
                 throw new CommandException(HttpStatus.Conflict, "A dialog opened by " + waiting.Tool + " (" + waiting.Id + ") is waiting for an answer; answer or cancel it with answer_dialog first.");

@@ -55,6 +55,11 @@ namespace RiMCP
 
         public override void DoSettingsWindowContents(Rect inRect)
         {
+            // Agents never read or press these, whatever window they are drawn in.
+            if (Command.DrawRecorder.Refuses())
+            {
+                return;
+            }
             Settings.EnsureToken();
             Settings.EnsureAccess();
             DoHeader(new Rect(inRect.x, inRect.y, inRect.width, HeaderHeight));

@@ -1,0 +1,329 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+
+// Windows read through what they draw: how marks become lines and controls, which ids last, what a
+// control may be given, whose window it is, and what is never opened. Drawing one needs a running game.
+internal static partial class Program
+{
+    private const string WindowCommands = "RiMCP.Command.";
+    private const float LineHeight = 30f;
+    private const float CellWidth = 100f;
+    private const float BoxSide = 24f;
+    private const int ListSpace = 1;
+    private const int SecondPage = 1;
+    private const string FirstCount = "250";
+    private const string LaterCount = "249";
+    private static readonly string[] PlayGroups = { "observe", "administration", "orders", "pawnControl", "decisions" };
+    private static readonly string[] AllPeople = { "Ann", "Bea", "Cid" };
+    private static readonly string[] TwoPeople = { "Ann", "Cid" };
+    private static readonly string[] PlayersWindows =
+    {
+        "RimWorld.Dialog_Options", "RimWorld.Dialog_ModSettings", "RimWorld.Page_ModsConfig", "RimWorld.Dialog_SaveFileList_Load", "RimWorld.MainTabWindow_Menu", "LudeonTK.Dialog_Debug"
+    };
+    private static readonly string[] PlayWindows =
+    {
+        "RimWorld.Dialog_AutoSlaughter", "RimWorld.Dialog_StylingStation", "RimWorld.Dialog_LoadTransporters", "RimWorld.MainTabWindow_Animals"
+    };
+
+    private static void RegisterAnyWindowChecks()
+    {
+        Test("AW1_draw_members", CheckDrawMembers);
+        Test("AW2_line_text", CheckLineText);
+        Test("AW3_tick_states", CheckTickStates);
+        Test("AW4_lasting_ids", CheckLastingIds);
+        Test("AW5_scrolled_rows", CheckScrolledRows);
+        Test("AW6_set_values", CheckSetValues);
+        Test("AW7_barred_windows", CheckBarredWindows);
+        Test("AW8_window_owner", CheckWindowOwner);
+        Test("AW9_page_changes", CheckPageChanges);
+        Test("AW10_tab_access", CheckTabAccess);
+        Test("AW11_shut_tabs", CheckShutTabs);
+        Test("AW12_answer_inputs", CheckWindowAnswerInputs);
+        Test("AW14_name_sources", CheckNameSources);
+        Test("AW15_table_columns", CheckTableColumns);
+    }
+
+    private static Type WindowType(string name)
+    {
+        return mod.GetType(WindowCommands + name, true);
+    }
+
+    private static object Mark(string kind, float x, float y, float width, string text = null, int space = 0, float height = LineHeight)
+    {
+        object mark = Activator.CreateInstance(WindowType("DrawnMark"));
+        Type type = mark.GetType();
+        type.GetField("Kind").SetValue(mark, Enum.Parse(WindowType("DrawnKind"), kind));
+        type.GetField("Rect").SetValue(mark, new Rect(x, y, width, height));
+        type.GetField("Text").SetValue(mark, text);
+        type.GetField("Space").SetValue(mark, space);
+        return mark;
+    }
+
+    private static object With(object mark, string field, object value)
+    {
+        mark.GetType().GetField(field).SetValue(mark, value);
+        return mark;
+    }
+
+    private static object[] TextButton(string text, float x, float y, int space = 0)
+    {
+        return new[] { Mark("Frame", x, y, CellWidth, text, space), Mark("Label", x, y, CellWidth, text, space), Mark("Click", x, y, CellWidth, null, space) };
+    }
+
+    private static object PageOf(params object[][] marks)
+    {
+        IList list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(WindowType("DrawnMark")));
+        foreach (object mark in marks.SelectMany(each => each)) list.Add(mark);
+        return Invoke(WindowCommands + "DrawnPageBuilder", "Build", list, false);
+    }
+
+    private static List<object> LinesOf(object page)
+    {
+        return Field<IEnumerable>(page, "Rows").Cast<object>().ToList();
+    }
+
+    private static List<object> ControlsOf(object page)
+    {
+        return LinesOf(page).SelectMany(row => Field<IEnumerable>(row, "Controls").Cast<object>()).ToList();
+    }
+
+    private static string Texts(IEnumerable<object> all)
+    {
+        return string.Join(",", all.Select(each => Field<string>(each, "Text") ?? "-").ToArray());
+    }
+
+    // Every widget the recorder stands in front of, on the game being tested.
+    private static void CheckDrawMembers()
+    {
+        string[] missing = (string[])WindowType("DrawPatches").GetProperty("Missing", Static).GetValue(null);
+        Check(missing.Length == 0, "the game no longer has " + string.Join(", ", missing));
+        Check((bool)WindowType("WindowTurns").GetProperty("Ready", Static).GetValue(null), "a window still draws through the delegate it keeps");
+    }
+
+    private static object[][] StockLine(string count)
+    {
+        return new[]
+        {
+            new[] { Mark("Label", 0, 0, CellWidth, "Steel"), Mark("Label", CellWidth, 0, CellWidth, count) },
+            TextButton("Take", CellWidth * 2, 0),
+            TextButton("Accept", 0, LineHeight * 2)
+        };
+    }
+
+    private static void CheckLineText()
+    {
+        List<object> rows = LinesOf(PageOf(StockLine(FirstCount)));
+        Check(Texts(rows) == "Steel | 250,-", "a line's labels are its text, and a button's own label is not: " + Texts(rows));
+        Check(Texts(ControlsOf(PageOf(StockLine(FirstCount)))) == "Take,Accept", "each button goes by its label");
+        Func<object, bool> alone = row => (bool)row.GetType().GetProperty("OnlyButtons").GetValue(row);
+        Check(!alone(rows[0]) && alone(rows[1]), "a button with nothing beside it is one of the window's options");
+    }
+
+    private static void CheckTickStates()
+    {
+        object ticked = PageOf(new[]
+        {
+            Mark("Label", 0, 0, CellWidth, "Slaughter"), Mark("Click", 0, 0, CellWidth + BoxSide),
+            With(Mark("Tick", CellWidth, 0, BoxSide, null, 0, BoxSide), "On", true),
+            Mark("Label", 0, LineHeight, CellWidth, "Locked"),
+            With(Mark("Tick", CellWidth, LineHeight, BoxSide, null, 0, BoxSide), "Disabled", true)
+        });
+        List<object> controls = ControlsOf(ticked);
+        Check(controls.All(each => Field<string>(each, "Kind") == "tick"), "a box makes its control a tick");
+        Check(Field<string>(controls[0], "Value") == "on" && Field<string>(controls[1], "Value") == "off", "with the state drawn");
+        Check(Field<string>(controls[0], "DisabledReason") == null && Field<object>(controls[0], "Mark") != null, "one that takes a click can be answered");
+        Check(Field<string>(controls[1], "DisabledReason") != null && Field<string>(controls[1], "Text") == "Locked", "one that takes none cannot");
+    }
+
+    private static string[] IdsOf(object page)
+    {
+        return ControlsOf(page).Select(control => Field<string>(control, "Id")).ToArray();
+    }
+
+    private static object PeopleTable(params string[] people)
+    {
+        return PageOf(people.SelectMany((name, row) => new[]
+        {
+            new[] { Mark("Label", 0, row * LineHeight, CellWidth, name) }, TextButton("Drop", CellWidth, row * LineHeight)
+        }).ToArray());
+    }
+
+    private static void CheckLastingIds()
+    {
+        Check(IdsOf(PageOf(StockLine(FirstCount))).SequenceEqual(IdsOf(PageOf(StockLine(LaterCount)))), "a changing count keeps the ids");
+        string[] three = IdsOf(PeopleTable(AllPeople));
+        Check(three.Distinct().Count() == three.Length, "the same button on each line has an id of its own");
+        Check(IdsOf(PeopleTable(TwoPeople)).SequenceEqual(new[] { three[0], three[2] }), "and keeps it when another line goes");
+        string[] twins = IdsOf(PeopleTable("Ann", "Ann"));
+        Check(twins[0] != twins[1], "two lines with one name still have two ids");
+        object before = PeopleTable("Ann", "Bea");
+        Check(!(bool)before.GetType().GetMethod("Matches").Invoke(before, new[] { PeopleTable("Ann") }), "a page with a control gone is another page");
+        Check((bool)before.GetType().GetMethod("Matches").Invoke(before, new[] { PeopleTable("Bea", "Ann") }), "the same controls in another order are not");
+    }
+
+    private static void CheckScrolledRows()
+    {
+        object marks = Activator.CreateInstance(WindowType("DrawnMarks"));
+        MethodInfo add = marks.GetType().GetMethod("Add");
+        Action<object> draw = mark => add.Invoke(marks, new[] { mark });
+        Action done = () => marks.GetType().GetMethod("EndPass").Invoke(marks, null);
+        draw(Mark("Label", 0, 0, CellWidth, "Title"));
+        draw(Mark("Label", 0, 0, CellWidth, "First", ListSpace));
+        draw(Mark("Label", 0, LineHeight, CellWidth, "Second", ListSpace));
+        draw(Mark("Label", 0, LineHeight * 9, CellWidth, "Footer"));
+        done();
+        draw(Mark("Label", 0, 0, CellWidth, "Title"));
+        draw(With(Mark("Label", 0, LineHeight, CellWidth, "Second", ListSpace), "Scroll", SecondPage));
+        draw(With(Mark("Label", 0, LineHeight * 2, CellWidth, "Third", ListSpace), "Scroll", SecondPage));
+        done();
+        IEnumerable all = (IEnumerable)marks.GetType().GetProperty("All").GetValue(marks);
+        Check(Texts(all.Cast<object>()) == "Title,First,Second,Third,Footer", "a row found by scrolling follows its list, and nothing is listed twice: " + Texts(all.Cast<object>()));
+    }
+
+    private static object Settable(string kind, float? min = null, float? max = null)
+    {
+        object control = Activator.CreateInstance(WindowType("DrawnControl"));
+        With(control, "Kind", kind);
+        With(control, "Text", kind);
+        With(control, "Min", min);
+        return With(control, "Max", max);
+    }
+
+    // What a control takes and refuses, each separated by a space; none stands for giving nothing.
+    private static void CheckTakes(object control, string taken, string refused)
+    {
+        Func<string, bool> takes = set => Invoke(WindowCommands + "DrawnValue", "Refusal", control, set == "none" ? null : set) == null;
+        string wrong = string.Join(", ", taken.Split(' ').Where(set => !takes(set)).Concat(refused.Split(' ').Where(takes)).ToArray());
+        Check(wrong.Length == 0, "a " + Field<string>(control, "Kind") + " got the wrong answer for " + wrong);
+    }
+
+    private static void CheckSetValues()
+    {
+        const float Most = 10f;
+        CheckTakes(Settable("button"), "none", "on");
+        CheckTakes(Settable("tick"), "on off", "yes none");
+        CheckTakes(Settable("slider", 0f, Most), "0 10 4.5", "-0.1 10.1 NaN much");
+        CheckTakes(Settable("range", 0f, Most), "0~10 3~3", "5~4 0~11 -1~4 4 1~2~3");
+        CheckTakes(Settable("range"), "Normal~Legendary Good~Good", "Legendary~Normal 0~99 Fine~Good");
+        int letters = (int)WindowType("DrawnValue").GetField("MostLetters", Static).GetValue(null);
+        CheckTakes(Settable("text"), new string('a', letters), new string('a', letters + 1));
+    }
+
+    private static string BarOf(Type window)
+    {
+        return (string)WindowType("WindowDialog").GetMethod("Bar", Static, null, new[] { typeof(Type) }, null).Invoke(null, new object[] { window });
+    }
+
+    private static Type GameWindow(string name)
+    {
+        return typeof(Verse.Window).Assembly.GetType(name, true);
+    }
+
+    private static void CheckBarredWindows()
+    {
+        foreach (string name in PlayersWindows)
+            Check(BarOf(GameWindow(name)) != null, name + " stays the player's");
+        Check(BarOf(mod.GetType("RiMCP.UI.Window_AgentLog", true)) != null, "and so do RimMCP's own windows");
+        foreach (string name in PlayWindows)
+            Check(BarOf(GameWindow(name)) == null, name + " is part of play");
+    }
+
+    private static void CheckWindowOwner()
+    {
+        Type[] rule = { typeof(bool), typeof(bool), typeof(bool), typeof(bool) };
+        MethodInfo method = WindowType("WindowOwners").GetMethod("MayOffer", Static, null, rule, null);
+        Func<bool, bool, bool, bool, bool> may = (players, holdsClock, letGo, unattended) => (bool)method.Invoke(null, new object[] { players, holdsClock, letGo, unattended });
+        Check(may(false, true, false, false), "a window the game opened that stops the clock is offered");
+        Check(!may(false, false, false, false), "one that stops nothing is nobody's question");
+        Check(!may(true, true, false, false) && !may(true, true, false, true), "the player's own is theirs while they are there");
+        Check(may(true, false, true, true) && !may(true, false, true, false), "and is offered only once Unattended play has let it go");
+    }
+
+    private static void CheckPageChanges()
+    {
+        MethodInfo of = WindowType("DrawnChanges").GetMethod("Of", Static);
+        Check(of.Invoke(null, new[] { PageOf(StockLine(FirstCount)), PageOf(StockLine(FirstCount)) }) == null, "nothing changed is null");
+        var changes = (Dictionary<string, object>)of.Invoke(null, new[] { PageOf(StockLine(FirstCount)), PageOf(StockLine(LaterCount)) });
+        Check(!changes.ContainsKey("controls") && ((object[])changes["newLines"]).Length == 1 && (string)((object[])changes["goneLines"])[0] == "Steel | 250", "a line whose text changed is gone and new");
+    }
+
+    private static object AccessWith(string[] groups, params string[] toolsOff)
+    {
+        Type type = mod.GetType("RiMCP.Settings.AccessState", true);
+        return Activator.CreateInstance(type, "custom", groups, Array.Empty<string>(), toolsOff, 1, true);
+    }
+
+    private static void CheckTabAccess()
+    {
+        Func<object, string> closed = access => (string)Invoke(WindowCommands + "OpenWindowService", "Closed", access);
+        Check(closed(AccessWith(PlayGroups)) == null, "main tabs open when every tool for running the colony is on");
+        Check(closed(AccessWith(PlayGroups.Where(group => group != "decisions").ToArray())) != null, "and not with a group off");
+        string refused = closed(AccessWith(PlayGroups, "respond_to_quest"));
+        Check(refused != null && refused.Contains("respond_to_quest"), "nor with one tool off, which the refusal names: " + refused);
+    }
+
+    private static void CheckShutTabs()
+    {
+        Func<string, string, string> shut = (tab, window) => (string)Invoke(WindowCommands + "OpenWindowService", "ShutReason", tab, GameWindow(window));
+        Check(shut("Architect", "RimWorld.MainTabWindow_Architect").Contains("place_blueprint"), "the architect tab names the tools instead");
+        Check(shut("Menu", "RimWorld.MainTabWindow_Menu") != null && shut("AnyName", "RimWorld.MainTabWindow_Menu") != null, "the menu stays shut under any name");
+        Check(shut("Animals", "RimWorld.MainTabWindow_Animals") == null, "the animals tab opens");
+    }
+
+    private static void CheckWindowAnswerInputs()
+    {
+        object input = Activator.CreateInstance(WindowType("DialogInput"));
+        With(input, "Label", TwoPeople);
+        MethodInfo unwanted = input.GetType().GetMethod("Unwanted");
+        Check((string)unwanted.Invoke(input, new object[] { null }) == "label", "a dialog of another kind takes no label");
+        object takes = WindowType("WindowAnswer").GetField("Takes", Static).GetValue(null);
+        Check(unwanted.Invoke(input, new[] { takes }) == null, "a window does");
+        With(input, "Picks", TwoPeople);
+        Check((string)unwanted.Invoke(input, new[] { takes }) == "picks", "but no picks");
+    }
+
+    private static object At(object mark, float x, float y)
+    {
+        return With(mark, "At", new Vector2(x, y));
+    }
+
+    // Two animals in a scrolling list, each with two boxes, under headings outside the list.
+    private static void CheckTableColumns()
+    {
+        Func<string> males = () => "Most males\nCounts adults";
+        const float Second = CellWidth * 2;
+        IEnumerable<object[]> body = AllPeople.Select((name, row) => new[]
+        {
+            At(Mark("Label", 0, row * LineHeight, CellWidth, name, ListSpace), 0, (row + 1) * LineHeight),
+            At(Mark("Text", CellWidth, row * LineHeight, BoxSide, null, ListSpace), CellWidth, (row + 1) * LineHeight),
+            At(Mark("Text", Second, row * LineHeight, BoxSide, null, ListSpace), Second, (row + 1) * LineHeight)
+        });
+        object[] headings =
+        {
+            Mark("Label", 0, 0, CellWidth, "Animal"),
+            At(Mark("Label", CellWidth, 0, CellWidth, "Total"), CellWidth, 0),
+            At(Mark("Label", Second, 0, CellWidth, "Max"), Second, 0),
+            With(At(Mark("Tip", Second, 0, CellWidth), Second, 0), "Tip", males)
+        };
+        List<object> controls = ControlsOf(PageOf(new[] { headings }.Concat(body).ToArray()));
+        Check(Texts(controls) == "Ann,Ann,Bea,Bea,Cid,Cid", "a box with no words goes by its line: " + Texts(controls));
+        string columns = string.Join(",", controls.Select(control => Field<string>(control, "Column")).ToArray());
+        Check(columns == "Total,Most males,Total,Most males,Total,Most males", "and by the heading over it, not the line above: " + columns);
+    }
+
+    private static void CheckNameSources()
+    {
+        Func<string> tip = () => "Curly hair\nA style";
+        object page = PageOf(
+            new[] { Mark("Click", 0, 0, BoxSide), With(Mark("Tip", 0, 0, BoxSide), "Tip", tip), Mark("Image", 0, 0, BoxSide, "HairIcon") },
+            new[] { Mark("Click", 0, LineHeight, BoxSide), Mark("Image", 0, LineHeight, BoxSide, "Delete") },
+            new[] { Mark("Click", 0, LineHeight * 2, BoxSide), Mark("Color", 0, LineHeight * 2, BoxSide, "#FF0000") },
+            new[] { Mark("Click", 0, LineHeight * 3, BoxSide), Mark("Image", 0, LineHeight * 3, BoxSide, "InfoButton") },
+            new[] { Mark("Click", 0, LineHeight * 4, BoxSide) });
+        Check(Texts(ControlsOf(page)) == "Curly hair,Delete,#FF0000,(button with no text)", "a control goes by its tooltip, its icon or its color, and info cards are left out: " + Texts(ControlsOf(page)));
+    }
+}

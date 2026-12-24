@@ -105,7 +105,12 @@ namespace RiMCP.Bridge
             {
                 return RiMCP.Read.ToolReadService.GetAccess(access);
             }
-            BridgeResponse response = RunOnMainThread(() => BridgeRouter.Handle(request));
+            // At most the game time a call waits for, then the windows its reply shows.
+            return Settle(Settle(RunOnMainThread(() => BridgeRouter.Handle(request))));
+        }
+
+        private static BridgeResponse Settle(BridgeResponse response)
+        {
             DeferredReply deferred = response.Deferred;
             if (deferred == null)
             {
@@ -129,7 +134,7 @@ namespace RiMCP.Bridge
             {
                 return BridgeResponse.Error(HttpStatus.ServiceUnavailable, "RimWorld is in the background with Run in background off, so it is not processing requests. Bring RimWorld to the front, or enable Run in background in its options.");
             }
-            return Dispatcher.Invoke(action, MainThreadWaitMs);
+            return Dispatcher.Invoke(() => WindowTurns.During(action), MainThreadWaitMs);
         }
 
         public static void ProcessMainThreadQueue()

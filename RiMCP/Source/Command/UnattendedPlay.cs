@@ -42,6 +42,11 @@ namespace RiMCP.Command
             return Released.Where(window => window.IsOpen).ToList();
         }
 
+        public static bool LetGo(Window window)
+        {
+            return Released.Contains(window);
+        }
+
         // The game keeps some windows, such as the Escape menu, and opens the same one again.
         private static void RestoreClosed()
         {

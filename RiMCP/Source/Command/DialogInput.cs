@@ -10,6 +10,7 @@ namespace RiMCP.Command
         public const string PicksField = "picks";
         public const string RolePawnsField = "rolePawns";
         public const string SpectatorIdsField = "spectatorIds";
+        public const string LabelField = "label";
 
         public static readonly DialogInput None = new DialogInput();
 
@@ -17,6 +18,9 @@ namespace RiMCP.Command
         public string[] Picks;
         public string[] RolePawns;
         public string[] SpectatorIds;
+        // For a window known by what it draws: the control's text, and what to give it.
+        public string[] Label;
+        public string[] Set;
 
         // The inputs given, as answer_dialog names them.
         public IEnumerable<string> Given()
@@ -50,6 +54,8 @@ namespace RiMCP.Command
             yield return new KeyValuePair<string, string[]>(PicksField, Picks);
             yield return new KeyValuePair<string, string[]>(RolePawnsField, RolePawns);
             yield return new KeyValuePair<string, string[]>(SpectatorIdsField, SpectatorIds);
+            yield return new KeyValuePair<string, string[]>(LabelField, Label);
+            yield return new KeyValuePair<string, string[]>(DrawnValue.Field, Set);
         }
     }
 }

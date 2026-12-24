@@ -30,7 +30,12 @@ namespace RiMCP.Command
 
         private static bool AgentCanAnswer(Window window)
         {
-            return Interactions.Owns(window) || DialogAdapter.For(window) != null;
+            return Interactions.Owns(window) || DialogAdapter.For(window) != null || Offered(window);
+        }
+
+        private static bool Offered(Window window)
+        {
+            return WindowOwners.MayOffer(window) && WindowDialog.Readable(window);
         }
 
         // Hands each blocking window answer_dialog can drive to it, once; the rest need the player.
@@ -43,7 +48,7 @@ namespace RiMCP.Command
         {
             foreach (Window window in windows.Where(each => !Interactions.Owns(each)))
             {
-                DialogAdapter dialog = DialogAdapter.For(window);
+                DialogAdapter dialog = DialogAdapter.For(window) ?? (Offered(window) ? WindowDialog.For(window) : null);
                 if (dialog == null)
                 {
                     continue;
@@ -81,7 +86,7 @@ namespace RiMCP.Command
             return Dto.Obj(
                 Dto.Field("window", window.GetType().Name),
                 Dto.Field("needsPlayer", false),
-                Dto.Field("dialog", Interactions.Describe(owner)));
+                Dto.Field("dialog", Interactions.Mention(owner)));
         }
     }
 }
