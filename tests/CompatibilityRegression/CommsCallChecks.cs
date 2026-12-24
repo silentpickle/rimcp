@@ -12,10 +12,10 @@ internal static partial class Program
 
     private static void RegisterCommsCallChecks()
     {
-        Test("CC1_later_windows", CheckLaterWindows);
-        Test("CC2_call_title", CheckCallTitle);
-        Test("CC3_call_options", CheckCallOptions);
-        Test("CC4_call_adapter", CheckCallAdapter);
+        Test("CL1_later_windows", CheckLaterWindows);
+        Test("CL2_call_title", CheckCallTitle);
+        Test("CL3_call_options", CheckCallOptions);
+        Test("CL4_call_adapter", CheckCallAdapter);
     }
 
     private static void CheckLaterWindows()

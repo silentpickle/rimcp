@@ -105,7 +105,7 @@ namespace RiMCP.Command
             }
             if (ModsConfig.OdysseyActive && target != null && target.RequiresSignalJammerToReach)
             {
-                return GameText.Clean("TransportPodDestinationRequiresSignalJammer".Translate().Resolve());
+                return "It takes a signal jammer to reach that place.";
             }
             string key = RangeRefusal(distance, launchable.MaxLaunchDistanceAtFuelLevel(Fuel, tile.Layer), launchable.MaxLaunchDistanceEver(tile.Layer));
             return key == null ? null : GameText.Clean(key.Translate().Resolve());
