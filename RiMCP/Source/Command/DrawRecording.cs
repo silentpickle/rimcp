@@ -25,6 +25,7 @@ namespace RiMCP.Command
         private int begun;
         private int calls;
         private int depth;
+        private bool silent;
 
         // The pass counts everything as under the mouse, which brings out tooltips and hidden buttons.
         public bool Hover { get; private set; }
@@ -65,8 +66,17 @@ namespace RiMCP.Command
             begun = 0;
             calls = 0;
             depth = Widgets.mouseOverScrollViewStack.Count;
+            silent = false;
             around.Clear();
             corner = Verse.UI.GUIToScreenPoint(Vector2.zero);
+        }
+
+        // Only moves the lists to a page. Some windows choose the rows to draw from where the list stood
+        // before the pass, so what the next pass draws is what belongs there.
+        public void BeginMove(int page)
+        {
+            Begin(page, false);
+            silent = true;
         }
 
         public void BeginStill()
@@ -119,7 +129,7 @@ namespace RiMCP.Command
         public void Show(DrawnMark mark)
         {
             // A hovered pass draws the same again, with labels at the mouse.
-            if (scroll != Still && (!Hover || mark.Kind == DrawnKind.Tip))
+            if (Noted && (!Hover || mark.Kind == DrawnKind.Tip))
             {
                 Marks.Add(Put(mark));
             }
@@ -130,7 +140,7 @@ namespace RiMCP.Command
         {
             mark.Call = calls++;
             Put(mark);
-            if (scroll != Still)
+            if (Noted)
             {
                 Marks.Add(mark);
             }
@@ -140,6 +150,11 @@ namespace RiMCP.Command
             }
             Answered = true;
             return true;
+        }
+
+        private bool Noted
+        {
+            get { return scroll != Still && !silent; }
         }
 
         private DrawnMark Put(DrawnMark mark)

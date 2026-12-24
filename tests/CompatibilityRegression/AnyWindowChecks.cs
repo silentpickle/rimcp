@@ -54,6 +54,7 @@ internal static partial class Program
         Test("AW21_player_back", CheckPlayerBack);
         Test("AW22_changes_budget", CheckChangesBudget);
         Test("AW23_window_access", CheckWindowAccess);
+        Test("AW24_row_tooltip", CheckRowTooltip);
     }
 
     private static Type WindowType(string name)
@@ -458,6 +459,22 @@ internal static partial class Program
     {
         Rect rect = (Rect)mark.GetType().GetField("Rect").GetValue(mark);
         return At(mark, rect.x, rect.y);
+    }
+
+    // A row's tooltip describes the thing the row is about, so a box on that row goes by the row's words.
+    private static void CheckRowTooltip()
+    {
+        Func<string> describes = () => "A bland vegetarian mash.";
+        Func<string> tells = () => "Allow this";
+        Func<Func<string>, float, float, object[]> row = (tip, tipX, tipWidth) => new[]
+        {
+            Mark("Label", 0, 0, CellWidth, "Baby food"), Mark("Click", CellWidth, 0, BoxSide), Mark("Tick", CellWidth, 0, BoxSide, null, 0, BoxSide),
+            With(Mark("Tip", tipX, 0, tipWidth), "Tip", tip)
+        };
+        string named = Texts(ControlsOf(PageOf(row(describes, 0, CellWidth + BoxSide))));
+        Check(named == "Baby food", "a box goes by its row's words: " + named);
+        named = Texts(ControlsOf(PageOf(row(tells, CellWidth, BoxSide + 1f))));
+        Check(named == "Allow this", "and by its own tooltip where that covers it alone: " + named);
     }
 
     private static void CheckNameSources()

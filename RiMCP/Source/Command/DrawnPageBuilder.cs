@@ -207,9 +207,16 @@ namespace RiMCP.Command
         private string Tip(DrawnMark mark)
         {
             DrawnMark tip = marks.FirstOrDefault(each => each.Kind == DrawnKind.Tip && DrawnPlaces.SameSpot(each, mark)) ??
-                marks.Where(each => each.Kind == DrawnKind.Tip && DrawnPlaces.Holds(each, mark)).OrderBy(each => DrawnPlaces.Area(each.Rect)).FirstOrDefault();
+                marks.Where(each => each.Kind == DrawnKind.Tip && DrawnPlaces.Holds(each, mark) && !TellsOfLine(each, mark)).OrderBy(each => DrawnPlaces.Area(each.Rect)).FirstOrDefault();
             string text = Clean(tip?.Tip?.Invoke());
             return string.IsNullOrEmpty(text) ? null : text.Split('\n')[0];
+        }
+
+        // A tooltip that also covers the words beside a control tells of their line, which has its name in
+        // those words.
+        private bool TellsOfLine(DrawnMark tip, DrawnMark mark)
+        {
+            return marks.Any(each => IsLooseText(each) && !DrawnPlaces.Holds(mark, each) && DrawnPlaces.SameLine(each, mark) && DrawnPlaces.Holds(tip, each));
         }
 
         private void Place(DrawnMark mark, Item item)

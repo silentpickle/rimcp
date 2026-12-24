@@ -262,7 +262,9 @@ read at once, where a tool per question would each need its own.
   far away.
 - **Scrolled-out rows are read by scrolling.** Many lists draw only the rows in view. Each pass moves every
   scroll view one page on, and a last pass puts them back where they were, within one frame. A place is
-  kept in the scroll view's own coordinates, so a row is the same row on every page.
+  kept in the scroll view's own coordinates, so a row is the same row on every page. Some windows pick
+  the rows to draw from where the list stood before the pass, so each page starts with a pass that only
+  moves the list, and so does an answer.
 - **A second pass counts everything as under the mouse.** Many icon buttons have a name only in a tooltip
   drawn on hover, and a few buttons exist only then.
 - **An answer is a real click.** In one more pass, one widget call returns pressed, or returns the text,

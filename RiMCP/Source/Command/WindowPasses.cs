@@ -24,6 +24,8 @@ namespace RiMCP.Command
             int page = 0;
             do
             {
+                recording.BeginMove(page);
+                Run(window, draw, recording, EventType.Ignore);
                 recording.Begin(page, false);
                 Run(window, draw, recording, EventType.Ignore);
                 recording.Begin(page, true);
@@ -53,6 +55,8 @@ namespace RiMCP.Command
             DrawRecording recording = new DrawRecording();
             // Learns where the scroll views stand, which the answer's own pass moves.
             recording.BeginStill();
+            Run(window, draw, recording, EventType.Ignore);
+            recording.BeginMove(target.Scroll);
             Run(window, draw, recording, EventType.Ignore);
             recording.BeginAnswer(target, set);
             Run(window, draw, recording, EventType.MouseUp);
