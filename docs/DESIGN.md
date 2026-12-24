@@ -682,6 +682,9 @@ read at once, where a tool per question would each need its own.
 - **What can't be undone is agreed to by name.** The game launches an attack from a pod without the
   warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
   read from the option before it is pressed and checked again when the game makes the launch.
+- **The player's map comes back before their selection does.** A launch shows the map the pods stand on,
+  and changing maps clears what is selected. The map is put back while the pods are still the ones
+  selected, so the player's colonists stay selected and their inspect pane open.
 - **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
 - **Three kinds of craft, one flight.** Pods, a shuttle called with a royal permit and the shuttle a caravan
   travels with differ in fuel, range, arrivals and how they leave. Everything else about a launch is the

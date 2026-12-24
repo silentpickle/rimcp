@@ -181,6 +181,7 @@ All notable changes to this project are documented in this file.
 - A button or right-click option that does the work of a tool in another group is refused while that tool is off, and listed as `unsupported`. With **Orders** off and **Pawn control** on, `use_gizmo` could still load pods, move buildings, form a caravan at a hitching spot and forbid items; with **Administration** off, set thermostats, paste storage settings and start rituals.
 - `order_caravan` `equip` and `unequip` no longer take the built-in weapon off a combat mech in the caravan. Like the Gear tab, they move only what colonists and prisoners hold and wear, and the cargo.
 - Landing a called shuttle at a site of a faction that is not hostile, where the game counts entering as an attack, needs `irreversible: true` in `answer_dialog`, and the refusal gives the goodwill it costs. The game gives no warning, so the war came as a surprise.
+- `commit_launch` for pods on a map the player isn't looking at no longer clears what they had selected or closes the inspect pane.
 
 ## [2.0.0] - 2026-11-28
 

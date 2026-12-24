@@ -213,25 +213,34 @@ namespace RiMCP.Command
             PlayerView view = PlayerView.Now();
             var data = Dto.Obj(Dto.Field("arrival", label), Dto.Field("targetTile", ReadUtil.TileId(tile)), Dto.Field("tilesAway", Finite(distance)));
             string message;
-            bool answered;
-            try
+            bool answered = Targets.Captured(() =>
             {
-                answered = Targets.Captured(() =>
-                {
-                    Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, craft.Thing, cell, option.action);
-                    return craft.Launched || data.ContainsKey("dialogs");
-                }, out message);
-            }
-            finally
-            {
-                view?.Restore();
-            }
+                Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, craft.Thing, cell, () => PressUnseen(option.action, view));
+                return craft.Launched || data.ContainsKey("dialogs");
+            }, out message);
             if (!answered)
             {
                 throw new CommandException(HttpStatus.Conflict, message ?? TargetingRefusal(data) ?? "The game did not launch.");
             }
             data["launched"] = craft.Launched;
             return data;
+        }
+
+        // Changing maps clears what is selected, so the player's map comes back while the pods still are,
+        // before the player's own selection does. When it asks for a cell, Press does the same.
+        private static void PressUnseen(Action launch, PlayerView view)
+        {
+            try
+            {
+                launch();
+            }
+            finally
+            {
+                if (!Targets.Active())
+                {
+                    view?.Restore();
+                }
+            }
         }
 
         private static string TargetingRefusal(Dictionary<string, object> data)
