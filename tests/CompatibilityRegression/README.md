@@ -37,6 +37,20 @@ Values that rightly differ on 1.7 are in `NetGoldens.cs`. A check that must fail
 in `../GameRuntimeHost/expected-failures.txt` with the reason (none today); any other
 failure fails the script.
 
+The same command then scans `RiMCP.dll` for what 1.7 no longer has, and prints a `MISSING`
+line for each:
+
+- `types` the runtime can't build, and `references` to a type, method or field that is gone
+  or changed its signature (a `MissingMethodException` in play);
+- `overrides` of a method the game no longer declares, which nothing would call;
+- `handles` and `names`: private members looked up by name, either kept in a static field or
+  as `typeof(T).GetField("name")`;
+- `texts`: a `"Key".Translate()` whose key isn't in the game's English files;
+- `enums`: values the compiler copied from 1.6 that are different now.
+
+It doesn't see a name passed to one of the mod's own lookup helpers (`SetupController`,
+`IdeoEditor`, `DifficultySettings`), or the key of a `Translate` with arguments.
+
 This proves the C# against 1.7's code, not the running game: there is no loaded map or
 drawn window, and the game's own runtime is laxer than .NET about old mods.
 

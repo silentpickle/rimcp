@@ -32,7 +32,8 @@ tested so far. It:
 5. builds and runs the compatibility harness. With RimWorld 1.7 installed on macOS (or
    `RimWorldGamePath` set), [`scripts/game-harness.sh`](../scripts/game-harness.sh) runs it on that game's own
    assemblies without starting the game, and any failure not listed in
-   `tests/GameRuntimeHost/expected-failures.txt` fails the script. Otherwise it runs under Mono outside Windows,
+   `tests/GameRuntimeHost/expected-failures.txt` fails the script. It then fails on any game member, text or enum
+   value the DLL uses that 1.7 no longer has. Otherwise it runs under Mono outside Windows,
    where three checks need Unity's runtime; the script accepts exactly those three (codes `U1`–`U3`).
    [Harness notes](../tests/CompatibilityRegression/README.md)
 

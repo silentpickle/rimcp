@@ -47,6 +47,6 @@ internal static class Program
     private static int RunScan(string game, string mod, string old)
     {
         Console.WriteLine("Scanning " + mod + " against " + game);
-        return new MemberScan(Assembly.LoadFrom(mod), old).Run();
+        return new MemberScan(Assembly.LoadFrom(mod), game, old).Run();
     }
 }

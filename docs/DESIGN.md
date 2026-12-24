@@ -130,6 +130,9 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   `RimWorld.runtimeconfig.json`, so a new entry there needs no change here.
 - **It runs on plain .NET, not the game's own runtime.** That runtime skips access checks and tolerates
   changed signatures. Passing on the stricter one is the safer answer.
+- **What 1.7 lost is found from the DLL, not from a list of calls.** The scan resolves every reference as
+  the runtime would, so a new feature is covered without a check of its own. Names in strings are found by
+  the shape of the lookup.
 - **Expected failures are named.** A count would let a new failure hide behind one that was fixed.
 ## Order warnings
 

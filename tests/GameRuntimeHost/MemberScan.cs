@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 namespace RiMCP.GameRuntimeHost;
 
 /// <summary>Finds what the mod asks of the game by token or by name that the installed game no longer has.</summary>
-internal sealed class MemberScan(Assembly mod, string oldManaged)
+internal sealed class MemberScan(Assembly mod, string game, string oldManaged)
 {
     private const int MaxTypeParameters = 4;
     private const BindingFlags Declared = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public
@@ -25,8 +25,10 @@ internal sealed class MemberScan(Assembly mod, string oldManaged)
         [
             ("types", UnloadableTypes),
             ("references", UnresolvedReferences),
+            ("overrides", IdleOverrides),
             ("handles", EmptyHandles),
             ("names", () => NamedMembers.Missing(Methods())),
+            ("texts", () => TranslationKeys.Missing(Methods(), game)),
             ("enums", () => EnumValues.Changed(module, oldManaged)),
         ];
         int missing = 0;
@@ -105,6 +107,11 @@ internal sealed class MemberScan(Assembly mod, string oldManaged)
             return e.Message;
         }
     }
+
+    /// <summary>Overrides whose method the game no longer declares: the runtime accepts them, and nothing calls them.</summary>
+    private IEnumerable<string> IdleOverrides() => mod.GetTypes().SelectMany(type => type.GetMethods(Declared))
+        .Where(method => method.IsVirtual && !method.Attributes.HasFlag(MethodAttributes.NewSlot) && method.GetBaseDefinition() == method)
+        .Select(method => method.DeclaringType + "." + method.Name + " overrides nothing");
 
     /// <summary>Static fields that hold a member of the game found by name, left null when it isn't there.</summary>
     private IEnumerable<string> EmptyHandles() => mod.GetTypes()
