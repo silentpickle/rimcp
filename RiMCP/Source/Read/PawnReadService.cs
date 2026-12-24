@@ -72,7 +72,7 @@ namespace RiMCP.Read
                 return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
             }
             Pawn away = AwayPawns.Find(context.Map, id);
-            return away == null ? DeadPawnRead.Describe(id)
+            return away == null ? DeadPawnRead.Describe(id, context.Request)
                 : ReadProjection.Serialize(fields, away, () => SerializeAway(away, detail, context.Request, fields));
         }
 
