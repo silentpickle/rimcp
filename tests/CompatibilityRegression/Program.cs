@@ -1508,13 +1508,20 @@ internal static partial class Program
         object assign = forButton(new Command_Action { action = (Action)Delegate.CreateDelegate(typeof(Action), bed, "PostExposeData") });
         Check(Field<string>(assign, "Mod") == null && Field<string>(assign, "Unsupported") != null, "an action button running a bed's owner code is refused by its base type's entry");
 
-        Faction faction = (Faction)FormatterServices.GetUninitializedObject(typeof(Faction));
-        FloatMenuOption call = (FloatMenuOption)FormatterServices.GetUninitializedObject(typeof(FloatMenuOption));
-        call.action = (Action)Delegate.CreateDelegate(typeof(Action), faction, "RemoveAllRelations");
-        object comms = Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_FromThing(), call, null);
-        Check(Field<string>(comms, "Mod") == null && Field<string>(comms, "Unsupported") != null, "a thing's option running a faction's code, a comms call, is refused");
+        object comms = CommsOption(typeof(Faction), "RemoveAllRelations");
+        Check(Field<string>(comms, "Mod") == null && Field<string>(comms, "Unsupported") == null, "a thing's option running a faction's code, a comms call, is allowed: answer_dialog drives the talk");
+        object ship = CommsOption(typeof(TradeShip), "Depart");
+        Check(Field<string>(ship, "Mod") == null && Field<string>(ship, "Unsupported") != null, "one running a ship's code, which opens the trade window, is refused by its base type's entry");
 
         Check(Field<string>(forButton(new Command_Action { action = Log.Clear }), "Unsupported") == null, "an ordinary game button is not refused");
+    }
+
+    // How the audit judges a comms console's option that runs code of the one called.
+    private static object CommsOption(Type called, string method)
+    {
+        FloatMenuOption call = (FloatMenuOption)FormatterServices.GetUninitializedObject(typeof(FloatMenuOption));
+        call.action = (Action)Delegate.CreateDelegate(typeof(Action), FormatterServices.GetUninitializedObject(called), method);
+        return Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_FromThing(), call, null);
     }
 
     private static Type AgentLogType()
