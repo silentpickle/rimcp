@@ -189,7 +189,7 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 
 *Observe · read-only*
 
-One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change.
+One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change. For someone dead it gives dead: true and corpse: its id, where it lies, and in: the grave or whatever holds it.
 
 Pass one of these argument sets: `id`; or `ids`.
 

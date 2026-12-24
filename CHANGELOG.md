@@ -25,6 +25,7 @@ All notable changes to this project are documented in this file.
 - `advance_time` stop condition `assault`: a hostile group in sight starts to attack, such as raiders who were staging or besieging, a mech cluster that woke, or a second group during a fight, which `hostiles` doesn't report. **On by default.** The event names the faction, the number of attackers, and the stage before and after.
 - `advance_time` records what becomes of hostiles in sight: `hostileDied`, `hostileDown` and `hostileFled` events, one for everyone it happened to at the same moment, and counts in the run's `summary` (`hostilesDied`, `hostilesDowned`, `hostilesFled`). None stops a run unless asked for in `stopOn`; `hostileDown` there also stops on a death. New opt-in stop `hostilesCleared`: no active hostile is left in sight on any map.
 - `advance_time` stop condition `homeFire`: a new blaze in the home area. **On by default.** It stops once for each blaze, not for each burning cell, and gives the cell. Fires outside the home area don't count until one spreads into it.
+- `get_pawn` answers for the dead with `dead: true` and `corpse`: its id, map, cell, what holds it (`in`: a grave, a container, someone carrying it), rot stage and time since death. It said "Pawn not found." A body already destroyed that the game has forgotten is still not found, and one under fog is left out.
 
 ### Changed
 

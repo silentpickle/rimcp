@@ -21,6 +21,7 @@ internal static partial class Program
         Test("HO3_shared_event", CheckHostileSharedEvent);
         Test("HO4_event_room", CheckHostileEventRoom);
         Test("HO5_hostiles_cleared", CheckHostilesCleared);
+        Test("HO6_dead_note", CheckDeadPawnNote);
     }
 
     private static object Hostile(int id, params object[] state)
@@ -120,5 +121,12 @@ internal static partial class Program
         Check(Field<string>(run(ClearedOnly), "EndReason") == "hostilesCleared", "the last threat gone stops a run that asks");
         object quiet = run(null);
         Check(Field<string>(quiet, "Status") == "running" && Events(quiet).SequenceEqual(ClearedOnly), "and is only recorded in one that does not");
+    }
+
+    private static void CheckDeadPawnNote()
+    {
+        Func<bool, string> note = hasCorpse => (string)Invoke("RiMCP.Read.DeadPawnRead", "Note", hasCorpse);
+        Check(note(true).Contains("corpse says where"), "a dead pawn's reply points at the body");
+        Check(note(false).Contains("no loaded map"), "or says there is none to find");
     }
 }
