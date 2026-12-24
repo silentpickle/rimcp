@@ -59,7 +59,7 @@ namespace RiMCP.Read
             IntVec3 center = camera.MapPosition.ClampInsideMap(map);
             bool fogged = center.Fogged(map);
             List<PawnReadService.PawnRole> pawns = PawnReadService.PawnsForFilter(map, "all")
-                .Where(role => rect.Contains(role.Pawn.Position) && !role.Pawn.IsHiddenFromPlayer())
+                .Where(role => rect.Contains(role.Pawn.Position))
                 .OrderBy(role => Rank(role.Role)).ToList();
             return Dto.Obj(
                 Dto.Field("mapId", map.uniqueID.ToString(CultureInfo.InvariantCulture)),
