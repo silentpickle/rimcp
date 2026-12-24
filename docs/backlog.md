@@ -32,18 +32,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 - **Fix:** decide what each should do; each is a small `fix:` commit. `tests/Replay/suites/designate.json` pins today's
   behaviour (`M6_forbid_ids`, `M6_cut_ids`, `M6_ids_over`, `M6_rect_wide`), so each fix re-records its cases.
 
-### History cursors depend on the machine's number format
-
-- **Where:** `RiMCP/Source/Read/EventHistory.cs`, `HistoryCursor`: `Decode` parses with `NumberFormatInfo.CurrentInfo`,
-  and `Encode` writes ticks and ids with a plain `ToString()`.
-- **What:** a cursor is written and read with the culture the game runs under, not a fixed one.
-- **Why it matters:** a cursor is base64 text, written and read in the same game, so it still round-trips on one
-  machine, and integers rarely format differently between the cultures .NET ships. It is unlikely to break today. But a
-  cursor is meant to be an opaque token, and anything culture-dependent in it is a trap if the format ever gains a
-  non-integer field.
-- **Fix:** parse and format with `CultureInfo.InvariantCulture`. The pins `Q1_cursor_round` and `Q1_cursor_numbers` in
-  `tests/CompatibilityRegression/ReadCoreChecks.cs` cover cursor round trips and should stay green. Small.
-
 ### A ThingDef subclass has one kind as a def and another as a type
 
 - **Where:** `RiMCP/Source/Read/DefReadService.cs`, `KindForDef` and `KindForType`.

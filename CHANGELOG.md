@@ -29,6 +29,8 @@ All notable changes to this project are documented in this file.
 - **Found a colony from a caravan.** `settle_caravan` (Orders) does what the game's **Settle** button does, as an operation whose result has the new `mapId`; it is refused without `confirm: true`. `preview_caravan_route` with `action: "settle"` says whether a tile can be settled, the game's warnings about near factions, and up to five tiles nearby when it can't. `action: "travel"` with `tile` sends a caravan to a tile with nothing on it.
 
 - `get_pawn` and `list_pawns` give `certainty` (0 to 1) with a pawn's `ideoligion`, whoever the pawn is, and a prisoner's `convertTo`: the ideoligion a Convert prisoner is being converted to.
+- `advance_time` stop condition `assault`: a hostile group in sight starts to attack, such as raiders who were staging or besieging, a mech cluster that woke, or a second group during a fight, which `hostiles` doesn't report. **On by default.** The event names the faction, the number of attackers, and the stage before and after.
+- `advance_time` stop condition `homeFire`: a new blaze in the home area. **On by default.** It stops once for each blaze, not for each burning cell, and gives the cell. Fires outside the home area don't count until one spreads into it.
 
 ### Changed
 
@@ -49,6 +51,7 @@ All notable changes to this project are documented in this file.
 
 - `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
+- A `get_events` history cursor no longer depends on the number format of the culture the game runs under.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

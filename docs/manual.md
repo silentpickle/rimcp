@@ -254,9 +254,11 @@ loaded game.
 - **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
   condition, a blocking window, manual time control, or a load ends it.
 - **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
-  `temperature`, `hostiles`, `lowFood`, `threatLetter` and `choiceLetter` (a letter with options
-  that waits for an answer: a joiner, refugee or ransom offer; its event carries `letterId` for
-  `answer_letter`). Opt in to `built`, `researchDone`,
+  `temperature`, `hostiles`, `assault`, `homeFire`, `lowFood`, `threatLetter` and `choiceLetter` (a
+  letter with options that waits for an answer: a joiner, refugee or ransom offer; its event carries
+  `letterId` for `answer_letter`). `assault` stops when a hostile group starts to attack: raiders
+  done staging or besieging, a mech cluster waking, or a second group arriving during a fight. `homeFire` stops once for each new blaze in the home area; a blaze that
+  spreads doesn't stop the run again. Opt in to `built`, `researchDone`,
   `pawnIdle`, `letter`, and the caravan stops. An explicit list replaces the defaults; an empty list
   disables event stops.
 - **Watch one build:** with `built`, pass `watch` (`blueprintIds` and/or a `rect`) to stop only for
@@ -275,7 +277,7 @@ exists won't stop the run.
   "untilStopped": true,
   "digest": true,
   "stopOn": ["death", "downed", "injured", "mentalBreak", "breakRisk", "temperature",
-             "hostiles", "lowFood", "threatLetter", "built"],
+             "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],
   "watch": {"blueprintIds": ["<id from place_blueprint results[].id>"]},
   "requestId": "wait-for-cooler-1",
   "waitSeconds": 60

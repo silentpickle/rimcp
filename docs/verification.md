@@ -171,6 +171,8 @@ Run the checks for the areas a change touches, on a disposable save.
 | Bleeding | On a disposable save, damage a colonist with a development tool so that it bleeds but still walks, with nobody free to tend: `list_threats` and `get_colony_status` have a `bleeding` row whose `ticksToBleedOut` matches `get_pawn`, major under a day; the digest's `risks.bleeding` is 1; both go once every wound is tended. **Not yet run.** |
 | Hostile sites | On a disposable save with development mode, spawn a mechanoid cluster away from the base: `list_threats` has one `hostileSite` row with `state: "dormant"` (or `countdown` with `ticksLeft` near the game's own text), the turrets' cells and `turretRange` equal to a turret's range circle; `detail: "full"` gives each thing's id; the `hostileSites` danger is minor. Wake it: the row reads `active` and major, and its mechanoids get rows of their own. A map with no hostile buildings has `hostileSites: 0` and no row. **Not yet run.** |
 | Roles | Follow [Verify a role](wave-5-roles.md#verify-a-role). |
+| Attack starting | With `spawn_test_incident` `raid` until one stages (or on a save with a siege): `advance_time` with default `stopOn` past the letter ends with `assault`, whose detail goes from `LordToil_Stage` to an attack stage, as `get_map_survey` movers' `stage` then shows. The next run doesn't stop for the same group. *Not yet run.* |
+| Home fires | With `spawn_test_incident` `fire` in the home area, `advance_time` (default `stopOn`) ends with `homeFire` and a cell that burns. A second run goes on while that blaze spreads. A second fire far from the first stops it again. *Not yet run.* |
 
 ## Earlier results
 

@@ -61,6 +61,10 @@ namespace RiMCP.Command
         public readonly Dictionary<int, string> ImmobilizedCaravans = new Dictionary<int, string>();
         public readonly Dictionary<int, string> PausedFormations = new Dictionary<int, string>();
         public readonly Dictionary<int, string> MovingCaravans = new Dictionary<int, string>();
+        // Hostile groups in sight, by the id of the game's lord.
+        public readonly Dictionary<int, GroupSight> Groups = new Dictionary<int, GroupSight>();
+        // Every visible fire on a map where one burns in the home area.
+        public readonly List<FireSight> Fires = new List<FireSight>();
     }
 
     internal sealed class AdvanceEvent
