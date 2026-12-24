@@ -44,3 +44,9 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Bills and what buildings hold
+
+- **One `worker` field.** The game's bill window has one worker menu that sets a pawn or a group, and
+  setting one clears the other. One field can't ask for two at once. The colonists come from the
+  game's own menu, so who is offered and who is greyed out is the game's rule.

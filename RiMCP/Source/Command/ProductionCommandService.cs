@@ -78,7 +78,7 @@ namespace RiMCP.Command
             // same requestId returns the bill it added instead of adding another.
             RequestKey key = RequestKey.For("add_bill_to_workshop", requestId, context.Map, workshopId, body.RecipeDefName,
                 body.Suspended, body.RepeatModeDefName, body.RepeatCount, body.TargetCount, body.PauseWhenSatisfied, body.UnpauseWhenYouHave,
-                body.IngredientSearchRadius, body.AllowedSkillMin, body.AllowedSkillMax, body.StoreModeDefName, body.StoreZoneId);
+                body.IngredientSearchRadius, body.AllowedSkillMin, body.AllowedSkillMax, body.StoreModeDefName, body.StoreZoneId, body.Worker);
             return CommandReceipts.Once(context, key, () => AddBill(context.Map, workshopId, body));
         }
 
@@ -108,6 +108,7 @@ namespace RiMCP.Command
             }
 
             Bill bill = BillUtility.MakeNewBill(recipe, null);
+            bill.billStack = workshop.Giver.BillStack;
             ResolvedBillSettings settings = ResolveBillSettings(bill, body, map);
             workshop.Giver.BillStack.AddBill(bill);
             ApplyBillSettings(bill, settings);
@@ -128,6 +129,7 @@ namespace RiMCP.Command
             ResolveAllowedSkillRange(body, settings);
             ResolveStore(bill, body, map, settings);
             ResolveProductionFields(bill, body, settings);
+            settings.SetWorker = string.IsNullOrWhiteSpace(body.Worker) ? null : BillWorkerChoice.Resolve(bill, body.Worker);
             return settings;
         }
 
@@ -266,6 +268,7 @@ namespace RiMCP.Command
             {
                 bill.SetStoreMode(settings.StoreMode, settings.StoreZone);
             }
+            settings.SetWorker?.Invoke();
 
             Bill_Production production = bill as Bill_Production;
             if (production != null)
@@ -436,7 +439,8 @@ namespace RiMCP.Command
                    body.AllowedSkillMin.HasValue ||
                    body.AllowedSkillMax.HasValue ||
                    !string.IsNullOrWhiteSpace(body.StoreModeDefName) ||
-                   !string.IsNullOrWhiteSpace(body.StoreZoneId);
+                   !string.IsNullOrWhiteSpace(body.StoreZoneId) ||
+                   !string.IsNullOrWhiteSpace(body.Worker);
         }
 
         private static bool HasProductionFields(BillSettingsBody body)
@@ -469,6 +473,7 @@ namespace RiMCP.Command
             private int targetCount;
             private bool pauseWhenSatisfied;
             private int unpauseWhenYouHave;
+            private string worker;
 
             public static BillSnapshot From(Bill bill)
             {
@@ -486,7 +491,8 @@ namespace RiMCP.Command
                     repeatCount = production == null ? 0 : production.repeatCount,
                     targetCount = production == null ? 0 : production.targetCount,
                     pauseWhenSatisfied = production != null && production.pauseWhenSatisfied,
-                    unpauseWhenYouHave = production == null ? 0 : production.unpauseWhenYouHave
+                    unpauseWhenYouHave = production == null ? 0 : production.unpauseWhenYouHave,
+                    worker = BillWorkers.Of(bill)
                 };
             }
 
@@ -503,7 +509,8 @@ namespace RiMCP.Command
                        repeatCount == other.repeatCount &&
                        targetCount == other.targetCount &&
                        pauseWhenSatisfied == other.pauseWhenSatisfied &&
-                       unpauseWhenYouHave == other.unpauseWhenYouHave;
+                       unpauseWhenYouHave == other.unpauseWhenYouHave &&
+                       worker == other.worker;
             }
         }
 
@@ -527,6 +534,7 @@ namespace RiMCP.Command
             public bool PauseWhenSatisfied;
             public bool HasUnpauseWhenYouHave;
             public int UnpauseWhenYouHave;
+            public Action SetWorker;
         }
 
         [DataContract]
@@ -567,6 +575,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "storeZoneId")]
             public string StoreZoneId { get; set; }
+
+            [DataMember(Name = "worker")]
+            public string Worker { get; set; }
         }
 
         [DataContract]

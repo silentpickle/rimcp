@@ -410,6 +410,11 @@ outer wall during a heat wave or cold snap.
 `get_workshop` and `get_bill` read one. `add_bill_to_workshop` adds a bill; `set_bill` updates or
 deletes one. Cooking every crop leaves no raw food, and taming needs raw food.
 
+Both take `worker`, the bill window's worker menu: `anyone`, `slaves` (Ideology), `mechs` or
+`nonMechs` (a recipe a work mech can do), or one colonist's pawn id. A bill shows `worker`, and
+`workerName` for a pawn, only when it is restricted. The game ignores the skill range of a bill given
+to one pawn.
+
 ### Zones, storage and crops
 
 `set_zone` creates, grows, shrinks, renames or deletes a stockpile or growing zone. `set_storage` sets

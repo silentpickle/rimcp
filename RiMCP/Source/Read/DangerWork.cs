@@ -270,7 +270,8 @@ namespace RiMCP.Read
             Bill bill = record.Bill;
             SkillDef skill = bill.recipe?.workSkill;
             int? count;
-            if (skill == null || record.Workbench == null || BillStatus.StateOf(bill, out count) != "active")
+            // The game ignores the skill range of a bill given to one pawn.
+            if (skill == null || bill.PawnRestriction != null || record.Workbench == null || BillStatus.StateOf(bill, out count) != "active")
             {
                 return null;
             }
