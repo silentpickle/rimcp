@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
@@ -10,12 +11,30 @@ using Verse;
 internal static partial class Program
 {
     private const float WholePlanet = 100f;
+    private static readonly string[] ReplacingTools = { "load_game", "leave_game", "start_setup" };
     private static readonly Regex ClockTime = new Regex(@"^\d\d:\d\d:\d\d$");
 
     private static void RegisterNewGameSetupChecks()
     {
         Test("SU6_setup_entry", CheckSetupLogEntry);
         Test("SU7_planet_sizes", CheckPlanetSizes);
+        Test("SU8_save_schemas", CheckSaveNameSchemas);
+    }
+
+    // Every tool that writes a save says how long its name may be; one that only loads takes any name.
+    private static void CheckSaveNameSchemas()
+    {
+        Func<string, string, int?> limit = (tool, field) =>
+        {
+            var schema = (Dictionary<string, object>)ToolProperties(Tool(tool))[field];
+            return schema.TryGetValue("maxLength", out object most) ? (int?)most : null;
+        };
+        Check(limit("save_game", "name") == GameSaveNameLimit, "save_game gives the limit on its name");
+        foreach (string tool in ReplacingTools)
+        {
+            Check(limit(tool, "saveFirst") == GameSaveNameLimit, tool + " gives the limit on saveFirst");
+        }
+        Check(limit("load_game", "name") == null, "a save to load may have a longer name");
     }
 
     // The sizes offered are the world screen's own, its development-mode one included.

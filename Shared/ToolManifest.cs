@@ -172,6 +172,12 @@ namespace RiMCP.Shared
         public const int MaxLength = 100;
     }
 
+    // A save's name. GenText.IsValidFilename refuses longer names, so the game's save dialog does too.
+    internal static class SaveShape
+    {
+        public const int MaxNameLength = 40;
+    }
+
     // How much of the planet a new world covers, in percent. The world screen offers the smallest only
     // in development mode; generating it needs nothing else.
     internal static class WorldShape
@@ -499,7 +505,7 @@ namespace RiMCP.Shared
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["scenario"] = Str("Scenario name, as list_scenarios shows it, such as Crashlanded.");
             props["category"] = Str("The scenario's category from list_scenarios, such as FromDef for a built-in one or CustomLocal for the player's own. Needed only when two share a name.");
-            props["saveFirst"] = Str("When a colony is loaded: save it under this name first. Give this or discardUnsaved.");
+            props["saveFirst"] = SaveName("When a colony is loaded: save it under this name first. Give this or discardUnsaved.");
             props["discardUnsaved"] = Bool("When a colony is loaded: drop any unsaved changes. Give this or saveFirst.");
             props["overwrite"] = Bool("Let saveFirst replace an existing save with that name.");
             props["requestId"] = RequestIdProperty();
@@ -871,10 +877,15 @@ namespace RiMCP.Shared
             return J(F("type", "number"), F("minimum", 0), F("maximum", 30), F("description", "Seconds to wait for it to finish before replying."));
         }
 
+        private static Dictionary<string, object> SaveName(string description)
+        {
+            return J(F("type", "string"), F("maxLength", SaveShape.MaxNameLength), F("description", description));
+        }
+
         private static Dictionary<string, object> SaveGameInput()
         {
             Dictionary<string, object> props = new Dictionary<string, object>();
-            props["name"] = Str("Save name: the file name without .rws, as list_saves shows it.");
+            props["name"] = SaveName("Save name: the file name without .rws, as list_saves shows it.");
             props["overwrite"] = Bool("Replace an existing save with this name.");
             props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
             props["waitSeconds"] = OperationWaitSeconds();
@@ -888,7 +899,7 @@ namespace RiMCP.Shared
             {
                 props["name"] = Str("The save to load, as list_saves shows it.");
             }
-            props["saveFirst"] = Str("Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded.");
+            props["saveFirst"] = SaveName("Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded.");
             props["discardUnsaved"] = Bool("Drop any unsaved changes to the loaded colony. Give this or saveFirst when a colony is loaded.");
             props["overwrite"] = Bool("Let saveFirst replace an existing save with that name.");
             props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));

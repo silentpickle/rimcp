@@ -1768,7 +1768,7 @@ Save the colony under a name (an operation; see get_operation). It succeeds only
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | yes | Save name: the file name without .rws, as list_saves shows it. |
+| `name` | string; up to 40 characters | yes | Save name: the file name without .rws, as list_saves shows it. |
 | `overwrite` | boolean |  | Replace an existing save with this name. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries. |
 | `waitSeconds` | number; 0–30 |  | Seconds to wait for it to finish before replying. |
@@ -1783,7 +1783,7 @@ Load a save (an operation; see get_operation). With a colony loaded, give saveFi
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | string | yes | The save to load, as list_saves shows it. |
-| `saveFirst` | string |  | Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded. |
+| `saveFirst` | string; up to 40 characters |  | Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded. |
 | `discardUnsaved` | boolean |  | Drop any unsaved changes to the loaded colony. Give this or saveFirst when a colony is loaded. |
 | `overwrite` | boolean |  | Let saveFirst replace an existing save with that name. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries. |
@@ -1798,7 +1798,7 @@ Return to the main menu (an operation; see get_operation). Give saveFirst (a sav
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `saveFirst` | string |  | Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded. |
+| `saveFirst` | string; up to 40 characters |  | Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded. |
 | `discardUnsaved` | boolean |  | Drop any unsaved changes to the loaded colony. Give this or saveFirst when a colony is loaded. |
 | `overwrite` | boolean |  | Let saveFirst replace an existing save with that name. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries. |
@@ -1815,7 +1815,7 @@ Start setting up a new game from a scenario (an operation; see get_operation), o
 | --- | --- | --- | --- |
 | `scenario` | string | yes | Scenario name, as list_scenarios shows it, such as Crashlanded. |
 | `category` | string |  | The scenario's category from list_scenarios, such as FromDef for a built-in one or CustomLocal for the player's own. Needed only when two share a name. |
-| `saveFirst` | string |  | When a colony is loaded: save it under this name first. Give this or discardUnsaved. |
+| `saveFirst` | string; up to 40 characters |  | When a colony is loaded: save it under this name first. Give this or discardUnsaved. |
 | `discardUnsaved` | boolean |  | When a colony is loaded: drop any unsaved changes. Give this or saveFirst. |
 | `overwrite` | boolean |  | Let saveFirst replace an existing save with that name. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries. |
