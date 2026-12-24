@@ -98,7 +98,7 @@ something.
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
 | Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. |
 | Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
-| Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. |
+| Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
 | Orders | [`build_roof`](#build_roof) | Preview or designate a Build Roof area with completed or queued structural supports. |
 | Orders | [`place_floor`](#place_floor) | Lay floors, smooth natural stone, or mix finishes in a single request using sections. |
@@ -1420,12 +1420,12 @@ Set or clear one animal's hunt, tame, or slaughter designation. Wild people can 
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
+Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `kind` | string; one of `forbid`, `unforbid`, `haul`, `cut`, `harvest`, `chopWood`, `mine`, `deconstruct`, `cancel` | yes | Order to apply. |
+| `kind` | string; one of `forbid`, `unforbid`, `haul`, `cut`, `harvest`, `chopWood`, `mine`, `deconstruct`, `uninstall`, `cancel` | yes | Order to apply. |
 | `thingIds` | array of string; ≤ 300 items |  | Ids of the things to order, such as items from find_things. Give these or rects. |
 | `rects` | array of object; ≤ 20 items |  | Cells whose items or plants get the order. Give these or thingIds. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
 | `rects[].x` | integer; 0–1000 | yes | West edge. |
