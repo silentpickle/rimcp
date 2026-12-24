@@ -22,7 +22,7 @@ namespace RiMCP.Command
         // These put the player's own pointer to work, or belong to the program.
         private static readonly Dictionary<string, string> ShutTabs = new Dictionary<string, string>
         {
-            { "Inspect", "It shows what the player has selected; focus_camera opens inspect tabs." },
+            { "Inspect", "It shows what the player has selected; to open one of its tabs, give inspect with thingId, zoneId, worldObjectId or tile." },
             { "Architect", "It places things with the player's mouse; use place_blueprint, designate and set_zone." },
             { "Menu", "It holds saves, options and quitting, which are the player's; save_game and load_game have tools." }
         };
