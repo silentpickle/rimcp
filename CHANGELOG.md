@@ -23,6 +23,7 @@ All notable changes to this project are documented in this file.
 - **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 - **Attack any settlement.** `set_caravan_route` and `preview_caravan_route` take `action: "attack"` at a settlement of a faction that is not hostile. The preview adds `war`: the goodwill now, after and lost, and the game's own warning. The order is refused without `declareWar: true`.
+- **Found a colony from a caravan.** `settle_caravan` (Orders) does what the game's **Settle** button does, as an operation whose result has the new `mapId`; it is refused without `confirm: true`. `preview_caravan_route` with `action: "settle"` says whether a tile can be settled, the game's warnings about near factions, and up to five tiles nearby when it can't. `action: "travel"` with `tile` sends a caravan to a tile with nothing on it.
 
 ### Changed
 

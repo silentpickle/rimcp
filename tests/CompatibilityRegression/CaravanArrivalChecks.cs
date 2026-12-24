@@ -53,7 +53,7 @@ internal static partial class Program
             try { ArrivalRefusal(Loose<Site>(), action); }
             catch (TargetInvocationException e) { refusal = Unwrap(e); }
             Check(refusal?.GetType().Name == "BridgeException", "'" + action + "' must be refused");
-            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.", "the refusal lists the actions: " + refusal.Message);
+            Check(refusal.Message == "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, giveGifts, travel, or settle.", "the refusal lists the actions: " + refusal.Message);
         }
     }
 

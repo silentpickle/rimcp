@@ -53,3 +53,15 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The cost is an estimate.** Goodwill changes when the caravan arrives, not when it is sent, so it
   can move on the way. The figures use the game's own sums (`GoodwillToMakeHostile`,
   `CalculateAdjustedGoodwillChange`) at the time of the preview.
+
+## Settling
+
+- **An operation of its own.** The game builds the new map over many frames, and a reply can't wait
+  that long, so `settle_caravan` is an operation like a load. Its preview is `preview_caravan_route`,
+  because the first question is whether the caravan can get to the tile.
+- **`travel` takes a tile.** Every other route ends at a world object, and a colony can only be
+  founded where there is none.
+- **A refusal offers tiles.** The game shows a player the map around the caravan. An agent sees one
+  tile at a time, so a refused tile comes with the nearest ones the same check accepts.
+- **The game's own warning is read, not rebuilt.** The two methods that write it are private, so they
+  are found by name. If a game update hides them, settling is refused rather than done unwarned.

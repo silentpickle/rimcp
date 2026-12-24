@@ -143,7 +143,7 @@ namespace RiMCP.Command
             { "Command_BestowerCeremony", RitualWindow },
             { "Command_Ritual", IdeologyRitualWindow },
             { "Command_LoadToTransporter", "It opens the loading window, which agents cannot use yet." },
-            { "Command_Settle", "Settling is chosen on the world map, which agents cannot use yet." }
+            { "Command_Settle", "Settle with settle_caravan." }
         };
 
         // By any type whose code a press runs, or a base type of one: found by following buttons'

@@ -245,6 +245,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `WarDeclarationChecks.cs`: when an attack needs `declareWar`, what its refusal says, and the
   goodwill limits.
+- `CaravanSettleChecks.cs`: which actions take a tile, tile ids, the search for tiles nearby, and
+  `settle_caravan`'s refusal without `confirm`.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

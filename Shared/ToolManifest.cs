@@ -208,6 +208,13 @@ namespace RiMCP.Shared
         public const int DefaultTargets = 6;
     }
 
+    // What a caravan can be sent to do, and what can be previewed for one.
+    internal static class CaravanActions
+    {
+        public static readonly string[] Orders = { "enter", "visit", "visitSite", "attack", "peaceTalks", "giveGifts", "travel" };
+        public static readonly string[] Previews = Orders.Concat(new[] { "settle" }).ToArray();
+    }
+
     // set_mech_group's caps, shared by the manifest's schema and the bridge's checks.
     internal static class MechGroupShape
     {
@@ -367,8 +374,9 @@ namespace RiMCP.Shared
                 Get(ToolGroups.Observe, "caravan-candidates", "get_caravan_candidates", "List the native caravan pawn or supplies groups on an origin map. Each supply id represents an interchangeable group. On an encounter map, shows native reform defaults.", "/v1/caravans/candidates", Input(MapId(), Limit(), Cursor(), Prop("view", EnumString("Candidates to list. Defaults to pawns.", "pawns", "supplies"))), "view"),
                 Post(ToolGroups.Observe, "preview-caravan-draft", "preview_caravan_draft", "Preview the party, supply counts, carry capacity, and route estimates using the native form or reform dialog's data. Reuse the submitted selection and returned revision to commit.", "/v1/caravans/draft/preview", CaravanDraftInput(false), ReadOnly(), Body("mapId", "pawnIds", "supplies", "targetId")),
                 Post(ToolGroups.Orders, "commit-caravan-draft", "commit_caravan_draft", "Commit the previewed form or reform selection. The home map starts native packing jobs. On an encounter map RimWorld reforms directly when allowed. Supply and route estimates are approximate. Use requestId for safe retries.", "/v1/caravans/draft", CaravanDraftInput(true), Mutation(true, true), Body("mapId", "pawnIds", "supplies", "targetId", "expectedRevision", "requestId")),
-                Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object. Returns game acceptance and estimated travel ticks from the current tile. Attacking a faction that is not hostile adds war: the goodwill it costs.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action"),
-                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, or hold peace talks, on the same surface layer. Attacking a faction that is not hostile means war and needs declareWar. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "declareWar", "requestId")),
+                Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object (targetId) or, with action travel, a tile. Action settle says whether a colony can be founded on tile (default: where the caravan stands), the game's warnings, and canSettleNearby when it can't. Returns game acceptance and estimated travel ticks from the current tile. Attacking a faction that is not hostile adds war: the goodwill it costs.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action", "tile"),
+                Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. Attacking a faction that is not hostile means war and needs declareWar. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "tile", "declareWar", "requestId")),
+                Post(ToolGroups.Orders, "settle-caravan", "settle_caravan", "Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). The caravan ends, and its people and goods are put on a new map; the result has its mapId. Check first with preview_caravan_route action settle. Refused without confirm true, and by the game's own rules and its limit on colonies." + OperationRetries, "/v1/caravans/{id}/settle", SettleInput(), Mutation(false, true), Body("confirm", "requestId"), "waitSeconds"),
                 Get(ToolGroups.Observe, "defs-search", "search_defs", "Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. sourceMod is the defining mod, not later patchers.", "/v1/defs/search", Input(Limit(), Cursor(), Prop("kind",DefKind()), Prop("query", Str("Search text for defName, label, or description.")), Prop("category", Str("Optional category filter."))), "kind", "query", "category"),
                 Get(ToolGroups.Observe, "info", "get_info", "Info-card stats for a visible thing or a definition, with research prerequisites and component classes. Filter stats by label or stat defName with query. include=[\"explanations\"] adds the game's stat reports.", "/v1/info",
                     Input(MapId(), Include("explanations", "inspectText", "buttons"), Limit(), Cursor(), Prop("thingId", Str("Visible thing ID.")), Prop("defName", Str("Def name from search_defs.")),
@@ -1374,13 +1382,23 @@ namespace RiMCP.Shared
             return ObjectSchema(props, write ? new[] { "mapId", "pawnIds", "expectedRevision", "expectedLoadId" } : new[] { "pawnIds" });
         }
 
+        private static Dictionary<string, object> SettleInput()
+        {
+            return ObjectSchema(J(
+                F("id", Int("Caravan id from list_caravans.", 0, int.MaxValue)),
+                F("confirm", Bool("true to found the colony. Left out, the call is refused and says what settling does.")),
+                F("requestId", RequestIdProperty()),
+                F("waitSeconds", OperationWaitSeconds())), "id", "expectedLoadId");
+        }
+
         private static Dictionary<string, object> CaravanRouteInput(bool write)
         {
-            string[] required = write ? new[] { "id", "targetId", "action", "expectedLoadId" } : new[] { "id", "targetId", "action" };
+            string[] required = write ? new[] { "id", "action", "expectedLoadId" } : new[] { "id", "action" };
             var schema = Input(required,
                 Prop("id", Int("Caravan id from list_caravans.", 0, int.MaxValue)),
-                Prop("targetId", Int("World object id from list_world.", 0, int.MaxValue)),
-                Prop("action", EnumString("What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true.", "enter", "visit", "visitSite", "attack", "peaceTalks", "giveGifts")));
+                Prop("targetId", Int("World object id from list_world. For every action but travel and settle.", 0, int.MaxValue)),
+                Prop("tile", Str("With action travel or settle: a tile id, as list_world and list_caravans give it.")),
+                Prop("action", EnumString("What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true. travel only goes to tile. " + (write ? "To found a colony, travel there, then use settle_caravan." : "settle checks founding a colony on tile."), write ? CaravanActions.Orders : CaravanActions.Previews)));
             if (write)
             {
                 var properties = (Dictionary<string, object>)schema["properties"];

@@ -478,6 +478,18 @@ Attacking a settlement whose faction is not hostile starts a war when the carava
 then has `war`: the faction, `goodwillNow`, `goodwillAfter` (an estimate) and the game's own warning.
 `set_caravan_route` refuses the order until it has `declareWar: true`.
 
+To found another colony:
+
+1. `preview_caravan_route` with `action: "settle"` and a `tile` (left out, the tile the caravan is on)
+   gives `accepted` or the game's `reason`, the `site`'s biome, hilliness and growing days, and the
+   game's `warnings`, such as goodwill lost to near factions. When the tile won't do, `canSettleNearby`
+   has up to five tiles within three steps that will. The game's limit on colonies is a setting in its
+   own options.
+2. `set_caravan_route` with `action: "travel"` and the `tile`, then `advance_time` until
+   `caravanArrived`.
+3. `settle_caravan` with `confirm: true` and a `requestId`. It is an [operation](#operations): the game
+   builds a map, and the result has the new colony's `mapId`. The caravan ends there.
+
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
 

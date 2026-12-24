@@ -59,8 +59,12 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.From(request);
             Caravan caravan = RequireCaravan(route.Values["id"]);
-            WorldObject target = RequireTarget(context.Request.OptionalInt("targetId"));
             string action = context.Request.Get("action");
+            if (CaravanTiles.Takes(action))
+            {
+                return ReadEnvelope.Ok(context, CaravanTiles.Preview(caravan, action, context.Request.Get("tile")));
+            }
+            WorldObject target = RequireTarget(context.Request.OptionalInt("targetId"));
             Arrival(caravan, target, action, out string reason);
             RouteEstimate outcome = reason == null ? EstimateRoute(caravan, target.Tile) : null;
             reason = reason ?? (outcome != null ? null : "No caravan route to that world object.");
@@ -77,8 +81,29 @@ namespace RiMCP.Read
                 throw new CommandException(HttpStatus.BadRequest, "Pass expectedLoadId from preview_caravan_route.");
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For("set_caravan_route", requestId, null, route["id"], body.TargetId, body.Action, body.DeclareWar);
-            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => ApplyRoute(route["id"], body));
+            RequestKey key = RequestKey.For("set_caravan_route", requestId, null, route["id"], body.TargetId, body.Action, body.DeclareWar, body.Tile);
+            return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () => CaravanTiles.Takes(body.Action) ? ApplyTravel(route["id"], body) : ApplyRoute(route["id"], body));
+        }
+
+        // To a tile, with nothing to do on arrival. Settling is its own tool, for once it stands there.
+        private static CommandResult ApplyTravel(string caravanId, RouteBody body)
+        {
+            if (body.Action == CaravanTiles.Settle)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Send the caravan to the tile with action travel, then found the colony there with settle_caravan.");
+            }
+            Caravan caravan = RequireCaravan(caravanId);
+            var result = CaravanTiles.Preview(caravan, body.Action, body.Tile);
+            if (!(bool)result["accepted"])
+            {
+                throw new CommandException(HttpStatus.Conflict, (string)result["reason"]);
+            }
+            if (!caravan.pather.StartPath(CaravanTiles.RequireTile(body.Tile), null, repathImmediately: true))
+            {
+                throw new CommandException(HttpStatus.Conflict, "The game declined the caravan route.");
+            }
+            AgentLog.Done("Ordered " + caravan.LabelCap + " to tile " + body.Tile);
+            return new CommandResult(true, result);
         }
 
         private static CommandResult ApplyRoute(string caravanId, RouteBody body)
@@ -118,7 +143,7 @@ namespace RiMCP.Read
             return war;
         }
 
-        private static Caravan RequireCaravan(string value)
+        internal static Caravan RequireCaravan(string value)
         {
             if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
             {
@@ -154,7 +179,7 @@ namespace RiMCP.Read
         {
             if (action == null || !Arrivals.TryGetValue(action, out Func<WorldObject, CaravanArrivalAction> arrive))
             {
-                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, or giveGifts.");
+                throw new BridgeException(HttpStatus.BadRequest, "Field 'action' must be enter, visit, visitSite, attack, peaceTalks, giveGifts, travel, or settle.");
             }
             CaravanArrivalAction arrival = arrive(target);
             if (arrival == null)
@@ -203,13 +228,13 @@ namespace RiMCP.Read
                 Dto.Field("mostFoodMayRotBeforeArrival", travelDays.HasValue && !rotCapped ? (bool?)(rot < travelDays) : null));
         }
 
-        private sealed class RouteEstimate
+        internal sealed class RouteEstimate
         {
             public int Ticks;
             public object Food;
         }
 
-        private static RouteEstimate EstimateRoute(Caravan caravan, PlanetTile tile)
+        internal static RouteEstimate EstimateRoute(Caravan caravan, PlanetTile tile)
         {
             if (!caravan.Tile.Valid || !tile.Valid || !caravan.Tile.LayerDef.SurfaceTiles
                 || caravan.Tile.Layer != tile.Layer || !caravan.CanReach(tile))
@@ -303,6 +328,7 @@ namespace RiMCP.Read
         {
             [DataMember(Name = "targetId")] public int? TargetId { get; set; }
             [DataMember(Name = "action")] public string Action { get; set; }
+            [DataMember(Name = "tile")] public string Tile { get; set; }
             [DataMember(Name = "declareWar")] public bool? DeclareWar { get; set; }
             [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
