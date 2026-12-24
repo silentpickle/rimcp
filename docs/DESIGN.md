@@ -199,7 +199,8 @@ read at once, where a tool per question would each need its own.
   previews a route, and dropping cargo stays apart because it destroys things.
 - **Merging goes through the world selection.** The game merges the caravans that are selected, so
   they are selected for the call and the player's own selection is put back. Its question before one
-  of two shuttles is destroyed then still comes, for `answer_dialog`.
+  of two shuttles is destroyed then still comes, for `answer_dialog`. The game keeps one shared list for
+  that question and merges whatever is in it when it is answered, so another merge is refused until then.
 - **Splitting fills in the game's split window without showing it**, as caravan drafts do.
 ## Naming windows
 

@@ -20,6 +20,7 @@ namespace RiMCP.Command
         internal const string Tool = "order_caravan";
         private const int MaxListed = 100;
         private const int TravelDigits = 2;
+        private const string MergeSubject = "Merge caravans";
 
         private static readonly Dictionary<string, Func<Caravan, OrderBody, CommandResult>> Actions =
             new Dictionary<string, Func<Caravan, OrderBody, CommandResult>>(StringComparer.Ordinal)
@@ -141,6 +142,11 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, far.LabelCap + " is too far away. Caravans merge on the same tile.");
             }
+            string waiting = MergeWaiting(Interactions.OpenNow);
+            if (waiting != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, waiting);
+            }
             Pawn member = caravan.PawnsListForReading[0];
             List<Window> before = FollowUps.Snapshot();
             CaravanSelection.With(others.Concat(new[] { caravan }), () => { CaravanMergeUtility.TryMergeSelectedCaravans(); return true; });
@@ -155,8 +161,15 @@ namespace RiMCP.Command
             {
                 AgentLog.Done("Merged caravans into " + merged.LabelCap);
             }
-            FollowUps.Report(data, Tool, "Merge caravans", FollowUps.OpenedSince(before));
+            FollowUps.Report(data, Tool, MergeSubject, FollowUps.OpenedSince(before));
             return new CommandResult(true, data);
+        }
+
+        // Why another merge has to wait, or null. Why: docs/DESIGN.md#caravan-orders
+        internal static string MergeWaiting(IEnumerable<Interaction> open)
+        {
+            Interaction asked = open.FirstOrDefault(each => each.Tool == Tool && each.Subject == MergeSubject);
+            return asked == null ? null : "An earlier merge still asks about its shuttles (" + asked.Id + "). Answer or cancel it with answer_dialog first.";
         }
 
         [DataContract]

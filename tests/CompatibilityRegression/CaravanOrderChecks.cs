@@ -18,6 +18,7 @@ internal static partial class Program
         Test("CO2_order_cargo", CheckCaravanOrderCargo);
         Test("CO3_split_owners", CheckSplitOwners);
         Test("CO4_caravan_buttons", CheckCaravanButtonOrigins);
+        Test("CO5_merge_waiting", CheckMergeWaiting);
     }
 
     private static string ValidateOrder(string action, int[] caravanIds = null, string[] pawnIds = null, Array lines = null, string loadId = "load-1", string button = null)
@@ -50,6 +51,25 @@ internal static partial class Program
         Check(ValidateOrder("pause", button: "Fulfill") != null, "nothing else takes a button");
         Check(ValidateOrder(null) != null && ValidateOrder("Pause") != null, "an unknown action is refused");
         Check(ValidateOrder("pause", loadId: null) != null, "the load is required");
+    }
+
+    private static string MergeWaiting(string tool, string subject)
+    {
+        Type type = CommandType("Interaction");
+        object asked = Activator.CreateInstance(type, true);
+        type.GetField("Id").SetValue(asked, "dialog-1");
+        type.GetField("Tool").SetValue(asked, tool);
+        type.GetField("Subject").SetValue(asked, subject);
+        Array open = Array.CreateInstance(type, 1);
+        open.SetValue(asked, 0);
+        return (string)Invoke(CaravanOrdersType, "MergeWaiting", open);
+    }
+
+    private static void CheckMergeWaiting()
+    {
+        Check(MergeWaiting("order_caravan", "Merge caravans").Contains("dialog-1"), "a merge waits for the question of an earlier one, and names it");
+        Check(MergeWaiting("order_caravan", "Fulfill") == null, "a pressed button's question does not hold it up");
+        Check(MergeWaiting("use_gizmo", "Merge caravans") == null, "nor does another tool's");
     }
 
     private static void CheckCaravanOrderCargo()
