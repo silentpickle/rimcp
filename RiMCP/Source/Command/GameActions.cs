@@ -16,6 +16,8 @@ namespace RiMCP.Command
         // A right-click option may go on to ask for a target; AsksTarget when it is known to.
         public bool MayAskTarget;
         public bool AsksTarget;
+        // What the game says such an option will do, when it says so elsewhere.
+        public string Caution;
 
         public bool IsMod
         {
@@ -208,6 +210,7 @@ namespace RiMCP.Command
             ActionOrigin origin = Of(new[] { type, provider.GetType() });
             origin.MayAskTarget = true;
             origin.AsksTarget = AimedOptions.Asks(provider.GetType().Name, type.Name);
+            origin.Caution = origin.AsksTarget ? AimedOptions.Caution(clicked, type.Name) : null;
             if (DevelopmentOnly(option.Label))
             {
                 origin.Unsupported = DevelopmentButton;

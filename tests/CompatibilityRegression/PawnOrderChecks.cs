@@ -192,9 +192,9 @@ internal static partial class Program
         Check(Equals(refused["targeting"], "refused") && Equals(refused["reason"], "Would replace locked apparel."), "the game's rejection is the reason");
     }
 
-    private static string AimRefusal(Dictionary<string, object> targeting, bool aimed, bool took)
+    private static string AimRefusal(Dictionary<string, object> targeting, bool aimed, bool took, string caution = null)
     {
-        return (string)Invoke(AimedType, "Refusal", targeting, aimed, took);
+        return (string)Invoke(AimedType, "Refusal", targeting, aimed, took, caution);
     }
 
     private static void CheckAimRefusal()
@@ -202,6 +202,7 @@ internal static partial class Program
         var cancelled = new Dictionary<string, object> { { "targeting", "cancelled" }, { "reason", NoTarget } };
         Check(AimRefusal(null, false, false) == null, "an option that asked for nothing is not refused");
         Check(AimRefusal(cancelled, false, false) == NoTarget + " Give it as aimId, or as aimX and aimZ.", "a missing aim says how to give it");
+        Check(AimRefusal(cancelled, false, false, "It hunts everyone.").EndsWith(" It hunts everyone.", StringComparison.Ordinal), "a missing aim also says what the option will do");
         Check(AimRefusal(cancelled, true, false) == NoTarget, "a wrong aim gives the reason alone");
         Check(AimRefusal(AimOutcome(), true, true) == null, "a target the pawn acts on is not refused");
         Check(AimRefusal(AimOutcome(), true, false) != null, "a target nothing came of is reported");

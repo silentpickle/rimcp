@@ -112,7 +112,7 @@ namespace RiMCP.Command
             object targeting;
             data.TryGetValue("targeting", out targeting);
             bool took = newJob || data.ContainsKey("dialogs") || data.ContainsKey("windowsLeftForPlayer");
-            string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aim.IsValid, took);
+            string refusal = origin.IsMod ? null : AimedOptions.Refusal(targeting as Dictionary<string, object>, aim.IsValid, took, origin.Caution);
             if (refusal != null)
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + label + "': " + refusal);
@@ -253,6 +253,7 @@ namespace RiMCP.Command
                 Dto.Field("disabled", entry.Option.Disabled || entry.Option.action == null ? (object)true : null),
                 Dto.Field("origin", entry.Origin.Mod),
                 Dto.Field("asksTarget", entry.Origin.AsksTarget ? (object)true : null),
+                Dto.Field("caution", entry.Origin.Caution),
                 Dto.Field("unsupported", entry.Origin.Unsupported));
         }
 
