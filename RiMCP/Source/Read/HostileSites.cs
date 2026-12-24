@@ -77,7 +77,7 @@ namespace RiMCP.Read
                 Dto.Field("kind", "hostileSite"),
                 Dto.Field("state", HostileSites.StateName(State)),
                 Dto.Field("ticksLeft", TicksLeft),
-                Dto.Field("faction", Things[0].Faction),
+                Dto.Field("faction", Things.Select(thing => thing.Faction).FirstOrDefault(faction => faction != null)),
                 Dto.Field("things", Things.Count),
                 Dto.Field("turrets", Nonzero(Things.Count(thing => thing.Range != null))),
                 Dto.Field("turretRange", Things.Max(thing => thing.Range)),
