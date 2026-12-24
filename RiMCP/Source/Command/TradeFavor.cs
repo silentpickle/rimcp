@@ -16,9 +16,10 @@ namespace RiMCP.Command
         // Whether the open session pays favor.
         public static bool Active => PaidBy(TradeSession.trader);
 
+        // A settlement can have no trader kind, and its currency can't be asked for then.
         public static bool PaidBy(ITrader trader)
         {
-            return trader.TradeCurrency == TradeCurrency.Favor;
+            return trader.TraderKind != null && trader.TradeCurrency == TradeCurrency.Favor;
         }
 
         // The negotiator's favor now and after the deal as it stands.
