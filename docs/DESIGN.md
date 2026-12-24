@@ -61,3 +61,6 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   allows half a cell of drift, because the game nudges the camera itself.
 - **A follow never uses `SetRootPosAndSize`.** That method also clears the player's drag, so calling it
   every frame would lock them out.
+- **Captions aren't notes.** A note is for the player, so it is logged, limited in number and can be a
+  letter. A caption is for viewers and is out of date in seconds, so it is drawn over the game and
+  forgotten. It is not a window: windows take clicks, and some stop the clock.

@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 - `get_pawn` and `list_pawns` take `include: ["bio"]` for what the Bio and Genes tabs and the info card's Records show: title, royal title, xenotype and active genes, certainty, abilities with cooldowns, inspiration, a child's growth tier, guilt, and counts such as kills. `detail: "full"` leaves out both `bio` and `log`, so ask for them by name.
 - `focus_camera` `inspect` opens any tab the game shows for the target, found from the target's own tabs: log, training, prisoner and guest on a pawn, bills, storage, contents and so on for buildings, by name or by the label on the tab. When it isn't there, the reply lists the tabs that are (`inspectTabs`) instead of failing. `targetId` also takes a zone, and `worldObjectId` shows a caravan, settlement or site in the world view with its own tabs.
 - **Follow.** `follow_camera` (Presentation) keeps the camera on a pawn, a group on one map, or a caravan in the world view until it is stopped, the target is gone, `focus_camera` looks elsewhere, or the player moves the camera. `get_screen` says what is followed and why the last follow ended.
+- **Captions.** `set_caption` (Presentation) shows an agent's current plan as a subtitle over the game, under its name, until its time is up. It makes no sound, never stops the clock and isn't kept, unlike `tell_player`. One line per agent, three at most; `get_screen` lists them. It follows the **Agent messages** setting.
 
 ### Changed
 

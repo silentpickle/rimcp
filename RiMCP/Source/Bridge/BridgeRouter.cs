@@ -130,7 +130,8 @@ namespace RiMCP.Bridge
             { "set-mech-group", MechGroupService.Set },
             { "screen", ScreenReadService.GetScreen },
             { "colony-log", ColonyLogReadService.GetColonyLog },
-            { "follow-camera", CameraFollow.Follow }
+            { "follow-camera", CameraFollow.Follow },
+            { "set-caption", CaptionCommandService.SetCaption }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these
@@ -231,7 +232,7 @@ namespace RiMCP.Bridge
         }
 
         // A camera move changes only the view; logging each would bury what agents did.
-        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites", "focus_camera", "follow_camera" };
+        private static readonly HashSet<string> Unlogged = new HashSet<string> { "find_starting_sites", "focus_camera", "follow_camera", "set_caption" };
 
         private static BridgeResponse Recorded(BridgeRoute route, BridgeRequest bridgeRequest, RouteMatch match)
         {

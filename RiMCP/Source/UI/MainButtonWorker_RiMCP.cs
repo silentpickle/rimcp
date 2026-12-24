@@ -42,6 +42,7 @@ namespace RiMCP.UI
             // A fixed id: the text changes every second, and a tip keyed by its text restarts its delay.
             TooltipHandler.TipRegion(rect, new TipSignal(Status, StatusTipId));
             AgentOverlay.Draw(rect);
+            CaptionStrip.Draw(Time.realtimeSinceStartup);
         }
 
         public override void Activate()

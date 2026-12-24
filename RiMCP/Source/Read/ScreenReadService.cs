@@ -249,6 +249,7 @@ namespace RiMCP.Read
         {
             float now = Time.realtimeSinceStartup;
             data["follow"] = CameraFollow.Describe(now);
+            data["captions"] = RiMCP.UI.CaptionStrip.Shown(now).Select(caption => caption.Who + ": " + caption.Text).ToArray();
             data["player"] = Player(CameraWatch.SincePlayerMove(now), CameraWatch.HoldRemaining(now));
         }
 
