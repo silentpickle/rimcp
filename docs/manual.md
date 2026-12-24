@@ -467,6 +467,15 @@ with what it is missing: unfinished prerequisites, techprints, a research bench,
 things to study. Add `researchDone` to `advance_time` to stop
 when it finishes; the completion window then appears in `blockedBy`.
 
+### Anomaly
+
+`get_anomaly` reads the Anomaly expansion (it refuses when that isn't active). `monolith` has the
+level, `next` with the entities the next level needs, and `canActivate` or the game's reason in
+`cannotActivate`. `codex` names the entities discovered, out of how many. `platforms` lists each
+holding platform on the map: its strength, what its entity needs (`contained`), the average days
+between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
+be studied. Studying is a right-click order; activating the monolith is still the player's.
+
 ### Quests
 
 `list_quests` lists quests as the Quests tab shows them, with whether each offer can be accepted, its

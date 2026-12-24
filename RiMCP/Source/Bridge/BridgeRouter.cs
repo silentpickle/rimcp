@@ -127,6 +127,7 @@ namespace RiMCP.Bridge
             { "commit-trade", TradeService.Commit },
             { "preview-fight", FightPlanService.PreviewFight },
             { "mech-groups", MechGroupService.List },
+            { "anomaly", AnomalyReadService.GetAnomaly },
             { "set-mech-group", MechGroupService.Set }
         };
 
