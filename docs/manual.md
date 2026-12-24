@@ -556,7 +556,8 @@ a trader with no faction to please.
 read, in the Observe group. `setup_back` goes back a screen and
 `cancel_setup` abandons it. The player approves the start in game unless **Unattended game setup** is
 on; only then can agents answer setup questions with `answer_confirmation`. `list_scenarios` and
-`preview_scenario` show what each scenario starts with.
+`preview_scenario` show what each scenario starts with. `generate_world` takes `coverage` 5, 30, 50 or
+100; 5 is a small planet the game itself offers only in development mode.
 
 ### Reference and diagnostics
 

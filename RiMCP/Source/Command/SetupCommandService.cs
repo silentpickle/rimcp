@@ -291,7 +291,7 @@ namespace RiMCP.Command
                         Dto.Field("landmarkDensity", SetupController.Get(page, "landmarkDensity").ToString()),
                         Dto.Field("pollution", ModsConfig.BiotechActive ? (object)Math.Round(((Page_CreateWorldParams)page).pollution * 100) : null),
                         Dto.Field("options", Dto.Obj(
-                            Dto.Field("coverage", Coverages),
+                            Dto.Field("coverage", WorldShape.Coverages),
                             Dto.Field("rainfall", Enum.GetNames(typeof(OverallRainfall))),
                             Dto.Field("temperature", Enum.GetNames(typeof(OverallTemperature))),
                             Dto.Field("population", Enum.GetNames(typeof(OverallPopulation))),

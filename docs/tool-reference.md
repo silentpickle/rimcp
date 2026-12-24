@@ -1871,7 +1871,7 @@ Set the world screen's options and generate the world (an operation; see get_ope
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `seed` | string |  | World seed. |
-| `coverage` | integer; one of `30`, `50`, `100` |  | Percent of the planet to generate. |
+| `coverage` | integer; one of `5`, `30`, `50`, `100` |  | Percent of the planet to generate. 5 is a small, quick world with few settlements. |
 | `rainfall` | string |  | Overall rainfall, as get_setup lists the options, such as Normal. |
 | `temperature` | string |  | Overall temperature, as get_setup lists the options, such as Normal. |
 | `population` | string |  | Overall population, as get_setup lists the options, such as Normal. |

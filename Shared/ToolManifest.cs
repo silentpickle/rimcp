@@ -172,6 +172,13 @@ namespace RiMCP.Shared
         public const int MaxLength = 100;
     }
 
+    // How much of the planet a new world covers, in percent. The world screen offers the smallest only
+    // in development mode; generating it needs nothing else.
+    internal static class WorldShape
+    {
+        public static readonly int[] Coverages = { 5, 30, 50, 100 };
+    }
+
     internal static class GizmoShape
     {
         public const int MaxTimes = 20;
@@ -531,7 +538,7 @@ namespace RiMCP.Shared
         {
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["seed"] = Str("World seed.");
-            props["coverage"] = J(F("type", "integer"), F("enum", A(30, 50, 100)), F("description", "Percent of the planet to generate."));
+            props["coverage"] = J(F("type", "integer"), F("enum", WorldShape.Coverages), F("description", "Percent of the planet to generate. 5 is a small, quick world with few settlements."));
             props["rainfall"] = Str("Overall rainfall, as get_setup lists the options, such as Normal.");
             props["temperature"] = Str("Overall temperature, as get_setup lists the options, such as Normal.");
             props["population"] = Str("Overall population, as get_setup lists the options, such as Normal.");

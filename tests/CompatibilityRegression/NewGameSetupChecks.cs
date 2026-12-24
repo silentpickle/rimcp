@@ -3,16 +3,27 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using System.Text.RegularExpressions;
+using RimWorld;
 using Verse;
 
 // New-game setup: what the agent log records while a game exists but has not started.
 internal static partial class Program
 {
+    private const float WholePlanet = 100f;
     private static readonly Regex ClockTime = new Regex(@"^\d\d:\d\d:\d\d$");
 
     private static void RegisterNewGameSetupChecks()
     {
         Test("SU6_setup_entry", CheckSetupLogEntry);
+        Test("SU7_planet_sizes", CheckPlanetSizes);
+    }
+
+    // The sizes offered are the world screen's own, its development-mode one included.
+    private static void CheckPlanetSizes()
+    {
+        var offered = (float[])typeof(Page_CreateWorldParams).GetField("PlanetCoveragesDev", Static).GetValue(null);
+        var taken = (int[])mod.GetType("RiMCP.Shared.WorldShape", true).GetField("Coverages", Static).GetValue(null);
+        Check(taken.Select(percent => percent / WholePlanet).OrderBy(share => share).SequenceEqual(offered.OrderBy(share => share)), "generate_world takes every size the game offers: " + string.Join(", ", offered));
     }
 
     // The game's date needs a world, which a new game has none of until one is generated.
