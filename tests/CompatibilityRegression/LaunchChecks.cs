@@ -88,6 +88,7 @@ internal static partial class Program
         Check(refusal(LaunchFar + 1, LaunchFar, LaunchFarther).Contains("NotEnoughFuel"), "past this fuel is short of fuel");
         Check(refusal(LaunchFarther, LaunchFar, LaunchFarther).Contains("NotEnoughFuel"), "a full tank would still reach its edge");
         Check(refusal(LaunchFarther + 1, LaunchFar, LaunchFarther).Contains("MaximumRange"), "past any fuel is out of range");
+        Check(refusal(int.MaxValue, int.MaxValue, int.MaxValue).Contains("MaximumRange"), "a place with no way to it is out of range, whatever the range");
         Check(Invoke(FlightType, "Finite", double.PositiveInfinity) == null && Invoke(FlightType, "Finite", (double)int.MaxValue) == null, "no limit is left out");
         Check((double)Invoke(FlightType, "Finite", (double)LaunchFar) == LaunchFar, "a limit is given");
     }

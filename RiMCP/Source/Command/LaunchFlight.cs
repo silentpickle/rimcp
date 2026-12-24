@@ -114,7 +114,8 @@ namespace RiMCP.Command
         // The game's text for a distance out of reach, with this fuel or with any, or null.
         internal static string RangeRefusal(int distance, int rangeNow, int rangeEver)
         {
-            if (distance > rangeEver)
+            // The game measures a place with no way to it as int.MaxValue away.
+            if (distance == int.MaxValue || distance > rangeEver)
             {
                 return TooFar;
             }
