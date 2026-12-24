@@ -307,8 +307,9 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how
   offered rows are worded and grouped, the warnings about a lost part, a death and a lasting change, and that
   the game's private checks it calls exist.
-- `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
-  inspect tab names. Reading a real screen needs a running game.
+- `OverlordChecks.cs`: what the narrator reads and shows: the order of pawns on screen, the player's
+  camera, inspect tab names, the log feed's cursor and paging, camera and follow arguments, when a
+  follow gives way, captions, and when a hidden interface comes back. The rest needs a running game.
 - `ChoiceWindowChecks.cs`: which picks answer a window that lists choices, and the members those windows are driven by.
 - `NamingInputChecks.cs`: names given to a naming window, their limits, locked fields and the window's refusal.
 - `NewGameSetupChecks.cs`: the agent log's entry for a change made while a new game is being set up,

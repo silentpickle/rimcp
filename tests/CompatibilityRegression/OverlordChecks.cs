@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -35,6 +36,9 @@ internal static partial class Program
         Test("OV12_follow_pace", CheckFollowPace);
         Test("OV13_follow_yields", CheckFollowYields);
         Test("OV14_group_fit", CheckFollowGroupFit);
+        Test("OV15_caption_arguments", CheckCaptionArguments);
+        Test("OV16_caption_lines", CheckCaptionLines);
+        Test("OV17_clean_shot", CheckCleanShotEnds);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -234,5 +238,76 @@ internal static partial class Program
         Check(fit(0f, Tall, Square) == Tall / 2f + Margin, "a tall group fits by its height");
         Check(fit(Wide, 0f, TwiceAsWide) == Wide / TwiceAsWide / 2f + Margin, "a wide one by its width on this screen");
         Check(fit(Wide * Wide, 0f, Square) == CameraMaxSize, "a scattered one as far out as the game goes");
+    }
+
+    private static object CaptionBody(string text, int? seconds, bool clear)
+    {
+        Type type = CameraType("CaptionCommandService").GetNestedType("CaptionBody", BindingFlags.NonPublic | BindingFlags.Public);
+        object body = Activator.CreateInstance(type);
+        type.GetProperty("Text").SetValue(body, text);
+        type.GetProperty("Seconds").SetValue(body, seconds);
+        type.GetProperty("Clear").SetValue(body, clear);
+        return body;
+    }
+
+    private static void CheckCaptionArguments()
+    {
+        const int Longest = 160;
+        const int LongestSeconds = 300;
+        Type service = CameraType("CaptionCommandService");
+        Func<object, object> accept = body => Invoke(service, "Validate", body);
+        Action<object> refuse = body => ExpectCommandError(BadRequest, () => Invoke(service, "Validate", body));
+        Check((string)accept(CaptionBody(" Building the kitchen ", LongestSeconds, false)) == "Building the kitchen", "text is trimmed");
+        Check(accept(CaptionBody(new string('x', Longest), 1, false)) != null, "the longest line passes");
+        Check(accept(CaptionBody(null, null, true)) == null, "clearing needs no text");
+        refuse(CaptionBody(null, null, false));
+        refuse(CaptionBody("  ", null, false));
+        refuse(CaptionBody("Both", null, true));
+        refuse(CaptionBody(new string('x', Longest + 1), null, false));
+        refuse(CaptionBody("Short", 0, false));
+        refuse(CaptionBody("Long", LongestSeconds + 1, false));
+    }
+
+    // One line per agent, three at most, each gone when its time is up.
+    private static void CheckCaptionLines()
+    {
+        const float Life = 10f;
+        Type strip = mod.GetType("RiMCP.UI.CaptionStrip", true);
+        string[] agents = { "main", "scribe", "medic", "scout" };
+        Func<float, string> shown = now => string.Join(",", ((IEnumerable)Invoke(strip, "Shown", now)).Cast<object>().Select(line => Field<string>(line, "Who") + "=" + Field<string>(line, "Text")).ToArray());
+        try
+        {
+            Invoke(strip, "Set", agents[0], "one", Life, 0f);
+            Invoke(strip, "Set", agents[0], "two", Life, 1f);
+            Check(shown(1f) == "main=two", "a new line replaces the agent's last, got " + shown(1f));
+            Check(shown(Life) == "main=two" && shown(Life + 1f).Length == 0, "it lasts its time and no longer");
+            foreach (string agent in agents)
+            {
+                Invoke(strip, "Set", agent, "x", Life, 0f);
+            }
+            Check(shown(0f) == "scribe=x,medic=x,scout=x", "a fourth agent pushes out the oldest line");
+            Check((bool)Invoke(strip, "Clear", "medic") && !(bool)Invoke(strip, "Clear", "medic"), "clearing says whether there was a line");
+            Check(shown(0f) == "scribe=x,scout=x", "and leaves the others");
+        }
+        finally
+        {
+            foreach (string agent in agents)
+            {
+                Invoke(strip, "Clear", agent);
+            }
+        }
+    }
+
+    // Whatever goes wrong, the interface comes back.
+    private static void CheckCleanShotEnds()
+    {
+        Func<float, bool, bool, bool> over = (left, sameGame, needed) => (bool)Invoke(CameraType("CleanShot"), "Over", left, sameGame, needed);
+        Check(!over(1f, true, false), "time left, same game, nobody needs it");
+        Check(over(0f, true, false), "time is up");
+        Check(over(1f, false, false), "another game");
+        Check(over(1f, true, true), "the player or a window needs it");
+        Func<bool, bool, string> refusal = (playersOwn, waiting) => (string)Invoke(CameraType("CleanShot"), "Refusal", playersOwn, waiting);
+        Check(refusal(false, false) == null, "nothing in the way");
+        Check(refusal(true, false) != null && refusal(false, true) != null, "the player's own mode and a waiting window are left alone");
     }
 }

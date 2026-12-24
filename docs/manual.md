@@ -846,6 +846,16 @@ the player pans, zooms or changes the view; the player then has the camera for t
 `get_screen` gives `follow`, with `reason` once it has ended. A pawn who is carried or dies is followed
 as its carrier or corpse.
 
+`set_caption` shows viewers a line of `text` as a subtitle over the game, under the agent's name, for
+`seconds` (20 by default). A new line replaces that agent's last, and `clear: true` takes it away. It
+is for the stream only: use `tell_player` for what the player must see. Captions are drawn with the
+RimMCP button, so with the button hidden or agent messages off the reply has `done: false` and why.
+
+`hide_interface` clears the screen for a clean shot, 10 seconds by default and 60 at most. The
+interface comes back when the time is up, when the player presses a key or clicks, and when a window
+needs an answer; `show: true` brings it back at once. It is refused while a window is waiting, and
+leaves the player's own screenshot mode alone.
+
 ## Several agents at once
 
 Run one proxy per agent against the same game. Set on each proxy:

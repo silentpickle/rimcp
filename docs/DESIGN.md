@@ -515,3 +515,8 @@ read at once, where a tool per question would each need its own.
   allows half a cell of drift, because the game nudges the camera itself.
 - **A follow never uses `SetRootPosAndSize`.** That method also clears the player's drag, so calling it
   every frame would lock them out.
+- **Captions aren't notes.** A note is for the player, so it is logged, limited in number and can be a
+  letter. A caption is for viewers and is out of date in seconds, so it is drawn over the game and
+  forgotten. It is not a window: windows take clicks, and some stop the clock.
+- **The hidden interface always comes back.** An agent that hides it can lose its connection a second
+  later, so the game's side holds the timer, and anything the player might need ends it early.
