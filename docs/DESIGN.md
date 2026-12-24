@@ -589,7 +589,9 @@ read at once, where a tool per question would each need its own.
   them. Bestowing and psychic rituals have no tool of their own, so they go by `use_gizmo` alone.
 - **Piloting a gravship.** Its destination comes from the game's tile picker and the ship is then placed on
   the new map by hand. Neither is a window, a targeter or a designator button.
-- **Development buttons** are not part of play.
+- **Development buttons** are not part of play. They are told by their labels, which the game writes in
+  English whatever its language. The debug part of the Quests tab has no common prefix, so its labels are
+  listed, and count only while development mode is on: in play, a mod's button of the same name is left alone.
 - **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.

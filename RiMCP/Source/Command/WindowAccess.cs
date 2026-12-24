@@ -34,7 +34,8 @@ namespace RiMCP.Command
         public static string Refusal(AccessState access, Interaction interaction)
         {
             string window = interaction.Dialog.View?.Handle.Drawer?.Name ?? interaction.Dialog.Window?.GetType().Name;
-            return Refusal(access, interaction.ReachesAll, interaction.Tool == BlockingWindows.Tool && interaction.Dialog.View != null, window);
+            return Refusal(access, interaction.ReachesAll, interaction.Tool == BlockingWindows.Tool && interaction.Dialog.View != null, window) ??
+                GameActions.SwitchedOff(interaction.Origin?.StandsFor, access);
         }
 
         // One nobody asked for could be about anything, so without an owner it takes every tool.

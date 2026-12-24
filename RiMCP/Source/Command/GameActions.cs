@@ -167,12 +167,25 @@ namespace RiMCP.Command
 
         private const string RoyalLaunch = "Launch with commit_launch.";
         internal const string DevelopmentButton = "A development-mode tool, not part of play.";
-        // How the game labels what it draws only in development mode. "Dev" alone may start a name.
-        private static readonly string[] DevelopmentLabels = { "DEV:", "Dev tool", "Devtool", "Debug:", "(Debug)" };
+        // The game writes these in English whatever its language. "Dev" alone may start a name.
+        private static readonly string[] DevelopmentPrefixes = { "DEV:", "(Debug)", "Debug:", "Dev tool", "Devtool" };
+        // The debug part of the Quests tab has no prefix: these, and any label with a quest part's class in it.
+        private static readonly string[] QuestDebugPrefixes = { "Send signal", "Send defined signal", "Copy debug to clipboard", "Generate random subquest", "AddQuest " };
+        private const string QuestPartClass = "QuestPart_";
 
         internal static bool DevelopmentOnly(string label)
         {
-            return label != null && DevelopmentLabels.Any(start => label.StartsWith(start, StringComparison.OrdinalIgnoreCase));
+            return label != null && (StartsWithAny(label, DevelopmentPrefixes) || (Prefs.DevMode && QuestDebug(label)));
+        }
+
+        private static bool QuestDebug(string label)
+        {
+            return StartsWithAny(label, QuestDebugPrefixes) || label.Contains(QuestPartClass);
+        }
+
+        private static bool StartsWithAny(string label, string[] prefixes)
+        {
+            return prefixes.Any(prefix => label.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
         }
 
         public static string OptionOriginReason(string type)
@@ -384,7 +397,8 @@ namespace RiMCP.Command
         {
             Type type = OriginType(callback);
             object target = callback?.Target;
-            if (target == null || type.IsInstanceOfType(target))
+            // Code made while the game runs, as some mods do, is written in no type.
+            if (target == null || type == null || type.IsInstanceOfType(target))
             {
                 return target;
             }

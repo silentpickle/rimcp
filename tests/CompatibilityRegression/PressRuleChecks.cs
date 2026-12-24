@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld;
@@ -26,6 +27,7 @@ internal static partial class Program
         Test("PR7_mech_weapon", CheckMechWeapon);
         Test("PR8_landing_tile", CheckLandingTile);
         Test("PR9_landing_war", CheckLandingWar);
+        Test("PR10_development_labels", CheckDebugLabels);
     }
 
     private static ThingDef SouthFacing()
@@ -86,6 +88,7 @@ internal static partial class Program
         }
         CompInteractable turret = Bare<CompInteractableFoamTurret>();
         Check(WarnedOf(InheritedButton(turret), false) == null && WarnedOf(InheritedOption(turret), true) == null, "a foam turret's needs no agreement");
+        Check(WarnedOf(Expression.Lambda<Action>(Expression.Empty()).Compile(), false) == null, "code made while the game runs belongs to no type, and is still read");
     }
 
     private static object Held(DesignatorManager hand)
@@ -354,6 +357,22 @@ internal static partial class Program
             LanguageDatabase.activeLanguage = spoken;
             runner.GetMethod("Reset", Static).Invoke(null, null);
         }
+    }
+
+    // The game's own labels, as its research, quest, health, gear and gene code writes them.
+    private static void CheckDebugLabels()
+    {
+        Func<string, bool> development = label => (bool)Invoke("RiMCP.Command.GameActions", "DevelopmentOnly", label);
+        string[] tools =
+        {
+            "DEV: Accept instantly", "Dev: Cooldown Spit", "(Debug) Fill", "Debug: Finish now", "Debug: Apply techprint", "Debug: Finish psychic ritual", "Dev tool...", "Devtool...",
+            "Send signal", "Send defined signal...", "Copy debug to clipboard", "Generate random subquest", "AddQuest RelicHunt", "End QuestPart_Delay (quest.id=4, index=7)"
+        };
+        string missed = tools.FirstOrDefault(label => !development(label));
+        Check(missed == null, "a development tool is not offered to agents: " + missed);
+        string[] ordinary = { "Accept quest", "Research", "Develop", "End ritual", "Send", "Device", null };
+        string taken = ordinary.FirstOrDefault(label => development(label));
+        Check(taken == null, "the game's ordinary buttons are: " + taken);
     }
 }
 
