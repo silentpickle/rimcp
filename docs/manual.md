@@ -630,6 +630,9 @@ right-click option on the pawn or building, with or without Ideology. So can an 
    `spectatorIds`, or both. The reply has the new page.
 4. `answer_dialog` with option `begin` starts it, and `cancel: true` closes the window with nothing done.
 
+A gravship launch opens the same window. Its checkboxes (visitors leave, animals board, mechs board) are on
+when it opens and only the player can change them; `warnings` says what each one still on will do.
+
 ### Caravans
 
 1. Plan home food, medicine and defense for while the party is away. `list_world` gives the

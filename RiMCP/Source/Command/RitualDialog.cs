@@ -32,6 +32,9 @@ namespace RiMCP.Command
         private static readonly FieldInfo TargetField = typeof(Dialog_BeginRitual).GetField("target", Instance);
         private static readonly FieldInfo ObligationField = typeof(Dialog_BeginRitual).GetField("obligation", Instance);
         private static readonly FieldInfo OutcomeField = typeof(Dialog_BeginRitual).GetField("outcome", Instance);
+        private static readonly FieldInfo VisitorsLeave = typeof(Dialog_BeginGravshipLaunch).GetField("forceVisitorsToLeave", Instance);
+        private static readonly FieldInfo AnimalsBoard = typeof(Dialog_BeginGravshipLaunch).GetField("boardColonyAnimals", Instance);
+        private static readonly FieldInfo MechsBoard = typeof(Dialog_BeginGravshipLaunch).GetField("boardColonyMechs", Instance);
         private static readonly FieldInfo PsychicDef = typeof(Dialog_BeginPsychicRitual).GetField("psychicRitualDef", Instance);
         private static readonly FieldInfo PsychicAssignments = typeof(Dialog_BeginPsychicRitual).GetField("assignments", Instance);
 
@@ -167,7 +170,7 @@ namespace RiMCP.Command
             {
                 List<string> infos = (List<string>)ExtraInfos.GetValue(ritual) ?? new List<string>();
                 return ExtraChances((RitualOutcomeEffectDef)OutcomeField.GetValue(ritual), quality.min)
-                    .Concat(infos).Append(ritual.SleepingWarning).Select(Clean);
+                    .Concat(infos).Append(ritual.SleepingWarning).Concat(LaunchSettings(ritual as Dialog_BeginGravshipLaunch)).Select(Clean);
             }
             return dialog is Dialog_BeginPsychicRitual ? PsychicWarnings(dialog, quality) : Enumerable.Empty<string>();
         }
@@ -178,6 +181,30 @@ namespace RiMCP.Command
         {
             return (outcome?.extraOutcomeDescriptions ?? new List<RitualOutcomeEffectDef.ExtraOutcomeChanceDescription>())
                 .Select(extra => extra.description.Formatted(extra.qualityToValue(quality)).Resolve());
+        }
+
+        private static IEnumerable<string> LaunchSettings(Dialog_BeginGravshipLaunch launch)
+        {
+            return launch == null ? Enumerable.Empty<string>() : LaunchWarnings((bool)VisitorsLeave.GetValue(launch),
+                (bool)AnimalsBoard.GetValue(launch), ModsConfig.BiotechActive && (bool)MechsBoard.GetValue(launch));
+        }
+
+        // The launch window's own checkboxes, all on when it opens.
+        internal static IEnumerable<string> LaunchWarnings(bool visitorsLeave, bool animalsBoard, bool mechsBoard)
+        {
+            const string PlayerOnly = " Only the player can turn this off, with the window's checkbox.";
+            if (visitorsLeave)
+            {
+                yield return "Beginning orders every visitor who isn't hostile off the gravship, traders and guests too." + PlayerOnly;
+            }
+            if (animalsBoard)
+            {
+                yield return "Beginning orders every colony animal aboard the gravship." + PlayerOnly;
+            }
+            if (mechsBoard)
+            {
+                yield return "Beginning orders every colony mech aboard the gravship." + PlayerOnly;
+            }
         }
 
         // What the ritual will do to its target comes first.
