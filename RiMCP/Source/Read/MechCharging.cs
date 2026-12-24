@@ -29,6 +29,8 @@ namespace RiMCP.Read
         // Its energy, and the level below which its group sends it to recharge, as parts of full.
         public float Energy;
         public float ChargeBelow;
+        // Whether that level is its group's own setting. Without one the game's level is a full charge.
+        public bool HasRange;
     }
 
     internal sealed class ChargeProblem
@@ -115,10 +117,10 @@ namespace RiMCP.Read
             return mechBlock == null || (mechBlock == AboveRange && IsDanger(chargerBlock)) ? chargerBlock : mechBlock;
         }
 
-        // Low, or low enough that its group sends it to recharge, and not on a recharger.
+        // Low, or below the range set for its group, and not on a recharger.
         public static bool NeedsCharge(MechChargeFacts mech)
         {
-            return !mech.Charging && (mech.Energy < LowEnergy || mech.Energy < mech.ChargeBelow);
+            return !mech.Charging && (mech.Energy < LowEnergy || (mech.HasRange && mech.Energy < mech.ChargeBelow));
         }
 
         // The mech's reason from what stops each recharger for its kind; null means that one is free.
@@ -176,14 +178,16 @@ namespace RiMCP.Read
 
         private static MechChargeFacts FactsOf(Pawn mech, Need_MechEnergy energy)
         {
+            MechWorkModeDef mode = mech.GetMechWorkMode();
             return new MechChargeFacts
             {
                 Charging = energy.currentCharger != null,
                 Controlled = mech.IsColonyMechPlayerControlled,
                 Drafted = mech.Drafted,
-                WorkMode = mech.GetMechWorkMode()?.defName,
+                WorkMode = mode?.defName,
                 Energy = energy.CurLevelPercentage,
-                ChargeBelow = JobGiver_GetEnergy.GetMinAutorechargeThreshold(mech) / energy.MaxLevel
+                ChargeBelow = JobGiver_GetEnergy.GetMinAutorechargeThreshold(mech) / energy.MaxLevel,
+                HasRange = mode != null && !mode.ignoreGroupChargeLimits
             };
         }
 

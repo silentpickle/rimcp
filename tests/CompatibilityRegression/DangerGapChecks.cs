@@ -75,7 +75,7 @@ internal static partial class Program
 
     private static object MechFacts(float energy, params object[] changed)
     {
-        object facts = NewRead("MechChargeFacts", "Controlled", true, "WorkMode", "Work", "Energy", energy, "ChargeBelow", Half);
+        object facts = NewRead("MechChargeFacts", "Controlled", true, "WorkMode", "Work", "Energy", energy, "ChargeBelow", Half, "HasRange", true);
         SetFields(facts, changed);
         return facts;
     }
@@ -96,6 +96,8 @@ internal static partial class Program
         Check(!NeedsCharge(MechFacts(Half)), "at the range it does not");
         Check(!NeedsCharge(MechFacts(LowMechEnergy, "Charging", true)), "a mech on a recharger is seen to");
         Check(NeedsCharge(MechFacts(LowMechEnergy, "ChargeBelow", 0f)), "a low mech is named though its group would not send it");
+        Check(!NeedsCharge(MechFacts(JustBelowHalf, "ChargeBelow", 1f, "HasRange", false)), "without a group's range a mech short of full is not low");
+        Check(NeedsCharge(MechFacts(LowMechEnergy, "ChargeBelow", 1f, "HasRange", false)), "but one under the low mark is");
         Check(MechReason(MechFacts(LowMechEnergy)) == null, "nothing stops a mech at work from going");
         Check(MechReason(MechFacts(LowMechEnergy, "ChargeBelow", 0f)) == "aboveGroupChargeRange", "its group's range keeps it away");
         Func<string, string, string> reason = (mech, charger) => (string)Invoke("RiMCP.Read.MechCharging", "Reason", mech, charger);

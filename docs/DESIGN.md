@@ -354,7 +354,8 @@ read at once, where a tool per question would each need its own.
 - **The danger row leaves out what the player chose or waiting settles:** a drafted or dormant mech,
   one above its group's range, a queue for a busy recharger, and one about to go to a free one.
 - **Low is 25% of full.** This is RimMCP's number. A group sends its mechs at 5% unless changed, too
-  late to learn that no recharger works.
+  late to learn that no recharger works. A mech with no mechanitor, or in Recharge mode, has no range,
+  and the game would send it at anything short of full, so only the 25% counts for it.
 
 ## Construction warnings
 
