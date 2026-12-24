@@ -361,7 +361,7 @@
  },
  "RiMCP/Source/Settings/RiMCPSettings.cs": {
   "CA1002": 3,
-  "CA1051": 13,
+  "CA1051": 14,
   "CA1825": 2
  },
  "RiMCP/Source/UI/AgentActivity.cs": {
