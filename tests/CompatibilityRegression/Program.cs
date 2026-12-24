@@ -144,6 +144,7 @@ internal static partial class Program
         RegisterWorldDistanceChecks();
         Test("advance runs complete at the target and end on outside changes", CheckAdvanceRunsCompleteAtTheTarget);
         Test("advance_dialog_blocks: a window that forces a pause ends the run while the speed stays selected", CheckAdvanceDialogBlocksAWindowThat);
+        Test("unattended_hold_timer: a held clock is let go at the grace, and the player's input starts it again", CheckUnattendedHoldTimer);
         Test("advance stop conditions fire on changes during the run, not on the starting state", CheckAdvanceStopConditionsFireOnChanges);
         Test("advance stops when stored food drops low during the run, not when it starts low", CheckAdvanceStopsWhenStoredFoodDrops);
         Test("advance retries are recognised across recent runs and need matching arguments", CheckAdvanceReceipts);
@@ -334,6 +335,34 @@ internal static partial class Program
         object clear = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast), null);
         Step(clear, Observation(game, 150, TimeSpeed.Superfast));
         Check(Field<string>(clear, "Status") == "running", "no blocking window keeps the run going");
+    }
+
+    private static void CheckUnattendedHoldTimer()
+    {
+        const float Grace = 60f;
+        const float Start = 100f;
+        const float Under = 59f;
+        const float Over = 61f;
+        Type type = mod.GetType("RiMCP.Command.HoldTimer", true);
+        Func<object> timer = () => Activator.CreateInstance(type, Grace);
+        Func<object, bool, bool, float, bool> step = (each, held, player, now) => (bool)type.GetMethod("Step").Invoke(each, new object[] { held, player, now });
+
+        object waited = timer();
+        Check(!step(waited, true, false, Start), "the first frame of a hold must not let go");
+        Check(!step(waited, true, false, Start + Under), "a hold under the grace must not let go");
+        Check(step(waited, true, false, Start + Grace), "a hold must let go at the grace");
+        Check(step(waited, true, false, Start + Over), "a hold must let go after the grace");
+
+        object attended = timer();
+        step(attended, true, false, Start);
+        Check(!step(attended, true, true, Start + Over), "the player's input must start the grace again");
+        Check(!step(attended, true, false, Start + Over + Under), "the grace must count from the player's last input");
+        Check(step(attended, true, false, Start + Over + Grace), "the hold must let go once the player has been away for the grace");
+
+        object closed = timer();
+        step(closed, true, false, Start);
+        step(closed, false, false, Start + Under);
+        Check(!step(closed, true, false, Start + Over), "a new hold must start its own grace");
     }
 
     private static void CheckAdvanceStopConditionsFireOnChanges()

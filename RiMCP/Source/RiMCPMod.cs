@@ -487,6 +487,11 @@ namespace RiMCP
             listing.Label("Off: you approve the start of a new colony and answer the game's questions on screen.");
             GUI.color = Color.white;
             listing.Gap();
+            listing.CheckboxLabeled("Unattended play", ref Settings.UnattendedPlay, "A window that has stopped the clock for a minute with nobody at the mouse or keyboard no longer stops it. It stays open for you to answer, and the colony plays on. To stop the game while you are away, pause it.");
+            GUI.color = Color.gray;
+            listing.Label("Off: a window that stops the clock stops it until someone answers.");
+            GUI.color = Color.white;
+            listing.Gap();
             listing.CheckboxLabeled("Mods' menu options and buttons", ref Settings.AllowModActions, "Lets agents use the right-click options and buttons that mods add. RimMCP cannot check them before they run: they run as your click would, and a target is checked against the mod's own rules before it is given.");
             GUI.color = Color.gray;
             listing.Label("Off: agents use only the game's own options and buttons, each checked before it runs.");

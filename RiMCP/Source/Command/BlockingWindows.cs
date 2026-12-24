@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RiMCP.Bridge;
 using RiMCP.Read;
 using Verse;
 
@@ -19,9 +20,17 @@ namespace RiMCP.Command
             return stack == null ? new List<Window>() : stack.Windows.Where(window => window.forcePause).ToList();
         }
 
-        public static List<string> Names()
+        // The windows that end an advance. With Unattended play on, one that only the player can answer
+        // holds the clock for a while and lets go, so the run waits for it.
+        public static List<string> EndingRun()
         {
-            return Now().Select(window => window.GetType().Name).ToList();
+            return Now().Where(window => !BridgeRuntime.UnattendedPlay || AgentCanAnswer(window))
+                .Select(window => window.GetType().Name).ToList();
+        }
+
+        private static bool AgentCanAnswer(Window window)
+        {
+            return Interactions.Owns(window) || DialogAdapter.For(window) != null;
         }
 
         // Hands each blocking window answer_dialog can drive to it, once; the rest need the player.

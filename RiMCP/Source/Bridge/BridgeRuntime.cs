@@ -32,6 +32,11 @@ namespace RiMCP.Bridge
             get { return settings != null && settings.UnattendedSetup; }
         }
 
+        public static bool UnattendedPlay
+        {
+            get { return settings != null && settings.UnattendedPlay; }
+        }
+
         public static bool TestIncidentsAllowed
         {
             get { return settings != null && settings.AllowTestIncidents; }

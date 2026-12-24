@@ -59,7 +59,9 @@ The settings' other tabs:
 - **Activity** chooses which agent changes show in game (off, decisions and notes, or every change),
   turns the agent cursor off, and counts calls per tool.
 - **Safety** holds **Unattended game setup** (off by default; lets agents answer setup questions and
-  start a colony without asking you), **Mods' menu options and buttons** (on by default; lets
+  start a colony without asking you), **Unattended play** (off by default; a window that has stopped
+  the clock for a minute with nobody at the mouse or keyboard no longer stops it, and stays open for
+  you to answer), **Mods' menu options and buttons** (on by default; lets
   agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance),
   and **Test incidents** (off by default; lets agents fire test raids, traders, fires and solar
   flares with `spawn_test_incident`, and only while the game's development mode is on. While it is
@@ -288,6 +290,11 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   answerable: pass its `interactionId`, `page` and an option ID to `answer_dialog`, with a fresh
   `requestId`. `needsPlayer: true` means agents can't answer it; the player must close it. Start a
   new run after it clears.
+- **Windows with nobody there.** With **Unattended play** on, every window that stops the clock lets
+  go after a minute without the player's mouse or keyboard, whatever the window is and whichever mod
+  it came from. Nothing is answered: the window stays open and `get_advance` lists it in
+  `waitingWindows`. A run goes on through a window only the player can answer; one that agents can
+  answer still ends the run. A choice left open is lost if the game is closed or a save is loaded.
 - **Follow-up questions.** A command that triggers an "are you sure?" returns it in `dialogs`, or
   comes back `awaitingInput`. Answer with `answer_dialog`, or leave it on screen for the player.
   Once the player answers or the page changes, the agent's answer is refused.

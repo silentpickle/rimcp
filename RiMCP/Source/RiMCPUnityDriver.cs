@@ -27,6 +27,7 @@ namespace RiMCP
         private void Update()
         {
             PlayTime.Sample();
+            UnattendedPlay.Update();
             AdvanceRunner.Update();
             OperationRunner.Update();
             Interactions.Update();

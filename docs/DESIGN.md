@@ -2,6 +2,18 @@
 
 Why RimMCP is shaped the way it is. One section per decision, kept as the design is now.
 
+## Unattended play
+
+- **One rule for every window.** The game has more than 50 kinds of window that stop the clock and
+  mods add their own, so a list of windows to answer would never be complete. They all stop it
+  through `Window.forcePause`, so that is what is cleared.
+- **The hold is cleared, the window is not answered.** A name or a trait is the player's choice, and
+  a wrong one can't be undone. The window stays open and the choice waits.
+- **The grace counts from the player's last input in the game.** A player reading a trade window
+  keeps the pause they expect.
+- **A run waits through a window only the player can answer.** Ending it would pause the game and
+  leave nobody to start the next one. A window agents can answer ends the run as before.
+
 ## Gifts
 
 - **One tool for trades and gifts.** The game gives gifts through the same trade deal with

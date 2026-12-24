@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **Unattended play** (Safety tab, off by default): a window that has stopped the clock for a minute with nobody at the mouse or keyboard lets go of it, whatever the window is and whichever mod it came from. The window stays open for the player, a run goes on through it, and `get_advance` lists it in `waitingWindows`.
 - `advance_time` stop condition `choiceLetter`: a new letter with options that waits for an answer (a joiner, refugee or ransom offer). **On by default**, because such a letter waits for the player and often expires. A plain letter with only Close and Jump to location does not count. A choice letter that is also a threat stops as `threatLetter`; `stopOn: ["letter"]` also matches it. Letter events (`letter`, `threatLetter`, `choiceLetter`) now carry `letterId`, the id `answer_letter` takes, and the digest's `advance` gives `stoppedBy` (kind, detail, letterId), so the firing stop is visible even after newer events.
 - `preview_rescue` reports `bleedOut` for the patient: `ticksToBleedOut` and `hoursToBleedOut` (the same estimate `get_pawn` gives; left out, with `bleeding: false`, when not bleeding), `rescueWalkTicks` and `rescueWalkHours` for the rescuer's path to the patient and on to the bed, `rescueBeatsBleedOut`, and `marginTicks`. `rescueBeatsBleedOut` is left out when there is no bleeding or no path. Tending time is not included.
 - `place_blueprint`: a `line` takes `openings`, so a partition with doors is one entry instead of several segments.

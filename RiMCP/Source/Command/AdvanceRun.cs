@@ -481,7 +481,7 @@ namespace RiMCP.Command
 
             observation.Tick = Find.TickManager.TicksGame;
             observation.Speed = Find.TickManager.CurTimeSpeed;
-            observation.Blocking.AddRange(BlockingWindows.Names());
+            observation.Blocking.AddRange(BlockingWindows.EndingRun());
             AdvanceWatchers.Capture(observation);
             AdvanceWork.Capture(observation, lastCapture);
             lastCapture = observation;

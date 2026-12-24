@@ -26,6 +26,8 @@ namespace RiMCP.Settings
         // Agents answer the game's questions during new-game setup and start the colony without the
         // player's approval. Off by default: the player approves and answers on screen.
         public bool UnattendedSetup;
+        // No window holds the clock for more than a minute while nobody is at the game. Off by default.
+        public bool UnattendedPlay;
         // Mods' right-click options and buttons, which RimMCP cannot check before they run.
         public bool AllowModActions = true;
         // Which agent changes show in game: 0 none, 1 decisions and notes, 2 every change.
@@ -53,6 +55,7 @@ namespace RiMCP.Settings
             Scribe_Values.Look(ref Port, "port", DefaultPort);
             Scribe_Values.Look(ref Token, "token");
             Scribe_Values.Look(ref UnattendedSetup, "unattendedSetup", false);
+            Scribe_Values.Look(ref UnattendedPlay, "unattendedPlay", false);
             Scribe_Values.Look(ref AllowModActions, "allowModActions", true);
             Scribe_Values.Look(ref AgentMessages, "agentMessages", 1);
             Scribe_Values.Look(ref ShowWhereAgentsAct, "showWhereAgentsAct", true);

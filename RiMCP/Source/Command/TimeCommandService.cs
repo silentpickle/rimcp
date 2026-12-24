@@ -175,7 +175,8 @@ namespace RiMCP.Command
                     Dto.Field("speed", ticks.CurTimeSpeed.ToString()),
                     Dto.Field("paused", ticks.Paused),
                     Dto.Field("forcedNormalSpeed", ticks.slower.ForcedNormalSpeed),
-                    Dto.Field("blockedBy", BlockingWindows.Describe()))),
+                    Dto.Field("blockedBy", BlockingWindows.Describe()),
+                    Dto.Field("waitingWindows", BlockingWindows.Describe(UnattendedPlay.Waiting())))),
                 Dto.Field("run", run == null ? null : SerializeRun(run))), detailSection: "run.events");
         }
 
