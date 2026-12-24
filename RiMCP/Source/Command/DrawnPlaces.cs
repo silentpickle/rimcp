@@ -45,6 +45,17 @@ namespace RiMCP.Command
             return over && heading.Rect.width <= WidestColumn && middle >= heading.At.x && middle <= heading.At.x + heading.Rect.width;
         }
 
+        // Whether label is the heading that strip, as wide but lower, belongs to.
+        public static bool Headline(DrawnMark label, DrawnMark strip)
+        {
+            return label.Space == strip.Space && SameColumn(label, strip) && label.Rect.height > strip.Rect.height && label.Rect.Contains(strip.Rect.center);
+        }
+
+        public static bool SameColumn(DrawnMark one, DrawnMark other)
+        {
+            return Near(one.Rect.x, other.Rect.x) && Near(one.Rect.width, other.Rect.width);
+        }
+
         public static bool Beside(DrawnMark one, DrawnMark other)
         {
             return one.Space == other.Space && Overlap(one.Rect, other.Rect);

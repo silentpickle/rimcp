@@ -12,8 +12,9 @@ namespace RiMCP.Command
     // What an agent last saw of a window that has no adapter of its own, and the way to look again.
     internal sealed class WindowView
     {
-        // A reply that only mentions the window shows this much of it; get_dialog pages through the rest.
-        private const int ShownBytes = 6000;
+        // A reply that only mentions the window shows this much of it, so that it fits the default reply
+        // size with room to spare; get_dialog pages through the rest.
+        private const int ShownBytes = 2400;
         private const string More = "get_dialog lists the rest; search narrows it.";
         // How long a look is good for: long enough to build one reply from it.
         private const float FreshSeconds = 0.5f;

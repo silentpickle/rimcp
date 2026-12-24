@@ -46,6 +46,7 @@ internal static partial class Program
         Test("AW13_windows_allowed", CheckWindowsNowAllowed);
         Test("AW14_name_sources", CheckNameSources);
         Test("AW15_table_columns", CheckTableColumns);
+        Test("AW16_sorted_table", CheckSortedTable);
     }
 
     private static Type WindowType(string name)
@@ -323,6 +324,32 @@ internal static partial class Program
         Check(Texts(controls) == "Ann,Ann,Bea,Bea,Cid,Cid", "a box with no words goes by its line: " + Texts(controls));
         string columns = string.Join(",", controls.Select(control => Field<string>(control, "Column")).ToArray());
         Check(columns == "Total,Most males,Total,Most males,Total,Most males", "and by the heading over it, not the line above: " + columns);
+    }
+
+    // A table whose headings sort it: a tall label, and a lower strip of it that is clicked. Two of the
+    // cells hold the same word.
+    private static void CheckSortedTable()
+    {
+        const float HeadHeight = LineHeight * 3;
+        const float Lowered = 3f;
+        Func<string> sort = () => "Click to sort by this column.";
+        Func<string, int, object[]> heading = (text, column) => new[]
+        {
+            At(Mark("Label", column * CellWidth, Lowered, CellWidth, text, 0, HeadHeight), column * CellWidth, Lowered),
+            At(Mark("Click", column * CellWidth, HeadHeight - LineHeight, CellWidth), column * CellWidth, HeadHeight - LineHeight),
+            With(At(Mark("Tip", column * CellWidth, HeadHeight - LineHeight, CellWidth), column * CellWidth, HeadHeight - LineHeight), "Tip", sort)
+        };
+        Func<string, float, IEnumerable<object>> cell = (text, x) => TextButton(text, x, 0, ListSpace).Select(mark => At(mark, x, HeadHeight));
+        object[] row = cell("Ann", 0).Concat(cell("Anything", CellWidth)).Concat(cell("Anything", CellWidth * 2)).Concat(new[]
+        {
+            At(Mark("Text", CellWidth * 3, 0, BoxSide, null, ListSpace), CellWidth * 3, HeadHeight),
+            At(Mark("Text", CellWidth * 4, 0, BoxSide, null, ListSpace), CellWidth * 4, HeadHeight)
+        }).ToArray();
+        string[] names = { "Name", "Apparel", "Reading", "Low", "High" };
+        List<object> controls = ControlsOf(PageOf(names.Select(heading).Concat(new[] { row }).ToArray()));
+        Check(Texts(controls).StartsWith("Name,Apparel,Reading,Low,High,", StringComparison.Ordinal), "a heading that sorts goes by its label: " + Texts(controls));
+        string columns = string.Join(",", controls.Skip(names.Length).Select(control => Field<string>(control, "Column") ?? "-").ToArray());
+        Check(columns == "-,Apparel,Reading,Low,High", "every cell but the first says its column: " + columns);
     }
 
     private static void CheckNameSources()

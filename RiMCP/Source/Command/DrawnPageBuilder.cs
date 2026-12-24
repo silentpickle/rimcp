@@ -128,7 +128,7 @@ namespace RiMCP.Command
             }
             DrawnControl control = Typed(mark, face ?? mark, icon);
             string written = Written(mark, face ?? mark, control);
-            control.Text = Short(written ?? Tip(mark) ?? icon);
+            control.Text = Short(written ?? Headline(mark) ?? Tip(mark) ?? icon);
             return new Item { Mark = mark, Control = control, Written = written, NamesLine = written != null && face == null && mark.Kind == DrawnKind.Click && !IsColor(mark) };
         }
 
@@ -187,6 +187,23 @@ namespace RiMCP.Command
             return text.Length > 0 ? text : marks.FirstOrDefault(each => each.Kind == DrawnKind.Color && DrawnPlaces.SameSpot(each, mark))?.Text;
         }
 
+        // A column's heading is drawn taller than the strip of it that sorts the table.
+        private string Headline(DrawnMark mark)
+        {
+            DrawnMark label = HeadlineLabel(mark);
+            if (label == null)
+            {
+                return null;
+            }
+            named.Add(label);
+            return Clean(label.Text);
+        }
+
+        private DrawnMark HeadlineLabel(DrawnMark strip)
+        {
+            return marks.FirstOrDefault(each => each.Kind == DrawnKind.Label && !string.IsNullOrWhiteSpace(each.Text) && DrawnPlaces.Headline(each, strip));
+        }
+
         private string Tip(DrawnMark mark)
         {
             DrawnMark tip = marks.FirstOrDefault(each => each.Kind == DrawnKind.Tip && DrawnPlaces.SameSpot(each, mark)) ??
@@ -241,15 +258,22 @@ namespace RiMCP.Command
             return name == null || control.Pressed ? ("(" + control.Kind + " with no text) " + name).Trim() : name;
         }
 
-        // Lines with several controls that have no words of their own are a table's.
+        // Lines with several controls that have no words of their own are a table's. Its cells' words are
+        // names of policies and the like, which say nothing without the heading, so all but a line's
+        // first cell get theirs.
         private void NameColumns()
         {
             List<Line> table = lines.Where(line => line.Items.Count(item => item.Control.Text == null) >= FewestColumns).ToList();
             List<DrawnMark> body = table.Select(line => line.First).ToList();
-            foreach (Item item in table.SelectMany(line => line.Items).Where(each => each.Control.Text == null).ToList())
+            foreach (Item item in table.SelectMany(line => line.Items.Where(each => each.Control.Text == null || each.Mark != Leftmost(line))).ToList())
             {
                 item.Control.Column = Column(item.Mark, body);
             }
+        }
+
+        private static DrawnMark Leftmost(Line line)
+        {
+            return line.Items.OrderBy(each => each.Mark.Rect.x).First().Mark;
         }
 
         // The closest heading over a control that is not on a line of the table itself, by its tooltip
@@ -259,7 +283,16 @@ namespace RiMCP.Command
             DrawnMark heading = marks.Where(each => (each.Kind == DrawnKind.Tip || each.Kind == DrawnKind.Label && !string.IsNullOrWhiteSpace(each.Text)) &&
                     DrawnPlaces.Heads(each, mark) && !body.Any(line => DrawnPlaces.Beside(line, each)))
                 .OrderByDescending(each => each.Space == mark.Space).ThenByDescending(each => each.Rect.y).ThenBy(each => each.Kind == DrawnKind.Tip ? 0 : 1).FirstOrDefault();
-            return Short(heading == null ? null : Clean(heading.Tip == null ? heading.Text : heading.Tip())?.Split('\n')[0]);
+            string text = heading == null ? null : heading.Tip == null ? Clean(heading.Text) : TipOver(heading);
+            return Short(text?.Split('\n')[0]);
+        }
+
+        // A tooltip that stands over several columns, such as how to sort by one, names none of them.
+        private string TipOver(DrawnMark heading)
+        {
+            string text = Clean(heading.Tip());
+            bool shared = marks.Any(each => each.Kind == DrawnKind.Tip && !DrawnPlaces.SameColumn(each, heading) && Clean(each.Tip?.Invoke()) == text);
+            return (shared ? Clean(HeadlineLabel(heading)?.Text) : null) ?? text;
         }
 
         // The text closest to the left of a control on its line, else the first after it.
