@@ -8,6 +8,8 @@ namespace RiMCP.Read
 {
     internal static class EnvironmentReadService
     {
+        private const string RoomStats = "roomStats";
+
         public static BridgeResponse GetEnvironment(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.FromMap(request);
@@ -98,10 +100,10 @@ namespace RiMCP.Read
             return Dto.Obj(
                 Dto.Field("truncated", page.Truncated),
                 Dto.Field("nextCursor", page.NextCursor),
-                Dto.Field("items", page.Items.Select(room => SerializeRoom(map, room)).ToArray()));
+                Dto.Field("items", page.Items.Select(room => SerializeRoom(map, room, request.Wants(RoomStats))).ToArray()));
         }
 
-        private static object SerializeRoom(Map map, Room room)
+        private static object SerializeRoom(Map map, Room room, bool rated)
         {
             RoomRoleDef role = room.Role;
             bool open = room.TouchesMapEdge;
@@ -116,6 +118,10 @@ namespace RiMCP.Read
             foreach (KeyValuePair<string, object> field in Openness(open, room.CellCount, room.OpenRoofCount))
             {
                 dto[field.Key] = field.Value;
+            }
+            if (rated && !room.PsychologicallyOutdoors)
+            {
+                RoomRatings.AddTo(dto, room);
             }
             return dto;
         }
