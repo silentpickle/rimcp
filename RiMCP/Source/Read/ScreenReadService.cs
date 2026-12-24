@@ -69,6 +69,7 @@ namespace RiMCP.Read
                 Dto.Field("center", Point(center)),
                 Dto.Field("centerFogged", fogged ? (object)true : null),
                 Dto.Field("room", fogged ? null : RoomLabel(center, map)),
+                Dto.Field("roomStats", full && !fogged ? RoomStats(center, map) : null),
                 Dto.Field("zoom", CameraZoom.Level(camera.RootSize, camera.config.sizeRange.min, camera.config.sizeRange.max)),
                 Dto.Field("visible", Dto.Obj(Dto.Field("x", rect.minX), Dto.Field("z", rect.minZ), Dto.Field("width", rect.Width), Dto.Field("height", rect.Height))),
                 Dto.Field("counts", pawns.GroupBy(role => role.Role).ToDictionary(group => group.Key, group => (object)group.Count())),
@@ -103,6 +104,20 @@ namespace RiMCP.Read
         {
             Room room = cell.GetRoom(map);
             return room == null || room.PsychologicallyOutdoors ? null : room.GetRoomRoleLabel();
+        }
+
+        // What the game's room overlay says of it: impressiveness, beauty, cleanliness and so on, each
+        // as the game words the score.
+        private static Dictionary<string, string> RoomStats(IntVec3 cell, Map map)
+        {
+            Room room = cell.GetRoom(map);
+            if (room == null || room.PsychologicallyOutdoors || room.Fogged)
+            {
+                return null;
+            }
+            return DefDatabase<RoomStatDef>.AllDefsListForReading.Where(def => !def.isHidden)
+                .Select(def => new { def.defName, stage = def.GetScoreStage(room.GetStat(def)) })
+                .Where(stat => stat.stage != null).ToDictionary(stat => stat.defName, stat => stat.stage.label);
         }
 
         private static int? FiresIn(Map map, CellRect rect)

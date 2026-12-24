@@ -55,6 +55,25 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
   commit. Small.
 
+## Not readable yet
+
+What a player at the screen can see that no tool reads, from an audit on 2026-12-24 of the game's tabs, readouts and
+windows against `RiMCP/Source/Read`. Letters, alerts, messages, needs, thoughts, health, gear, skills, relations, the Log,
+Bio, Genes and Records, quests, ideoligions, factions' goodwill, world objects, weather and conditions are read.
+
+- **Rooms:** impressiveness, beauty, cleanliness, space and wealth, except for the room in the middle of the screen
+  (`get_screen`). They belong in `get_environment`. Small.
+- **Art and books:** what an artwork depicts, a book's title and contents (`CompArt`, `Book`). Small, in `get_info`.
+- **Wealth and history:** colony wealth and the History tab's graphs and statistics. Small for wealth, medium for graphs.
+- **Medical operations:** the bills on a pawn's Health tab. `list_production` reads only workbenches. Medium.
+- **The dead:** a corpse's own person (health at death, relations, log); `get_pawn` finds only the living. Medium.
+- **Contents:** who is in a cryptosleep casket, pod, growth vat or holding platform, and an entity's containment and
+  study notes. The game hides some of these until opened, so each needs the tab's own rule. Medium.
+- **Royalty:** honor, permits and the throne room's demands; `bio` gives only the title. Small.
+- **Plans:** the player's own planning marks on the map. Small.
+- **Factions:** how factions stand to each other. Small.
+- **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. No general way is known.
+
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things

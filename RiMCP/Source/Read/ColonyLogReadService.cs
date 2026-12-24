@@ -211,18 +211,26 @@ namespace RiMCP.Read
             {
                 foreach (KeyValuePair<LogLine, Dictionary<string, object>> row in rows.Where(row => row.Key.Battle != null && named.Add(row.Key.Battle)))
                 {
-                    string name = GameText.Clean(row.Key.Battle.GetName());
-                    spare -= Bytes(name) + FieldBytes;
-                    if (spare >= 0)
-                    {
-                        row.Value["battle"] = name;
-                    }
+                    spare = NameBattle(row, spare);
                 }
             }
             finally
             {
                 Rand.PopState();
             }
+        }
+
+        // Gives the bytes left for names; a name that does not fit is left out.
+        private static int NameBattle(KeyValuePair<LogLine, Dictionary<string, object>> row, int spare)
+        {
+            string name = GameText.Clean(row.Key.Battle.GetName());
+            int left = spare - Bytes(name) - FieldBytes;
+            if (left < 0)
+            {
+                return spare;
+            }
+            row.Value["battle"] = name;
+            return left;
         }
 
         private static List<Pawn> Concerned(LogEntry entry)

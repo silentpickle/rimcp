@@ -593,7 +593,7 @@ Pass one of these argument sets: `thingId`; or `ids`.
 
 *Observe · read-only*
 
-What is on the player's screen now: view (map, world or menu); the map's center, room, zoom and visible rectangle, with the pawns, fires and human corpses in it; or the world objects in view; what is selected, its inspectTabs and the one open (inspectTab); the main tab and windows open; and how long ago the player moved the camera. Things under fog are left out. detail=normal adds what each pawn is doing.
+What is on the player's screen now: view (map, world or menu); the map's center, room, zoom and visible rectangle, with the pawns, fires and human corpses in it; or the world objects in view; what is selected, its inspectTabs and the one open (inspectTab); the main tab and windows open; and how long ago the player moved the camera. Things under fog are left out. detail=normal adds what each pawn is doing and how the game rates the room in the middle (roomStats).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

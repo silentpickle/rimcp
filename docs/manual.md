@@ -569,7 +569,7 @@ members of the colony's caravans and for anyone being carried; `away` says where
 ### Camera and screen
 
 `get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the
-map it gives the `center` cell and its `room`, the `zoom`, the `visible` rectangle, `counts` of pawns by
+map it gives the `center` cell and its `room` (with `roomStats` at `detail: "normal"`), the `zoom`, the `visible` rectangle, `counts` of pawns by
 role, up to 30 `pawns` (the colony's people first), `fires` and human `corpses`. In the world view it
 gives the `objects` in view. `selected`, `inspectTabs` and `inspectTab` describe the selection and its
 panes, `mainTab` the tab open along the bottom, and `windows` anything open over the game.
