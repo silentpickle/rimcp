@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,6 +9,7 @@ using System.Runtime.Serialization.Json;
 using System.Text;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 // What a player at the screen can see: the pure parts of the room ratings, cell layers, plans, history graphs,
 // royalty and costs, and play_tour's rules. The rest reads a loaded game, so docs/verification.md lists it as live checks.
@@ -32,6 +34,8 @@ internal static partial class Program
     private const int TourMostShots = 20;
     private const float TourHoldsAndPans = 15f;
     private const float TourLastShot = 7f;
+    private const int RoughGroundCost = 2;
+    private const int NearFireCost = 150;
 
     private static void RegisterVisibleChecks()
     {
@@ -46,6 +50,7 @@ internal static partial class Program
         Test("VS9_unopened_casket", CheckUnopenedCasket);
         Test("VS10_tour_arguments", CheckTourArguments);
         Test("VS11_tour_length", CheckTourLength);
+        Test("VS12_fire_cost", CheckFireCost);
     }
 
     private static void CheckPathSymbols()
@@ -54,6 +59,35 @@ internal static partial class Program
         Check(symbol(0) == '-' && symbol(1) == 's', "any cost slows a step");
         Check(symbol(HalfSpeedCost - 1) == 's' && symbol(HalfSpeedCost) == 'v', "a step's own cost again halves the speed");
         Check(symbol(ImpassableCell - 1) == 'v' && symbol(ImpassableCell) == '#', "the game's impassable cost");
+    }
+
+    // Ground beside a fire: the game's path search weighs the fire, but a step onto the cell takes no longer.
+    private static void CheckFireCost()
+    {
+        var map = Blank<Map>();
+        map.pathing = Blank<Pathing>();
+        var normal = Blank<PathingContext>();
+        SetSightField(normal, "pathGrid", Blank<NearFireGrid>());
+        SetSightField(map.pathing, "normal", normal);
+        var types = new Type[] { typeof(IntVec3), typeof(Map) };
+        object cost = InvokeOverload(CellReadoutType, "PathCost", types, IntVec3.Zero, map);
+        Check(Equals(cost, RoughGroundCost), "the cell adds " + cost);
+        object symbol = InvokeOverload(CellReadoutType, "PathSymbol", types, IntVec3.Zero, map);
+        Check(Equals(symbol, 's'), "drawn as " + symbol);
+    }
+
+    // The game's own answer for such a cell, by whether it is asked for a path or for a step.
+    [SuppressMessage("Performance", "CA1812", Justification = "Made without its constructor, which needs the engine's memory.")]
+    private sealed class NearFireGrid : PathGrid
+    {
+        public NearFireGrid() : base(null, null)
+        {
+        }
+
+        public override int CalculatedCostAt(IntVec3 c, bool perceivedStatic, IntVec3 prevCell, int? baseCostOverride = null)
+        {
+            return perceivedStatic ? RoughGroundCost + NearFireCost : RoughGroundCost;
+        }
     }
 
     private static void CheckBeautySymbols()
