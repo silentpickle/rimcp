@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using RimWorld;
 using Verse;
 
@@ -10,6 +11,15 @@ namespace RiMCP.Read
     // frame's materials. They all hold things as an IThingHolder, themselves or through a comp.
     internal static class HeldContents
     {
+        private static readonly FieldInfo CasketOpened = typeof(Building_Casket).GetField("contentsKnown", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // A casket nobody has looked into, such as an ancient one: the game says only that what is in
+        // it is unknown.
+        public static bool Unknown(Building_Casket casket)
+        {
+            return casket != null && casket.HasAnyContents && !(bool)CasketOpened.GetValue(casket);
+        }
+
         // Null for a building that can't hold anything.
         public static object Describe(Building building)
         {
@@ -18,9 +28,11 @@ namespace RiMCP.Read
             {
                 return null;
             }
+            bool unknown = Unknown(building as Building_Casket);
             Dictionary<string, object> dto = Dto.Obj(
                 Dto.Field("supported", true),
-                Dto.Field("items", owners.SelectMany(Things).Select(Item).ToArray()));
+                Dto.Field("unknown", unknown ? (object)true : null),
+                Dto.Field("items", unknown ? null : owners.SelectMany(Things).Select(Item).ToArray()));
             // The game's own words: what is loaded or missing, who it waits for and the time left.
             string status = ReadProjection.InspectText(building);
             if (status != null)
