@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 // What a press does around the button itself: the facing it places with, the tool it leaves the player,
@@ -23,6 +24,8 @@ internal static partial class Program
         Test("PR5_borrowed_switch", CheckBorrowedSwitch);
         Test("PR6_borrowed_names", CheckStandInNames);
         Test("PR7_mech_weapon", CheckMechWeapon);
+        Test("PR8_landing_tile", CheckLandingTile);
+        Test("PR9_landing_war", CheckLandingWar);
     }
 
     // Made without its constructor, which for much of the game loads pictures or reads a map.
@@ -238,6 +241,125 @@ internal static partial class Program
         prisoner.guest.guestStatusInt = GuestStatus.Prisoner;
         var found = ((IEnumerable<Thing>)Invoke("RiMCP.Command.CaravanGear", "WornBy", (object)new[] { mech, prisoner })).ToList();
         Check(found.Count == 1 && ReferenceEquals(found[0], rifle), "only what people hold can be moved, not a mech's own gun: " + found.Count);
+    }
+
+    // The game's own closure for a landing in a launch menu, which knows the tile and the kind of arrival.
+    private static Action LandingOption(Type arrival, PlanetTile tile)
+    {
+        MethodInfo land = typeof(TransportersArrivalActionUtility).GetNestedTypes(BindingFlags.NonPublic)
+            .Where(type => type.IsGenericTypeDefinition && type.GetField("destinationTile") != null && type.Name.Contains("DisplayClass"))
+            .Select(type => type.MakeGenericType(arrival))
+            .SelectMany(type => type.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic))
+            .First(method => method.Name.StartsWith("<GetFloatMenuOptions>", StringComparison.Ordinal));
+        object closure = FormatterServices.GetUninitializedObject(land.DeclaringType);
+        land.DeclaringType.GetField("destinationTile").SetValue(closure, tile);
+        return (Action)Delegate.CreateDelegate(typeof(Action), closure, land);
+    }
+
+    private static void CheckLandingTile()
+    {
+        var tile = new PlanetTile(WorldPlace, NoLayer);
+        Action visit = LandingOption(typeof(TransportersArrivalAction_VisitSite), tile);
+        Check((Type)Invoke(FlightType, "ArrivalType", visit) == typeof(TransportersArrivalAction_VisitSite), "a menu's landing at a site is read as one");
+        Check(Equals(Invoke(FlightType, "ArrivalTile", visit), tile), "with the tile the site is on");
+        Check(Invoke(FlightType, "ArrivalTile", (Action)(() => { })) == null && Invoke(FlightType, "ArrivalTile", (object)null) == null, "an option that keeps no tile has none");
+        Check(Invoke(IrreversibleType, "SiteLanding", LandingOption(typeof(TransportersArrivalAction_GiveGift), tile)) == null, "only a landing at a site is judged by the site");
+        string cost = (string)Invoke(WarType, "Cost", RegressionWar(true));
+        Check(cost.Contains("war with Rivertown") && !cost.Contains("declareWar"), "the warning gives the cost, and leaves how to agree to the tool that asks: " + cost);
+    }
+
+    private static void SetHidden(object owner, Type declared, string field, object value)
+    {
+        declared.GetField(field, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(owner, value);
+    }
+
+    private static Faction TestFaction(string name, bool player)
+    {
+        Faction faction = Bare<Faction>();
+        faction.def = Bare<FactionDef>();
+        faction.def.isPlayer = player;
+        SetHidden(faction, typeof(Faction), "name", name);
+        SetHidden(faction, typeof(Faction), "relations", new List<FactionRelation>());
+        return faction;
+    }
+
+    // A game whose world has one site, of a faction neither hostile nor able to change its goodwill.
+    private static Game NeutralSiteGame(PlanetTile tile)
+    {
+        Faction player = TestFaction("Colony", true);
+        Faction owner = TestFaction("Rivertown", false);
+        owner.def.permanentEnemy = true;
+        ((List<FactionRelation>)typeof(Faction).GetField("relations", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(owner)).Add(new FactionRelation(player, FactionRelationKind.Neutral));
+        ((List<FactionRelation>)typeof(Faction).GetField("relations", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(player)).Add(new FactionRelation(owner, FactionRelationKind.Neutral));
+        Site site = Bare<Site>();
+        site.customLabel = "Outpost";
+        SitePart part = Bare<SitePart>();
+        part.def = Bare<SitePartDef>();
+        part.def.considerEnteringAsAttack = true;
+        site.parts = new List<SitePart> { part };
+        SetHidden(site, typeof(WorldObject), "factionInt", owner);
+        SetHidden(site, typeof(WorldObject), "tile", tile);
+        var world = (World)FormatterServices.GetUninitializedObject(typeof(World));
+        world.worldObjects = (WorldObjectsHolder)FormatterServices.GetUninitializedObject(typeof(WorldObjectsHolder));
+        SetHidden(world.worldObjects, typeof(WorldObjectsHolder), "sites", new List<Site> { site });
+        world.factionManager = (FactionManager)FormatterServices.GetUninitializedObject(typeof(FactionManager));
+        SetHidden(world.factionManager, typeof(FactionManager), "ofPlayer", player);
+        world.factionManager.goodwillSituationManager = new GoodwillSituationManager();
+        SetHidden(world.factionManager.goodwillSituationManager, typeof(GoodwillSituationManager), "cachedData", new Dictionary<Faction, List<GoodwillSituationManager.CachedSituation>> { { owner, new List<GoodwillSituationManager.CachedSituation>() } });
+        var game = (Game)FormatterServices.GetUninitializedObject(typeof(Game));
+        SetHidden(game, typeof(Game), "worldInt", world);
+        game.tickManager = new TickManager();
+        return game;
+    }
+
+    private const string NotAnEnemy = "Rivertown is not your enemy.";
+
+    // The game's language with the one text the warning is made of, already colored as the game caches it.
+    private static LoadedLanguage PlainLanguage()
+    {
+        var language = new LoadedLanguage("Plain");
+        SetHidden(language, typeof(LoadedLanguage), "workerInt", new LanguageWorker_Default());
+        SetHidden(language, typeof(LoadedLanguage), "dataIsLoaded", true);
+        language.keyedReplacements.Add("ConfirmAttackFriendlyFaction", new LoadedLanguage.KeyedReplacement { key = "ConfirmAttackFriendlyFaction", value = "{1} is not your enemy." });
+        ((Dictionary<string, string>)typeof(ColoredText).GetField("cache", Static).GetValue(null))[NotAnEnemy] = NotAnEnemy;
+        return language;
+    }
+
+    private static object LandingMenu(FakeDialog fake, Action landing)
+    {
+        object adapter = FakeAdapter(fake);
+        Type type = adapter.GetType();
+        type.GetField("Kind").SetValue(adapter, "menu");
+        type.GetField("Callback").SetValue(adapter, Typed(type.GetField("Callback").FieldType, args => landing));
+        return adapter;
+    }
+
+    private static void CheckLandingWar()
+    {
+        Type runner = mod.GetType("RiMCP.Command.Interactions", true);
+        var tile = new PlanetTile(WorldPlace, NoLayer);
+        LoadedLanguage spoken = LanguageDatabase.activeLanguage;
+        LanguageDatabase.activeLanguage = PlainLanguage();
+        Current.Game = NeutralSiteGame(tile);
+        try
+        {
+            var fake = new FakeDialog();
+            object menu = LandingMenu(fake, LandingOption(typeof(TransportersArrivalAction_VisitSite), tile));
+            object dialog = runner.GetMethod("Start", Static).Invoke(null, new object[] { "order_caravan", "a caravan's button", menu, null, null });
+            string id = Field<string>(dialog, "Id");
+            Func<string, object> answer = more => Invoke("RiMCP.Command.DecisionCommandService", "AnswerDialog",
+                Request("/v1/interactions/" + id + "/answer", "POST", "{\"page\":" + Field<int>(dialog, "Page") + ",\"option\":\"1\"" + more + "}"), Route("interactionId", id));
+            ExpectCommandError(Conflict, () => answer(""));
+            Check(fake.Chosen.Count == 0, "landing at a site whose faction would go to war is not chosen without agreement");
+            answer(",\"irreversible\":true");
+            Check(fake.Chosen.Count == 1, "with it the landing goes ahead");
+        }
+        finally
+        {
+            Current.Game = null;
+            LanguageDatabase.activeLanguage = spoken;
+            runner.GetMethod("Reset", Static).Invoke(null, null);
+        }
     }
 }
 

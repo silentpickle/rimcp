@@ -564,7 +564,8 @@ outer wall during a heat wave or cold snap.
   permit and `aimX` and `aimZ` for where the troops, supplies, strike or shuttle should come.
 - **What can't be undone** needs `irreversible: true`: the monolith past its first level, the obelisks,
   the golden cube, a nociosphere and the other void activations. The lists give the game's warning in
-  `irreversible`, and the call without it is refused with the same text.
+  `irreversible`, and the call without it is refused with the same text. A launch menu's options that
+  attack, give the load away, or land at a site where that starts a war need it in `answer_dialog`.
 - **Moving a building.** Its **Reinstall** button, or **Install** on the packed item, takes `aimX`,
   `aimZ` and `rotation`; colonists do the work.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;

@@ -68,6 +68,16 @@ namespace RiMCP.Command
             return arrival != null && Arrivals.TryGetValue(arrival, out cost) ? cost : null;
         }
 
+        // What landing at a site costs, by the option of a launch menu that does it, or null. The game
+        // counts entering some sites as an attack on their faction, and says so only once it has happened.
+        public static string SiteLanding(Delegate option)
+        {
+            PlanetTile? tile = LaunchFlight.ArrivalType(option) == typeof(TransportersArrivalAction_VisitSite) ? LaunchFlight.ArrivalTile(option) : null;
+            Site site = tile == null ? null : Find.WorldObjects.SiteAt(tile.Value);
+            Dictionary<string, object> war = WarDeclaration.EnteringIsAttack(site) ? WarDeclaration.Describe(site) : null;
+            return war == null ? null : WarDeclaration.Cost(war);
+        }
+
         public static string Refusal(string warning, bool agreed)
         {
             return warning == null || agreed ? null : warning + HowTo;

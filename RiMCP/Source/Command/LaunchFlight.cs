@@ -142,6 +142,14 @@ namespace RiMCP.Command
                 : closure.GetGenericArguments().FirstOrDefault(typeof(TransportersArrivalAction).IsAssignableFrom);
         }
 
+        // The tile such an option lands on, kept beside the arrival; null when it keeps none.
+        internal static PlanetTile? ArrivalTile(Delegate action)
+        {
+            object closure = action?.Target;
+            FieldInfo tile = closure?.GetType().GetFields().FirstOrDefault(field => field.FieldType == typeof(PlanetTile));
+            return tile == null ? (PlanetTile?)null : (PlanetTile)tile.GetValue(closure);
+        }
+
         // What an arrival costs that can't be undone. No arrival means the load is lost where it lands.
         public LaunchRisk RiskOf(Type arrival, bool lost)
         {

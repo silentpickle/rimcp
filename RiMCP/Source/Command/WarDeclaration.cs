@@ -62,14 +62,16 @@ namespace RiMCP.Command
         // Why an attack does not go ahead, or null: it needs declareWar when it costs goodwill.
         internal static string Refusal(Dictionary<string, object> war, bool declared)
         {
-            if (war == null || declared)
-            {
-                return null;
-            }
+            return war == null || declared ? null : Cost(war) + " Pass declareWar true to attack anyway.";
+        }
+
+        // The game's warning, then what the attack does to goodwill.
+        internal static string Cost(Dictionary<string, object> war)
+        {
             string cost = (bool)war["startsWar"]
                 ? "It means war with " + war["faction"] + ": goodwill goes from " + war["goodwillNow"] + " to about " + war["goodwillAfter"] + "."
                 : war["faction"] + " is not hostile, and its goodwill cannot change now.";
-            return war["warning"] + " " + cost + " Pass declareWar true to attack anyway.";
+            return war["warning"] + " " + cost;
         }
     }
 }

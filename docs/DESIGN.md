@@ -547,8 +547,9 @@ read at once, where a tool per question would each need its own.
   option of every interactable part once, in their base type, so the code alone says nothing about
   whether it is an obelisk or a foam turret.
 - **An arrival is judged by its kind.** A launch started by a button offers its arrivals in a menu.
-  Attacking, or giving the load away, needs the same agreement there. `commit_launch` keeps its own
-  arguments, which say which loss is accepted.
+  Attacking, or giving the load away, needs the same agreement there. So does landing at a site where the
+  game counts entering as an attack on a faction that isn't hostile: the option keeps its tile, and the
+  site on it says whose it is. `commit_launch` keeps its own arguments, which say which loss is accepted.
 
 ## What stays refused
 
