@@ -137,11 +137,18 @@ namespace RiMCP.Command
             {
                 return;
             }
-            if (expected.HasValue && Moved(expected.Value, current))
+            if (!expected.HasValue)
+            {
+                expected = current;
+                return;
+            }
+            // Compared with where the camera last rested, not the last frame: a slow pan moves less
+            // than the tolerance each frame.
+            if (Moved(expected.Value, current))
             {
                 lastPlayerMove = now;
+                expected = current;
             }
-            expected = current;
         }
 
         internal static bool Moved(CameraView before, CameraView after)

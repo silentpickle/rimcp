@@ -29,6 +29,7 @@ internal static partial class Program
         Test("OV7_log_budget", CheckLogBudget);
         Test("OV8_world_focus", CheckWorldFocusArguments);
         Test("OV9_zone_middle", CheckZoneMiddle);
+        Test("OV10_slow_pan", CheckSlowPlayerPan);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -140,5 +141,27 @@ internal static partial class Program
         Check(middle(new[] { corner, centre, end }) == centre, "a row is shown by its middle cell");
         Check(middle(new[] { corner, end }) != centre, "a gap in the middle is not shown");
         Check(middle(new[] { corner }) == corner, "one cell is its own middle");
+    }
+
+    // At a high frame rate, zoomed in, a player's pan moves less than the tolerance each frame.
+    private static void CheckSlowPlayerPan()
+    {
+        const int Frames = 5;
+        const float FrameSeconds = 0.01f;
+        const float Step = MoveTolerance / 2f;
+        Type watch = CameraType("CameraWatch");
+        Invoke(watch, "Reset");
+        try
+        {
+            for (int i = 0; i < Frames; i++)
+            {
+                Observe(View(MapA, StartX + i * Step, StartZ, StartSize), i * FrameSeconds);
+            }
+            Check(Hold(Frames * FrameSeconds).HasValue, "a slow pan holds the camera for the player");
+        }
+        finally
+        {
+            Invoke(watch, "Reset");
+        }
     }
 }

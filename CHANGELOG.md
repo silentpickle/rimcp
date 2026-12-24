@@ -34,6 +34,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A player's slow pan now holds the camera for them. Zoomed in at a high frame rate each frame moved less than the tolerance, so `focus_camera` could take the camera away in the middle of a pan.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28
