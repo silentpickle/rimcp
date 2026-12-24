@@ -37,6 +37,8 @@ namespace RiMCP.Command
         private static readonly FieldInfo MechsBoard = typeof(Dialog_BeginGravshipLaunch).GetField("boardColonyMechs", Instance);
         private static readonly FieldInfo PsychicDef = typeof(Dialog_BeginPsychicRitual).GetField("psychicRitualDef", Instance);
         private static readonly FieldInfo PsychicAssignments = typeof(Dialog_BeginPsychicRitual).GetField("assignments", Instance);
+        private static readonly MethodInfo SleepingPawns = typeof(Dialog_BeginPsychicRitual).GetMethod("SleepingPawns", BindingFlags.Static | BindingFlags.NonPublic);
+        private static readonly MethodInfo DraftedPawns = typeof(Dialog_BeginPsychicRitual).GetMethod("DraftedPawns", BindingFlags.Static | BindingFlags.NonPublic);
 
         public static DialogAdapter For(Dialog_BeginLordJob dialog)
         {
@@ -213,7 +215,17 @@ namespace RiMCP.Command
             var def = (PsychicRitualDef)PsychicDef.GetValue(dialog);
             var assignments = (PsychicRitualRoleAssignments)PsychicAssignments.GetValue(dialog);
             string number = Dialog_BeginLordJob.QualityNumberToString(quality);
-            return new[] { def.OutcomeDescription(quality, number, assignments) }.Concat(def.OutcomeWarnings(assignments)).Select(Text);
+            return new[] { def.OutcomeDescription(quality, number, assignments) }.Concat(def.OutcomeWarnings(assignments)).Select(Text)
+                .Append(Disturbed(SleepingPawns, assignments, "PsychicRitualWakingPawnWarning", "PsychicRitualWakingPawnsWarning"))
+                .Append(Disturbed(DraftedPawns, assignments, "PsychicRitualUndraftPawnWarning", "PsychicRitualUndraftPawnsWarning"));
+        }
+
+        // Who beginning wakes or undrafts, in the window's words, or null for nobody.
+        private static string Disturbed(MethodInfo list, PsychicRitualRoleAssignments assignments, string one, string several)
+        {
+            var pawns = (List<Pawn>)Reflect.Call(list, null, assignments);
+            string names = pawns.Select(pawn => pawn.LabelShortCap).ToCommaList(useAnd: true);
+            return pawns.Count == 0 ? null : Text((pawns.Count > 1 ? several : one).Translate(names));
         }
 
         private static string[] Blockers(Dialog_BeginLordJob dialog)
