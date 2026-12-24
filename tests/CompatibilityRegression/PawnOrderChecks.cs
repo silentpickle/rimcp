@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld;
 using Verse;
@@ -42,6 +43,7 @@ internal static partial class Program
         Test("O4_asks_target", CheckAsksTarget);
         Test("O4_aim_outcome", CheckAimOutcome);
         Test("O4_aim_refusal", CheckAimRefusal);
+        Test("O4_refused_turret", CheckRefusedTurret);
         Test("O5_wait_reason", CheckWaitReason);
         Test("O6_light_offset", CheckLightOffset);
         Test("O6_execution_edges", CheckExecutionEdges);
@@ -206,6 +208,16 @@ internal static partial class Program
         Check(AimRefusal(cancelled, true, false) == NoTarget, "a wrong aim gives the reason alone");
         Check(AimRefusal(AimOutcome(), true, true) == null, "a target the pawn acts on is not refused");
         Check(AimRefusal(AimOutcome(), true, false) != null, "a target nothing came of is reported");
+    }
+
+    private static void CheckRefusedTurret()
+    {
+        object targeter = FormatterServices.GetUninitializedObject(typeof(Targeter));
+        FieldInfo following = typeof(Targeter).GetField("actionWhenFinished", BindingFlags.Instance | BindingFlags.NonPublic);
+        Check(following != null, "the game keeps the step that follows targeting where RimMCP drops it");
+        following.SetValue(targeter, (Action)Log.Clear);
+        Invoke("RiMCP.Command.Targets", "DropFollowing", targeter);
+        Check(following.GetValue(targeter) == null, "a turret that took no aim sends nobody to fire it");
     }
 
     private static void CheckWaitReason()

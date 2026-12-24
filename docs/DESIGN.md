@@ -380,6 +380,9 @@ read at once, where a tool per question would each need its own.
 - **The option is chosen, then its question is answered.** The game starts targeting from the
   option's own code, so choosing it and giving the aim to the targeter runs every check the game or
   mod makes, with no rule copied here. This covers any option, known or not.
+- **A turret that takes no aim loses what was to follow.** Ending the game's targeting runs a last step
+  even on Escape. For a rocketswarm launcher that step sends the pawn to fire whenever the launcher has
+  a target, and it keeps the one from its last volley. So a refused aim drops that step first.
 - **The game's rejection message is the refusal.** Some options check the target only once it is
   given and say no in a message. The game drops a message that is still on screen, so those showing
   are set aside while the target is given and put back after.
