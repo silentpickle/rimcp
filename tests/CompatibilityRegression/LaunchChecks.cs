@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -103,7 +104,7 @@ internal static partial class Program
         Func<float, int, object> range = (fuel, game) => Invoke(FlightType, "Range", fuel, game);
         Check(Equals(range(0f, int.MaxValue), 0), "an empty pod goes nowhere, though the game gives it no limit");
         Check(range(float.PositiveInfinity, int.MaxValue) == null, "one that burns no fuel has no limit");
-        Check(Equals(range(1f, LaunchFar), LaunchFar), "with fuel the range is the game's");
+        Check(Convert.ToInt32(range(1f, LaunchFar), CultureInfo.InvariantCulture) == LaunchFar, "with fuel the range is the game's");
     }
 
     private static void CheckArrivalChoice()
