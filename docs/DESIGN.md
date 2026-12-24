@@ -53,6 +53,16 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **Windows the player opened are not offered for closing**, except the trade window: they are the
   player's to finish.
 
+## Royal favor traders
+
+- **The seller names who gets the favor.** Favor belongs to one person, buys their titles and can't be
+  moved, so `commit_trade` asks for `negotiatorId` instead of picking the best trader. In an open
+  trade window the game has already chosen.
+- **A sale worth less than 1 favor is refused.** The game rounds favor down and takes the goods
+  anyway, as it does with a small gift.
+- **They buy only.** The game gives such a trader no price in favor for its own goods, so rows leave
+  out `buyPrice` and a positive count is refused.
+
 ## Caravan cargo
 
 - **Dropping needs `destroy: true`.** The game leaves nothing on the ground: what a caravan drops is

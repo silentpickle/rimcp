@@ -91,14 +91,25 @@ namespace RiMCP.Command
                 Dto.Field("label", TradeDeals.LabelOf(tradeable)),
                 Dto.Field("colonyCount", tradeable.CountHeldBy(Transactor.Colony)),
                 Dto.Field("traderCount", tradeable.CountHeldBy(Transactor.Trader)),
-                Dto.Field("buyPrice", Price(tradeable, TradeAction.PlayerBuys)),
+                Dto.Field("buyPrice", TradeFavor.Active ? null : (object)Price(tradeable, TradeAction.PlayerBuys)),
                 Dto.Field("sellPrice", Price(tradeable, TradeAction.PlayerSells)),
                 Dto.Field("willTrade", tradeable.TraderWillTrade));
         }
 
         internal static double Price(Tradeable tradeable, TradeAction action)
         {
-            return Math.Round(tradeable.GetPriceFor(action), PriceDigits);
+            return Rounded(tradeable.GetPriceFor(action));
+        }
+
+        private static double Rounded(float price)
+        {
+            return Math.Round(price, TradeFavor.Active ? TradeFavor.PriceDigits : PriceDigits);
+        }
+
+        // What pays for the deal, under the name of what it is.
+        public static Dto.JsonField Payment(TradeDeal deal)
+        {
+            return TradeFavor.Active ? Dto.Field("royalFavor", TradeFavor.Funds(deal)) : Dto.Field("silver", Funds(deal));
         }
 
         // Silver on each side now, and after the deal as it stands.
@@ -163,11 +174,16 @@ namespace RiMCP.Command
                 Dto.Field("action", count > 0 ? "bought" : "sold"),
                 Dto.Field("count", Math.Abs(count)),
                 Dto.Field("priceEach", Price(tradeable, action)),
-                Dto.Field("total", Math.Round(Math.Abs(count) * tradeable.GetPriceFor(action), PriceDigits)));
+                Dto.Field("total", Rounded(Math.Abs(count) * tradeable.GetPriceFor(action))));
         }
 
         public static string LineRefusal(Tradeable tradeable, int count)
         {
+            string favor = TradeFavor.Active ? TradeFavor.LineRefusal(tradeable, count) : null;
+            if (favor != null)
+            {
+                return favor;
+            }
             if (tradeable.IsCurrency)
             {
                 return "Silver pays for the deal, so it cannot be a line.";
@@ -216,6 +232,10 @@ namespace RiMCP.Command
         // window's silver, and there is no window.
         public static string AffordRefusal(TradeDeal deal)
         {
+            if (TradeFavor.Active)
+            {
+                return TradeFavor.GainRefusal(deal);
+            }
             Tradeable silver = deal.CurrencyTradeable;
             if (silver == null)
             {

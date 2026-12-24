@@ -123,6 +123,7 @@ internal static partial class Program
         RegisterTradeGiftChecks();
         RegisterTradeWindowChecks();
         RegisterCaravanCargoChecks();
+        RegisterTradeFavorChecks();
         RegisterMechGroupChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();

@@ -940,7 +940,7 @@ Plan a fight on the shown map. For each colonist (pawnIds; default the drafted o
 
 *Observe · read-only*
 
-Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, a settlement a colony caravan is visiting, or whoever an open trade window is with, such as a caravan met on the road. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver, and each tradeable's id, def, counts on each side, and buy and sell price each. With gift true it lists who can take a gift instead, including a hostile settlement a caravan waits at, and with traderId the faction's goodwill and what the colony can give, with the value of each. Opens no window; use commit_trade to trade or give.
+Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, a settlement a colony caravan is visiting, or whoever an open trade window is with, such as a caravan met on the road. Without traderId, lists the traders and what blocks each. With it: the negotiator (the best by trade price improvement unless negotiatorId is given), colony and trader silver (for a trader that pays royal favor, royalFavor with who gets it), and each tradeable's id, def, counts on each side, and buy and sell price each. With gift true it lists who can take a gift instead, including a hostile settlement a caravan waits at, and with traderId the faction's goodwill and what the colony can give, with the value of each. Opens no window; use commit_trade to trade or give.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1555,13 +1555,13 @@ Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what
 
 *Orders · changes the game, destructive*
 
-Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). If the trade window is open with that trader, the deal closes it, and blockingDetails gives any question still holding the clock. With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.
+Trade with a trader from preview_trade, at once and without the trade window: each line names a thing (def or id from preview_trade) and a count, positive to buy, negative to sell. Every line is checked as the window would, then refused unless both sides can pay. Answers what changed hands, silver before and after, and where goods land (drop pods by the beacons for a ship). If the trade window is open with that trader, the deal closes it, and blockingDetails gives any question still holding the clock. A trader that pays royal favor (honor) buys only: the favor goes to the negotiator for good, so negotiatorId is required, and it is rounded down. With gift true the lines are given away for goodwill, and answers goodwill before and after: about 1 goodwill for each 40 silver of value at 0 goodwill or less, falling to a quarter of that at 75 and above. A gift too small to earn 1 goodwill is refused. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `traderId` | string | yes | Trader id from preview_trade. |
-| `negotiatorId` | string |  | Optional colonist id to negotiate; defaults to the best able colonist, as preview_trade reports. |
+| `negotiatorId` | string |  | Colonist id to negotiate; defaults to the best able colonist, as preview_trade reports. Required for a trader that pays royal favor, which goes to this colonist. |
 | `lines` | array of object; 1–50 items | yes |  |
 | `lines[].thing` | string | yes | A tradeable's def, or its id when several share a def, from preview_trade. |
 | `lines[].count` | integer | yes | Positive buys from the trader; negative sells to it; never 0. In a gift, the positive number to give. |

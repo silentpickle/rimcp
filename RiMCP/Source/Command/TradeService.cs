@@ -43,7 +43,7 @@ namespace RiMCP.Command
             Dictionary<string, object> data = Dto.Obj(
                 Dto.Field("trader", partner.Describe()),
                 Dto.Field("negotiator", negotiator),
-                Dto.Field("silver", TradeDeals.Funds(deal)),
+                TradeDeals.Payment(deal),
                 Dto.Field("cannotSellReasons", deal.cannotSellReasons.ToArray()),
                 Dto.Field("delivery", partner.Delivery),
                 Dto.Field("tradeables", page.Items.Select(TradeDeals.Row).ToArray()));
@@ -130,6 +130,7 @@ namespace RiMCP.Command
         {
             RequireGame();
             TradePartner partner = Ready(map, body.TraderId, body.Gift);
+            TradeFavor.RequireReceiver(partner, body.NegotiatorId);
             NegotiatorOption negotiator = TradePartners.Negotiator(partner, body.NegotiatorId);
             Dictionary<string, object> result = body.Gift
                 ? TradeDeals.WithGift(partner.Trader, negotiator.Pawn, deal => TradeGifts.Execute(deal, body.Lines))
@@ -165,13 +166,13 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, refusal);
             }
-            Dictionary<string, object> silver = TradeDeals.Funds(deal);
+            Dto.JsonField payment = TradeDeals.Payment(deal);
             bool actuallyTraded;
             if (!deal.TryExecute(out actuallyTraded))
             {
                 throw new CommandException(HttpStatus.Conflict, "RimWorld declined the trade; the negotiator's beliefs may forbid it. Check recent game messages.");
             }
-            return Dto.Obj(Dto.Field("traded", traded.ToArray()), Dto.Field("silver", silver), Dto.Field("actuallyTraded", actuallyTraded));
+            return Dto.Obj(Dto.Field("traded", traded.ToArray()), payment, Dto.Field("actuallyTraded", actuallyTraded));
         }
 
         [DataContract]

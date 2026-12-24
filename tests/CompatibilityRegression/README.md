@@ -251,6 +251,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
   refusals.
+- `TradeFavorChecks.cs`: traders that pay royal favor: rows, lines, rounding, and who gets the favor.
 - `TradeWindowChecks.cs`: an open trade window's session, trader and refusals, a session left behind by
   the game, and which windows an agent can close.
 - `WorldDistanceChecks.cs`: the nearest home's distance, and none without a home.

@@ -512,8 +512,10 @@ and `commit_trade` trades and closes the window. To leave without trading, close
 The same works for a trade window opened any other way. While one is open, only its trader can be
 traded with, and its negotiator is the one the game chose.
 
-Traders that take royal
-favor are not supported.
+Traders that pay royal favor (honor), such as the Empire's tribute collector, show `pays:
+"royalFavor"`. They only buy, so counts are negative and prices are favor each. The favor goes to the
+negotiator for good, so `commit_trade` needs `negotiatorId`, and the reply's `royalFavor` says who got
+how much. Favor is rounded down; goods worth less than 1 are refused.
 
 #### Gifts
 
