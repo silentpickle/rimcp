@@ -41,7 +41,7 @@ internal static partial class Program
         var row = (Dictionary<string, object>)Invoke("RiMCP.Read.ReferenceCatalogs", "Trait", trait);
         var degrees = ((object[])row["degrees"]).Cast<Dictionary<string, object>>().ToArray();
         Check(degrees.Select(degree => (int)degree["degree"]).SequenceEqual(new[] { LowDegree, HighDegree }), "every degree, lowest first");
-        Check(degrees[0]["statOffsets"] == null, "a degree without stats says so");
+        Check(!degrees[0].ContainsKey("statOffsets"), "a degree without stats leaves them out");
         var offsets = (Dictionary<string, object>[])degrees[1]["statOffsets"];
         Check((string)offsets[0]["stat"] == "RegressionSpeed" && (float)offsets[0]["value"] == SpeedBonus, "a degree's stats are its own");
         Check(((string[])row["conflicts"]).Single() == "RegressionRival", "the traits it rules out");
