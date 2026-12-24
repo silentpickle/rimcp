@@ -239,6 +239,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `FightPlanChecks.cs`: fight preview ranges, reasons, hit chances, list caps, cell parsing,
   outranging, refusal text and the default fighters.
 - `HarnessFollowUpChecks.cs`: the naming dialog, stop history and schedule blocks.
+- `PawnOrderChecks.cs`: who a batch refused and why, danger warnings and when they apply, options that
+  ask for a target, why an order waits, and light, execution and melee chances.
 - `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
 - `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
   their arguments, and a wanderer joining.

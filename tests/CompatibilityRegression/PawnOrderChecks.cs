@@ -137,11 +137,11 @@ internal static partial class Program
         string mixed = WarningText(
             OrderDanger("Proximity activator", AlarmRadius, AlarmRadius, true, true, false),
             OrderDanger("Mini-turret", FirstTurretDistance, TurretRange, true, false, true));
-        Check(mixed == "hostileInReach This order ends within reach of hostiles: Mini-turret 9.2 cells away (asleep, range 28.9).\n"
-            + "wakesHostiles The way there passes close enough to wake sleeping hostiles: Proximity activator 12.9 cells away (wakes them within 12.9).", "where the order ends comes first: " + mixed);
+        Check(mixed == "hostileInReach This order stops within reach of hostiles: Mini-turret 9.2 cells away (asleep, range 28.9).\n"
+            + "wakesHostiles The way there passes close enough to wake sleeping hostiles: Proximity activator 12.9 cells away (wakes them within 12.9).", "where the order stops comes first: " + mixed);
         string crowd = WarningText(Enumerable.Range(0, CrowdedTurrets).Reverse()
             .Select(i => OrderDanger("T" + i, 1f + i * TurretSpacing, TurretRange, false, false, true)).ToArray());
-        Check(crowd == "hostileInReach This order ends within reach of hostiles: T0 1 cells away (range 28.9); T1 3 cells away (range 28.9); T2 5 cells away (range 28.9); and 2 more.", "the nearest three are named: " + crowd);
+        Check(crowd == "hostileInReach This order stops within reach of hostiles: T0 1 cells away (range 28.9); T1 3 cells away (range 28.9); T2 5 cells away (range 28.9); and 2 more.", "the nearest three are named: " + crowd);
     }
 
     private static void CheckWarningsLifted()

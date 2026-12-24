@@ -58,7 +58,7 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The whole way is checked, at the cost of one path per target.** The path is worked out only when
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
 - **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
-  are in `list_threats`, and walking out of reach.
+  are in `list_threats`, walking out of reach, and the hostile the order itself targets.
 
 ## Options that ask for a target
 
