@@ -23,6 +23,8 @@ All notable changes to this project are documented in this file.
 - **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 
+- `get_pawn` and `list_pawns` give `certainty` (0 to 1) with a pawn's `ideoligion`, whoever the pawn is, and a prisoner's `convertTo`: the ideoligion a Convert prisoner is being converted to.
+
 ### Changed
 
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.

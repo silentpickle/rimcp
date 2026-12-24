@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -8,6 +9,8 @@ namespace RiMCP.Read
 {
     internal static class IdeoligionReadService
     {
+        private const int CertaintyDigits = 3;
+
         public static BridgeResponse ListIdeoligions(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.From(request);
@@ -50,16 +53,17 @@ namespace RiMCP.Read
                 return null;
             }
 
-            Ideo ideo = pawn.Ideo;
-            if (ideo == null)
-            {
-                return null;
-            }
+            return pawn.Ideo == null ? null : PawnIdeoligion(pawn.Ideo, pawn.ideo.Certainty);
+        }
 
+        // Certainty as a fraction, 0 to 1. A conversion takes it down, and the pawn converts at 0.
+        internal static Dictionary<string, object> PawnIdeoligion(Ideo ideo, float certainty)
+        {
             return Dto.Obj(
                 Dto.Field("id", ideo.GetUniqueLoadID()),
                 Dto.Field("numericId", ideo.id),
-                Dto.Field("name", ideo.name));
+                Dto.Field("name", ideo.name),
+                Dto.Field("certainty", Math.Round(certainty, CertaintyDigits)));
         }
 
         public static object SerializeIdeoSummary(Ideo ideo)

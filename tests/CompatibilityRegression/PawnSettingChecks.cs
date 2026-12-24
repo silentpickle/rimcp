@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
+using RimWorld;
 
 // Which settings set_pawn_assignment takes for each kind of pawn, and what the reply says of an allowed area the
 // game is not applying. The rules take plain values; reading them from a pawn can only be checked live.
@@ -17,6 +19,17 @@ internal static partial class Program
         Test("PN3_other_pawns", CheckOtherPawnSettings);
         Test("PN4_refusal_text", CheckSettingRefusalText);
         Test("PN5_area_notes", CheckAreaNotes);
+        Test("PN6_ideoligion_certainty", CheckIdeoligionCertainty);
+    }
+
+    private static void CheckIdeoligionCertainty()
+    {
+        const float Certainty = 0.41237f;
+        const double Rounded = 0.412;
+        var ideo = (Ideo)FormatterServices.GetUninitializedObject(typeof(Ideo));
+        ideo.name = "Regression Faith";
+        var row = (Dictionary<string, object>)Invoke("RiMCP.Read.IdeoligionReadService", "PawnIdeoligion", ideo, Certainty);
+        Check((string)row["name"] == ideo.name && (double)row["certainty"] == Rounded, "the pawn's ideoligion carries its certainty: " + row["certainty"]);
     }
 
     // A standing with the named flags on.

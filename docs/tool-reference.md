@@ -22,7 +22,7 @@ something.
 | Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (stored medicine at 0.2 a colonist a day). |
 | Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, and more: the other danger rows by code, severity and count), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. |
 | Observe | [`list_pawns`](#list_pawns) | Pawns by filter. |
-| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. |
+| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, and a prisoner's recruitment state. |
 | Observe | [`list_resources`](#list_resources) | Map resources grouped by def, with food, medicine, stack, forbidden, roof, and rot details. |
 | Observe | [`find_things`](#find_things) | Find haulable items (resources, food, medicine, weapons, apparel, chunks, corpses, minified buildings) with id, position, count, forbidden, and storage. |
 | Observe | [`get_map_survey`](#get_map_survey) | Whole-map priority overview, connected regions, and stable tile names. |
@@ -189,7 +189,7 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 
 *Observe · read-only*
 
-One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change.
+One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change.
 
 Pass one of these argument sets: `id`; or `ids`.
 
