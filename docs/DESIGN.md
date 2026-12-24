@@ -55,3 +55,6 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
   don't say it.
+- **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
+  a turn. Those in one frame share an event, and all together they may fill only half of the event
+  list, so the colony's own events always have room. The summary counts them all.

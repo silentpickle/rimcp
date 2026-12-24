@@ -206,6 +206,7 @@ namespace RiMCP.Command
         private float endFood;
         private int blueprints;
         private int letters;
+        private readonly Dictionary<string, int> hostiles = new Dictionary<string, int>();
 
         public AdvanceSummary(AdvanceObservation baseline)
         {
@@ -241,6 +242,9 @@ namespace RiMCP.Command
                 case "threatLetter": letters++; break;
                 case "downed": downed.Add(change.PawnId); break;
                 case "pawnIdle": idle.Add(change.PawnId); break;
+                case AdvanceWatchers.HostileDied:
+                case AdvanceWatchers.HostileDown:
+                case AdvanceWatchers.HostileFled: hostiles[change.Kind] = hostiles.TryGetValue(change.Kind, out int count) ? count + change.Count : change.Count; break;
             }
         }
 
@@ -261,7 +265,16 @@ namespace RiMCP.Command
                 Dto.Field("storedNutritionChange", Math.Round(endFood - startFood, 1)),
                 Dto.Field("newLetters", letters),
                 Dto.Field("colonistsDowned", downed.Count),
-                Dto.Field("colonistsBecameIdle", idle.Count));
+                Dto.Field("colonistsBecameIdle", idle.Count),
+                Dto.Field("hostilesDied", Hostiles(AdvanceWatchers.HostileDied)),
+                Dto.Field("hostilesDowned", Hostiles(AdvanceWatchers.HostileDown)),
+                Dto.Field("hostilesFled", Hostiles(AdvanceWatchers.HostileFled)));
+        }
+
+        // Left out of the reply when none.
+        private int? Hostiles(string kind)
+        {
+            return hostiles.TryGetValue(kind, out int count) ? count : (int?)null;
         }
 
         private sealed class ResearchChange

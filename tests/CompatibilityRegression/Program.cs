@@ -110,6 +110,7 @@ internal static partial class Program
         RegisterAdvanceChoiceChecks();
         RegisterAdvanceFireChecks();
         RegisterAdvanceGroupChecks();
+        RegisterAdvanceHostileChecks();
         RegisterRescueRaceChecks();
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();

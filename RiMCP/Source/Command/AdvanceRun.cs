@@ -61,6 +61,8 @@ namespace RiMCP.Command
         public readonly Dictionary<int, string> ImmobilizedCaravans = new Dictionary<int, string>();
         public readonly Dictionary<int, string> PausedFormations = new Dictionary<int, string>();
         public readonly Dictionary<int, string> MovingCaravans = new Dictionary<int, string>();
+        // Hostile pawns in sight, or gone since the last frame, by the number in their ThingID.
+        public readonly Dictionary<int, HostileSight> Hostiles = new Dictionary<int, HostileSight>();
         // Hostile groups in sight, by the id of the game's lord.
         public readonly Dictionary<int, GroupSight> Groups = new Dictionary<int, GroupSight>();
         // Every visible fire on a map where one burns in the home area.
@@ -77,6 +79,10 @@ namespace RiMCP.Command
         public BuildWork Construction;
         // The letter's id for a letter event, for answer_letter.
         public int? LetterId;
+        // How many pawns the event covers; PawnId is the first of them.
+        public int Count = 1;
+        // Recorded only while there is room to spare, so it never crowds out the colony's own events.
+        public bool Background;
     }
 
     // One advance_time request. Step only compares observations, so the lifecycle can be tested
@@ -86,6 +92,7 @@ namespace RiMCP.Command
         public const string Running = "running";
         public const string DialogReason = "dialog";
         public const int MaxEvents = 50;
+        public const int MaxBackgroundEvents = 25;
         public static readonly string[] Conditions = AdvanceWatchers.Conditions;
         public static readonly string[] DefaultStopOn = AdvanceWatchers.DefaultStopOn;
 
@@ -100,6 +107,7 @@ namespace RiMCP.Command
         public readonly AdvanceWatch Watch;
         public readonly AdvanceSummary Summary;
         public readonly List<AdvanceEvent> Events = new List<AdvanceEvent>();
+        private int backgroundEvents;
         public readonly ManualResetEventSlim Ended = new ManualResetEventSlim(false);
         public int DroppedEvents;
         public string Status = Running;
@@ -256,11 +264,12 @@ namespace RiMCP.Command
         private void Record(AdvanceEvent change)
         {
             Summary.Record(change);
-            if (Events.Count >= MaxEvents)
+            if (Events.Count >= MaxEvents || change.Background && backgroundEvents >= MaxBackgroundEvents)
             {
                 DroppedEvents++;
                 return;
             }
+            backgroundEvents += change.Background ? 1 : 0;
             Events.Add(change);
         }
 
@@ -488,6 +497,7 @@ namespace RiMCP.Command
             observation.Blocking.AddRange(BlockingWindows.EndingRun());
             AdvanceWatchers.Capture(observation);
             AdvanceWork.Capture(observation, lastCapture);
+            AdvanceHostiles.Capture(observation, lastCapture);
             lastCapture = observation;
             return observation;
         }

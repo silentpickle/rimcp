@@ -11,6 +11,10 @@ namespace RiMCP.Command
     {
         public const string Assault = "assault";
         public const string HomeFire = "homeFire";
+        public const string HostileDied = "hostileDied";
+        public const string HostileDown = "hostileDown";
+        public const string HostileFled = "hostileFled";
+        public const string HostilesCleared = "hostilesCleared";
 
         private delegate void Compare(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events);
 
@@ -78,7 +82,12 @@ namespace RiMCP.Command
             new Watcher("built", "construction completed", Pawns, Built, defaultStop: false),
             new Watcher("researchDone", "research completed", Pawns, ResearchDone, defaultStop: false),
             Pawn("pawnIdle", "a colonist becoming idle", (before, now) => now.Idle && !before.Idle, now => "idle", defaultStop: false),
-            new Watcher("caravanArrived", "a caravan arrival", Pawns, Arrived, defaultStop: false)
+            new Watcher("caravanArrived", "a caravan arrival", Pawns, Arrived, defaultStop: false),
+            new Watcher(HostilesCleared, "the last hostile gone", Threats, AdvanceHostiles.Cleared, defaultStop: false),
+            // Someone waiting for a hostile to fall waits for one killed outright too.
+            new Watcher(HostileDied, "a hostile's death", Pawns, AdvanceHostiles.Died, defaultStop: false, stopAlias: HostileDown),
+            new Watcher(HostileDown, "a hostile down", Pawns, AdvanceHostiles.Downed, defaultStop: false),
+            new Watcher(HostileFled, "hostiles fleeing", Pawns, AdvanceHostiles.Fled, defaultStop: false)
         };
 
         private static readonly Source[] Sources = Rows.Select(row => row.Sample).Distinct().OrderBy(source => source.Order).ToArray();

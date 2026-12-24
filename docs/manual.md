@@ -255,7 +255,8 @@ loaded game.
   `letterId` for `answer_letter`). `assault` stops when a hostile group starts to attack: raiders
   done staging or besieging, a mech cluster waking, or a second group arriving during a fight. `homeFire` stops once for each new blaze in the home area; a blaze that
   spreads doesn't stop the run again. Opt in to `built`, `researchDone`,
-  `pawnIdle`, `letter`, and the caravan stops. An explicit list replaces the defaults; an empty list
+  `pawnIdle`, `letter`, the caravan stops, and in a fight `hostileDown` (a hostile goes down or
+  dies), `hostileDied`, `hostileFled` and `hostilesCleared` (no active hostile left in sight). An explicit list replaces the defaults; an empty list
   disables event stops.
 - **Watch one build:** with `built`, pass `watch` (`blueprintIds` and/or a `rect`) to stop only for
   that construction.
@@ -281,7 +282,10 @@ exists won't stop the run.
 ```
 
 The run's `summary` counts completed construction, new letters, colonists who went down or idle,
-the change in stored food, and research progress, even when the event timeline is full.
+the change in stored food, research progress, and hostiles who died, went down or fled, even when the
+event timeline is full. Hostiles' deaths, downings and flights are always events. Those that happen in
+the same moment share one event, with a `count` and the first few names. They take at most half of the
+timeline.
 
 ## Dialogs, letters and the player
 
