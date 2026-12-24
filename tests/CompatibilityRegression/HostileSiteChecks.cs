@@ -16,6 +16,8 @@ internal static partial class Program
     private const float SiteShortRange = 25f;
     private const float SiteLongRange = 32f;
     private const int LaterTicks = 90000;
+    private const int KindTurrets = 10;
+    private const int KindCells = 8;
 
     private static void RegisterHostileSiteChecks()
     {
@@ -23,6 +25,7 @@ internal static partial class Program
         Test("HS2_site_state", CheckSiteState);
         Test("HS3_site_level", CheckSiteLevel);
         Test("HS4_cluster_entry", CheckClusterEntry);
+        Test("HS7_kind_entry", CheckKindEntry);
         Test("HS5_blaze_groups", CheckBlazeGroups);
         Test("HS6_blaze_order", CheckBlazeOrder);
     }
@@ -89,7 +92,9 @@ internal static partial class Program
     {
         Check(SiteLevel("Active", null) == "Major", "an active site is major");
         Check(SiteLevel("Dormant", null) == "Minor", "a sleeping site is minor");
-        Check(SiteLevel("Disabled", null) == "Minor", "a disabled site is minor");
+        Check(SiteLevel("Disabled", null) == "None", "an unpowered turret is no danger as it stands");
+        Check(Decide("HostileSites", "IsSpent", Enum.Parse(ReadType("HostileState"), "Disabled"), false) == "True", "a spent activator alone is not a site");
+        Check(Decide("HostileSites", "IsSpent", Enum.Parse(ReadType("HostileState"), "Disabled"), true) == "False", "an unpowered turret still is");
         Check(SiteLevel("Countdown", DayTicks) == "Minor", "a countdown of a whole day is minor");
         Check(SiteLevel("Countdown", DayTicks - 1) == "Major", "a countdown under a day is major");
     }
@@ -111,6 +116,18 @@ internal static partial class Program
         Check((int?)read("TicksLeft") == LaterTicks, "it names the ticks left");
         Check(read("Level").ToString() == "Minor", "with more than a day left it is minor");
         Check(((ICollection)cluster.GetType().GetField("Things", Members).GetValue(cluster)).Count == things.Count - 1, "everything in the cluster is in its entry");
+    }
+
+    // Ten turrets of one kind are one line with the longest range, and at most eight cells.
+    private static void CheckKindEntry()
+    {
+        object[] turrets = Enumerable.Range(0, KindTurrets)
+            .Select(x => HostileThing("Turret", "Dormant", true, x, null, x == 0 ? SiteLongRange : SiteShortRange)).ToArray();
+        var line = (Dictionary<string, object>)Invoke("RiMCP.Read.HostileSite", "DescribeKind", HostileThings(turrets));
+        Check((int)line["count"] == KindTurrets, "every turret is counted");
+        Check((float)line["range"] == SiteLongRange, "the longest range is given: " + line["range"]);
+        Check(((object[])line["cells"]).Length == KindCells, "the cells are capped");
+        Check((string)line["state"] == "dormant", "the state is named in lower case: " + line["state"]);
     }
 
     private static void CheckBlazeGroups()

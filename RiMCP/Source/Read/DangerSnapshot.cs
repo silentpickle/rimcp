@@ -289,13 +289,14 @@ namespace RiMCP.Read
 
         private void AddHostileSiteRow(List<Dictionary<string, object>> rows)
         {
-            if (Threats == null || Threats.Sites.Count == 0)
+            List<HostileSite> dangerous = Threats == null ? new List<HostileSite>() : Threats.Sites.Where(site => site.Level != DangerLevel.None).ToList();
+            if (dangerous.Count == 0)
             {
                 return;
             }
-            rows.Add(Row("threat", "hostileSites", Threats.Sites.Max(site => site.Level),
+            rows.Add(Row("threat", "hostileSites", dangerous.Max(site => site.Level),
                 "Hostile turrets, hives or a mechanoid cluster stand on the map: keep out of turret range. A dormant site wakes when attacked or approached, or when its countdown ends.",
-                Threats.Sites.Count, "list_threats?detail=full", Threats.Sites.Take(MaxExamples).Select(site => site.Brief(map))));
+                dangerous.Count, "list_threats?detail=full", dangerous.Take(MaxExamples).Select(site => site.Brief(map))));
         }
 
         private void AddLowFoodRow(List<Dictionary<string, object>> rows)
