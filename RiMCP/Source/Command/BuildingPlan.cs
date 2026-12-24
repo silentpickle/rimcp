@@ -238,10 +238,6 @@ namespace RiMCP.Command
                 + " is or will be impassable (wall, rock or unexplored), so the cooler will not run until it is clear.";
         }
 
-        // How far the game reaches for a conduit when a powered building spawns
-        // (PowerConnectionMaker.BestTransmitterForConnector expands the cell by 6).
-        private const int PowerConnectRange = 6;
-
         // Why a planned powered building will have no power once built, or null. A conduit planned in
         // the same request within reach decides the connection when it is built, so it is not judged.
         private static string PowerReachWarning(bool transmitterFound, IntVec3 transmitter, bool gridHasSource, bool plannedInRange)
@@ -249,7 +245,7 @@ namespace RiMCP.Command
             if (plannedInRange)
                 return null;
             if (!transmitterFound)
-                return "No conduit or powered building within " + PowerConnectRange + " cells, so it will not connect to power. Plan a conduit from the grid to it.";
+                return "No conduit or powered building within " + PowerGrids.ConnectRange + " cells, so it will not connect to power. Plan a conduit from the grid to it.";
             if (gridHasSource)
                 return null;
             return "Its nearest conduit, at " + transmitter.x + "," + transmitter.z + ", is on a grid with no generator or battery, so it will have no power.";
@@ -257,7 +253,7 @@ namespace RiMCP.Command
 
         private static bool WithinPowerReach(IntVec3 a, IntVec3 b)
         {
-            return Math.Abs(a.x - b.x) <= PowerConnectRange && Math.Abs(a.z - b.z) <= PowerConnectRange;
+            return Math.Abs(a.x - b.x) <= PowerGrids.ConnectRange && Math.Abs(a.z - b.z) <= PowerGrids.ConnectRange;
         }
 
         private static bool NeedsPower(ThingDef def)
