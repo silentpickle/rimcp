@@ -13,6 +13,9 @@ namespace RiMCP.Command
         public int Entry;
         public ThingDef Def;
         public CellRect Footprint;
+        // For a building that moves: where it stands now, and its earlier order, which this one replaces.
+        public Building Leaves;
+        public Thing Replaces;
     }
 
     // Which rooms, beds, people and stockpiles a building plan would leave with no way to walk to
@@ -52,7 +55,8 @@ namespace RiMCP.Command
             }
             bool[] open = map.AllCells.Select(cell => OpenNow(cell, map)).ToArray();
             HashSet<IntVec3> planned = new HashSet<IntVec3>(buildings.SelectMany(building => building.Footprint.Cells));
-            foreach (Thing thing in PlanEvaluation.Pending(map))
+            HashSet<Thing> replaced = new HashSet<Thing>(buildings.Select(building => building.Replaces).Where(order => order != null));
+            foreach (Thing thing in PlanEvaluation.Pending(map).Where(thing => !replaced.Contains(thing)))
             {
                 Build(open, map, thing.def.entityDefToBuild as ThingDef, thing.OccupiedRect().Cells.Where(cell => !planned.Contains(cell)));
             }
@@ -64,6 +68,10 @@ namespace RiMCP.Command
         {
             List<RouteBuilding> buildings = standing.ToList();
             bool[] planned = (bool[])open.Clone();
+            foreach (Building leaving in buildings.Select(building => building.Leaves).Where(leaving => leaving != null))
+            {
+                OpenLeft(planned, map, leaving);
+            }
             foreach (RouteBuilding building in buildings)
             {
                 Build(planned, map, building.Def, building.Footprint.Cells);
@@ -153,6 +161,19 @@ namespace RiMCP.Command
             foreach (IntVec3 cell in cells.Where(cell => cell.InBounds(map) && !cell.Fogged(map)))
             {
                 open[map.cellIndices.CellToIndex(cell)] = opens;
+            }
+        }
+
+        // The cells a building stood on, once it is carried off.
+        private static void OpenLeft(bool[] open, Map map, Building leaving)
+        {
+            if (!leaving.def.IsDoor && !Blocks(leaving.def))
+            {
+                return;
+            }
+            foreach (IntVec3 cell in leaving.OccupiedRect().Cells)
+            {
+                open[map.cellIndices.CellToIndex(cell)] = true;
             }
         }
 

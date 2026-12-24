@@ -326,7 +326,8 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
+| `thingId` | string |  | Instead of def: a packed or standing building, to find where it could be installed or moved. |
+| `def` | string |  | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId. |
 | `stuff` | string |  | Material defName for buildings made from one, such as WoodLog or Steel. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `effects` | boolean |  | Capture supported stock effects at one explored cell. |
@@ -344,7 +345,7 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 
 *Observe · read-only*
 
-Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. Frames first; ids narrows to some.
+Why outstanding blueprints and frames are or are not being built, one verdict each: building (someone is on it), ready, needsMaterial, materialUnusable (enough on the map but forbidden or unreachable from the site), clearing (builders remove what is in the way first: an item, plant, the colony's own building, or rock when someone mines), blocked (blockedBy needs an order or another faction's consent), forbidden, or noBuilder (refusals give the game's own reasons). builders counts colonists able to start now; a blocked site gives constructors (colonists with Construction on) and buildersNote instead, since the blocker refuses everyone. needs counts what is left, usable at the site (counted until it covers what is left), and onMap. byVerdict and shortfalls sum every outstanding site, so read them first. A building being installed or moved is listed too, with moves (the packed item or building, and where it is now). Frames first; ids narrows to some.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1691,13 +1692,14 @@ Lay floors, smooth natural stone, or mix finishes in a single request using sect
 
 *Orders · changes the game, retry-safe*
 
-Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side, a powered building that will get no power, and a plan that shuts a room, bed, person or stockpile in. check_placement finds spots. Acts on the map shown in game.
+Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. A placement with thingId instead of def installs a packed building or moves a standing one in one order, keeping its quality. Each is applied, alreadySatisfied (with what is there: blueprint, frame, or built), or rejected with the reason; blockers lists missing materials or builders, and warnings flags a cooler with a blocked side, a powered building that will get no power, a plan that shuts a room, bed, person or stockpile in, and a move that cuts power where the building stands now (cutsPower). designate cancel on the returned id takes an order back. check_placement finds spots. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `placements` | array of object; 1–50 items | yes | Buildings to place, in order. |
-| `placements[].def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
+| `placements[].thingId` | string |  | Instead of def: a packed building from find_things to install, or a standing building from list_buildings to move. Takes only x, z and rotation, and replaces an earlier order for it. |
+| `placements[].def` | string |  | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId. |
 | `placements[].stuff` | string |  | Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `placements[].x` | integer; 0–1000 | yes | Position x. |
 | `placements[].z` | integer; 0–1000 | yes | Position z. |
@@ -1712,7 +1714,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].sides[].def` | string |  | Optional alternative building defName. |
 | `placements[].sides[].stuff` | string |  | Material for this edge. |
 | `placements[].columns` | boolean |  | For a perimeter, add interior roof columns on a grid using its material where the walls alone cannot hold the roof (both interior dimensions above 12). A grid tile that walls elsewhere in the same request, such as partition lines, already hold up gets no column. Preview their positions first. |
-| `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
+| `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing, or for a standing building the way it faces now. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
 | `stages` | boolean |  | With preview, list the work room by room: walls, doors, roof, floor and furniture, each with what is left, its material, and what the colony is short of by then. |

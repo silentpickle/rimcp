@@ -27,7 +27,7 @@ namespace RiMCP.Command
             {
                 throw new BridgeException(HttpStatus.Conflict, "check_placement uses the game's build tool, which works on the map shown in game (map " + Find.CurrentMap.uniqueID + "). Switch to map " + map.uniqueID + " in game first.");
             }
-            BuildPlacement building = BuildPlacement.Resolve(query.Get("def"), query.Get("stuff"), query.Get("rotation"), "");
+            BuildPlacement building = Resolved(map, query.Get("thingId"), query.Get("def"), query.Get("stuff"), query.Get("rotation"), "");
             CellRect rect = ReadArea.Parse(context, LegacyArea.Placement).Rectangle.Value;
 
             // Positions nearest the middle of the area come first, so the first fit is the most central.
@@ -125,10 +125,10 @@ namespace RiMCP.Command
             // Every placement is read before any is placed, so a malformed one changes nothing.
             BuildPlacement[] buildings = new BuildPlacement[body.Placements.Length];
             foreach (var group in body.Placements.Select((p, index) => new { p, index })
-                .GroupBy(item => new { item.p.Def, item.p.Stuff, item.p.Rotation }))
+                .GroupBy(item => new { item.p.ThingId, item.p.Def, item.p.Stuff, item.p.Rotation }))
             {
                 var first = group.First();
-                var resolved = BuildPlacement.Resolve(group.Key.Def, group.Key.Stuff, group.Key.Rotation, "placements[" + first.p.EntryIndex + "].");
+                var resolved = Resolved(map, group.Key.ThingId, group.Key.Def, group.Key.Stuff, group.Key.Rotation, "placements[" + first.p.EntryIndex + "].");
                 foreach (var item in group) buildings[item.index] = resolved;
             }
             var plan = new BuildingPlan(buildings, body.Placements);
@@ -138,8 +138,22 @@ namespace RiMCP.Command
                     : plan.Preview(map, rooms, body.Verdicts, body.Effects), buildings));
             // The material counts only when given: the game's default depends on what the colony has.
             RequestKey key = RequestKey.For("place_blueprint", requestId, map, (compact ? "shape:" : "") + string.Join(";", buildings.Select((building, i) =>
-                building.Def.defName + "," + (string.IsNullOrWhiteSpace(body.Placements[i].Stuff) || building.Stuff == null ? "" : building.Stuff.defName) + "," + BuildPlacement.RotationName(building.Rotation) + "," + body.Placements[i].X + "," + body.Placements[i].Z).ToArray()));
+                (building.MovedId == null ? "" : building.MovedId + "=") + building.Def.defName + "," + (string.IsNullOrWhiteSpace(body.Placements[i].Stuff) || building.Stuff == null ? "" : building.Stuff.defName) + "," + BuildPlacement.RotationName(building.Rotation) + "," + body.Placements[i].X + "," + body.Placements[i].Z).ToArray()));
             return CommandReceipts.Once(context, key, () => Place(buildings, body.Placements, map, plan, compact, rooms));
+        }
+
+        private static BuildPlacement Resolved(Map map, string thingId, string def, string stuff, string rotation, string field)
+        {
+            if (thingId == null)
+            {
+                return BuildPlacement.Resolve(def, stuff, rotation, field);
+            }
+            string extra = MoveRules.ExtraField(def, stuff, null);
+            if (extra != null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, field + "thingId: " + extra);
+            }
+            return MovePlacement.Resolve(map, thingId, rotation, field);
         }
 
         private static CommandResult Place(BuildPlacement[] buildings, PlacementBody[] placements, Map map, BuildingPlan plan, bool compact, PlacementBody[] rooms)
@@ -205,6 +219,7 @@ namespace RiMCP.Command
         {
             Thing thing = step.Thing;
             return Dto.Obj(
+                Dto.Field("thingId", building.MovedId),
                 Dto.Field("def", building.Def.defName),
                 Dto.Field("stuff", building.Stuff == null ? null : building.Stuff.defName),
                 Dto.Field("x", cell.x),
@@ -369,6 +384,9 @@ namespace RiMCP.Command
             [DataMember(Name = "openings")] public CellRectBody[] Openings { get; set; }
             [DataMember(Name = "sides")] public SideBody[] Sides { get; set; }
             [DataMember(Name = "columns")] public bool Columns { get; set; }
+
+            [DataMember(Name = "thingId")]
+            public string ThingId { get; set; }
 
             [DataMember(Name = "def")]
             public string Def { get; set; }

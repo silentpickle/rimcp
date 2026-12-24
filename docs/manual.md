@@ -425,6 +425,15 @@ of the map. The row gives the size of the closed part, what is in it and the ent
 an opening, plan a door, or place the rest of the plan that opens it before the walls are built. A
 forbidden door doesn't count as a way out, and unexplored ground counts as closed.
 
+To install a packed building or move a standing one, give a placement `thingId` instead of `def`:
+`{"thingId": "Bed1234", "x": 40, "z": 52, "rotation": "east"}`. It is one order: a colonist packs the
+building, carries it and sets it down, keeping its quality. It costs no material and needs no
+research, and Construction or Hauling does the work (Growing for a tree). `find_things` lists packed
+buildings, and `check_placement` with the `thingId` finds where one fits. Moving a building that carries
+power warns with `cutsPower`. A second order for the same building replaces the first. `designate`
+`cancel` with the returned blueprint `id` leaves the building where it is. `get_construction` lists the
+move with `moves`: the building, whether it is packed, and where it is now.
+
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
 side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
 cooler does nothing until both are clear. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and

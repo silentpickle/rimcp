@@ -374,6 +374,24 @@ read at once, where a tool per question would each need its own.
 - **It warns and does not refuse.** Sealing something in can be the point, and a door may come in the
   next call.
 
+## Moving buildings
+
+- **A move is a placement, not a tool of its own.** `place_blueprint` takes a `thingId` where it takes a
+  `def`, so a packed or standing building gets the same preview, warnings, receipts and place in a
+  larger plan as a new one. `check_placement` takes it too, and leaves the building itself out of what
+  is in the way.
+- **The game's tool judges the spot, and the order is given without it.** The tool reads what it places
+  from the selection, so the building is selected for the check and the player's selection put back. Its
+  own way of placing also puts away whatever tool the player is holding, so the two calls it makes are
+  made directly.
+- **A new order replaces the old one only once it is accepted.** The game's button drops the earlier order
+  as soon as it is pressed. A refused move would then lose an order that was fine, so an earlier order in
+  the way is named in the refusal, to be cancelled on purpose.
+- **Its old place opens and its power is gone.** Both checks count the building as taken away. It isn't
+  counted as power at the new place, since what it joins there depends on the grid by then.
+- **A standing building keeps its facing** unless a rotation is given. The game's button turns it to the
+  usual facing, which a player sees and an agent doesn't.
+
 ## Blazes
 
 - **Fires are read as blazes.** One wildfire is hundreds of cells, and a cell list cut at a limit

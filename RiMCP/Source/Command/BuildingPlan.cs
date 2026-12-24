@@ -22,6 +22,9 @@ namespace RiMCP.Command
 
         private static PlacementBody[] Expand(PlacementBody[] entries)
         {
+            string repeated = MoveRules.Repeated(entries.Select(entry => entry?.ThingId));
+            if (repeated != null)
+                throw new CommandException(HttpStatus.BadRequest, "'" + repeated + "' is moved twice in this request. Each building can go to one place.");
             var expanded = new List<List<PlacementBody>>();
             int count = 0;
             for (int index = 0; index < entries.Length; index++)
@@ -85,6 +88,9 @@ namespace RiMCP.Command
             if (entry == null || !entry.X.HasValue || !entry.Z.HasValue)
                 throw new CommandException(HttpStatus.BadRequest, "placements[" + index + "] needs x and z.");
             entry.EntryIndex = index;
+            string extra = entry.ThingId == null ? null : MoveRules.ExtraField(entry.Def, entry.Stuff, entry.Shape);
+            if (extra != null)
+                throw new CommandException(HttpStatus.BadRequest, "placements[" + index + "]: " + extra);
             if (entry.Shape != null)
                 return ExpandShapeAt(entry, index);
             if (entry.Width.HasValue || entry.Height.HasValue || entry.Openings != null || entry.Sides != null || entry.Columns)
@@ -344,13 +350,37 @@ namespace RiMCP.Command
 
             public List<object> PlacementWarnings(Map map)
             {
-                return CoolerWarnings(map).Concat(PowerWarnings(map)).ToList();
+                return CoolerWarnings(map).Concat(PowerWarnings(map)).Concat(MoveWarnings(map)).ToList();
+            }
+
+            // What taking a standing building away does where it stands now.
+            private IEnumerable<object> MoveWarnings(Map map)
+            {
+                for (int i = 0; i < buildings.Length; i++)
+                {
+                    string caution = (buildings[i] as MovePlacement)?.Caution();
+                    if (caution != null)
+                        yield return PlanEvaluation.Verdict(entries[i].EntryIndex, anchors[i], "occupiedPlatform", caution);
+                }
+                List<Thing> leaving = buildings.Where((building, i) => LeavesPlace(i, map)).Select(building => (Thing)building.Standing).ToList();
+                object cut = leaving.Count == 0 ? null : new PowerRemoval(map).Warning(leaving);
+                if (cut != null)
+                    yield return cut;
+            }
+
+            private bool LeavesPlace(int index, Map map)
+            {
+                return buildings[index].Standing != null && !NothingToBuild(index, map);
             }
 
             // The placements at these indexes, as the route check takes them.
             private IEnumerable<RouteBuilding> RouteBuildings(IEnumerable<int> indexes)
             {
-                return indexes.Select(i => new RouteBuilding { Entry = entries[i].EntryIndex, Def = buildings[i].Def, Footprint = footprints[i] });
+                return indexes.Select(i => new RouteBuilding
+                {
+                    Entry = entries[i].EntryIndex, Def = buildings[i].Def, Footprint = footprints[i],
+                    Leaves = buildings[i].Standing, Replaces = buildings[i].EarlierOrder
+                });
             }
 
             // The routes people have now, or null when the plan blocks nothing. Read it before placing.
@@ -578,7 +608,7 @@ namespace RiMCP.Command
             private void Reject(int index, string reason, PreviewTally tally)
             {
                 IntVec3 cell = anchors[index];
-                tally.Rejected.Add(Dto.Obj(Dto.Field("entryIndex", entries[index].EntryIndex), Dto.Field("def", buildings[index].Def.defName),
+                tally.Rejected.Add(Dto.Obj(Dto.Field("entryIndex", entries[index].EntryIndex), Dto.Field("thingId", buildings[index].MovedId), Dto.Field("def", buildings[index].Def.defName),
                     Dto.Field("x", cell.x), Dto.Field("z", cell.z), Dto.Field("reason", reason)));
                 tally.Verdicts?.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, cell, "rejected", reason));
             }
