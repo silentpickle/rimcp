@@ -10,6 +10,16 @@ internal static partial class Program
 {
     private const string OrderService = "RiMCP.Command.PawnOrderCommandService";
     private const string RefusalType = "RiMCP.Command.OrderRefusals";
+    private const float LightBonus = 0.1f;
+    private const float AimInLight = 0.82f;
+    private const float DeepDark = -0.9f;
+    private const float ExecutionEdge = 3.9f;
+    private const float PastExecution = 4f;
+    private const float ExecutionBonus = 7.5f;
+    private const float MeleeHit = 0.8f;
+    private const float MeleeDodge = 0.25f;
+    private const float MeleeLands = 0.6f;
+    private const float SureHit = 1.3f;
     private const string AimedType = "RiMCP.Command.AimedOptions";
     private const string NoTarget = "It asks for a target (pawns, buildings); give one.";
     private const string DangerRules = "RiMCP.Command.OrderDangerRules";
@@ -33,6 +43,9 @@ internal static partial class Program
         Test("O4_aim_outcome", CheckAimOutcome);
         Test("O4_aim_refusal", CheckAimRefusal);
         Test("O5_wait_reason", CheckWaitReason);
+        Test("O6_light_offset", CheckLightOffset);
+        Test("O6_execution_edges", CheckExecutionEdges);
+        Test("O7_melee_chance", CheckMeleeChance);
     }
 
     private static object GroupRefusals(params object[][] refusals)
@@ -209,5 +222,26 @@ internal static partial class Program
             "The game put this job first;"
         };
         Check(actual.Zip(starts, (text, start) => text.StartsWith(start, StringComparison.Ordinal)).All(same => same), "each cause has its own reason, in the game's order: " + string.Join("|", actual));
+    }
+
+    private static void CheckLightOffset()
+    {
+        Func<float, float> hit = offset => (float)Fight("HitChance", AimClear, offset, 1f, 1f, 0f);
+        Check(Near(hit(LightBonus), AimInLight), "the light's offset is added to the aim, not multiplied");
+        Check(Near(hit(DeepDark), AimFloor), "darkness cannot take aim below the game's floor");
+    }
+
+    private static void CheckExecutionEdges()
+    {
+        Check(Near((float)Fight("ExecutionFactor", true, ExecutionEdge), ExecutionBonus), "a target lying at the edge distance is executed");
+        Check(Near((float)Fight("ExecutionFactor", true, PastExecution), 1f), "one just past it is not");
+        Check(Near((float)Fight("ExecutionFactor", false, 1f), 1f), "a standing target never is");
+    }
+
+    private static void CheckMeleeChance()
+    {
+        Check(Near((float)Fight("MeleeChance", MeleeHit, MeleeDodge), MeleeLands), "a blow lands when it hits and is not dodged");
+        Check(Near((float)Fight("MeleeChance", SureHit, 0f), 1f), "a chance over one is a sure hit");
+        Check(Near((float)Fight("MeleeChance", MeleeHit, SureHit), 0f), "a sure dodge stops every blow");
     }
 }

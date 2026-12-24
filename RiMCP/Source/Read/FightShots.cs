@@ -20,6 +20,7 @@ namespace RiMCP.Read
             public string Blocker;
             public IntVec3 BlockerCell = IntVec3.Invalid;
             public float? HitChance;
+            public bool Smoke;
 
             public float Distance
             {
@@ -54,7 +55,7 @@ namespace RiMCP.Read
         }
 
         // The shot from a cell. The pawn's own cell gets ShotReport's exact chance; another cell
-        // gets the same factors measured from there, without darkness and smoke.
+        // gets the same factors measured from there.
         public static Shot Assess(Pawn pawn, IntVec3 from, Thing target)
         {
             Verb verb = Ranged(pawn);
@@ -73,11 +74,24 @@ namespace RiMCP.Read
             {
                 FindBlocker(shot, pawn.Map, from, target.Position);
             }
-            if (shot.Reason == null && verb != null)
+            if (shot.Reason == null)
             {
-                shot.HitChance = from == pawn.Position ? ShotReport.HitReportFor(pawn, verb, target).TotalEstimatedHitChance : HitChanceFrom(pawn, verb, from, target);
+                AddChance(shot, pawn, verb, from);
             }
             return shot;
+        }
+
+        private static void AddChance(Shot shot, Pawn pawn, Verb verb, IntVec3 from)
+        {
+            if (verb == null)
+            {
+                shot.HitChance = FightLight.MeleeChance(pawn, shot.Target);
+                return;
+            }
+            shot.Smoke = FightLight.SmokeOnLine(verb, from, shot.Target, pawn.Map);
+            shot.HitChance = from == pawn.Position
+                ? ShotReport.HitReportFor(pawn, verb, shot.Target).TotalEstimatedHitChance
+                : HitChanceFrom(pawn, verb, from, shot);
         }
 
         public static object Row(Shot shot)
@@ -86,6 +100,7 @@ namespace RiMCP.Read
                 Dto.Field("id", ReadUtil.ThingId(shot.Target)),
                 Dto.Field("distance", FightPlanRules.Round(shot.Distance, FightPlanRules.DistanceDecimals)),
                 Dto.Field("hitPercent", FightPlanRules.HitPercent(shot.HitChance)),
+                Dto.Field("smoke", shot.Smoke ? true : (bool?)null),
                 Dto.Field("reason", shot.Reason),
                 Dto.Field("blockedBy", shot.Blocker == null ? null : Dto.Obj(
                     Dto.Field("label", shot.Blocker),
@@ -125,18 +140,30 @@ namespace RiMCP.Read
             }
         }
 
-        private static float HitChanceFrom(Pawn pawn, Verb verb, IntVec3 from, Thing target)
+        private static float HitChanceFrom(Pawn pawn, Verb verb, IntVec3 from, Shot shot)
         {
             Map map = pawn.Map;
+            Thing target = shot.Target;
             float distance = (target.Position - from).LengthHorizontal;
-            float shooter = verb.verbProps.canGoWild ? ShotReport.HitFactorFromShooter(pawn, distance) : 1f;
-            float equipment = verb.verbProps.GetHitChanceFactor(verb.EquipmentSource, distance);
-            float weather = !from.Roofed(map) || !target.Position.Roofed(map) ? map.weatherManager.CurWeatherAccuracyMultiplier : 1f;
             Pawn victim = target as Pawn;
+            bool lying = victim != null && victim.GetPosture() != PawnPosture.Standing;
+            float aim = AimFactors(pawn, verb, distance) * Weather(verb, from, target, map)
+                * (shot.Smoke ? GasUtility.BlindingGasAccuracyPenalty : 1f) * FightPlanRules.ExecutionFactor(lying, distance);
             float size = FightPlanRules.SizeFactor(victim != null ? victim.BodySize : TargetSize(target));
-            float posture = FightPlanRules.PostureFactor(victim != null && victim.GetPosture() != PawnPosture.Standing, distance);
             float cover = CoverUtility.CalculateOverallBlockChance(target, from, map);
-            return FightPlanRules.HitChance(shooter, equipment, weather, size, posture, cover);
+            return FightPlanRules.HitChance(aim, FightLight.ShootingOffset(pawn, target), size, FightPlanRules.PostureFactor(lying, distance), cover);
+        }
+
+        private static float AimFactors(Pawn pawn, Verb verb, float distance)
+        {
+            float shooter = verb.verbProps.canGoWild ? ShotReport.HitFactorFromShooter(pawn, distance) : 1f;
+            return shooter * verb.verbProps.GetHitChanceFactor(verb.EquipmentSource, distance);
+        }
+
+        private static float Weather(Verb verb, IntVec3 from, Thing target, Map map)
+        {
+            bool sheltered = from.Roofed(map) && target.Position.Roofed(map);
+            return sheltered || FightLight.IgnoresMaluses(verb) ? 1f : map.weatherManager.CurWeatherAccuracyMultiplier;
         }
 
         // ShotReport's size for a thing that is not a pawn.

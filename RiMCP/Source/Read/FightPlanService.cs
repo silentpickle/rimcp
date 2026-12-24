@@ -41,7 +41,16 @@ namespace RiMCP.Read
                 Dto.Field("weapon", FightShots.Weapon(pawn)),
                 Dto.Field("outrangedBy", targets.OfType<Pawn>().Where(enemy => FightPlanRules.Outranges(range, FightShots.Range(enemy)) == FightPlanRules.TheyOutrange)
                     .Select(enemy => ReadUtil.ThingId(enemy)).ToArray()),
+                Dto.Field("melee", FightShots.Ranged(pawn) == null ? targets.Select(target => MeleeRow(pawn, target)).ToArray<object>() : null),
                 Dto.Field("from", new[] { pawn.Position }.Concat(cells).Select(cell => PositionRow(pawn, cell, targets)).ToArray()));
+        }
+
+        // A blow's chance does not depend on where the pawn stands, so it is given once for each target.
+        private static Dictionary<string, object> MeleeRow(Pawn pawn, Thing target)
+        {
+            return Dto.Obj(
+                Dto.Field("id", ReadUtil.ThingId(target)),
+                Dto.Field("hitPercent", FightPlanRules.HitPercent(FightLight.MeleeChance(pawn, target))));
         }
 
         private static object PositionRow(Pawn pawn, IntVec3 cell, List<Thing> targets)

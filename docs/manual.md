@@ -428,7 +428,9 @@ outer wall during a heat wave or cold snap.
   whose weapon reaches farther. Under `from`, the pawn's own cell and each candidate cell (`cells`,
   as `"x:z"`, up to 6) list one shot per target: `hitPercent` with cover, or the `reason` it can't
   be taken (`outOfRange`, `tooClose`, `noLineOfSight` with `blockedBy`, `apparelBlocks`,
-  `noWeapon`, `incapable`). From a candidate cell the hit chance leaves out darkness and smoke.
+  `noWeapon`, `incapable`). The chance counts cover, light, weather and blind smoke from every cell,
+  and `smoke: true` marks a line that smoke crosses. A colonist with no ranged weapon has `melee`:
+  the chance that a blow lands on each target after its dodge, wherever they meet.
 - A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
   that blocks the line, and a `shot` row like `preview_fight`'s.
 

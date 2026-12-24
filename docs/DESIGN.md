@@ -298,3 +298,15 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   same shared code's list (`ToolManifest.Fingerprint`), carried by the access poll that already runs.
 - **Said once, then kept in the context.** Many clients ignore `list_changed`, so the agent is told in
   words. Repeating it on every reply would cost more than it helps.
+
+## Fight chances
+
+- **The game's own figure where it has one.** From the pawn's own cell the chance is `ShotReport`'s.
+  It measures only from there, so a candidate cell gets the same factors worked out from that cell.
+  A factor the game adds later has to be added here too; the live check compares the two.
+- **Light belongs to the target, smoke to the line.** The game's light bonus depends on where the
+  target stands, so it is the same from every cell. Smoke counts when any cell on the line has it.
+- **Melee is one figure for each target.** The game's hit and dodge rolls don't depend on where the
+  pawn stands or which attack it uses. They are read from `Verb_MeleeAttack` itself, by reflection,
+  because the methods are private. Asking the game to pick an attack would change which one the pawn
+  uses next.
