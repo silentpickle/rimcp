@@ -34,6 +34,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
+- `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.
 
 ## [2.0.0] - 2026-11-28
 

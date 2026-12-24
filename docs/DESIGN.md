@@ -50,6 +50,8 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The game is not asked twice.** The game's own menu warns before an attack on a faction that is
   not hostile, then runs the same arrival as for an enemy. An agent has no menu, so the preview
   carries that warning with the goodwill it costs, and the order needs `declareWar`.
+- **Some sites count as an attack too.** The game starts a war when a party enters them and gives no
+  warning at all, so `visitSite` there needs `declareWar` as well.
 - **The cost is an estimate.** Goodwill changes when the caravan arrives, not when it is sent, so it
   can move on the way. The figures use the game's own sums (`GoodwillToMakeHostile`,
   `CalculateAdjustedGoodwillChange`) at the time of the preview.

@@ -1402,7 +1402,7 @@ namespace RiMCP.Shared
             if (write)
             {
                 var properties = (Dictionary<string, object>)schema["properties"];
-                properties["declareWar"] = Bool("true to attack a settlement whose faction is not hostile, which starts a war. preview_caravan_route gives the goodwill it costs.");
+                properties["declareWar"] = Bool("true to attack a settlement whose faction is not hostile, or enter a site where that counts as an attack: it starts a war. preview_caravan_route gives the goodwill it costs.");
                 properties["requestId"] = SafeRetry();
             }
             return schema;
