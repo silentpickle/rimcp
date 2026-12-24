@@ -30,8 +30,10 @@ namespace RiMCP.Read
                 Dto.Field("graphs", context.Request.Wants("graphs") ? Graphs(from) : null)));
         }
 
+        // Counted afresh, as opening the tab does: between counts the game keeps a figure up to two hours old.
         private static Dictionary<string, object> Wealth(WealthWatcher wealth)
         {
+            wealth.ForceRecount();
             return Dto.Obj(
                 Dto.Field("total", Math.Round(wealth.WealthTotal)),
                 Dto.Field("items", Math.Round(wealth.WealthItems)),
