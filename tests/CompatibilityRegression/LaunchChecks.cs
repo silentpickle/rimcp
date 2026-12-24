@@ -29,6 +29,7 @@ internal static partial class Program
         Test("PO5_arrival_type", CheckArrivalType);
         Test("PO6_unloaded_pods", CheckUnloadedPods);
         Test("PO7_shuttle_buttons", CheckShuttleButtons);
+        Test("PO8_second_load", CheckSecondLoad);
     }
 
     private static string[] Ids(params string[] ids)
@@ -79,6 +80,14 @@ internal static partial class Program
         ExpectCommandError(Conflict, () => WantedLoad(Ids("m1"), LaunchSupplies()));
         ExpectCommandError(Conflict, () => WantedLoad(Array.Empty<string>(), LaunchSupplies("a", 1)));
         ExpectCommandError(Conflict, () => WantedLoad(Ids("stranger"), LaunchSupplies()));
+    }
+
+    private static void CheckSecondLoad()
+    {
+        Func<bool, string, string> refusal = (loading, button) => (string)Invoke(LoadingType, "LoadRefusal", loading, button);
+        Check(refusal(true, null).Contains("action cancel"), "pods already loading take no second load, though the game shows its button");
+        Check(refusal(true, "no fuel").Contains("action cancel"), "being loaded is said before the button's own reason");
+        Check(refusal(false, null) == null && refusal(false, "no fuel") == "no fuel", "otherwise the button decides");
     }
 
     private static void CheckLaunchRange()

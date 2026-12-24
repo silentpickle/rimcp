@@ -291,7 +291,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   goodwill limits.
 - `CaravanSettleChecks.cs`: which actions take a tile, tile ids, the search for tiles nearby, and
   `settle_caravan`'s refusal without `confirm`.
-- `LaunchChecks.cs`: load lines and counts, launch range, choosing an arrival, reading its kind from the
+- `LaunchChecks.cs`: load lines and counts, a second load refused, launch range, choosing an arrival, reading its kind from the
   game's option, and what is still to load.
 - `BillWorkerChecks.cs`: which workers a bill's menu offers for a recipe, and how a restriction reads.
 - `AutonomousBillChecks.cs`: when a gestator's bill keeps the others waiting, a cycle's time left, and

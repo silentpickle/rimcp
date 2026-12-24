@@ -1566,7 +1566,7 @@ Found a colony on the tile where a caravan stands, as the game's Settle button d
 
 *Orders · changes the game, retry-safe, destructive*
 
-Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
+Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

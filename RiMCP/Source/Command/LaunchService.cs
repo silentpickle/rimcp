@@ -40,17 +40,27 @@ namespace RiMCP.Command
             if (HasLoad(body))
             {
                 RequireLines(body);
-                data["load"] = LaunchLoading.With(pods, loading =>
-                {
-                    loading.Select(body.Pawns, body.Goods);
-                    return loading.Describe();
-                });
+                data["load"] = PreviewLoad(pods, body);
             }
             if (body.TargetId.HasValue || body.Tile != null)
             {
                 data["flight"] = Flight(pods, body).Describe();
             }
             return body.View == null ? ReadEnvelope.Ok(context, data) : Candidates(context, pods, body.View, data);
+        }
+
+        // A load already begun is an answer here, not an error, so the flight can be previewed with it.
+        private static Dictionary<string, object> PreviewLoad(List<CompTransporter> pods, LaunchBody body)
+        {
+            if (pods[0].LoadingInProgressOrReadyToLaunch)
+            {
+                return Dto.Obj(Dto.Field("accepted", false), Dto.Field("blockedBy", LaunchLoading.Refusal(pods[0])));
+            }
+            return LaunchLoading.With(pods, loading =>
+            {
+                loading.Select(body.Pawns, body.Goods);
+                return loading.Describe();
+            });
         }
 
         private static BridgeResponse Candidates(ReadContext context, List<CompTransporter> pods, string view, Dictionary<string, object> data)
@@ -93,6 +103,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Name what to load: pawnIds, supplies, or both.");
             }
+            LaunchLoading.RequireLoadable(pods);
             Dictionary<string, object> load = LaunchLoading.With(pods, loading =>
             {
                 loading.Select(body.Pawns, body.Goods);
@@ -188,7 +199,7 @@ namespace RiMCP.Command
                 Dto.Field("stillToLoad", left),
                 Dto.Field("fuel", LaunchFlight.Finite(LaunchFlight.FuelOf(pod.Launchable))),
                 Dto.Field("rangeTiles", pod.Launchable == null ? null : LaunchFlight.Finite(pod.Launchable.MaxLaunchDistanceAtFuelLevel(LaunchFlight.FuelOf(pod.Launchable), pod.parent.Tile.Layer))),
-                Dto.Field("cannotLoad", loading ? null : LaunchLoading.Refusal(pod)),
+                Dto.Field("cannotLoad", LaunchLoading.Refusal(pod)),
                 Dto.Field("cannotLaunch", loading ? LaunchFlight.NotReady(pod.Launchable) : null));
         }
 

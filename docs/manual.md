@@ -705,7 +705,8 @@ ship goes through `preview_trade` and `commit_trade`.
 3. `preview_launch` with `podIds`, `pawnIds` and `supplies` checks the load: `accepted` or `blockedBy`,
    and mass against capacity. Add `targetId` or `tile` for the distance, range and fuel of the flight.
 4. `commit_launch` with `action: "load"` and the same selection. The load is exactly what is named.
-   Colonists carry it aboard and walk in as time passes; `stillToLoad` empties as they do.
+   Colonists carry it aboard and walk in as time passes; `stillToLoad` empties as they do. Pods already
+   loading or loaded take no second load (`cannotLoad`): use `action: "cancel"`, then load everything again.
 5. `preview_launch` with `podIds` and the target again: `flight.arrivals` has the game's choices there. One
    with `needsCell` takes `x` and `z` on that map. One with `war` or `loses` can't be taken back.
 6. `commit_launch` with `action: "launch"`, the target, and `arrival` copied from the preview. A question
