@@ -4,7 +4,11 @@ use std::collections::HashSet;
 
 #[derive(Deserialize)]
 pub struct Manifest {
+    #[serde(default)]
     pub version: String,
+    /// Names this exact tool list; empty from a mod that does not say.
+    #[serde(default)]
+    pub fingerprint: String,
     pub tools: Vec<Tool>,
 }
 
@@ -12,6 +16,16 @@ impl Manifest {
     pub fn load() -> Result<Self, serde_json::Error> {
         // The exporter validates Shared/ToolManifest.cs before producing this file.
         serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/manifest.json")))
+    }
+
+    /// The running mod's list from `/v1/tools`, which also has routes that are not tools. None when
+    /// this proxy cannot read it.
+    pub fn from_bridge(mut reply: Value) -> Option<Self> {
+        reply
+            .get_mut("tools")?
+            .as_array_mut()?
+            .retain(|tool| tool["exposeAsMcp"] == true);
+        serde_json::from_value(reply).ok()
     }
 
     pub fn allowed_tools(

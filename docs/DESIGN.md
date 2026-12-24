@@ -55,3 +55,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **Time left in the game's words.** Vats, pods, scanners and extractors each keep their timer in a
   private field, and there is no shared interface for it. Their inspector text gives it, so `status`
   carries that text. Only autonomous workbenches get numbers, because a bill's blockers depend on them.
+
+## A proxy older than the mod
+
+- **The mod's list wins.** A chat keeps its proxy process for days, across installs. Everything the
+  proxy needs for a call (method, path, keys, schema) is data in the manifest, so it takes the running
+  mod's list and calls the new tools without a restart.
+- **Compared by fingerprint.** Version strings don't change between local builds. Both sides hash the
+  same shared code's list (`ToolManifest.Fingerprint`), carried by the access poll that already runs.
+- **Said once, then kept in the context.** Many clients ignore `list_changed`, so the agent is told in
+  words. Repeating it on every reply would cost more than it helps.

@@ -1,7 +1,11 @@
 #nullable disable
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace RiMCP.Shared
 {
@@ -249,6 +253,56 @@ namespace RiMCP.Shared
             return J(
                 F("manifestVersion", Version),
                 F("tools", specs.Select(spec => spec.ToDto()).ToArray()));
+        }
+
+        // Names this exact tool list. The proxy keeps the one it was built with and compares it with
+        // the running mod's, so an old proxy knows its list is out of date.
+        public static readonly Lazy<string> Fingerprint = new Lazy<string>(ComputeFingerprint);
+
+        private static string ComputeFingerprint()
+        {
+            StringBuilder text = new StringBuilder();
+            WriteCanonical(text, McpTools.Select(tool => tool.ToDto()));
+            using (SHA256 sha = SHA256.Create())
+            {
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text.ToString()))).Replace("-", "");
+            }
+        }
+
+        private static void WriteCanonical(StringBuilder text, object value)
+        {
+            Dictionary<string, object> map = value as Dictionary<string, object>;
+            IEnumerable items = value is string ? null : value as IEnumerable;
+            if (map != null)
+            {
+                WriteFields(text, map);
+            }
+            else if (items != null)
+            {
+                WriteItems(text, items);
+            }
+            else
+            {
+                text.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
+            }
+            text.Append('\n');
+        }
+
+        private static void WriteFields(StringBuilder text, Dictionary<string, object> map)
+        {
+            foreach (KeyValuePair<string, object> field in map)
+            {
+                text.Append(field.Key).Append('=');
+                WriteCanonical(text, field.Value);
+            }
+        }
+
+        private static void WriteItems(StringBuilder text, IEnumerable items)
+        {
+            foreach (object item in items)
+            {
+                WriteCanonical(text.Append('['), item);
+            }
         }
 
         public static void Validate(IEnumerable<string> knownHandlerIds)

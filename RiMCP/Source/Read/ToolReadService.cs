@@ -20,6 +20,7 @@ namespace RiMCP.Read
                 Dto.Field("revision", access.Revision),
                 // Changes when RimWorld restarts, which resets the revision.
                 Dto.Field("instance", GameContext.SessionId));
+            manifest["fingerprint"] = ToolManifest.Fingerprint.Value;
             manifest["tools"] = ToolManifest.All
                 .Select(spec =>
                 {
@@ -40,6 +41,7 @@ namespace RiMCP.Read
                 Dto.Field("revision", access.Revision),
                 Dto.Field("enabled", access.Enabled),
                 Dto.Field("preset", access.Preset),
+                Dto.Field("fingerprint", ToolManifest.Fingerprint.Value),
                 Dto.Field("tools", ToolManifest.McpTools.Where(access.AllowsTool).Select(spec => spec.Name).ToArray()));
             return BridgeResponse.Json(HttpStatus.Ok, Json.Serialize(dto));
         }

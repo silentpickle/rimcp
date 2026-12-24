@@ -28,6 +28,8 @@ All notable changes to this project are documented in this file.
 - `get_building` lists the `contents` of every building that holds things (caskets, growth vats, biosculpter pods, scanners, extractors, gestators, transport pods, bookcases, frames), with the inspector's `status` text; these answered `supported: false` before. A gestator also gives its `activeBill`.
 - A mech gestator's bill shows `forming`: stage, cycles, time left in the cycle and its mechanitor. A `noWorker` blocker adds the game's own `reasons`.
 
+- The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
+
 ### Changed
 
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.

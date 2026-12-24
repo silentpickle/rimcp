@@ -34,7 +34,12 @@ RimMCP has two parts:
   checks arguments against each tool's schema, forwards calls to the bridge, and caps reply sizes.
 
 Both are built from one tool manifest (`Shared/ToolManifest.cs`), so the proxy's tool list and the
-mod's routes always agree. The proxy works while the game is closed: it still lists tools and serves
+mod's routes agree. When you install another build while a chat is open, the proxy notices within a
+few seconds of the game coming back, takes the tool list from the running mod, and tells the client
+to list tools again (`notifications/tools/list_changed`). The next reply names the new and removed
+tools once, and `get_game_context` keeps them under `build.toolListOutdated` until the client has
+listed again. A client that never lists again needs a new chat. A proxy built before this can't do
+it: restart it once. The proxy works while the game is closed: it still lists tools and serves
 the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
 
 ## Install and connect
