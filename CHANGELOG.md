@@ -30,6 +30,8 @@ All notable changes to this project are documented in this file.
 
 - The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
 
+- `get_colony_status` `food` adds `flow` (nutrition eaten, meals cooked and plants harvested per day, from the game's own pawn records) and `standingCrops` (each sown food crop: plants, ripe ones, nutrition when full grown, days to go). `trend` still says only how the stock moved.
+
 ### Changed
 
 - The proxy's startup guidance and the getting-started guide follow how agents play now: main alone runs the clock, dialogs, drafting and blueprints; the steward has a standing assignment (work, schedules, beds); a tactician plans fights. The unused sentinel and builder roles are gone. Every mention of `advance_time` says to give a `speed`.

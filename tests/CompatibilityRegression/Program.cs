@@ -139,6 +139,7 @@ internal static partial class Program
         RegisterBillWorkerChecks();
         RegisterAutonomousBillChecks();
         RegisterToolListChecks();
+        RegisterFoodFlowChecks();
         RegisterAreaStoragePinChecks();
         RegisterPrisonerModeChecks();
         RegisterPawnCriteriaChecks();

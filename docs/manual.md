@@ -192,7 +192,11 @@ Start every session with `get_game_context`, then `get_colony_status` or `get_tu
   (`blockedBy`), storyteller and difficulty, expansions, build identity, and per-proxy play metrics.
 - `get_colony_status`: the dashboard. `topRisks` lists the colony's dangers worst first, each with
   what to read next; `mood` gives each pawn's break risk; `food` gives stored meals and raw nutrition,
-  days left and the trend.
+  days left and the trend. `trend` is how the stock moved. `flow` is what people did, per day, from the
+  game's own records: nutrition eaten, meals cooked, plants harvested (of any kind). `standingCrops`
+  lists each sown food crop with its ripe plants, its nutrition when full grown, and the days until
+  then on its soil, if it stays warm and lit. Both histories start again when a save is loaded, and
+  need six hours.
 - `get_turn_digest`: a 2 KiB turn read: pause, blocking windows and their decisions, immediate risks,
   top movers, food, recent letters and the last advance's outcome.
 

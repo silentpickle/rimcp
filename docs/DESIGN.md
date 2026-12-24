@@ -65,3 +65,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   same shared code's list (`ToolManifest.Fingerprint`), carried by the access poll that already runs.
 - **Said once, then kept in the context.** Many clients ignore `list_changed`, so the agent is told in
   words. Repeating it on every reply would cost more than it helps.
+
+## Food: stock, flow and crops
+
+- **Three figures, kept apart.** A rising stock can be a harvest, a trade or people going hungry. The
+  stock's trend, what people did, and what is still in the ground answer different questions.
+- **Flow comes from the game's pawn records.** They already count what each pawn ate, cooked and
+  harvested. The hourly food sample takes their change, so nothing is patched into the game. Changes
+  are taken pawn by pawn: a sum over everyone would jump when someone joins or leaves.
+- **Crop days assume light and warmth.** A plant's present rate is zero every night, so the game's own
+  estimate says "never" for half of each read. The zone reads say what is not growing now, and why.

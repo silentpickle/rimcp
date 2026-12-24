@@ -123,7 +123,9 @@ namespace RiMCP.Read
                 Dto.Field("rotsWithin", Dto.Obj(
                     Dto.Field("day", Math.Round(RotsWithinDay, 1)),
                     Dto.Field("threeDays", Math.Round(RotsWithinThreeDays, 1)))),
-                Dto.Field("trend", FoodHistory.Trend(map, Stored)));
+                Dto.Field("trend", FoodHistory.Trend(map, Stored)),
+                Dto.Field("flow", FoodHistory.Flow(map)),
+                Dto.Field("standingCrops", StandingCrops.Of(map)));
         }
     }
 
@@ -219,11 +221,12 @@ namespace RiMCP.Read
     // only, never in the save, so a trend starts again after loading.
     internal static class FoodHistory
     {
-        private const int MaxSamples = 15 * 24;
-        private const int Window = 3 * GenDate.TicksPerDay;
-        private const int MinSpan = 6 * GenDate.TicksPerHour;
+        internal const int MaxSamples = 15 * 24;
+        internal const int Window = 3 * GenDate.TicksPerDay;
+        internal const int MinSpan = 6 * GenDate.TicksPerHour;
 
         private static readonly Dictionary<int, List<FoodSample>> samples = new Dictionary<int, List<FoodSample>>();
+        private static readonly Dictionary<int, FoodFlow> flows = new Dictionary<int, FoodFlow>();
         private static string loadId;
         private static int nextTick;
 
@@ -252,6 +255,7 @@ namespace RiMCP.Read
             {
                 loadId = load;
                 samples.Clear();
+                flows.Clear();
                 nextTick = 0;
             }
             int tick = Find.TickManager.TicksGame;
@@ -268,11 +272,28 @@ namespace RiMCP.Read
                     samples[map.uniqueID] = list = new List<FoodSample>();
                 }
                 list.Add(FoodSample.Take(map));
+                SampleFlow(map, tick);
                 if (list.Count > MaxSamples)
                 {
                     list.RemoveAt(0);
                 }
             }
+        }
+
+        private static void SampleFlow(Map map, int tick)
+        {
+            FoodFlow flow;
+            if (!flows.TryGetValue(map.uniqueID, out flow))
+            {
+                flows[map.uniqueID] = flow = new FoodFlow();
+            }
+            flow.Add(tick, FoodFlow.Read(map));
+        }
+
+        public static object Flow(Map map)
+        {
+            FoodFlow flow;
+            return flows.TryGetValue(map.uniqueID, out flow) ? flow.PerDay() : null;
         }
 
         public static object Trend(Map map, FoodSample now)
