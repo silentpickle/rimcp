@@ -55,26 +55,50 @@ namespace RiMCP.Read
                 Dto.Field("maxZ", cells.Max(cell => cell.z)));
         }
 
-        public static float Distance(IntVec3 from, IEnumerable<IntVec3> cells)
-        {
-            return cells.Min(cell => (cell - from).LengthHorizontal);
-        }
-
         // The colony building closest to the cells and how far it is, or null when the map has none.
         public static NearestBuilding NearestColonyBuilding(Map map, ICollection<IntVec3> cells)
         {
-            Building nearest = null;
-            float best = float.MaxValue;
-            foreach (Building building in map.listerBuildings.allBuildingsColonist)
+            List<Building> buildings = map.listerBuildings.allBuildingsColonist.ToList();
+            int nearest = Closest(buildings.Select(building => building.Position), cells, out int squared);
+            return nearest < 0 ? null : new NearestBuilding { Building = buildings[nearest], Distance = (float)Math.Sqrt(squared) };
+        }
+
+        // The index of the place closest to the cells, or -1, and its distance squared. A place farther
+        // from the cells' bounds than the best so far is not measured against each cell.
+        internal static int Closest(IEnumerable<IntVec3> places, ICollection<IntVec3> cells, out int best)
+        {
+            var low = new IntVec3(cells.Min(cell => cell.x), 0, cells.Min(cell => cell.z));
+            var high = new IntVec3(cells.Max(cell => cell.x), 0, cells.Max(cell => cell.z));
+            int closest = -1;
+            int index = -1;
+            best = int.MaxValue;
+            foreach (IntVec3 place in places)
             {
-                float distance = Distance(building.Position, cells);
-                if (distance < best)
+                index++;
+                if (Squared(place, Within(place, low, high)) >= best)
                 {
-                    best = distance;
-                    nearest = building;
+                    continue;
+                }
+                int squared = cells.Min(cell => Squared(place, cell));
+                if (squared < best)
+                {
+                    best = squared;
+                    closest = index;
                 }
             }
-            return nearest == null ? null : new NearestBuilding { Building = nearest, Distance = best };
+            return closest;
+        }
+
+        private static IntVec3 Within(IntVec3 place, IntVec3 low, IntVec3 high)
+        {
+            return new IntVec3(Math.Max(low.x, Math.Min(high.x, place.x)), 0, Math.Max(low.z, Math.Min(high.z, place.z)));
+        }
+
+        private static int Squared(IntVec3 from, IntVec3 to)
+        {
+            int x = from.x - to.x;
+            int z = from.z - to.z;
+            return (x * x) + (z * z);
         }
     }
 
