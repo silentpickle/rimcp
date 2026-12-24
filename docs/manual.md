@@ -446,12 +446,14 @@ outer wall during a heat wave or cold snap.
   shift-click), `rescue`, and, drafted, `move`, `attack` and `tend`. `order_pawns` gives up to 20 and
   never sends two pawns for the same item. Its `refusals` names each pawn that did not get its order
   and the game's reason, such as a mech sent outside its mechanitor's range; pawns with the same
-  reason share a row. Draft with `set_pawn_drafted` first.
+  reason share a row. `waiting` counts orders the game asks about first: answer the question in that
+  order's `dialogs`. Draft with `set_pawn_drafted` first.
 - `warnings` on an order (`order_pawn`, `order_pawns`, `choose_pawn_action`) means it takes the pawn
-  within reach of a hostile turret or a sleeping hostile (`hostileInReach`), or close enough to wake
-  one (`wakesHostiles`), at its target or on the way. It names the nearest three with their distance
-  and range. The order is given all the same, so replace it if the pawn should not go. Mortars and
-  awake hostile pawns are left out; `list_threats` has the pawns.
+  within reach of a hostile turret, shooter, mortar or sleeper (`hostileInReach`), or close enough to
+  wake one (`wakesHostiles`), at its target or on the way. It names the nearest three with their distance
+  and range. The order is given all the same, so replace it if the pawn should not go. An awake shooter
+  or a mortar is named only when the pawn was out of its reach before; under a mountain's roof is out of
+  a mortar's.
 - `waitsBehind` on an order means it has not started: it names the job in the way and why the game
   won't cut that job short. Drafting ends the job only when `reason` says so, and always drops the
   waiting order.
@@ -482,18 +484,36 @@ outer wall during a heat wave or cold snap.
   choosing it without an aim is refused with what it takes. The game checks the target and its reason
   is the refusal. To dress a patient in bed: `list_pawn_actions` for the doctor on the apparel, then
   choose **Force target to wear** with the patient's id as `aimId`. Sending a nociosphere or firing a
-  rocketswarm launcher works the same way, and the game asks nothing further before it happens, so
-  read the option's `caution` first: a nociosphere hunts everyone near the cell, allies included.
+  rocketswarm launcher works the same way; read an option's `caution` first.
 - `list_gizmos` lists the buttons a selected building or pawn shows. `use_gizmo` presses one: an
-  action (repeat up to 20 times with `times`), a toggle, or a targeted ability.
+  action (repeat up to 20 times with `times`), a toggle, or one that asks for a target.
+- **Targets are the same everywhere.** `choose_pawn_action`, `use_gizmo`, `answer_dialog` and
+  `order_caravan` `press` all take them:
+  - `aimId`, or `aimX` and `aimZ`: the first target. For hacking, sealing, activating, using an item or
+    taking an outfit from a stand, that is the colonist who does it. For an ability, a mortar or a royal
+    permit it is what or where.
+  - `aim2Id`, or `aim2X` and `aim2Z`: the second, when the game asks again, such as whom a psychic lance
+    hits after who uses it, or where a skip puts someone.
+  - `aimWorldObjectId` or `aimTile`: a place on the world map.
+
+  The game's own rules decide and their reason is the refusal. The reply's `targeting` has what was
+  taken, with `then` for the second target and `gameSays` for any message. The player's camera, map and
+  tool in hand stay as they were.
+- **Royal permits** start from the button on the titled pawn: `use_gizmo`, then `answer_dialog` with the
+  permit and `aimX` and `aimZ` for where the troops, supplies, strike or shuttle should come.
+- **What can't be undone** needs `irreversible: true`: the monolith past its first level, the obelisks,
+  the golden cube, a nociosphere and the other void activations. The lists give the game's warning in
+  `irreversible`, and the call without it is refused with the same text.
+- **Moving a building.** Its **Reinstall** button, or **Install** on the packed item, takes `aimX`,
+  `aimZ` and `rotation`; colonists do the work.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
   `set_building_toggles` sets one toggle by label, such as a power switch, on up to 50 buildings.
   `set_stepper` moves a +/- control to a target value.
 - An option whose question comes later, such as [a call to a faction](#calling-a-faction), ends the next
   `advance_time` run with a dialog for `answer_dialog`.
-- Flows agents can't finish, such as the trade window, are refused before anything runs; trade with
-  [`preview_trade` and `commit_trade`](#trading) instead. Mods' options run as
-  your click would; they need **Mods' menu options and buttons** on.
+- A button with a tool of its own, such as launching pods or choosing a bed's owner, is refused and
+  names the tool. Piloting a gravship still needs the player. Mods' options run as your click would; they
+  need **Mods' menu options and buttons** on.
 
 ### Production
 
@@ -596,7 +616,9 @@ level, `next` with the entities the next level needs, and `canActivate` or the g
 `cannotActivate`. `codex` names the entities discovered, out of how many. `platforms` lists each
 holding platform on the map: its strength, what its entity needs (`contained`), the average days
 between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
-be studied. Studying is a right-click order; activating the monolith is still the player's.
+be studied. Studying is a right-click order. To activate the monolith, read its button in `list_gizmos`,
+whose `irreversible` says what the next level brings, then `use_gizmo` with the colonist as `aimId` and
+`irreversible: true`. The last level also asks once more, in a dialog.
 
 ### Quests
 
@@ -676,8 +698,9 @@ tile and cost goodwill with the faction of a settlement near it, which can turn 
 `lines`. `press` presses one of the buttons the caravan shows where it is now, by its label
 (`button`): `list_caravans` with `include: ["buttons"]` lists them, with what each costs in its
 `description`. This is how to **hand over goods a settlement asked for** (a trade request quest) once
-the caravan has visited it, make camp, or call royal aid to the caravan. A question that follows, such
-as the one before goods are handed over, waits for `answer_dialog`.
+the caravan has visited it, make camp, refuel its shuttle from the cargo, or call royal aid to the
+caravan. One that asks where on the world map takes `aimTile` or `aimWorldObjectId`. A question that
+follows, such as the one before goods are handed over, waits for `answer_dialog`.
 
 `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
 ambushes), and what it `forages` a day.
@@ -695,8 +718,9 @@ reforming while threats remain.
    why it is closed. Every answer turns the page, so read the new one from the reply.
 4. End with **(Disconnect)**. The clock stays stopped until then.
 
-Summoning a mech boss is an option on the same console and asks its question at once. Trading with a
-ship goes through `preview_trade` and `commit_trade`.
+Summoning a mech boss is an option on the same console and asks its question at once. A call to a ship in
+orbit opens the trade window when the pawn arrives: deal with `commit_trade`, which closes it. The call
+isn't needed, as `preview_trade` and `commit_trade` reach the ship without it.
 
 ### Transport pods and shuttles
 
@@ -717,8 +741,12 @@ ship goes through `preview_trade` and `commit_trade`.
 A launch is refused until it has `leaveBehind: true` when something is still to load, `declareWar: true` for
 an arrival with `war`, and `loseContents: true` for one with `loses`: everything lost at a tile where nobody
 can form a caravan, or people who would go with a gift. `action: "cancel"` puts the load back out. A
-quest's shuttle can be loaded here, but the colony doesn't choose where it goes. A shuttle travelling with
-a caravan can't be launched yet.
+quest's shuttle can be loaded here, but the colony doesn't choose where it goes. One called with a royal
+permit it does: it is listed with the rest, burns no fuel and flies only so far.
+
+A caravan that travels with a shuttle flies on with `caravanId` instead of `podIds`: `preview_launch` for
+its fuel, range and the arrivals at a target, then `commit_launch` `launch`. Everything the caravan has
+goes along.
 
 ### Trading
 

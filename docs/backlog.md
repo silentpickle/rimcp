@@ -37,6 +37,16 @@ Bio, Genes and Records, quests, ideoligions, factions' goodwill, world objects, 
 - **Factions:** how factions stand to each other. Small.
 - **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. No general way is known.
 
+## Not doable yet
+
+### Piloting a gravship
+
+- **Where:** `RiMCP/Source/Command/GameActions.cs`, `CompPilotConsole` in `Origins`.
+- **What:** after the launch ritual the game picks the destination with `TilePicker`, then the player places the whole
+  ship on the new map with a designator of its own. Neither is a window or a targeter, so the console is refused.
+- **Fix:** offer the tile picker as a dialog that takes `aimTile` (its validator gives the reason in a message), and the
+  landing as one that takes a cell and `rotation`. Medium, and it needs an Odyssey save with a finished ship.
+
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things
