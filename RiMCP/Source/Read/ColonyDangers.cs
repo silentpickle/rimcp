@@ -45,6 +45,12 @@ namespace RiMCP.Read
             return pawn.health?.hediffSet != null && pawn.health.hediffSet.BleedRateTotal > 0f;
         }
 
+        // Major when the pawn bleeds to death within a day unless tended; Minor otherwise.
+        internal static DangerLevel BleedLevel(int? ticksToDeath)
+        {
+            return ticksToDeath < GenDate.TicksPerDay ? DangerLevel.Major : DangerLevel.Minor;
+        }
+
         public static bool UrgentlyHungry(Pawn pawn)
         {
             return pawn.needs?.food != null && pawn.needs.food.CurCategory >= HungerCategory.UrgentlyHungry;

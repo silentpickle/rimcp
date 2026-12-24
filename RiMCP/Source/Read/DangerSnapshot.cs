@@ -18,6 +18,13 @@ namespace RiMCP.Read
             public TemperatureHarm Harm;
         }
 
+        private sealed class Bleeder
+        {
+            public Pawn Pawn;
+            // Null when it will not die of the bleeding.
+            public int? TicksLeft;
+        }
+
         private sealed class AtRisk
         {
             public Pawn Pawn;
@@ -33,6 +40,7 @@ namespace RiMCP.Read
         public List<WorkGap> Work = new List<WorkGap>();
         private readonly List<AtRisk> breakRisk = new List<AtRisk>();
         private readonly List<Harmed> harmed = new List<Harmed>();
+        private readonly List<Bleeder> bleeders = new List<Bleeder>();
         // The dangers each probe found, read once with the rest of the snapshot.
         public readonly List<DangerProbe> Probes = new List<DangerProbe>();
         private Map map;
@@ -85,6 +93,10 @@ namespace RiMCP.Read
         {
             Downed += ColonyDangers.Downed(pawn) ? 1 : 0;
             UrgentlyHungry += ColonyDangers.UrgentlyHungry(pawn) ? 1 : 0;
+            if (ColonyDangers.Bleeding(pawn))
+            {
+                bleeders.Add(new Bleeder { Pawn = pawn, TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
+            }
             DangerLevel risk = ColonyDangers.BreakRisk(pawn);
             if (risk != DangerLevel.None)
             {
@@ -107,6 +119,12 @@ namespace RiMCP.Read
         {
             AtRisk entry = breakRisk.FirstOrDefault(risk => risk.Pawn == pawn);
             return entry == null ? DangerLevel.None : entry.Level;
+        }
+
+        // How many core pawns are bleeding, or null when none is.
+        public int? BleedingCount()
+        {
+            return Nonzero(bleeders.Count);
         }
 
         // Nonzero break-risk counts by level, or null when nobody is at risk.
@@ -173,11 +191,13 @@ namespace RiMCP.Read
         private static readonly RowMaker[] RowMakers =
         {
             (snapshot, rows) => snapshot.AddDownedRow(rows),
+            (snapshot, rows) => snapshot.AddBleedingRow(rows),
             (snapshot, rows) => snapshot.AddBreakRiskRow(rows),
             (snapshot, rows) => snapshot.AddHarmRow(rows),
             (snapshot, rows) => snapshot.AddExposedRow(rows),
             (snapshot, rows) => snapshot.AddHungryRow(rows),
             (snapshot, rows) => snapshot.AddThreatRows(rows),
+            (snapshot, rows) => snapshot.AddHostileSiteRow(rows),
             (snapshot, rows) => snapshot.AddLowFoodRow(rows),
             (snapshot, rows) => snapshot.AddRottingRow(rows),
             (snapshot, rows) => snapshot.AddWorkRow(rows)
@@ -196,6 +216,21 @@ namespace RiMCP.Read
         private void AddDownedRow(List<Dictionary<string, object>> rows)
         {
             Add(rows, Downed, "medical", "downedCorePawns", DangerLevel.Major, "Downed core pawns need attention.", "list_pawns?filter=core&include=health");
+        }
+
+        private void AddBleedingRow(List<Dictionary<string, object>> rows)
+        {
+            if (bleeders.Count == 0)
+            {
+                return;
+            }
+            List<Bleeder> soonestFirst = bleeders.OrderBy(entry => entry.TicksLeft ?? int.MaxValue).ToList();
+            rows.Add(Row("medical", "bleeding", ColonyDangers.BleedLevel(soonestFirst[0].TicksLeft),
+                "Core pawns are bleeding from untended wounds, walking or not: have them tended, in a bed if there is one.",
+                bleeders.Count, "list_pawns?filter=core&include=health",
+                soonestFirst.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
+                    Dto.Field("downed", entry.Pawn.Downed ? (object)true : null),
+                    Dto.Field("ticksToBleedOut", entry.TicksLeft)))));
         }
 
         private void AddBreakRiskRow(List<Dictionary<string, object>> rows)
@@ -242,6 +277,17 @@ namespace RiMCP.Read
             Add(rows, Threats.Hostiles, "threat", "hostilesPresent", DangerLevel.Major, "Hostile pawns are on the map.", "list_threats");
             Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", DangerLevel.Major, "Manhunters, or predators hunting the colony's people or animals.", "list_threats");
             Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning in the home area.", "list_threats");
+        }
+
+        private void AddHostileSiteRow(List<Dictionary<string, object>> rows)
+        {
+            if (Threats == null || Threats.Sites.Count == 0)
+            {
+                return;
+            }
+            rows.Add(Row("threat", "hostileSites", Threats.Sites.Max(site => site.Level),
+                "Hostile turrets, hives or a mechanoid cluster stand on the map: keep out of turret range. A dormant site wakes when attacked or approached, or when its countdown ends.",
+                Threats.Sites.Count, "list_threats?detail=full", Threats.Sites.Take(MaxExamples).Select(site => site.Brief(map))));
         }
 
         private void AddLowFoodRow(List<Dictionary<string, object>> rows)

@@ -12,25 +12,39 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.FromMap(request);
 
-            IEnumerable<Thing> threats = context.Map.mapPawns.AllPawnsSpawned
-                .Where(pawn => ColonyDangers.IsThreatPawn(pawn) && PawnReadService.Visible(context.Map, pawn))
-                .OrderBy(pawn => pawn.LabelShortCap)
-                .Cast<Thing>()
-                .Concat(HomeFires(context.Map).OrderBy(fire => fire.Position.x).ThenBy(fire => fire.Position.z));
-
-            Page<Thing> page = new Page<Thing>(threats, context.Request);
             Pawn[] core = PawnReadService.PawnsForFilter(context.Map, "core").Select(role => role.Pawn).ToArray();
             FoodSummary food = context.Map.IsPlayerHome ? FoodSummary.Of(context.Map) : null;
             DangerSnapshot dangers = DangerSnapshot.Of(context.Map, core, food);
+            Page<object> page = new Page<object>(Threats(context.Map, dangers.Threats.Sites), context.Request);
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("summary", dangers.Threats.ToDto()),
                 Dto.Field("dangers", dangers.Rows()),
-                Dto.Field("threats", page.Items.Select(thing => thing is Pawn
-                    ? SerializeThreatPawn(context.Map, (Pawn)thing, context.Request.Detail)
-                    : SerializeFire(context.Map, thing)).ToArray())), page.Truncated, page.NextCursor, "threats");
+                Dto.Field("threats", page.Items.Select(threat => Serialize(context.Map, threat, context.Request.Detail)).ToArray())),
+                page.Truncated, page.NextCursor, "threats");
+        }
+
+        // Waking pawns, then hostile sites, then fires. A sleeping pawn is part of its site.
+        private static IEnumerable<object> Threats(Map map, List<HostileSite> sites)
+        {
+            return map.mapPawns.AllPawnsSpawned
+                .Where(pawn => ColonyDangers.IsThreatPawn(pawn) && !HostileSites.IsSleeping(pawn) && PawnReadService.Visible(map, pawn))
+                .OrderBy(pawn => pawn.LabelShortCap)
+                .Cast<object>()
+                .Concat(sites)
+                .Concat(HomeFires(map).OrderBy(fire => fire.Position.x).ThenBy(fire => fire.Position.z));
+        }
+
+        private static object Serialize(Map map, object threat, ReadDetail detail)
+        {
+            if (threat is HostileSite site)
+            {
+                return site.ToDto(map, detail == ReadDetail.Full);
+            }
+            return threat is Pawn pawn ? SerializeThreatPawn(map, pawn, detail) : SerializeFire(map, (Thing)threat);
         }
 
         // Visible threats by kind. A pawn can be both hostile and a manhunter; total counts it once.
+        // Hostiles counts sleeping pawns too.
         // Fires are those in the home area, as the game's Fire in home area alert counts them;
         // FiresMapWide is every visible fire, such as a wildfire far from the base.
         internal sealed class ThreatCounts
@@ -38,13 +52,16 @@ namespace RiMCP.Read
             public int Hostiles;
             public int Manhunters;
             public int Predators;
+            // Waking hostile pawns, manhunters and hunting predators; sleeping ones are in Sites.
             public int ThreatPawns;
             public int Fires;
             public int FiresMapWide;
+            public List<HostileSite> Sites = new List<HostileSite>();
 
+            // As many as list_threats has rows.
             public int Total
             {
-                get { return ThreatPawns + Fires; }
+                get { return ThreatPawns + Sites.Count + Fires; }
             }
 
             public object ToDto()
@@ -53,6 +70,7 @@ namespace RiMCP.Read
                     Dto.Field("hostiles", Hostiles),
                     Dto.Field("manhunters", Manhunters),
                     Dto.Field("predators", Predators),
+                    Dto.Field("hostileSites", Sites.Count),
                     Dto.Field("fires", Fires),
                     Dto.Field("firesMapWide", FiresMapWide),
                     Dto.Field("total", Total));
@@ -70,8 +88,9 @@ namespace RiMCP.Read
                 counts.Hostiles += hostile ? 1 : 0;
                 counts.Manhunters += manhunter ? 1 : 0;
                 counts.Predators += predator ? 1 : 0;
-                counts.ThreatPawns += hostile || manhunter || predator ? 1 : 0;
+                counts.ThreatPawns += (hostile || manhunter || predator) && !HostileSites.IsSleeping(pawn) ? 1 : 0;
             }
+            counts.Sites = HostileSites.Of(map);
             List<Thing> fires = Fires(map).ToList();
             counts.FiresMapWide = fires.Count;
             counts.Fires = DangerousFires(fires.Select(fire => fire.Position), cell => InHomeArea(map, cell));

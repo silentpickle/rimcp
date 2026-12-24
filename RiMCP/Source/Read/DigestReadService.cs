@@ -46,6 +46,7 @@ namespace RiMCP.Read
                 Dto.Field("blockingDetails", BlockingWindows.Describe(windows)),
                 Dto.Field("risks", map == null ? null : Dto.Obj(
                     Dto.Field("downed", dangers.Downed),
+                    Dto.Field("bleeding", dangers.BleedingCount()),
                     Dto.Field("urgentlyHungry", dangers.UrgentlyHungry),
                     Dto.Field("breakRisk", dangers.BreakRiskCounts()),
                     Dto.Field("temperature", dangers.TemperatureSummary()),
