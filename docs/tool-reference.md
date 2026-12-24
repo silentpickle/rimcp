@@ -1333,7 +1333,7 @@ Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 low
 
 ### `set_pawn_assignment`
 
-*Administration · changes the game, retry-safe*
+*Administration · changes the game, retry-safe, destructive*
 
 Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); clear forced apparel, so a pawn goes back to its apparel policy after a wear order; banish a free colonist on a map, or any member of a caravan; what is done with an entity on a holding platform; or who feeds a baby and with what. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
 
@@ -1372,7 +1372,7 @@ Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, ho
 
 ### `set_pawn_assignments`
 
-*Administration · changes the game, retry-safe*
+*Administration · changes the game, retry-safe, destructive*
 
 Give one setting to many pawns at once, named by pawnIds or by a list_pawns filter, such as one allowed area for every colonist. Takes set_pawn_assignment's fields. The reply names who changed, and groups who was refused by reason; a refusal does not stop the rest.
 

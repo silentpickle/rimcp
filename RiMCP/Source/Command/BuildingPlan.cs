@@ -368,9 +368,12 @@ namespace RiMCP.Command
                     yield return cut;
             }
 
+            // Ordered already, or allowed there: a refused move takes nothing away.
             private bool LeavesPlace(int index, Map map)
             {
-                return buildings[index].Standing != null && !NothingToBuild(index, map);
+                BuildPlacement building = buildings[index];
+                return building.Standing != null && !NothingToBuild(index, map)
+                    && (building.Existing(anchors[index], map) != null || building.CannotPlaceAt(anchors[index]) == null);
             }
 
             // The placements at these indexes, as the route check takes them.
