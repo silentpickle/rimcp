@@ -204,7 +204,7 @@ namespace RiMCP.Read
             ISlotGroupParent storage = building as ISlotGroupParent;
             if (storage == null)
             {
-                return Dto.Obj(
+                return HeldContents.Describe(building) ?? Dto.Obj(
                     Dto.Field("supported", false),
                     Dto.Field("items", new object[0]));
             }

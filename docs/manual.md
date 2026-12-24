@@ -415,6 +415,17 @@ Both take `worker`, the bill window's worker menu: `anyone`, `slaves` (Ideology)
 `workerName` for a pawn, only when it is restricted. The game ignores the skill range of a bill given
 to one pawn.
 
+A workbench that does the work itself, such as a mech gestator, takes one bill at a time. A started
+bill has `forming`: its `stage` (`gathering`, `preparing` waits for the mechanitor to start the next
+cycle, `forming`, `formed` waits for the mechanitor to finish), cycles done and in all, and the time
+left in the cycle. The other bills there show the blocker `workbenchBusy`, and `wasteContainerFull`
+means wastepacks have to be hauled out first. `noWorker` adds the game's own `reasons`, such as too
+little bandwidth.
+
+`get_building` lists what any building holds under `contents`: caskets, growth vats, biosculpter
+pods, subcore scanners, gene extractors, gestators, transport pods, bookcases and a frame's
+materials. `status` there is the inspector's text, with what it waits for and the time left.
+
 ### Zones, storage and crops
 
 `set_zone` creates, grows, shrinks, renames or deletes a stockpile or growing zone. `set_storage` sets

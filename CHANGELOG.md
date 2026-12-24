@@ -25,6 +25,9 @@ All notable changes to this project are documented in this file.
 
 - `set_bill` and `add_bill_to_workshop` take `worker`, as the bill window's worker menu does: `anyone`, `slaves`, `mechs`, `nonMechs` or one colonist's pawn id. A choice the game's menu leaves out or greys out is refused with the reason. A restricted bill shows `worker` in every bill read.
 
+- `get_building` lists the `contents` of every building that holds things (caskets, growth vats, biosculpter pods, scanners, extractors, gestators, transport pods, bookcases, frames), with the inspector's `status` text; these answered `supported: false` before. A gestator also gives its `activeBill`.
+- A mech gestator's bill shows `forming`: stage, cycles, time left in the cycle and its mechanitor. A `noWorker` blocker adds the game's own `reasons`.
+
 ### Changed
 
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
@@ -33,6 +36,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A bill no longer looks ready while another bill has its gestator (`workbenchBusy`), while wastepacks are still inside (`wasteContainerFull`), or while its mechanitor is dead or suspended (`mechanitorAway`). A bill already forming no longer reports missing ingredients or workers.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

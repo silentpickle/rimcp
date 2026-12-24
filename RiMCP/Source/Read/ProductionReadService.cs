@@ -173,6 +173,11 @@ namespace RiMCP.Read
             {
                 dto["currentCount"] = status.Count.Value;
             }
+            object forming = AutonomousBills.Describe(record.Bill);
+            if (forming != null)
+            {
+                dto["forming"] = forming;
+            }
             if (status.Blocking.Count > 0)
             {
                 dto["blockers"] = Blockers.ToArray(status.Blocking);
