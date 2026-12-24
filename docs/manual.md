@@ -480,6 +480,8 @@ outer wall during a heat wave or cold snap.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
   `set_building_toggles` sets one toggle by label, such as a power switch, on up to 50 buildings.
   `set_stepper` moves a +/- control to a target value.
+- An option whose question comes later, such as [a call to a faction](#calling-a-faction), ends the next
+  `advance_time` run with a dialog for `answer_dialog`.
 - Flows agents can't finish, such as the trade window, are refused before anything runs; trade with
   [`preview_trade` and `commit_trade`](#trading) instead. Mods' options run as
   your click would; they need **Mods' menu options and buttons** on.
@@ -667,6 +669,19 @@ ambushes), and what it `forages` a day.
 
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
+
+### Calling a faction
+
+1. `list_pawn_actions` for a pawn who can talk, with the comms console as `targetId`, lists each faction
+   with its goodwill, or why the console can't be used. `choose_pawn_action` sends the pawn there.
+2. `advance_time`. The game opens the conversation when the pawn arrives, which stops the clock and ends
+   the run; the reply's blocking window has the dialog, and `get_game_context` shows it again.
+3. `answer_dialog` with the dialog's `page` and an option. Each option says what it costs in goodwill, or
+   why it is closed. Every answer turns the page, so read the new one from the reply.
+4. End with **(Disconnect)**. The clock stays stopped until then.
+
+Summoning a mech boss is an option on the same console and asks its question at once. Trading with a
+ship goes through `preview_trade` and `commit_trade`.
 
 ### Transport pods and shuttles
 

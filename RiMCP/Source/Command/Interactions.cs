@@ -176,14 +176,14 @@ namespace RiMCP.Command
                 Window = dialog,
                 IsOpen = () => Find.WindowStack.IsOpen(dialog),
                 PageKey = () => node(),
-                Title = () => Clean(NodeTitle == null ? null : NodeTitle.GetValue(dialog) as string),
+                Title = () => Clean(NodeTitle == null ? null : NodeTitle.GetValue(dialog) as string) ?? CommsCalls.Title(dialog),
                 Question = () => Clean(node().text.Resolve()),
                 // Info card links only look at something.
                 Options = () => node().options
                     .Select((option, index) => new { option, index })
                     .Where(each => each.option != null && each.option.hyperlink.def == null)
                     .Select(each => new DialogOption((each.index + 1).ToString(), each.index, LetterChoices.Text(each.option),
-                        each.option.disabled ? (string.IsNullOrEmpty(each.option.disabledReason) ? "Unavailable." : Clean(each.option.disabledReason)) : null))
+                        CommsCalls.DisabledReason(LetterChoices.Text(each.option), each.option.disabled, each.option.disabledReason)))
                     .ToList(),
                 NotReady = option => InteractiveAt != null && Time.realtimeSinceStartup < (float)InteractiveAt.GetValue(dialog) ? "The dialog is not taking answers yet; try again in a moment." : null,
                 CanCancel = () => dialog.closeOnCancel,

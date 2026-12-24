@@ -300,6 +300,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `FoodFlowChecks.cs`: food eaten, cooked and harvested per day, pawns joining, and days to grow.
 - `AnomalyChecks.cs`: the edge of safe containment, and entities that can't escape.
 - `ReferenceCatalogChecks.cs`: a trait's degrees in the reference export.
+- `CommsCallChecks.cs`: which orders open a window `answer_dialog` can drive, how a call is titled, and
+  its closed options.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how

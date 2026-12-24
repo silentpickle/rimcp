@@ -570,7 +570,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 
 *Observe · read-only*
 
-The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
+The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. A comms console lists every faction to call and any boss to summon. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1776,7 +1776,7 @@ Access group `pawnControl`. Draft pawns and give them direct orders: equip, wear
 
 *Pawn control · changes the game, destructive*
 
-Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn.
+Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn. A call to a faction opens its conversation (traders, military aid and the rest) when the pawn reaches the console: that ends the advance_time run, whose reply has the dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
