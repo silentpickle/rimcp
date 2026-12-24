@@ -428,22 +428,22 @@ namespace RiMCP.Command
         // Returns the zoom size the camera goes to.
         private static float Move(Focus focus, FocusCameraBody body)
         {
-            float size = SizeFor(body.Zoom);
             CameraFollow.OnFocus(focus.Target);
-            Travel(focus.Map, focus.Cell.ToVector3Shifted(), size, body.Motion, body.Seconds);
-            return size;
+            return Travel(focus.Map, focus.Cell.ToVector3Shifted(), SizeFor(body.Zoom), body.Motion, body.Seconds);
         }
 
-        // The size for a zoom level, or the size now when none is asked for.
-        internal static float SizeFor(string zoom)
+        // The size for a zoom level, or null when none is asked for.
+        internal static float? SizeFor(string zoom)
         {
             CameraMapConfig config = Find.CameraDriver.config;
-            return zoom == null ? Find.CameraDriver.RootSize : CameraZoom.Size(zoom, config.sizeRange.min, config.sizeRange.max);
+            return zoom == null ? (float?)null : CameraZoom.Size(zoom, config.sizeRange.min, config.sizeRange.max);
         }
 
-        internal static void Travel(Map map, Vector3 to, float size, string motion, float? longest)
+        // Returns the zoom size the camera goes to: the one asked for, or the one it has once the map is shown.
+        internal static float Travel(Map map, Vector3 to, float? asked, string motion, float? longest)
         {
             bool switched = Show(map);
+            float size = asked ?? Find.CameraDriver.RootSize;
             Vector3 target = InsideEdge(to, map.Size);
             float seconds = switched || motion == Cut ? 0f : PanSeconds(longest ?? DefaultPanSeconds, Distance(target));
             CameraWatch.Expect(new CameraView(map.uniqueID, target.x, target.z, size), seconds, Time.realtimeSinceStartup);
@@ -451,9 +451,10 @@ namespace RiMCP.Command
             {
                 // The duration passed is the full-distance one; the game scales it the same way.
                 Find.CameraDriver.PanToMapLocAndSize(target, size, longest ?? DefaultPanSeconds);
-                return;
+                return size;
             }
             Find.CameraDriver.SetRootPosAndSize(target, size);
+            return size;
         }
 
         // Where the game will keep the camera, so an edge cell does not look like the player's move.
