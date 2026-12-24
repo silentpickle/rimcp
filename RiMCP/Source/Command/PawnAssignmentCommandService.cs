@@ -31,6 +31,10 @@ namespace RiMCP.Command
                 { PawnSettingRules.AnimalForage, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.AnimalForage) },
                 { PawnSettingRules.AutoSlaughter, SetAutoSlaughter },
                 { PawnSettingRules.Banish, Banish },
+                { PawnSettingRules.Containment, SetContainment },
+                { PawnSettingRules.ExtractBioferrite, SetExtraction },
+                { PawnSettingRules.BabyFeeder, SetBabyFeeder },
+                { PawnSettingRules.BabyFood, SetBabyFood },
             };
 
         public static string[] KindNames
@@ -658,6 +662,12 @@ namespace RiMCP.Command
 
             [DataMember(Name = "limits")]
             public AutoSlaughterLimits Limits { get; set; }
+
+            [DataMember(Name = "feederId")]
+            public string FeederId { get; set; }
+
+            [DataMember(Name = "foodDefName")]
+            public string FoodDefName { get; set; }
 
             [DataMember(Name = "accept")]
             public bool? Accept { get; set; }

@@ -191,6 +191,21 @@ namespace RiMCP.Read
                 Dto.Field("autoSlaughter", limits == null ? null : AutoSlaughterLimits.Of(limits).DescribeIfAny()));
         }
 
+        // A baby's Feeding tab, without what it shows for anyone not set apart: feeding as childcare work.
+        public static object Feeding(Pawn pawn)
+        {
+            if (!PawnStanding.HasFeedingTab(pawn))
+            {
+                return null;
+            }
+            return Dto.Obj(
+                Dto.Field("feeders", pawn.mindState.Autofeeders().Where(feeder => feeder != null).Select(feeder => Dto.Obj(
+                    Dto.Field("id", ReadUtil.ThingId(feeder)),
+                    Dto.Field("name", ReadUtil.PawnName(feeder)),
+                    Dto.Field("mode", pawn.mindState.AutofeedSetting(feeder).ToString()))).ToArray()),
+                Dto.Field("foodsNotAllowed", ITab_Pawn_Feeding.BabyConsumableFoods.Where(food => !pawn.foodRestriction.BabyFoodAllowed(food)).Select(food => food.defName).ToArray()));
+        }
+
         private static bool TameDesignated(Pawn pawn)
         {
             Map map = pawn.MapHeld;

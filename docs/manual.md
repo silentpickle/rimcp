@@ -399,6 +399,9 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `ideoligionId` to convert to. `slaveInteraction` sets a slave's: `NoInteraction`, `Suppress`, `Imprison`
   (which needs a prisoner bed), `Emancipate` or `Execute`. Killing one is refused until `accept: true`. `get_pawn`
   shows a prisoner's `resistance` and `will`, and a slave's `suppressionPercent` and `rebellionMtbDays`.
+- **Babies:** `babyFeeder` with `feederId` and `mode` says who feeds a baby: `Never`, as `Childcare` work, or
+  `Urgent`, at once. `babyFood` with `foodDefName` and `enabled` allows a food or not. `get_pawn` with
+  `include: ["assignments"]` lists under `feeding` who differs from `Childcare` and which foods are off.
 - **Assign many:** `set_pawn_assignments` gives one setting to `pawnIds` or to everyone a
   `list_pawns` `filter` names, and says who was refused and why. To bring the colony indoors, set
   one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
@@ -619,6 +622,10 @@ level, `next` with the entities the next level needs, and `canActivate` or the g
 holding platform on the map: its strength, what its entity needs (`contained`), the average days
 between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
 be studied. Studying is a right-click order; activating the monolith is still the player's.
+
+`set_pawn_assignment` sets what is done with an entity on a platform, by the entity's id: `containment` with
+`mode` `MaintainOnly`, `Study`, `Release` or `Execute`, and `extractBioferrite` with `enabled`. Letting it loose or
+killing it is refused until `accept: true`. `get_anomaly` shows each platform's `containmentMode`.
 
 ### Quests
 

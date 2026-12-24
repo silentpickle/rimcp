@@ -48,6 +48,7 @@ namespace RiMCP.Command
         public bool LastCaravanOwner;
         public bool FreeOnMap;
         public bool Lodger;
+        public bool Suckles;
         public bool Downed;
 
         public static PawnStanding Of(Pawn pawn)
@@ -126,6 +127,13 @@ namespace RiMCP.Command
             standing.FreeOnMap = pawn.IsFreeColonist && pawn.Spawned;
             standing.Lodger = pawn.IsQuestLodger();
             standing.Downed = pawn.Downed;
+            standing.Suckles = HasFeedingTab(pawn);
+        }
+
+        public static bool HasFeedingTab(Pawn pawn)
+        {
+            return pawn.foodRestriction != null && ChildcareUtility.CanSuckle(pawn, out _)
+                && ChildcareUtility.HasBreastfeedCompatibleFactions(RimWorld.Faction.OfPlayer, pawn);
         }
 
         // A trainable from an expansion that is off has no def.
@@ -159,6 +167,13 @@ namespace RiMCP.Command
         public const string AnimalForage = "animalForage";
         public const string AutoSlaughter = "autoSlaughter";
         public const string Banish = "banish";
+        public const string Containment = "containment";
+        public const string ExtractBioferrite = "extractBioferrite";
+        public const string BabyFeeder = "babyFeeder";
+        public const string BabyFood = "babyFood";
+
+        private const string NotHeld = "it is only for an entity on a holding platform";
+        private const string NotFed = "it is only for a baby the colony may feed";
 
         private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
         {
@@ -182,6 +197,10 @@ namespace RiMCP.Command
             Rule(AnimalForage, pawn => TrainedRefusal(pawn, pawn.KnowsForage, "foraging")),
             Rule(AutoSlaughter, SlaughterRefusal),
             Rule(Banish, BanishRefusal),
+            Rule(Containment, pawn => pawn.OnPlatform ? null : NotHeld),
+            Rule(ExtractBioferrite, pawn => pawn.OnPlatform ? null : NotHeld),
+            Rule(BabyFeeder, pawn => pawn.Suckles ? null : NotFed),
+            Rule(BabyFood, pawn => pawn.Suckles ? null : NotFed),
         };
 
         // The first of these that is true says what the pawn is.

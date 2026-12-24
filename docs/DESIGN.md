@@ -326,6 +326,8 @@ read at once, where a tool per question would each need its own.
   warden acts, so the mode can still be changed. Both are still one person at a time.
 - **A prisoner's checkboxes run the tab's own code.** Hemogen farm also books or drops an operation, and
   a mod's mode may do something else.
+- **An entity on a platform and a baby take kinds of their own.** The Entity and Feeding tabs are pawn tabs like
+  the others. Letting an entity loose needs `accept`, unlike freeing a prisoner, because it attacks.
 - **There is no goal to set for resistance, will or suppression.** The game has none; it has modes that
   lower or raise them. The reads show how far along each is.
 

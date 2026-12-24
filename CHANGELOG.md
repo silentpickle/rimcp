@@ -59,6 +59,7 @@ All notable changes to this project are documented in this file.
 - `designate_animal` takes `release`, to let an animal go to the wild, warns when the animal is bonded to someone, and asks for `accept` before slaughtering or releasing one that belongs to another faction.
 - `order_caravan` takes `equip` and `unequip`, to move weapons and apparel between a caravan's members and its cargo as its Gear tab does, and `list_caravans` takes `include: ["gear"]`.
 - `set_pawn_assignment` takes `banish`, for any member of a caravan and for a free colonist on a map. It is refused with the game's own question until `accept: true`.
+- `set_pawn_assignment` takes what is done with an entity on a holding platform (`containment`, `extractBioferrite`) and a baby's feeding (`babyFeeder`, `babyFood`). `get_anomaly` shows a platform's `containmentMode` and `extractBioferrite`, and `get_pawn` a baby's `assignments.feeding`.
 
 ### Changed
 

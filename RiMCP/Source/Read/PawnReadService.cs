@@ -617,7 +617,8 @@ namespace RiMCP.Read
                 Dto.Field("carryMedicine", SerializeCarryMedicine(pawn)),
                 Dto.Field("forcedApparel", ForcedApparel(pawn)),
                 Dto.Field("prisonerInteraction", pawn.guest == null ? null : ReadUtil.Def(pawn.guest.ExclusiveInteractionMode)),
-                Dto.Field("animal", PawnDetails.AnimalSettings(pawn)));
+                Dto.Field("animal", PawnDetails.AnimalSettings(pawn)),
+                Dto.Field("feeding", PawnDetails.Feeding(pawn)));
         }
 
         // What the pawn was ordered to wear and so keeps on, or null.

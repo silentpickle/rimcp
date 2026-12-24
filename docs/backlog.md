@@ -37,6 +37,24 @@ Bio, Genes and Records, quests, ideoligions, factions' goodwill, world objects, 
 - **Factions:** how factions stand to each other. Small.
 - **The tab itself:** `focus_camera` opens any inspect tab, but a mod's tab can't be read as text. No general way is known.
 
+## Not settable yet
+
+What a player can click on a pawn, a caravan or a tab that no tool does, from an audit on 2026-12-24 of the game's
+`ITab_*`, `WITab_*` and `PawnColumnWorker_*` classes.
+
+- **Policies themselves:** `set_pawn_assignment` picks an apparel, food, drug or reading policy; no tool makes or edits
+  one. Medium: four windows, two of them with the storage filter `set_storage` already sets.
+- **Bio card:** rename a colonist, and renounce a royal title. Small; `answer_dialog` already drives the name window.
+- **Gear tab at home:** take off worn apparel, or drop something from a pawn's inventory (`ITab_Pawn_Gear.InterfaceDrop`).
+  A weapon can be dropped from the right-click menu. Small, in `order_pawn`.
+- **Pens:** which animals a pen takes, and what it auto-cuts (`ITab_PenAnimals`, `ITab_PenAutoCut`); a wind turbine's
+  auto-cut is the same list. Small each.
+- **Fishing zones:** the Fishing tab (`ITab_Fishing`). Small.
+- **Contents tabs:** take one thing out of a transporter, portal, outfit stand, bookcase or gene bank
+  (`ITab_ContentsBase`). Medium: each holder ejects in its own way.
+- **Auto-slaughter for a species the colony has none of:** `autoSlaughter` is named by an animal, so a limit can't be set
+  before the first one arrives. Small, if it is ever missed.
+
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things

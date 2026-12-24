@@ -24,6 +24,8 @@ internal static partial class Program
         Test("PL9_banish_rules", CheckBanishRules);
         Test("PL10_gear_arguments", CheckGearArguments);
         Test("PL11_gear_hooks", CheckGearHooks);
+        Test("PL12_held_settings", CheckHeldSettings);
+        Test("PL13_kinds_listed", CheckKindsListed);
     }
 
     private static string MoveRefusal(bool packed, bool minifiable, bool ours)
@@ -194,6 +196,31 @@ internal static partial class Program
         foreach (string hook in "Dragged,DropOnPawn,DropOnCargo,ShowsWeapon".Split(','))
         {
             Check(CommandType("CaravanGear").GetField(hook, Static).GetValue(null) != null, hook + " is not in this game");
+        }
+    }
+
+    private static void CheckHeldSettings()
+    {
+        Func<string, object, bool> takes = (kind, pawn) => Invoke(SettingRules, "Refusal", kind, pawn) == null;
+        object entity = Standing("OnPlatform", "HasSettings");
+        Check(takes("containment", entity) && takes("extractBioferrite", entity) && !takes("babyFeeder", entity), "an entity on a platform");
+        object baby = HumanStanding("OfColony", "Colonist", "Baby", "Suckles");
+        Check(Invoke(PrisonerService, "BatchRefusal", null, "held", "containment", "Release") != null, "letting entities loose is one at a time");
+        Check(Invoke(PrisonerService, "BatchRefusal", null, "held", "containment", "Study") == null, "studying them is not");
+        Check(takes("babyFeeder", baby) && takes("babyFood", baby) && !takes("containment", baby), "a baby");
+    }
+
+    // Every kind the tool offers has a handler and a rule, and the other way round.
+    private static void CheckKindsListed()
+    {
+        var handled = (string[])mod.GetType(PrisonerService, true).GetProperty("KindNames", Static).GetValue(null);
+        var schema = Field<Dictionary<string, object>>(Tool("set_pawn_assignment"), "InputSchema");
+        var kind = (Dictionary<string, object>)((Dictionary<string, object>)schema["properties"])["assignmentKind"];
+        string[] offered = ((System.Collections.IEnumerable)kind["enum"]).Cast<string>().ToArray();
+        CheckGolden(string.Join(",", offered), string.Join(",", handled), "the kinds offered and handled");
+        foreach (string name in handled.Where(name => name != "policy"))
+        {
+            Invoke(SettingRules, "Refusal", name, HumanStanding());
         }
     }
 }
