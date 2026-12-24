@@ -474,6 +474,11 @@ dismisses or restores one.
    `caravanDepartureBlocked`, `caravanRouteEnded`, `caravanArrived`. Read the home map with
    `get_colony_status(mapId: …)` meanwhile.
 
+An overweight caravan (`massUsed` over `massCapacity`) can't move, and a lighter one is faster.
+`list_caravans` with `include: ["inventory"]` lists its cargo, heaviest first, and
+`drop_caravan_cargo` drops some by `thing` and `count`. **The game destroys what is dropped.** Without
+`destroy: true` the tool only says what would be lost and the load after.
+
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
 

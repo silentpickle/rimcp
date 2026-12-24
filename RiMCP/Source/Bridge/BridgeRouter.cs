@@ -125,6 +125,7 @@ namespace RiMCP.Bridge
             { "spawn-test-incident", TestIncidentService.Spawn },
             { "preview-trade", TradeService.Preview },
             { "commit-trade", TradeService.Commit },
+            { "drop-caravan-cargo", CaravanCargo.Drop },
             { "preview-fight", FightPlanService.PreviewFight },
             { "mech-groups", MechGroupService.List },
             { "set-mech-group", MechGroupService.Set }

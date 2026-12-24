@@ -25,6 +25,8 @@ All notable changes to this project are documented in this file.
 
 - **Trading in an open trade window.** `preview_trade` and `commit_trade` cover the trader whose trade window is open, however it was opened, so a caravan met on the road can be traded with: answer **Trade**, then trade. The deal closes the window, and the reply's `blockingDetails` gives the question beneath it. `answer_dialog` can close the trade window without trading.
 
+- **Dropping caravan cargo.** `drop_caravan_cargo` (Orders) lightens a caravan on the world map through the game's own button. The game destroys what is dropped, so without `destroy: true` it is refused with what would be lost and the load after. `list_caravans` with `include: ["inventory"]` now gives each kind of cargo's `id`, `label` and `mass` beside `def` and `count`, in the rows of the game's Items tab, heaviest first.
+
 ### Changed
 
 - A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
