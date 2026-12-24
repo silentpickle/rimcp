@@ -11,15 +11,32 @@ internal static partial class Program
     private const string PickRulesType = "RiMCP.Command.PickRules";
     private const string LockedChoice = "trait:Tough";
     private const int PassionsToPick = 2;
+    private const int MostWanderers = 6;
     private static readonly string[] PassionIds = { "passion:Shooting", "passion:Cooking", "passion:Mining" };
     private static readonly string[] TraitIds = { "trait:Kind", LockedChoice };
-    private static readonly string[] ChoiceWindows = { "RiMCP.Command.GrowthDialog", "RiMCP.Command.DryadCasteDialog" };
+    private static readonly string[] ChoiceWindows = { "RiMCP.Command.GrowthDialog", "RiMCP.Command.DryadCasteDialog", "RiMCP.Command.WanderersDialog" };
 
     private static void RegisterChoiceWindowChecks()
     {
         Test("SU9_pick_rules", CheckPickRules);
         Test("SU9_pick_order", CheckPickOrder);
         Test("SU9_choice_members", CheckChoiceWindowMembers);
+        Test("SU9_wanderer_options", CheckWandererOptions);
+    }
+
+    // The options that can be chosen with this many people in the window.
+    private static string[] WandererOptions(int people)
+    {
+        string[] names = Enumerable.Range(1, people).Select(number => "P" + number).ToArray();
+        return ((IEnumerable)Invoke("RiMCP.Command.WanderersDialog", "Options", new object[] { names })).Cast<object>()
+            .Where(option => Field<string>(option, "DisabledReason") == null).Select(option => Field<string>(option, "Id")).ToArray();
+    }
+
+    private static void CheckWandererOptions()
+    {
+        Check(string.Join(" ", WandererOptions(1)) == "confirm add", "the last person can't be left out");
+        Check(string.Join(" ", WandererOptions(MostWanderers - 1)) == "confirm add remove1 remove2 remove3 remove4 remove5", "one more fits below the limit");
+        Check(!WandererOptions(MostWanderers).Contains("add"), "and none at it");
     }
 
     private static object PickGroupOf(string role, int choose, string[] ids)

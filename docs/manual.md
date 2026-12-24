@@ -309,10 +309,12 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   `fields`: each `role` says how many to `choose` and gives `choices` with ids. Answer `accept` with
   `picks`. For a growth moment, `answer_letter` with `open: true` opens the letter's window first. The
   choice can't be undone, and `cancel: true` leaves it for later until the letter runs out.
+- **After the colony is lost.** The game-over letter's option for new wanderers opens a dialog of kind
+  `newWanderers`: `fields` describes each person, and the options add one, leave one out, or `confirm`.
 - **Windows that still need the player.** Trade, caravan and pod loading windows are better reached by
   their own tools where there is one (`preview_trade`, `preview_caravan_draft`). These have no other way
   yet: loading transporters and map portals, the styling station, assembling or choosing a xenogerm,
-  reforming an ideoligion and moving colonists to one, new wanderers after the colony is lost, what to
+  reforming an ideoligion and moving colonists to one, what to
   take to an archonexus colony, auto-slaughter, policies, medical defaults, mech recharge settings,
   reward preferences and color pickers. A mod's window needs the player unless it is one of the game's
   kinds.
