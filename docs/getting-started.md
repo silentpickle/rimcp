@@ -4,15 +4,18 @@ Open RimWorld with the mod enabled. In **Connection → Copy MCP config**, copy 
 
 ## Keep the game moving
 
-Use one proxy per agent against the same game and confirm the advertised tools before assigning work. Use `RIMCP_ROLE` for attribution and `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS` to set permissions. Share the load and map IDs with every assignment.
+One agent can play alone. When several share a colony, **main** plays and the others answer questions or keep one thing in order. Share the load ID, map ID and tick with every assignment, and send work in the background so that play goes on. `RIMCP_ROLE` labels a proxy in the Agent log, and `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS` limit what it can do.
 
-- **Main** owns the clock, dialogs, and saves. Review current risks before starting `advance_time` with `untilStopped: true` and selected watchers. Request `digest: true`, and follow a running advance with `get_advance` and `digest: true`. Respect player pause requests and blocking dialogs. Send the digest and receipts to the other roles at meaningful stops.
-- **Steward** reviews work, schedules, bed ownership (couples share a bed or room; check on joins, deaths and relationship changes) and stalled jobs from main's evidence (`list_work` sweep, `get_construction`), reads the assigned area when one fact is missing, and applies only delegated changes. Use a stable `requestId` on retries. Return the outcome and receipt to main.
-- **Scribe** writes from main's digest and receipts while play continues. Zero live reads is normal. Preserve evidence ticks and gaps. When a missing event matters, use `get_events` with the last processed cursor on the same load.
-- **Sentinel** triages watcher stops, checks relevant threats or alerts, and escalates urgent changes with map and tick. Main owns the run and any response.
-- **Land advisor** compares candidate sites for soil, resources, access, and defensibility. Record the load, map, tick, and site constraints. Use read-only game tools.
-- **Builder** previews one approved construction assignment, reports material and placement blockers, and submits approved orders when granted the tools. Verify finished work separately from placement receipts.
-- **Researcher** checks current research and loaded definitions, then consults RimSage or reference material as needed. Return prerequisites and evidence to main for a project decision.
+- **Main** alone runs the clock, answers dialogs and letters, saves, drafts, gives combat and rescue orders, commits trades and caravans, and submits blueprints.
+- **Steward** has a standing assignment: work priorities, schedules and bed owners. It changes those, returns the receipts, and leaves everything else, and it changes nothing while hostiles or a home fire are present. Send it when shelter and food are in place, someone joins, dies or is hurt, a couple changes, or colonists idle.
+- **Scribe** writes the diary and handoffs from main's checkpoint rows, decisions and receipts. Zero live reads is normal, and each fact keeps its own tick. When a missing event matters, it uses `get_events` with the last processed cursor on the same load.
+- **Tactician** plans a fight, a triage or an assault before contact, from about six reads: firing cells tested with `preview_fight` and a way back, a treatment order, or a war band and its odds. It gives no orders.
+- **Land advisor** compares candidate sites for soil, resources, access and defence, and returns a previewed `place_blueprint` payload for the better one. Main previews again and submits.
+- **Researcher** answers one question from the loaded definitions first, then the wiki or the game's source, with the source and what stays unverified. Main chooses the project.
+
+Anyone who isn't main reports once, the decision first. Recheck the one fact an action depends on before acting on a report: orders change a paused game too.
+
+**The clock.** Give every `advance_time` a `speed`, because without one it runs at Superfast. Normal suits everyday play, since agents read and order while it runs, and Fast suits quiet days. Read the dangers first: stops fire on what changes after the run starts. Give at most 24 hours, or `untilStopped: true` with a `speed`, and a `stopOn` list; your list replaces the default stops. Ask for `digest: true` and follow a run with `get_advance`. No stop covers a raider already on the map walking closer, so use short runs then. Pause when the player asks.
 
 ## Keep the colony alive
 
@@ -38,7 +41,7 @@ At each checkpoint, check the few settings that decide survival, and fix them be
 
 **Building.** Build big in one previewed `place_blueprint` call: a perimeter with `openings`, its doors, interior partition lines and `columns: true` once both interior sides are over 12. Check rejections, columns, material budget and roof support, then submit the same call with `preview: false` and a `requestId`. Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust side. Never open an outer wall during a heat wave or cold snap: the room becomes outdoors. Put a temporary wall on the exhaust cell first, then remove it when the cooler is built. Check rooms with `get_environment`, where a room with beds opened to the outdoors shows `openToOutdoors: true`, and stalled sites with `get_construction`.
 
-The host starts and coordinates the agents. Prefer one watcher-driven run and shared evidence over repeated whole-map polling by each role. Reads and delegated orders can run while the clock is moving when the game permits them.
+Prefer one run with stops and shared evidence over each agent polling the whole map. Reads and orders work while the clock moves.
 
 ## References
 

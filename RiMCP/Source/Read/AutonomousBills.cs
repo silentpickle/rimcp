@@ -9,6 +9,14 @@ namespace RiMCP.Read
     // one has got, and what holds it up that other bills don't have.
     internal static class AutonomousBills
     {
+        private static readonly Dictionary<FormingState, string> Stages = new Dictionary<FormingState, string>
+        {
+            { FormingState.Gathering, "gathering" },
+            { FormingState.Preparing, "preparing" },
+            { FormingState.Forming, "forming" },
+            { FormingState.Formed, "formed" },
+        };
+
         // Whether the bill still has to be loaded. Any other bill always does.
         public static bool NeedsIngredients(Bill bill)
         {
@@ -32,7 +40,7 @@ namespace RiMCP.Read
                 return null;
             }
             Bill_Mech mech = autonomous as Bill_Mech;
-            Dictionary<string, object> dto = Dto.Obj(Dto.Field("stage", autonomous.State.ToString().ToLowerInvariant()));
+            Dictionary<string, object> dto = Dto.Obj(Dto.Field("stage", Stages[autonomous.State]));
             if (autonomous.State == FormingState.Forming || autonomous.State == FormingState.Preparing)
             {
                 int ticks = TicksLeft(autonomous.formingTicks, mech?.BoundPawn == null ? 1f : mech.WorkSpeedMultiplier);
@@ -60,7 +68,7 @@ namespace RiMCP.Read
             if (holder != null)
             {
                 blockers.Add(Blockers.Of("workbenchBusy",
-                    workbench.LabelCap + " is taken by " + holder.LabelCap + " (" + holder.State.ToString().ToLowerInvariant() + "). This bill waits until that one is finished or deleted.",
+                    workbench.LabelCap + " is taken by " + holder.LabelCap + " (" + Stages[holder.State] + "). This bill waits until that one is finished or deleted.",
                     Dto.Field("workbenchId", ReadUtil.ThingId(workbench)),
                     Dto.Field("billId", holder.GetUniqueLoadID())));
             }

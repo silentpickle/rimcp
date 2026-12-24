@@ -4,6 +4,7 @@ mod pins;
 mod play_metrics;
 mod protocol;
 mod reply_budget;
+mod updates;
 
 use manifest::{Manifest, Tool};
 use protocol::{
@@ -20,9 +21,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::Duration;
+use updates::{Catalog, Offer, Scope, Updates};
 use ureq::http::{HeaderValue, Uri};
 
 const BYTES_PER_MIB: u64 = 1024 * 1024;
+// The mod's whole tool list, far over a tool reply's ceiling.
+const MAX_TOOL_LIST_BYTES: u64 = 4 * BYTES_PER_MIB;
 const MAX_REQUEST_BYTES: u64 = BYTES_PER_MIB;
 const WORKERS: usize = 8;
 // The bridge's default address. The port pairs with RiMCPSettings.Port in
@@ -42,8 +46,19 @@ const MAX_ROLE_LENGTH: usize = 32;
 const ACCESS_POLL_SECONDS: u64 = 5;
 // Newest first: a client asking for one of these gets it, any other the newest.
 const PROTOCOL_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const INSTRUCTIONS: &str = "RimMCP plays a running RimWorld game. Start with get_game_context: it says whether the game is at the main menu, in new-game setup, or playing, and which map is shown. Then get_colony_status lists what needs attention. Reads default to a short summary; ask for more with detail or include only when needed. Give each change a requestId, so a retry is safe. Read a reply's dialogs: a question the game asks waits for answer_dialog, or for the player. Use tell_player to tell the player what you are doing.";
+const INSTRUCTIONS: &str = "RimMCP plays a running RimWorld game. Start with get_game_context: it says whether the game is at the main menu, in new-game setup, or playing, and which map is shown. Then get_colony_status lists what needs attention. Reads default to a short summary; ask for more with detail or include only when needed. Give each change a requestId, so a retry is safe. Read a reply's dialogs: a question the game asks waits for answer_dialog, or for the player. Use tell_player to tell the player what you are doing. Give advance_time a speed: without one it runs at Superfast.";
 const SCOPED_INSTRUCTIONS: &str = "Use the RimMCP tools advertised for this role and stay within your assignment. Reads default to a short summary.";
+
+// Who does what when several agents share a colony; docs/getting-started.md says the same at length.
+const SHARED_WORKFLOW: &str = "One agent, main, owns the clock, dialogs, letters, saves, drafting, trades and blueprints. Others read what their question needs and change only what they were assigned.";
+const ROLE_WORKFLOWS: [(&str, &str); 6] = [
+    ("main", "You play. The clock, dialogs, letters, saves, drafting, trades and blueprints are yours alone. Give every advance_time a speed, at most 24 hours and a stopOn list. Send a specialist when a question would pull you away, and recheck the fact an action rests on when the answer comes back."),
+    ("steward", "Your standing assignment is work priorities, schedules and bed owners: change those, with receipts, and nothing else. Change nothing while hostiles or a home fire are present. Report stalls that priorities can't fix to main, who runs the clock."),
+    ("scribe", "Write from main's rows, decisions and receipts; zero live reads is normal, three at most. Keep each observation's own tick, note gaps, and never change the game."),
+    ("tactician", "Plan one fight, triage or assault from about six reads: firing cells tested with preview_fight and a way back, a treatment order, or a war band with its odds. Give no orders; main carries the plan out."),
+    ("land-advisor", "Compare candidate sites from bounded reads and preview the better one with place_blueprint and preview: true. Return the payload with its load, map and tick; main previews again and submits."),
+    ("researcher", "Answer one question from the loaded definitions, then versioned references. Give the source, its build and what stays unverified. Reads only."),
+];
 
 const GUIDE_URI: &str = "rimcp://guide/getting-started";
 const GUIDE_MIME: &str = "text/markdown";
@@ -84,6 +99,8 @@ struct Proxy {
     client: Mutex<Option<String>>,
     session: String,
     play_metrics: Mutex<play_metrics::PlayMetrics>,
+    // The running mod's tool list, when it is not the one this proxy was built with.
+    updates: Updates,
 }
 
 enum Dispatch {
@@ -286,15 +303,15 @@ impl Proxy {
             client: Mutex::new(None),
             session: session_id(),
             play_metrics: Mutex::default(),
+            updates: Updates::new(Scope { groups, names }),
         })
     }
 
-    /// The tools that are on in `RimMCP` now, and the access version they belong to (its instance
-    /// and revision). None when `RimMCP` cannot be reached or does not say.
-    fn fetch_access(&self) -> Option<(String, HashSet<String>)> {
+    /// A short read outside any tool call. None when `RimMCP` cannot be reached or refuses.
+    fn fetch(&self, path: &str, max_bytes: u64) -> Option<Value> {
         let mut request = ureq::http::Request::builder()
             .method("GET")
-            .uri(format!("{}/v1/access", self.base_url.trim_end_matches('/')))
+            .uri(format!("{}{path}", self.base_url.trim_end_matches('/')))
             .header("X-RimMCP-Session", self.session.as_str());
         if let Some(token) = &self.authorization {
             request = request.header("Authorization", token);
@@ -307,10 +324,17 @@ impl Proxy {
         response
             .body_mut()
             .as_reader()
-            .take(MAX_BRIDGE_REPLY_BYTES)
+            .take(max_bytes)
             .read_to_end(&mut bytes)
             .ok()?;
-        let access: Value = serde_json::from_slice(&bytes).ok()?;
+        serde_json::from_slice(&bytes).ok()
+    }
+
+    /// The tools that are on in `RimMCP` now, and the access version they belong to (its instance
+    /// and revision). None when `RimMCP` cannot be reached or does not say. A mod with another tool
+    /// list than this proxy's has its list taken over first.
+    fn fetch_access(&self) -> Option<(String, HashSet<String>)> {
+        let access = self.fetch("/v1/access", MAX_BRIDGE_REPLY_BYTES)?;
         let tools = access.get("tools")?.as_array()?;
         let version = format!(
             "{}:{}",
@@ -320,36 +344,73 @@ impl Proxy {
                 .unwrap_or_default(),
             access.get("revision").and_then(Value::as_i64)?
         );
-        Some((
-            version,
-            tools
-                .iter()
-                .filter_map(Value::as_str)
-                .map(str::to_string)
-                .collect(),
-        ))
+        let on: HashSet<String> = tools
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect();
+        let fingerprint = access
+            .get("fingerprint")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        self.follow_tool_list(fingerprint);
+        self.updates.offer(self.offer(&on, fingerprint));
+        Some((version, on))
     }
 
-    fn in_scope(&self, tool: &Tool) -> bool {
-        self.allowed_tools
-            .as_ref()
-            .is_none_or(|allowed| allowed.contains(&tool.name))
+    /// Takes the running mod's tool list when it is not the one in use, and the built-in one again
+    /// when the mod goes back to it.
+    fn follow_tool_list(&self, game: &str) {
+        if !self.updates.wants(&self.manifest.fingerprint, game) {
+            return;
+        }
+        if let Some(reply) = self.fetch("/v1/tools", MAX_TOOL_LIST_BYTES) {
+            self.updates.adopt(game, Manifest::from_bridge(reply));
+        }
+    }
+
+    /// The tools on offer now: those that are on and in this proxy's scope.
+    fn offer(&self, on: &HashSet<String>, fingerprint: &str) -> Offer {
+        let adopted = self.updates.adopted();
+        let (_, allowed) = self.catalog(adopted.as_deref());
+        Offer {
+            names: on
+                .iter()
+                .filter(|name| allowed.is_none_or(|allowed| allowed.contains(*name)))
+                .cloned()
+                .collect(),
+            fingerprint: fingerprint.into(),
+        }
+    }
+
+    /// The tool list in use and its scope: the running mod's when it was taken over, else this
+    /// proxy's own.
+    fn catalog<'a>(
+        &'a self,
+        adopted: Option<&'a Catalog>,
+    ) -> (&'a [Tool], Option<&'a HashSet<String>>) {
+        adopted.map_or(
+            (&self.manifest.tools, self.allowed_tools.as_ref()),
+            |catalog| (&catalog.manifest.tools, catalog.allowed.as_ref()),
+        )
     }
 
     /// If the game is unreachable, list the local scope and let calls report connection errors.
     fn list_tools(&self) -> Value {
         let access = self.fetch_access();
-        let tools: Vec<&Tool> = self
-            .manifest
-            .tools
-            .iter()
-            .filter(|tool| self.in_scope(tool))
+        let adopted = self.updates.adopted();
+        let (tools, allowed) = self.catalog(adopted.as_deref());
+        let tools: Vec<&Tool> = updates::in_scope(tools, allowed)
             .filter(|tool| {
                 access
                     .as_ref()
                     .is_none_or(|(_, on)| on.contains(&tool.name))
             })
             .collect();
+        self.updates.show(Offer {
+            names: tools.iter().map(|tool| tool.name.clone()).collect(),
+            fingerprint: self.updates.fingerprint(&self.manifest.fingerprint),
+        });
         if let Ok(mut listed) = self.listed.lock() {
             *listed = Some(access.map(|(version, _)| version));
         }
@@ -498,16 +559,10 @@ impl Proxy {
     }
 
     fn instructions(&self) -> String {
-        let workflow = match self.role.as_deref() {
-            Some("main") => "Own time, dialogs, and saves. Use watcher-driven advance_time when available, and share the digest and receipts at stops.",
-            Some("steward") => "Apply only delegated changes and return receipts to main. Let main manage the clock.",
-            Some("sentinel") => "Triage watcher stops and report urgent changes to main with map and tick. Reuse the shared digest and leave time and dialogs to main.",
-            Some("land-advisor") => "Survey land and compare candidate sites using bounded reads. Record load, map, tick, and site constraints. Keep the survey read-only in game.",
-            Some("builder") => "Preview an assigned build, report blockers, and place only approved orders. Report what was queued and verify completion separately.",
-            Some("researcher") => "Answer a specific game or research question using loaded definitions and versioned references. Report prerequisites and evidence to main, who selects the project.",
-            Some("scribe") => "Write from main's digest and receipts; zero live reads is normal. Keep each observation's tick and note gaps while main keeps playing. Read events or logs only to fill a material gap.",
-            _ => "Main owns play and shares evidence with passive maintenance roles. Specialists make targeted reads when needed and change the game only for an explicitly assigned action.",
-        };
+        let workflow = ROLE_WORKFLOWS
+            .iter()
+            .find(|(role, _)| Some(*role) == self.role.as_deref())
+            .map_or(SHARED_WORKFLOW, |(_, workflow)| workflow);
         let base = if self.allowed_tools.is_some() {
             SCOPED_INSTRUCTIONS
         } else {
@@ -517,7 +572,8 @@ impl Proxy {
     }
 
     fn call(&self, id: &Value, params: &Value) -> Value {
-        let (tool, args) = match self.resolve_tool(id, params) {
+        let adopted = self.updates.adopted();
+        let (tool, args) = match resolve_tool(self.catalog(adopted.as_deref()), id, params) {
             Ok(found) => found,
             Err(reply) => return reply,
         };
@@ -534,31 +590,6 @@ impl Proxy {
         let received = self.send(request, data);
         let read_only = matches!(tool.method, manifest::Method::Get);
         self.reply_to_call(id, &tool.name, read_only, max_bytes, received)
-    }
-
-    /// The tool a call names, with its arguments, or the reply refusing it.
-    fn resolve_tool<'a>(&self, id: &Value, params: &'a Value) -> Result<(&Tool, &'a Value), Value> {
-        let name = params
-            .get("name")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        if name.trim().is_empty() {
-            return Err(failure(id, INVALID_PARAMS, "Missing tool name."));
-        }
-        let Some(tool) = self.manifest.tools.iter().find(|tool| tool.name == name) else {
-            return Err(failure(
-                id,
-                INVALID_PARAMS,
-                &format!("Unknown tool: {name}"),
-            ));
-        };
-        if !self.in_scope(tool) {
-            return Err(result(
-                id,
-                tool_error("This tool is outside this proxy's configured scope."),
-            ));
-        }
-        Ok((tool, params.get("arguments").unwrap_or(&Value::Null)))
     }
 
     /// The bridge request for a tool call, and its body.
@@ -674,11 +705,20 @@ impl Proxy {
         if wire_bytes > max_bytes {
             return reply_budget::omitted(read_only, success, max_bytes, "reply", &structured);
         }
-        if success && play_metrics::annotate(&mut structured, name, sample, self.role.as_deref()) {
+        let news = self.updates.news();
+        let mut annotated =
+            success && play_metrics::annotate(&mut structured, name, sample, self.role.as_deref());
+        if name == "get_game_context" {
+            annotated |= add_news(&mut structured, news.as_ref());
+        }
+        if annotated {
             text = structured.to_string();
         }
         let mut content =
             vec![json!({"type": "text", "text": summarize(name, &structured, success)})];
+        if let Some((news, true)) = &news {
+            content.push(json!({"type": "text", "text": news["message"]}));
+        }
         if !text.trim().is_empty() {
             content.push(json!({"type": "text", "text": text}));
         }
@@ -732,6 +772,47 @@ fn validate_envelope(fields: &Map<String, Value>) -> Result<(&Value, &str), Valu
         ));
     }
     Ok((id, method))
+}
+
+/// Says in the game context's build that the client's tool list is out of date.
+fn add_news(structured: &mut Value, news: Option<&(Value, bool)>) -> bool {
+    let build = structured
+        .pointer_mut("/data/build")
+        .and_then(Value::as_object_mut);
+    let (Some(build), Some((news, _))) = (build, news) else {
+        return false;
+    };
+    build.insert("toolListOutdated".into(), news.clone());
+    true
+}
+
+/// The tool a call names, with its arguments, or the reply refusing it.
+fn resolve_tool<'a>(
+    (tools, allowed): (&'a [Tool], Option<&'a HashSet<String>>),
+    id: &Value,
+    params: &'a Value,
+) -> Result<(&'a Tool, &'a Value), Value> {
+    let name = params
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    if name.trim().is_empty() {
+        return Err(failure(id, INVALID_PARAMS, "Missing tool name."));
+    }
+    let Some(tool) = tools.iter().find(|tool| tool.name == name) else {
+        return Err(failure(
+            id,
+            INVALID_PARAMS,
+            &format!("Unknown tool: {name}"),
+        ));
+    };
+    if allowed.is_some_and(|allowed| !allowed.contains(&tool.name)) {
+        return Err(result(
+            id,
+            tool_error("This tool is outside this proxy's configured scope."),
+        ));
+    }
+    Ok((tool, params.get("arguments").unwrap_or(&Value::Null)))
 }
 
 /// One field of a request's params.
@@ -1031,6 +1112,7 @@ mod tests {
         Proxy {
             manifest: Manifest {
                 version: "test".into(),
+                fingerprint: String::new(),
                 tools: Vec::new(),
             },
             allowed_tools: None,
@@ -1047,6 +1129,7 @@ mod tests {
             client: Mutex::new(None),
             session: "test".into(),
             play_metrics: Mutex::default(),
+            updates: Updates::default(),
         }
     }
 
@@ -1097,10 +1180,24 @@ mod tests {
 
     type Received = Arc<Mutex<Vec<String>>>;
 
+    /// A newer mod's /v1/tools: one tool the test proxy has, one it lacks, and a plain route.
+    const UPDATED_TOOLS: &str = r#"{"fingerprint":"new","tools":[
+        {"name":"fast","group":"observe","description":"Fast.","method":"GET","pathTemplate":"/v1/fast","queryKeys":[],"bodyKeys":[],"inputSchema":{},"annotations":{},"exposeAsMcp":true},
+        {"name":"fresh","group":"observe","description":"Fresh.","method":"GET","pathTemplate":"/v1/fresh","queryKeys":[],"bodyKeys":[],"inputSchema":{},"annotations":{},"exposeAsMcp":true},
+        {"name":null,"group":null,"description":null,"method":"GET","pathTemplate":"/v1/tools","queryKeys":[],"bodyKeys":[],"inputSchema":{},"annotations":{},"exposeAsMcp":false}]}"#;
+
     /// A stand-in bridge: `/v1/slow` answers after 400 ms, everything else at once. It records
     /// each request line it receives.
     fn fake_bridge() -> (String, Received) {
         fake_bridge_with_access(Arc::new(Mutex::new(None)))
+    }
+
+    fn canned_body(request_line: &str) -> String {
+        match request_line {
+            line if line.contains("/v1/tools") => UPDATED_TOOLS.into(),
+            line if line.contains("/v1/oversized") => oversized_bridge_body(),
+            _ => r#"{"tick":1}"#.into(),
+        }
     }
 
     /// A bridge whose /v1/access answers with the given body, or 404 when there is none.
@@ -1156,10 +1253,8 @@ mod tests {
                                 r#"{"error":"Unknown endpoint."}"#.to_string(),
                             ),
                         }
-                    } else if request_line.contains("/v1/oversized") {
-                        ("200 OK", oversized_bridge_body())
                     } else {
-                        ("200 OK", r#"{"tick":1}"#.to_string())
+                        ("200 OK", canned_body(&request_line))
                     };
                     write!(
                         &stream,
@@ -1311,6 +1406,7 @@ mod tests {
         Arc::new(Proxy {
             manifest: Manifest {
                 version: "test".into(),
+                fingerprint: String::new(),
                 tools: vec![
                     tool("slow"),
                     tool("fast"),
@@ -1338,6 +1434,7 @@ mod tests {
             client: Mutex::new(None),
             session: "test".into(),
             play_metrics: Mutex::default(),
+            updates: Updates::default(),
         })
     }
 
@@ -1444,6 +1541,62 @@ mod tests {
         *access.lock().unwrap() =
             Some(r#"{"instance":"a","revision":4,"enabled":true,"tools":["slow"]}"#.to_string());
         assert_eq!(listed_names(&proxy), ["slow"]);
+    }
+
+    #[test]
+    fn l3_updated_mod() {
+        let access = Arc::new(Mutex::new(Some(
+            r#"{"instance":"a","revision":1,"fingerprint":"old","tools":["fast"]}"#.to_string(),
+        )));
+        let (base_url, received) = fake_bridge_with_access(access.clone());
+        let mut proxy = test_proxy(base_url);
+        Arc::get_mut(&mut proxy).unwrap().manifest.fingerprint = "old".into();
+        assert_eq!(listed_names(&proxy), ["fast"]);
+        let call = |name: &str| {
+            let request = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name}});
+            proxy.handle(request.to_string().as_bytes()).unwrap()
+        };
+        assert!(call("fresh")["error"].is_object(), "not known yet");
+
+        // The game restarts with a newer mod; the poller asks for access.
+        *access.lock().unwrap() = Some(
+            r#"{"instance":"b","revision":1,"fingerprint":"new","tools":["fast","fresh"]}"#.into(),
+        );
+        let (version, _) = proxy.fetch_access().unwrap();
+        assert!(proxy.should_notify(&version));
+        let first = call("fast");
+        assert!(
+            first.to_string().contains("New: fresh."),
+            "the first reply names the new tool: {first}"
+        );
+        assert!(
+            !call("fast").to_string().contains("New: fresh."),
+            "it is said once"
+        );
+        assert_eq!(call("fresh")["result"]["isError"], false);
+        assert_eq!(listed_names(&proxy), ["fast", "fresh"]);
+
+        proxy.fetch_access();
+        let fetched = received
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|line| line.contains("/v1/tools"))
+            .count();
+        assert_eq!(fetched, 1, "the list is fetched once");
+    }
+
+    #[test]
+    fn l3_context_note() {
+        let news = (json!({"newTools": ["fresh"]}), false);
+        let mut reply = json!({"data": {"build": {}}});
+        assert!(add_news(&mut reply, Some(&news)));
+        assert_eq!(
+            reply["data"]["build"]["toolListOutdated"]["newTools"],
+            json!(["fresh"])
+        );
+        assert!(!add_news(&mut reply, None));
+        assert!(!add_news(&mut json!({"data": {}}), Some(&news)));
     }
 
     #[test]
@@ -1645,10 +1798,12 @@ mod tests {
     fn specialist_roles_receive_their_own_workflow() {
         let mut proxy = disconnected_proxy();
         for (role, expected) in [
-            ("sentinel", "Triage watcher stops"),
-            ("land-advisor", "compare candidate sites"),
-            ("builder", "place only approved orders"),
+            ("main", "Give every advance_time a speed"),
+            ("steward", "work priorities, schedules and bed owners"),
+            ("tactician", "tested with preview_fight"),
+            ("land-advisor", "Compare candidate sites"),
             ("researcher", "versioned references"),
+            ("sentinel", "One agent, main, owns the clock"),
         ] {
             proxy.role = Some(role.into());
             assert!(proxy.instructions().contains(expected), "{role}");

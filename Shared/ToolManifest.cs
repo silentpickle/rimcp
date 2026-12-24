@@ -1,7 +1,11 @@
 #nullable disable
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace RiMCP.Shared
 {
@@ -270,6 +274,56 @@ namespace RiMCP.Shared
             return J(
                 F("manifestVersion", Version),
                 F("tools", specs.Select(spec => spec.ToDto()).ToArray()));
+        }
+
+        // Names this exact tool list. The proxy keeps the one it was built with and compares it with
+        // the running mod's, so an old proxy knows its list is out of date.
+        public static readonly Lazy<string> Fingerprint = new Lazy<string>(ComputeFingerprint);
+
+        private static string ComputeFingerprint()
+        {
+            StringBuilder text = new StringBuilder();
+            WriteCanonical(text, McpTools.Select(tool => tool.ToDto()));
+            using (SHA256 sha = SHA256.Create())
+            {
+                return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text.ToString()))).Replace("-", "");
+            }
+        }
+
+        private static void WriteCanonical(StringBuilder text, object value)
+        {
+            Dictionary<string, object> map = value as Dictionary<string, object>;
+            IEnumerable items = value is string ? null : value as IEnumerable;
+            if (map != null)
+            {
+                WriteFields(text, map);
+            }
+            else if (items != null)
+            {
+                WriteItems(text, items);
+            }
+            else
+            {
+                text.Append(Convert.ToString(value, CultureInfo.InvariantCulture));
+            }
+            text.Append('\n');
+        }
+
+        private static void WriteFields(StringBuilder text, Dictionary<string, object> map)
+        {
+            foreach (KeyValuePair<string, object> field in map)
+            {
+                text.Append(field.Key).Append('=');
+                WriteCanonical(text, field.Value);
+            }
+        }
+
+        private static void WriteItems(StringBuilder text, IEnumerable items)
+        {
+            foreach (object item in items)
+            {
+                WriteCanonical(text.Append('['), item);
+            }
         }
 
         public static void Validate(IEnumerable<string> knownHandlerIds)
@@ -1270,7 +1324,7 @@ namespace RiMCP.Shared
         private static Dictionary<string, object> AdvanceTimeInput()
         {
             Dictionary<string, object> schema = ObjectSchema(J(
-                F("untilStopped", Bool("Allow hours to be omitted. With no hours, keeps playing until a watcher, manual time control, or a blocking window ends it.")),
+                F("untilStopped", Bool("Allow hours to be omitted. With no hours, keeps playing until a watcher, manual time control, or a blocking window ends it. Give speed too: it defaults to Superfast.")),
                 F("digest", Bool("Return the bounded turn digest. Run id and status are under data.advance. Decision options are under data.blockingDetails when present. If omitted for size, read get_game_context.")),
                 F("hours", J(F("type", "number"), F("minimum", 0.01), F("maximum", 24), F("description", "In-game hours to run, from 0.01 to 24. One hour is 2,500 ticks, about 42 seconds at Normal speed; 0.01 hours is 25 ticks, for following a fight closely."))),
                 F("speed", EnumString("Speed while running. Defaults to Superfast. The game still drops to normal speed during danger, as it does for players. Ultrafast needs development mode.", "Normal", "Fast", "Superfast", "Ultrafast")),

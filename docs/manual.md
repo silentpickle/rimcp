@@ -34,7 +34,12 @@ RimMCP has two parts:
   checks arguments against each tool's schema, forwards calls to the bridge, and caps reply sizes.
 
 Both are built from one tool manifest (`Shared/ToolManifest.cs`), so the proxy's tool list and the
-mod's routes always agree. The proxy works while the game is closed: it still lists tools and serves
+mod's routes agree. When you install another build while a chat is open, the proxy notices within a
+few seconds of the game coming back, takes the tool list from the running mod, and tells the client
+to list tools again (`notifications/tools/list_changed`). The next reply names the new and removed
+tools once, and `get_game_context` keeps them under `build.toolListOutdated` until the client has
+listed again. A client that never lists again needs a new chat. A proxy built before this can't do
+it: restart it once. The proxy works while the game is closed: it still lists tools and serves
 the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
 
 ## Install and connect
@@ -253,6 +258,7 @@ loaded game.
 - **A fixed stretch:** `hours` from 0.01 to 24. 0.01 hours (25 ticks) follows a fight closely.
 - **Until something happens:** `untilStopped: true` with no `hours` keeps playing until a stop
   condition, a blocking window, manual time control, or a load ends it.
+- **Speed:** give `speed` every time. Without it a run goes at Superfast.
 - **Stop conditions** (`stopOn`) default to `death`, `downed`, `injured`, `mentalBreak`, `breakRisk`,
   `temperature`, `hostiles`, `assault`, `homeFire`, `lowFood`, `threatLetter` and `choiceLetter` (a
   letter with options that waits for an answer: a joiner, refugee or ransom offer; its event carries
@@ -276,6 +282,7 @@ exists won't stop the run.
 ```json
 {
   "untilStopped": true,
+  "speed": "Normal",
   "digest": true,
   "stopOn": ["death", "downed", "injured", "mentalBreak", "breakRisk", "temperature",
              "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],

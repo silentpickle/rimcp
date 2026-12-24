@@ -139,6 +139,7 @@ fn pin_proxy(base_url: String) -> Proxy {
     Proxy {
         manifest: Manifest {
             version: "pin".into(),
+            fingerprint: String::new(),
             tools: pin_tools(),
         },
         allowed_tools: None,
@@ -157,6 +158,7 @@ fn pin_proxy(base_url: String) -> Proxy {
         client: Mutex::new(None),
         session: "pin-session".into(),
         play_metrics: Mutex::default(),
+        updates: Updates::default(),
     }
 }
 

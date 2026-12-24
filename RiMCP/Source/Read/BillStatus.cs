@@ -169,7 +169,7 @@ namespace RiMCP.Read
 
         // The game's own reasons for the pawns who have the work on, such as too little bandwidth for a
         // mech, or null when it gives none.
-        private static object Refusals(Bill bill, List<Pawn> workers)
+        private static string[] Refusals(Bill bill, List<Pawn> workers)
         {
             string[] reasons = workers.Select(pawn => Refusal(bill, pawn)).Where(reason => !string.IsNullOrEmpty(reason)).Distinct().ToArray();
             return reasons.Length == 0 ? null : reasons;

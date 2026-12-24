@@ -284,3 +284,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The log feed's cursor is the entry's number.** The game numbers social and combat entries from one
   counter, so a single number marks what was read in both. The cursor covers only entries that fit the
   reply, so a small `maxBytes` makes more pages and never loses one.
+
+## A proxy older than the mod
+
+- **The mod's list wins.** A chat keeps its proxy process for days, across installs. Everything the
+  proxy needs for a call (method, path, keys, schema) is data in the manifest, so it takes the running
+  mod's list and calls the new tools without a restart.
+- **Compared by fingerprint.** Version strings don't change between local builds. Both sides hash the
+  same shared code's list (`ToolManifest.Fingerprint`), carried by the access poll that already runs.
+- **Said once, then kept in the context.** Many clients ignore `list_changed`, so the agent is told in
+  words. Repeating it on every reply would cost more than it helps.
