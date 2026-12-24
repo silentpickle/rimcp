@@ -135,6 +135,7 @@ namespace RiMCP.Bridge
             { "operations", SurgeryReadService.List },
             { "set-operation", SurgeryCommandService.Set },
             { "mech-groups", MechGroupService.List },
+            { "anomaly", AnomalyReadService.GetAnomaly },
             { "set-mech-group", MechGroupService.Set },
             { "screen", ScreenReadService.GetScreen },
             { "colony-log", ColonyLogReadService.GetColonyLog }

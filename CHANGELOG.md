@@ -70,11 +70,17 @@ All notable changes to this project are documented in this file.
 
 - **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
 - `focus_camera` `inspect` opens any tab the game shows for the target, found from the target's own tabs: log, training, prisoner and guest on a pawn, bills, storage, contents and so on for buildings, by name or by the label on the tab. When it isn't there, the reply lists the tabs that are (`inspectTabs`) instead of failing. `targetId` also takes a zone, and `worldObjectId` shows a caravan, settlement or site in the world view with its own tabs.
+- `get_colony_status` `food` adds `flow` (nutrition eaten, meals cooked and plants harvested per day, from the game's own pawn records) and `standingCrops` (each sown food crop: plants, ripe ones, nutrition when full grown, days to go). `trend` still says only how the stock moved.
+
+- `get_anomaly` (Observe), with the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated, the entities discovered, dark research, each holding platform's containment, escape risk and study, and what else on the map can be studied.
+
+- `export_reference` adds `traits.json` (every degree with its stats and skills, and what it conflicts with), `work-types.json` and `xenotypes.json` (with genes), and gives what each research project `unlocks`. The export's `schemaVersion` is now 2.
 
 ### Changed
 
 - A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
 - `get_environment` `hazards` groups the map's fires into blazes instead of listing the first 50 cells: each `blaze` has `fires`, `homeFires`, `bounds` and `nearestColonyBuilding` with its distance, the worst first (most fires in the home area, then closest to a building). Past 20 blazes, one `moreBlazes` entry counts the rest.
+- `get_research` is compact by default. With a colony loaded it lists only projects that can start now (`availableOnly: false` lists all), as rows of name, cost and progress as the research window shows them, with `counts` of the finished and locked ones. `detail: "normal"` gives the old rows.
 - The proxy's startup guidance and the getting-started guide follow how agents play now: main alone runs the clock, dialogs, drafting and blueprints; the steward has a standing assignment (work, schedules, beds); a tactician plans fights. The unused sentinel and builder roles are gone. Every mention of `advance_time` says to give a `speed`.
 - The schemas of `save_game`, `load_game`, `leave_game` and `start_setup` give the 40-character limit on a new save's name, which only the refusal said before.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.

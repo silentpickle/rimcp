@@ -289,6 +289,13 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   `settle_caravan`'s refusal without `confirm`.
 - `LaunchChecks.cs`: load lines and counts, launch range, choosing an arrival, reading its kind from the
   game's option, and what is still to load.
+- `BillWorkerChecks.cs`: which workers a bill's menu offers for a recipe, and how a restriction reads.
+- `AutonomousBillChecks.cs`: when a gestator's bill keeps the others waiting, a cycle's time left, and
+  finding what a building holds.
+- `ToolListChecks.cs`: the tool list's fingerprint, which tells an old proxy its list is out of date.
+- `FoodFlowChecks.cs`: food eaten, cooked and harvested per day, pawns joining, and days to grow.
+- `AnomalyChecks.cs`: the edge of safe containment, and entities that can't escape.
+- `ReferenceCatalogChecks.cs`: a trait's degrees in the reference export.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how

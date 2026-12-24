@@ -17,11 +17,13 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.From(request);
             bool colony = Current.Game != null && Find.ResearchManager != null;
-            bool availableOnly = context.Request.OptionalBool("availableOnly") == true;
-            if (availableOnly && !colony)
+            bool? asked = context.Request.OptionalBool("availableOnly");
+            if (asked == true && !colony)
             {
                 throw new BridgeException(HttpStatus.Conflict, "availableOnly needs a loaded colony.");
             }
+            bool availableOnly = OnlyAvailable(asked, colony);
+            ReadDetail detail = context.Request.Detail;
 
             ResearchProjectDef current = CurrentProject();
             IEnumerable<ResearchProjectDef> source = DefDatabase<ResearchProjectDef>.AllDefsListForReading
@@ -31,11 +33,54 @@ namespace RiMCP.Read
             Page<ResearchProjectDef> page = new Page<ResearchProjectDef>(source, context.Request);
 
             return ReadEnvelope.Ok(context, Dto.Obj(
-                Dto.Field("current", SerializeProject(current, ReadDetail.Full)),
+                Dto.Field("current", Describe(current, detail == ReadDetail.Summary ? detail : ReadDetail.Full, colony)),
                 Dto.Field("blockers", colony ? Blockers.ToArray(ResearchBlockers()) : null),
-                Dto.Field("projects", page.Items.Select(project => SerializeProject(project, context.Request.Detail)).ToArray())),
+                Dto.Field("counts", colony ? Counts() : null),
+                Dto.Field("projects", page.Items.Select(project => Describe(project, detail, colony)).ToArray())),
                 page.Truncated,
                 page.NextCursor, "projects");
+        }
+
+        // A colony that doesn't say gets what it could start now; with none loaded, every project.
+        internal static bool OnlyAvailable(bool? asked, bool colony)
+        {
+            return asked ?? colony;
+        }
+
+        private static Dictionary<string, object> Counts()
+        {
+            List<ResearchProjectDef> all = DefDatabase<ResearchProjectDef>.AllDefsListForReading;
+            int finished = all.Count(project => project.IsFinished);
+            int available = all.Count(project => project.CanStartNow);
+            return Dto.Obj(
+                Dto.Field("canStart", available),
+                Dto.Field("finished", finished),
+                Dto.Field("locked", all.Count - finished - available));
+        }
+
+        // The summary is a short row with the cost and progress the research window shows.
+        private static Dictionary<string, object> Describe(ResearchProjectDef project, ReadDetail detail, bool colony)
+        {
+            return project != null && colony && detail == ReadDetail.Summary
+                ? Row(project.defName, ReadUtil.DefLabel(project), project.CostApparent, project.ProgressApparent, project.IsFinished)
+                : SerializeProject(project, detail);
+        }
+
+        internal static Dictionary<string, object> Row(string defName, string label, float cost, float progress, bool finished)
+        {
+            Dictionary<string, object> row = Dto.Obj(
+                Dto.Field("defName", defName),
+                Dto.Field("label", label),
+                Dto.Field("cost", Math.Round(cost)));
+            if (finished)
+            {
+                row["finished"] = true;
+            }
+            else if (progress > 0f)
+            {
+                row["progress"] = Math.Round(progress);
+            }
+            return row;
         }
 
         // Why research is not progressing: no project, no bench the project can use (the bench
@@ -87,7 +132,7 @@ namespace RiMCP.Read
             return manager == null || CurrentProjectField == null ? null : CurrentProjectField.GetValue(manager) as ResearchProjectDef;
         }
 
-        public static object SerializeProject(ResearchProjectDef project, ReadDetail detail)
+        public static Dictionary<string, object> SerializeProject(ResearchProjectDef project, ReadDetail detail)
         {
             if (project == null)
             {

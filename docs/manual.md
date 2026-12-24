@@ -192,7 +192,11 @@ Start every session with `get_game_context`, then `get_colony_status` or `get_tu
   (`blockedBy`), storyteller and difficulty, expansions, build identity, and per-proxy play metrics.
 - `get_colony_status`: the dashboard. `topRisks` lists the colony's dangers worst first, each with
   what to read next; `mood` gives each pawn's break risk; `food` gives stored meals and raw nutrition,
-  days left and the trend.
+  days left and the trend. `trend` is how the stock moved. `flow` is what people did, per day, from the
+  game's own records: nutrition eaten, meals cooked, plants harvested (of any kind). `standingCrops`
+  lists each sown food crop with its ripe plants, its nutrition when full grown, and the days until
+  then on its soil, if it stays warm and lit. Both histories start again when a save is loaded, and
+  need six hours.
 - `get_turn_digest`: a 2 KiB turn read: pause, blocking windows and their decisions, immediate risks,
   top movers, food, recent letters and the last advance's outcome.
 
@@ -561,11 +565,22 @@ recharger takes another mech. A `mechsNotCharging` danger lists the mechs that w
 
 ### Research
 
-`get_research` shows the current project and what blocks it. `set_research_project` chooses one by
+`get_research` shows the current project, what blocks it, and a short row for each project that can
+start now. `counts` says how many more are finished or locked: `availableOnly: false` lists them all,
+and `detail: "normal"` adds prerequisites, benches and descriptions. `set_research_project` chooses one by
 defName and reports blockers such as a missing bench. A project that cannot start yet is refused
 with what it is missing: unfinished prerequisites, techprints, a research bench, a mechanitor, or
 things to study. Add `researchDone` to `advance_time` to stop
 when it finishes; the completion window then appears in `blockedBy`.
+
+### Anomaly
+
+`get_anomaly` reads the Anomaly expansion (it refuses when that isn't active). `monolith` has the
+level, `next` with the entities the next level needs, and `canActivate` or the game's reason in
+`cannotActivate`. `codex` names the entities discovered, out of how many. `platforms` lists each
+holding platform on the map: its strength, what its entity needs (`contained`), the average days
+between escape attempts, activity from 0 to 1, and `study`. The top-level `study` lists what else can
+be studied. Studying is a right-click order; activating the monolith is still the player's.
 
 ### Quests
 
@@ -743,8 +758,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 
 - `search_defs` and `get_def` read loaded definitions, mods' included. `get_info` reads info-card
   stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
-- `export_reference` writes the building catalog, research tree and setup lists as JSON under the
-  game's save-data folder.
+- `export_reference` writes the building catalog, the research tree with what each project unlocks,
+  setup lists, trait degrees, work types and xenotypes as JSON under the game's save-data folder.
 - `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar
   flare now, any other incident by its `incidentDef` (on the map or on a caravan), or a mental break
   or a bleeding wound on one pawn, for setting up a test on a disposable save. It needs **Test incidents** on the Safety
