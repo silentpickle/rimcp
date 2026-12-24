@@ -6,9 +6,9 @@ The cache script uses an installed `ilspycmd`, available from the .NET tool ecos
 
 ```sh
 python3 scripts/cache-game-source.py \
-  --game-build '1.6.4871 rev597' \
+  --game-build '1.7.5041 rev1065' \
   --package ludeon.rimworld \
-  --assembly '/path/to/RimWorld/Data/Managed/Assembly-CSharp.dll'
+  --assembly '/path/to/RimWorld.app/Contents/MacOS/Assembly-CSharp.dll'
 ```
 
 For a mod, pass its package ID and its actual assembly for the loaded game version. Use `--reference-dir` for a directory of matching dependency assemblies. The printed path contains the source and a manifest with the build, package ID, assembly SHA-256, and decompiler version. It defaults to `~/.cache/rimcp/source`, with `--cache` available for other machines or tests. An exact rerun reuses the entry.
@@ -22,8 +22,8 @@ Search the cache with `rg` for the def, method or UI action. Follow the call int
 Use a RimSage checkout with the local stdio and `get_source_provenance` support described below. It needs Bun, ripgrep, installed game data, and C# decompiled from the corresponding game assembly. The following example uses sibling `rimcp` and `RimSage` checkouts and starts in the `rimcp` repo. Set the installation paths to the game you intend to investigate. On macOS, the importer root is the directory with both `Version.txt` and `Data/*/Defs`. The managed assembly can be under `Contents/Resources/Data/Managed` in the same app bundle.
 
 ```sh
-rimworld_install='/path/to/RimWorldMac.app'
-rimworld_assembly="$rimworld_install/Contents/Resources/Data/Managed/Assembly-CSharp.dll"
+rimworld_install='/path/to/RimWorld.app'
+rimworld_assembly="$rimworld_install/Contents/MacOS/Assembly-CSharp.dll"
 rimworld_build=$(tr -d '\r\n' < "$rimworld_install/Version.txt")
 rimworld_source_cache=$(python3 scripts/cache-game-source.py \
   --game-build "$rimworld_build" \
