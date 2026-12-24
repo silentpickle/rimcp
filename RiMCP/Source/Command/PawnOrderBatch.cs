@@ -64,7 +64,28 @@ namespace RiMCP.Command
                 Dto.Field("refused", outcomes.Count - given),
                 Dto.Field("refusals", OrderRefusals.Group(outcomes.Where(outcome => !outcome.Given)
                     .Select(outcome => new OrderRefusals.Refusal(outcome.Index, PawnName(context.Map, orders[outcome.Index].PawnId), outcome.Refusal)))),
+                Dto.Field("warnings", LiftWarnings(outcomes)),
                 Dto.Field("results", outcomes.Select(outcome => outcome.Dto).ToArray())));
+        }
+
+        // Each order's warnings, moved from its result to the top of the reply, where they are seen.
+        internal static object[] LiftWarnings(IEnumerable<OrderOutcome> outcomes)
+        {
+            List<object> lifted = new List<object>();
+            foreach (OrderOutcome outcome in outcomes)
+            {
+                object result;
+                outcome.Dto.TryGetValue("result", out result);
+                Dictionary<string, object> data = result as Dictionary<string, object>;
+                object warnings = null;
+                if (data == null || !data.TryGetValue("warnings", out warnings))
+                {
+                    continue;
+                }
+                data.Remove("warnings");
+                lifted.Add(Dto.Obj(Dto.Field("order", outcome.Index), Dto.Field("pawnId", outcome.Dto["pawnId"]), Dto.Field("warnings", warnings)));
+            }
+            return lifted.Count == 0 ? null : lifted.ToArray();
         }
 
         private static string PawnName(Map map, string pawnId)

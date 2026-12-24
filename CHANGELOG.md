@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.
 
+- `order_pawn`, `order_pawns` and `choose_pawn_action` warn (`warnings`) when an order ends or passes within reach of a hostile turret or a sleeping hostile, or close enough to wake one, naming the nearest three with their distance and range. The order is still given.
 - `order_pawns` gives `refusals`: the pawns whose order was refused, by name, with the game's reason, one row per reason. Before, the reasons were only inside the separate results.
 
 ### Fixed
