@@ -14,7 +14,7 @@ namespace RiMCP.Command
         public int Id;
         public string Label;
         public int Count;
-        // The group's toil, as get_map_survey's movers name it in stage.
+        // The group's toil, as get_map_survey's movers name it in stage, without its LordToil_ prefix.
         public string Stage;
         public bool Attacking;
     }
@@ -89,7 +89,7 @@ namespace RiMCP.Command
                 Id = lord.loadID,
                 Label = lord.faction?.Name ?? seen[0].KindLabel,
                 Count = seen.Count,
-                Stage = toil.GetType().Name,
+                Stage = toil.GetType().Name.Replace("LordToil_", ""),
                 Attacking = IsAttack(toil.GetType(), toil.ForceHighStoryDanger)
             };
         }

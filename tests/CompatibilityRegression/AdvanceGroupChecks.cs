@@ -14,8 +14,8 @@ internal static partial class Program
     private const int GroupFrame = GroupStart + 10;
     private const int RaidGroup = 5;
     private const int RaidSize = 8;
-    private const string StageName = "LordToil_Stage";
-    private const string AttackName = "LordToil_AssaultColony";
+    private const string StageName = "Stage";
+    private const string AttackName = "AssaultColony";
 
     private static void RegisterAdvanceGroupChecks()
     {
@@ -60,8 +60,8 @@ internal static partial class Program
     {
         object[] attack = { Group(AttackName, true) };
         Check(Events(GroupRun(attack, attack)).Length == 0, "a group already attacking does not stop the run");
-        Check(Events(GroupRun(attack, new[] { Group("LordToil_KidnapCover", true) })).Length == 0, "one attack stage after another is the same attack");
-        Check(Events(GroupRun(attack, new[] { Group("LordToil_ExitMap", false) })).Length == 0, "a group giving up does not stop the run");
+        Check(Events(GroupRun(attack, new[] { Group("KidnapCover", true) })).Length == 0, "one attack stage after another is the same attack");
+        Check(Events(GroupRun(attack, new[] { Group("ExitMap", false) })).Length == 0, "a group giving up does not stop the run");
         Check(Events(GroupRun(new[] { Group(StageName, false) }, new[] { Group(StageName, false) })).Length == 0, "a group still staging does not stop the run");
     }
 

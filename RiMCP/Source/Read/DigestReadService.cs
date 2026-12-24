@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using RimWorld;
@@ -13,6 +14,7 @@ namespace RiMCP.Read
     {
         private const int DigestBytes = 2048;
         private const int MaxStopWindows = 3;
+        private const int MaxRecentEvents = 3;
         // Lowest to highest retention priority, after ordinary digest fields.
         internal static readonly string[] PriorityFields = { "advance", "blockingDetails", "blockedBy", "paused" };
 
@@ -84,6 +86,8 @@ namespace RiMCP.Read
                 // what answer_letter takes.
                 Dto.Field("stoppedBy", run.StoppedBy == null ? null : Dto.Obj(
                     Dto.Field("kind", run.StoppedBy.Kind),
+                    Dto.Field("pawnId", run.StoppedBy.PawnId),
+                    Dto.Field("pawn", Bounded(run.StoppedBy.PawnName)),
                     Dto.Field("detail", Bounded(run.StoppedBy.Detail)),
                     Dto.Field("letterId", run.StoppedBy.LetterId))),
                 Dto.Field("startTick", run.StartTick),
@@ -94,11 +98,18 @@ namespace RiMCP.Read
                 Dto.Field("blockedAtStop", BlockedAtStop(run)),
                 Dto.Field("droppedEvents", run.DroppedEvents > 0 ? (int?)run.DroppedEvents : null),
                 Dto.Field("summary", run.Summary.Describe(researchLimit: 2)),
-                Dto.Field("recentEvents", run.Events.Skip(Math.Max(0, run.Events.Count - 3)).Select(change => Dto.Obj(
+                Dto.Field("recentEvents", RecentEvents(run).Select(change => Dto.Obj(
                     Dto.Field("kind", change.Kind),
                     Dto.Field("tick", change.Tick),
                     Dto.Field("pawnId", change.PawnId),
                     Dto.Field("detail", Bounded(change.Detail)))).ToArray()));
+        }
+
+        // The colony's own latest events. The summary counts what became of hostiles.
+        internal static List<AdvanceEvent> RecentEvents(AdvanceRun run)
+        {
+            List<AdvanceEvent> events = run.Events.Where(change => !change.Background).ToList();
+            return events.Skip(Math.Max(0, events.Count - MaxRecentEvents)).ToList();
         }
 
         private static string[] BlockedAtStop(AdvanceRun run)

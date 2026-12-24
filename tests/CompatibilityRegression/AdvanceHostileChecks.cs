@@ -22,6 +22,7 @@ internal static partial class Program
         Test("HO4_event_room", CheckHostileEventRoom);
         Test("HO5_hostiles_cleared", CheckHostilesCleared);
         Test("HO6_dead_note", CheckDeadPawnNote);
+        Test("HO7_digest_events", CheckDigestLeavesOutHostiles);
     }
 
     private static object Hostile(int id, params object[] state)
@@ -121,6 +122,18 @@ internal static partial class Program
         Check(Field<string>(run(ClearedOnly), "EndReason") == "hostilesCleared", "the last threat gone stops a run that asks");
         object quiet = run(null);
         Check(Field<string>(quiet, "Status") == "running" && Events(quiet).SequenceEqual(ClearedOnly), "and is only recorded in one that does not");
+    }
+
+    private static void CheckDigestLeavesOutHostiles()
+    {
+        object game = new object();
+        object run = AdvanceRun(game, Hostiles(game, HostileStart, Hostile(FirstRaider)));
+        object frame = Observation(game, HostileFrame, TimeSpeed.Superfast, letters: new[] { Letter(FirstRaider, "Trader", false) });
+        Field<IDictionary>(frame, "Hostiles")[FirstRaider] = Hostile(FirstRaider, "Dead", true);
+        Step(run, frame);
+        Check(string.Join(",", Events(run)) == "letter,hostileDied", "the run records both: " + string.Join(", ", Events(run)));
+        object[] recent = ((IEnumerable)Invoke("RiMCP.Read.DigestReadService", "RecentEvents", run)).Cast<object>().ToArray();
+        Check(recent.Length == 1 && Field<string>(recent[0], "Kind") == "letter", "the digest's few latest events are the colony's own");
     }
 
     private static void CheckDeadPawnNote()
