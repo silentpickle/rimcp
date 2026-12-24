@@ -8,15 +8,11 @@ using Verse;
 namespace RiMCP.Command
 {
     // Precepts of the colonists' ideoligions that give a bad thought for what an operation does. The game says
-    // nothing about them when an operation is booked.
+    // nothing about them when an operation is booked. Without Ideology, the classic precepts still give theirs.
     internal static class OperationObjections
     {
         public static string[] For(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
         {
-            if (!ModsConfig.IdeologyActive)
-            {
-                return Array.Empty<string>();
-            }
             HashSet<HistoryEventDef> events = new HashSet<HistoryEventDef>(Events(pawn, recipe, part).Where(each => each != null));
             if (events.Count == 0)
             {
@@ -38,13 +34,19 @@ namespace RiMCP.Command
             }
             if (worker is Recipe_InstallArtificialBodyPart || worker is Recipe_ImplantXenogerm)
             {
-                return new[] { HistoryEventDefOf.InstalledProsthetic };
+                return OnlyWithIdeology(HistoryEventDefOf.InstalledProsthetic);
             }
             if (worker is Recipe_AdministerIngestible)
             {
                 return Drug(recipe.ingredients[0].filter.AllowedThingDefs.First());
             }
             return worker is Recipe_ExecuteByCut && pawn.RaceProps.Humanlike ? Execution(pawn) : Enumerable.Empty<HistoryEventDef>();
+        }
+
+        // Events the game leaves out without the expansion.
+        private static IEnumerable<HistoryEventDef> OnlyWithIdeology(HistoryEventDef recorded)
+        {
+            return ModsConfig.IdeologyActive ? new[] { recorded } : Enumerable.Empty<HistoryEventDef>();
         }
 
         private static IEnumerable<HistoryEventDef> Harvest(Pawn pawn)
