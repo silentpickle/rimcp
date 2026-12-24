@@ -46,6 +46,24 @@ internal static class IlReader
         return found;
     }
 
+    /// <summary>The name of the method an instruction calls, or null when the game no longer has it.</summary>
+    public static string? Called(MethodBase method, Instruction call)
+    {
+        try
+        {
+            return method.Module.ResolveMethod(call.Operand, TypeArguments(method), MethodArguments(method))?.Name;
+        }
+        catch (Exception e) when (e is MissingMemberException or TypeLoadException)
+        {
+            // MemberScan's references rule reports it.
+            return null;
+        }
+    }
+
+    private static Type[]? TypeArguments(MethodBase method) => method.DeclaringType?.GetGenericArguments();
+
+    private static Type[]? MethodArguments(MethodBase method) => method.IsGenericMethod ? method.GetGenericArguments() : null;
+
     private static int SizeOf(OpCode code, byte[] body, int at) => code.OperandType == OperandType.InlineSwitch
         ? IntSize + IntSize * BitConverter.ToInt32(body, at)
         : Sizes.GetValueOrDefault(code.OperandType, IntSize);
