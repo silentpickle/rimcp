@@ -32,11 +32,11 @@ internal static partial class Program
     {
         object snapshot = NewRead("DangerSnapshot");
         AddPrivate(snapshot, "bleeders", "Bleeder", "Pawn", PinPawn("Scratched", PinPawnNumber), "TicksLeft", null);
-        AddPrivate(snapshot, "bleeders", "Bleeder", "Pawn", PinPawn("Jesse", PinSecondPawnNumber), "TicksLeft", HalfDayTicks);
+        AddPrivate(snapshot, "bleeders", "Bleeder", "Pawn", PinPawn("Jesse", PinSecondPawnNumber), "Downed", true, "TicksLeft", HalfDayTicks);
         string rows = RowsJson(snapshot);
         Check(rows.Contains("\"code\":\"bleeding\",\"severity\":\"major\""), "the soonest to die sets the level: " + rows);
         Check(rows.IndexOf("Jesse", StringComparison.Ordinal) < rows.IndexOf("Scratched", StringComparison.Ordinal), "the soonest to die is named first: " + rows);
-        Check(rows.Contains("\"ticksToBleedOut\":" + HalfDayTicks), "the row says how long is left: " + rows);
+        Check(rows.Contains("\"downed\":true,\"ticksToBleedOut\":" + HalfDayTicks), "the row says how long is left: " + rows);
     }
 
     private static void CheckResearchRow()

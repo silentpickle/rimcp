@@ -21,6 +21,7 @@ namespace RiMCP.Read
         private sealed class Bleeder
         {
             public Pawn Pawn;
+            public bool Downed;
             // Null when it will not die of the bleeding.
             public int? TicksLeft;
         }
@@ -102,7 +103,7 @@ namespace RiMCP.Read
             UrgentlyHungry += ColonyDangers.UrgentlyHungry(pawn) ? 1 : 0;
             if (ColonyDangers.Bleeding(pawn))
             {
-                bleeders.Add(new Bleeder { Pawn = pawn, TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
+                bleeders.Add(new Bleeder { Pawn = pawn, Downed = ColonyDangers.Downed(pawn), TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
             }
             DangerLevel risk = ColonyDangers.BreakRisk(pawn);
             if (risk != DangerLevel.None)
@@ -236,7 +237,7 @@ namespace RiMCP.Read
                 "Core pawns are bleeding from untended wounds, walking or not: have them tended, in a bed if there is one.",
                 bleeders.Count, "list_pawns?filter=core&include=health",
                 soonestFirst.Take(MaxExamples).Select(entry => PawnExample(entry.Pawn,
-                    Dto.Field("downed", entry.Pawn.Downed ? (object)true : null),
+                    Dto.Field("downed", entry.Downed ? (object)true : null),
                     Dto.Field("ticksToBleedOut", entry.TicksLeft)))));
         }
 
