@@ -409,10 +409,13 @@ internal static partial class Program
         {
             Check((string)Invoke(service, "KindForDef", NewDef(subclasses[i])) == ListedKinds[i], subclasses[i].Name + " instance kind");
         }
-        // A subclass of a listed type: an instance is that kind, but the type itself is named for itself.
+        // A subclass of a listed type has that type's kind and place, whether asked by a def or by the type.
         Check((string)Invoke(service, "KindForDef", NewDef(typeof(RegressionThingDef))) == "thing", "a ThingDef subclass instance is a thing");
-        Check((string)Invoke(service, "KindForType", typeof(RegressionThingDef)) == "regressionThing", "a ThingDef subclass type is named for itself: " + Invoke(service, "KindForType", typeof(RegressionThingDef)));
-        Check((int)Invoke(service, "LegacyKindSortIndex", typeof(RegressionThingDef)) == UnlistedSortIndex, "a ThingDef subclass sorts as unlisted");
+        for (int i = 0; i < subclasses.Length; i++)
+        {
+            Check((string)Invoke(service, "KindForType", subclasses[i]) == ListedKinds[i], subclasses[i].Name + " type kind");
+            Check((int)Invoke(service, "LegacyKindSortIndex", subclasses[i]) == i, subclasses[i].Name + " sort index");
+        }
         // Unlisted types are named for themselves, without "Def".
         Check((string)Invoke(service, "KindForDef", NewDef(typeof(HediffDef))) == "hediff", "an unlisted def instance");
         Check((string)Invoke(service, "KindForType", typeof(HediffDef)) == "hediff", "an unlisted def type");
