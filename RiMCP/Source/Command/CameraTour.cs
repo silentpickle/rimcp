@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.Serialization;
 using RimWorld;
@@ -104,6 +105,7 @@ namespace RiMCP.Command
         // Every target is looked up first, so a wrong id is refused before the camera moves.
         private static void Start(ShotBody[] shots, string who, float now)
         {
+            TourRules.PlaceCells(shots, Find.CurrentMap?.uniqueID.ToString(CultureInfo.InvariantCulture));
             TourRules.ForEach(shots, CameraCommandService.RequireTarget);
             if (active != null)
             {
@@ -150,6 +152,15 @@ namespace RiMCP.Command
             }
         }
 
+        // A cell shot that names no map means the one shown now, not the one an earlier shot will leave open.
+        public static void PlaceCells(ShotBody[] shots, string shownMapId)
+        {
+            foreach (ShotBody shot in shots.Where(shot => shot.X.HasValue && string.IsNullOrWhiteSpace(shot.MapId)))
+            {
+                shot.MapId = shownMapId;
+            }
+        }
+
         // Runs a check on every shot, and says which shot a refusal is about.
         public static void ForEach(ShotBody[] shots, Action<ShotBody> check)
         {
@@ -165,7 +176,7 @@ namespace RiMCP.Command
             {
                 check(shot);
             }
-            catch (CommandException refusal)
+            catch (BridgeException refusal)
             {
                 throw new CommandException(refusal.StatusCode, "shots[" + index + "]: " + refusal.Message);
             }
@@ -242,7 +253,8 @@ namespace RiMCP.Command
             return false;
         }
 
-        // A target that died, left or went out of sight since the tour began is passed over.
+        // A target that died, left or went out of sight since the tour began is passed over, and so is a cell
+        // on a map that has closed.
         private bool Shown(ShotBody shot)
         {
             try
@@ -250,7 +262,7 @@ namespace RiMCP.Command
                 sight = CameraCommandService.Look(shot);
                 return true;
             }
-            catch (CommandException refusal)
+            catch (BridgeException refusal)
             {
                 skipped.Add(Dto.Obj(Dto.Field("shot", index + 1), Dto.Field("reason", refusal.Message)));
                 return false;

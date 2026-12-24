@@ -596,6 +596,8 @@ read at once, where a tool per question would each need its own.
   button. It never starts again by itself.
 - **A missing target is passed over, not an error.** Every target is checked before the camera moves, so a
   wrong id is refused. One that dies or leaves during the tour is listed in `skipped`.
+- **A bare cell belongs to the map shown at the start.** A shot can open another map, so a cell's map is
+  fixed before the check, and the check and the shot mean the same place.
 
 ## Planning marks
 

@@ -52,6 +52,8 @@ internal static partial class Program
         Test("VS11_tour_length", CheckTourLength);
         Test("VS12_fire_cost", CheckFireCost);
         Test("VS13_permit_holder", CheckPermitHolder);
+        Test("VS14_tour_map", CheckTourMap);
+        Test("VS15_closed_map", CheckClosedMap);
     }
 
     private static void CheckPathSymbols()
@@ -244,6 +246,36 @@ internal static partial class Program
         };
         Check(wrong.All(json => TourRefusal(json) != null), "passes: " + wrong.FirstOrDefault(json => TourRefusal(json) == null));
         Check(TourRefusal("{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1}]}").StartsWith("shots[1]: ", StringComparison.Ordinal), "a refusal says which shot");
+    }
+
+    private static string[] ShotMaps(string shots)
+    {
+        object body = VisibleBody("RiMCP.Command.TourBody", shots);
+        var made = (Array)body.GetType().GetProperty("Shots").GetValue(body);
+        Invoke(TourRulesType, "PlaceCells", made, "0");
+        return made.Cast<object>().Select(shot => (string)shot.GetType().GetProperty("MapId").GetValue(shot)).ToArray();
+    }
+
+    // The first shot may open another map; the cell after it still means the map shown at the start.
+    private static void CheckTourMap()
+    {
+        string[] maps = ShotMaps("{\"shots\":[{\"targetId\":\"Human12\"},{\"x\":120,\"z\":80},{\"x\":1,\"z\":1,\"mapId\":\"3\"},{\"worldObjectId\":4}]}");
+        Check(maps.SequenceEqual(new[] { null, "0", "3", null }), "the shots are on " + Json.Serialize(maps));
+    }
+
+    // A map can close between two shots, as a caravan's camp does. The tour goes on without that shot.
+    private static void CheckClosedMap()
+    {
+        WithSightGame(sight =>
+        {
+            object body = VisibleBody("RiMCP.Command.TourBody", "{\"shots\":[{\"x\":1,\"z\":1,\"mapId\":\"3\"}]}");
+            object shots = body.GetType().GetProperty("Shots").GetValue(body);
+            Type type = mod.GetType("RiMCP.Command.Tour", true);
+            object tour = Activator.CreateInstance(type, shots, "Ana");
+            bool shown = (bool)type.GetMethod("Shown", SightFields).Invoke(tour, new[] { ((Array)shots).GetValue(0) });
+            var skipped = (List<object>)type.GetField("skipped", SightFields).GetValue(tour);
+            Check(!shown && skipped.Count == 1, "the shot is passed over: " + Json.Serialize(skipped));
+        });
     }
 
     // A default shot is a one-second pan and a five-second hold; a cut has no pan.

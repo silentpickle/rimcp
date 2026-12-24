@@ -976,7 +976,8 @@ as its carrier or corpse.
 `play_tour` shows a list of `shots` one after another and returns at once. A shot takes what
 `focus_camera` takes, with `hold` (seconds to stay once the camera is there, 5 by default) and an
 optional `caption`. A pawn or a caravan is followed while it is held, and a target gone by its turn is
-passed over and listed in `skipped`. Call it with no arguments to read the shot that is on, the seconds
+passed over and listed in `skipped`. A cell without `mapId` is on the map shown when the tour starts,
+whatever map an earlier shot opens. Call it with no arguments to read the shot that is on, the seconds
 left, or how the last tour ended; `get_screen` gives the same as `tour`. `stop: true` ends it. So does
 the player, the moment they pan, zoom or change the view, and so does any other camera call.
 
