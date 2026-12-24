@@ -67,3 +67,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   would look dead at night. Whether a grid has too little is judged on what it makes and uses now.
 - **The deconstruct order is given, then warned about.** It can be cancelled until a colonist does the
   work, and `designate` has no preview.
+
+## Plan stages
+
+- **Rooms are found on the planned map.** A room is a part of the map closed in by walls, rock and
+  doors once the plan is built, so partitions, rooms built from lines and rooms that only get
+  furniture are all listed, not just `perimeter` entries. A room with an opening left empty is not
+  closed, and its buildings are listed under `outsideRooms`.
+- **Each building is listed once.** A wall two rooms share goes to the first, so the stages add up to
+  the plan's material.
+- **It is asked for, not always given.** Most previews are small and don't need it.

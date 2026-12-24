@@ -350,7 +350,9 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 2. Preview one large `place_blueprint` call: a perimeter (`shape` with `width` and `height`), its
    `openings`, a `Door` placement in each opening, interior partitions as lines (a line takes
    `openings` for its doors too), and `columns: true` once both interior sides are over 12. Up to 50 entries and 256 placements per call.
-3. Check rejections, the material budget, columns and roof support. Then submit the same call with
+3. Check rejections, the material budget, columns and roof support. With `stages: true` the preview
+   also lists the work room by room (walls, doors, roof, floor, furniture); a stage's `short` is what
+   the colony lacks once the stages before it are supplied. Then submit the same call with
    `preview: false` and a `requestId`. A `stuff` given for a building made of no material, such
    as a campfire, is ignored and said in `notes` (`note` in `check_placement`).
 4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
