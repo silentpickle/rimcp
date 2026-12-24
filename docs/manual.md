@@ -822,7 +822,7 @@ members of the colony's caravans and for anyone being carried; `away` says where
 ### Camera and screen
 
 `get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the
-map it gives the `center` cell and its `room`, the `zoom`, the `visible` rectangle, `counts` of pawns by
+map it gives the `center` cell and its `room` (with `roomStats` at `detail: "normal"`), the `zoom`, the `visible` rectangle, `counts` of pawns by
 role, up to 30 `pawns` (the colony's people first), `fires` and human `corpses`. In the world view it
 gives the `objects` in view. `selected`, `inspectTabs` and `inspectTab` describe the selection and its
 panes, `mainTab` the tab open along the bottom, and `windows` anything open over the game.
@@ -855,6 +855,10 @@ RimMCP button, so with the button hidden or agent messages off the reply has `do
 interface comes back when the time is up, when the player presses a key or clicks, and when a window
 needs an answer; `show: true` brings it back at once. It is refused while a window is waiting, and
 leaves the player's own screenshot mode alone.
+
+`show_pawn_card` opens a small card about one person at the top left: portrait, mood, worst injury,
+weapon and strongest tie, kept up to date while it is open. It closes after `seconds` (15 by default),
+when another is shown, or with `hide: true`. It never pauses the game.
 
 ## Several agents at once
 

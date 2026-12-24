@@ -97,7 +97,11 @@ namespace RiMCP.Read
         private const int DefaultEntries = 30;
         private const int PawnEntries = 20;
         // Room in the reply for everything but the entries.
-        private const int EnvelopeBytes = 700;
+        private const int EnvelopeBytes = 1000;
+        // A field's name and punctuation, or a row's comma.
+        private const int FieldBytes = 12;
+        // The part of that room battle names may take, so naming a fight never pushes out an entry.
+        private const int NameBytes = 500;
 
         public static BridgeResponse GetColonyLog(BridgeRequest request, RouteMatch route)
         {
@@ -123,11 +127,11 @@ namespace RiMCP.Read
             int budget = ReadReplyBudget.MaxBytes(request) - EnvelopeBytes;
             // A first read takes the latest entries; a later one carries on from where it was.
             IEnumerable<LogLine> source = after.HasValue ? shown : Enumerable.Reverse(shown);
-            List<KeyValuePair<LogLine, Dictionary<string, object>>> page = LogRules.Fill(source.Select(Row), limit, budget, row => Bytes(row.Value))
+            List<KeyValuePair<LogLine, Dictionary<string, object>>> page = LogRules.Fill(source.Select(Row), limit, budget, row => Bytes(row.Value) + FieldBytes)
                 .OrderBy(row => row.Key.Entry.LogID).ToList();
             bool more = after.HasValue && page.Count < shown.Count;
             int covered = more ? page[page.Count - 1].Key.Entry.LogID : Math.Max(after ?? 0, fresh.Select(line => line.Entry.LogID).DefaultIfEmpty(0).Max());
-            NameBattles(page);
+            NameBattles(page, NameBytes);
             return Dto.Obj(
                 Dto.Field("entries", page.Select(row => row.Value).ToArray()),
                 Dto.Field("more", more),
@@ -152,7 +156,7 @@ namespace RiMCP.Read
             return social.Count > 0 && LogRules.MayHaveLost(social.Count, social.Min(entry => entry.LogID), after);
         }
 
-        private static int Bytes(object row)
+        internal static int Bytes(object row)
         {
             return Encoding.UTF8.GetByteCount(Json.Serialize(row));
         }
@@ -175,7 +179,7 @@ namespace RiMCP.Read
                 .OrderByDescending(line => line.Entry.LogID).ToList();
             List<KeyValuePair<LogLine, Dictionary<string, object>>> rows = lines.Take(PawnEntries)
                 .Select(line => new KeyValuePair<LogLine, Dictionary<string, object>>(line, Describe(line, pawn))).ToList();
-            NameBattles(rows);
+            NameBattles(rows, int.MaxValue);
             return Dto.Obj(Dto.Field("entries", rows.Select(row => row.Value).ToArray()), Dto.Field("total", lines.Count));
         }
 
@@ -199,7 +203,7 @@ namespace RiMCP.Read
 
         // Names each fight on its first entry, as the tab heads it. The game makes a name up from its
         // shared random numbers, which a read must leave as they were.
-        private static void NameBattles(List<KeyValuePair<LogLine, Dictionary<string, object>>> rows)
+        private static void NameBattles(List<KeyValuePair<LogLine, Dictionary<string, object>>> rows, int spare)
         {
             HashSet<Battle> named = new HashSet<Battle>();
             Rand.PushState();
@@ -207,13 +211,26 @@ namespace RiMCP.Read
             {
                 foreach (KeyValuePair<LogLine, Dictionary<string, object>> row in rows.Where(row => row.Key.Battle != null && named.Add(row.Key.Battle)))
                 {
-                    row.Value["battle"] = GameText.Clean(row.Key.Battle.GetName());
+                    spare = NameBattle(row, spare);
                 }
             }
             finally
             {
                 Rand.PopState();
             }
+        }
+
+        // Gives the bytes left for names; a name that does not fit is left out.
+        private static int NameBattle(KeyValuePair<LogLine, Dictionary<string, object>> row, int spare)
+        {
+            string name = GameText.Clean(row.Key.Battle.GetName());
+            int left = spare - Bytes(name) - FieldBytes;
+            if (left < 0)
+            {
+                return spare;
+            }
+            row.Value["battle"] = name;
+            return left;
         }
 
         private static List<Pawn> Concerned(LogEntry entry)

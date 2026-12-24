@@ -121,7 +121,7 @@ namespace RiMCP.Read
 
         // What the other is to this pawn, as the Social tab words it: the closest relation, including
         // ones the game works out, such as siblings and cousins, which are in no pawn's own list.
-        private static string RelationLabel(Pawn pawn, Pawn other)
+        public static string RelationLabel(Pawn pawn, Pawn other)
         {
             PawnRelationDef relation = other.relations == null ? null : pawn.GetMostImportantRelation(other);
             return relation == null ? null : relation.GetGenderSpecificLabelCap(other);

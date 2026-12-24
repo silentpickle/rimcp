@@ -39,6 +39,7 @@ internal static partial class Program
         Test("OV15_caption_arguments", CheckCaptionArguments);
         Test("OV16_caption_lines", CheckCaptionLines);
         Test("OV17_clean_shot", CheckCleanShotEnds);
+        Test("OV18_card_arguments", CheckPawnCardArguments);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -309,5 +310,27 @@ internal static partial class Program
         Func<bool, bool, string> refusal = (playersOwn, waiting) => (string)Invoke(CameraType("CleanShot"), "Refusal", playersOwn, waiting);
         Check(refusal(false, false) == null, "nothing in the way");
         Check(refusal(true, false) != null && refusal(false, true) != null, "the player's own mode and a waiting window are left alone");
+    }
+
+    private static void CheckPawnCardArguments()
+    {
+        const int LongestSeconds = 120;
+        Type service = CameraType("PawnCardCommandService");
+        Type type = service.GetNestedType("PawnCardBody", BindingFlags.NonPublic | BindingFlags.Public);
+        Action<string, int?, bool> validate = (pawn, seconds, hide) =>
+        {
+            object body = Activator.CreateInstance(type);
+            type.GetProperty("PawnId").SetValue(body, pawn);
+            type.GetProperty("Seconds").SetValue(body, seconds);
+            type.GetProperty("Hide").SetValue(body, hide);
+            Invoke(service, "Validate", body);
+        };
+        validate("Human12", null, false);
+        validate("Human12", LongestSeconds, false);
+        validate(null, null, true);
+        ExpectCommandError(BadRequest, () => validate(null, null, false));
+        ExpectCommandError(BadRequest, () => validate("Human12", null, true));
+        ExpectCommandError(BadRequest, () => validate("Human12", 0, false));
+        ExpectCommandError(BadRequest, () => validate("Human12", LongestSeconds + 1, false));
     }
 }

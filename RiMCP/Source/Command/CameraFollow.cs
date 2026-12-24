@@ -339,7 +339,7 @@ namespace RiMCP.Command
         }
 
         // A group with no zoom given is shown whole.
-        private static float StartSize(string zoom, List<Vector3> spots)
+        private static float? StartSize(string zoom, List<Vector3> spots)
         {
             if (zoom != null || spots.Count == 1)
             {
