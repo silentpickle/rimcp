@@ -151,7 +151,7 @@ namespace RiMCP.Read
             return room.TouchesMapEdge ? room.ContainedBeds.Count(bed => bed.Faction == Faction.OfPlayer) : 0;
         }
 
-        private static string RoomId(Map map, Room room, RoomRoleDef role)
+        internal static string RoomId(Map map, Room room, RoomRoleDef role)
         {
             Region region = room.FirstRegion;
             return region == null ? null : ReadUtil.StableSessionId("room", map.uniqueID, region.AnyCell, role?.defName);
@@ -184,7 +184,7 @@ namespace RiMCP.Read
         // as a room; leaving them out keeps the list to real rooms. OpenRooms adds back the outdoors
         // where colony beds stand, so a room opened to the outdoors is reported, not dropped. A room still under fog, such as an unopened ancient shrine, is
         // left out too, as the player cannot see it.
-        private static IEnumerable<Room> Rooms(Map map)
+        internal static IEnumerable<Room> Rooms(Map map)
         {
             if (map == null || map.regionGrid == null)
             {

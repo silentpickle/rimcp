@@ -287,13 +287,8 @@ namespace RiMCP.Command
                 anchors = entries.Select(p => new IntVec3(p.X.Value, 0, p.Z.Value)).ToArray();
                 footprints = buildings.Select((b, i) => GenAdj.OccupiedRect(anchors[i], b.Rotation, b.Def.Size)).ToArray();
                 for (int i = 0; i < buildings.Length; i++)
-                    if (BlocksApproach(buildings[i].Def))
+                    if (PlannedRoutes.Blocks(buildings[i].Def))
                         impassable.UnionWith(footprints[i]);
-            }
-
-            private static bool BlocksApproach(ThingDef def)
-            {
-                return def != null && !def.IsDoor && def.passability == Traversability.Impassable;
             }
 
             public string DoorBlocker(int index, Map map)
@@ -305,7 +300,7 @@ namespace RiMCP.Command
                 {
                     var cell = anchors[index] + direction;
                     if (cell.InBounds(map) && !cell.Fogged(map) && cell.Walkable(map) && !impassable.Contains(cell)
-                        && !cell.GetThingList(map).Any(t => BlocksApproach(t.def.entityDefToBuild as ThingDef)))
+                        && !cell.GetThingList(map).Any(t => PlannedRoutes.Blocks(t.def.entityDefToBuild as ThingDef)))
                         continue;
                     blocked.Add(cell);
                 }
@@ -356,6 +351,33 @@ namespace RiMCP.Command
                 return CoolerWarnings(map).Concat(PowerWarnings(map)).ToList();
             }
 
+            // The placements at these indexes, as the route check takes them.
+            private IEnumerable<RouteBuilding> RouteBuildings(IEnumerable<int> indexes)
+            {
+                return indexes.Select(i => new RouteBuilding { Entry = entries[i].EntryIndex, Def = buildings[i].Def, Footprint = footprints[i] });
+            }
+
+            // The routes people have now, or null when the plan blocks nothing. Read it before placing.
+            public PlannedRoutes RoutesBefore(Map map)
+            {
+                return PlannedRoutes.Before(map, RouteBuildings(Enumerable.Range(0, buildings.Length).Where(i => !NothingToBuild(i, map))));
+            }
+
+            // Off the map, unexplored, or built already: this plan changes nothing there.
+            private bool NothingToBuild(int index, Map map)
+            {
+                IntVec3 cell = anchors[index];
+                if (!cell.InBounds(map) || cell.Fogged(map))
+                    return true;
+                Thing existing = buildings[index].Existing(cell, map);
+                return existing != null && BuildPlacement.StateOf(existing) == "built";
+            }
+
+            public IEnumerable<object> RouteWarnings(PlannedRoutes before, List<int> standing)
+            {
+                return before == null ? Enumerable.Empty<object>() : before.Warnings(RouteBuildings(standing));
+            }
+
             private IEnumerable<object> PowerWarnings(Map map)
             {
                 for (int i = 0; i < buildings.Length; i++)
@@ -380,7 +402,7 @@ namespace RiMCP.Command
             {
                 if (impassable.Contains(cell) || !cell.InBounds(map) || cell.Fogged(map) || cell.Impassable(map))
                     return true;
-                return cell.GetThingList(map).Any(t => BlocksApproach(t.def.entityDefToBuild as ThingDef));
+                return cell.GetThingList(map).Any(t => PlannedRoutes.Blocks(t.def.entityDefToBuild as ThingDef));
             }
 
             // Radial coverage after construction. The game also needs a connected roof and
@@ -433,6 +455,8 @@ namespace RiMCP.Command
                 public readonly List<object> Warnings = new List<object>();
                 public readonly List<object> Verdicts;
                 public readonly List<IntVec3> PenMarkers = new List<IntVec3>();
+                // Placements that are there already or can be placed, by index.
+                public readonly List<int> Standing = new List<int>();
                 public readonly Dictionary<IntVec3, List<BuildPlacement>> Accepted = new Dictionary<IntVec3, List<BuildPlacement>>();
                 public readonly HashSet<IntVec3> Supports = new HashSet<IntVec3>();
                 public readonly HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>> PlannedAnchors = new HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>>();
@@ -451,6 +475,7 @@ namespace RiMCP.Command
                 for (int i = 0; i < buildings.Length; i++)
                     JudgePlacement(i, map, tally);
                 tally.Warnings.AddRange(PlacementWarnings(map));
+                tally.Warnings.AddRange(RouteWarnings(RoutesBefore(map), tally.Standing));
                 int[] effectIndices = includeEffects ? EffectIndices(map) : null;
                 return PreviewReply(map, rooms, tally, effectIndices);
             }
@@ -501,6 +526,7 @@ namespace RiMCP.Command
                 if (b.Def.holdsRoof) tally.Supports.UnionWith(footprints[index]);
                 tally.Verdicts?.Add(PlanEvaluation.Verdict(entries[index].EntryIndex, anchors[index], "alreadySatisfied"));
                 if (b.Def.HasComp(typeof(CompAnimalPenMarker))) tally.PenMarkers.Add(anchors[index]);
+                tally.Standing.Add(index);
                 tally.Satisfied++;
             }
 
@@ -543,6 +569,7 @@ namespace RiMCP.Command
                 }
                 if (b.Def.holdsRoof) tally.Supports.UnionWith(footprints[index]);
                 tally.PlannedAnchors.Add(identity);
+                tally.Standing.Add(index);
                 tally.Ready++;
                 AddCosts(b, tally.Costs);
             }

@@ -146,12 +146,13 @@ namespace RiMCP.Command
             string asked = "Place " + (kinds.Count == 1 ? kinds[0].label : "buildings");
             AgentLog.About(asked);
             PlaceTally tally = new PlaceTally();
+            PlannedRoutes routes = plan.RoutesBefore(map);
             for (int i = 0; i < buildings.Length; i++)
             {
                 PlaceOne(tally, buildings[i], placements[i], i, map, plan, compact);
             }
             LogPlaced(tally, kinds, asked);
-            return new CommandResult(tally.Applied > 0, PlacedReply(tally, buildings, map, plan, rooms));
+            return new CommandResult(tally.Applied > 0, PlacedReply(tally, buildings, map, plan, rooms, routes));
         }
 
         // Places one building, counts what happened, and lists it unless a compact reply leaves it out.
@@ -159,7 +160,7 @@ namespace RiMCP.Command
         {
             IntVec3 cell = new IntVec3(placement.X.Value, 0, placement.Z.Value);
             PlaceStep step = PlaceAt(building, cell, index, map, plan, tally.Placed);
-            tally.Count(step, building);
+            tally.Count(step, building, index);
             if (compact && step.Outcome != "rejected")
             {
                 return;
@@ -232,7 +233,7 @@ namespace RiMCP.Command
             return AgentLog.Count(tally.Applied, built ? "building" : "blueprint") + (tally.Applied > 0 ? " (" + Kinds(tally.PlacedKinds) + ")" : "");
         }
 
-        private static Dictionary<string, object> PlacedReply(PlaceTally tally, BuildPlacement[] buildings, Map map, BuildingPlan plan, PlacementBody[] rooms)
+        private static Dictionary<string, object> PlacedReply(PlaceTally tally, BuildPlacement[] buildings, Map map, BuildingPlan plan, PlacementBody[] rooms, PlannedRoutes routes)
         {
             Dictionary<string, object> data = Dto.Obj(
                 Dto.Field("applied", tally.Applied),
@@ -244,6 +245,7 @@ namespace RiMCP.Command
                 data["roofSupport"] = plan.SubmittedRoofCoverage(map, rooms);
             WithNotes(data, buildings);
             List<object> warnings = plan.PlacementWarnings(map);
+            warnings.AddRange(plan.RouteWarnings(routes, tally.Standing));
             if (warnings.Count > 0)
                 data["warnings"] = warnings.ToArray();
             return data;
@@ -273,12 +275,18 @@ namespace RiMCP.Command
             public readonly List<Thing> PlacedThings = new List<Thing>();
             public readonly List<ThingDef> PlacedKinds = new List<ThingDef>();
             public readonly List<string> Refusals = new List<string>();
+            // Placements that were there already or now are, by index.
+            public readonly List<int> Standing = new List<int>();
             public int Applied;
             public int Satisfied;
             public int Rejected;
 
-            public void Count(PlaceStep step, BuildPlacement building)
+            public void Count(PlaceStep step, BuildPlacement building, int index)
             {
+                if (step.Outcome != "rejected")
+                {
+                    Standing.Add(index);
+                }
                 if (step.Outcome == "applied")
                 {
                     PlacedThings.Add(step.Thing);

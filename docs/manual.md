@@ -368,6 +368,12 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    Check rooms with `get_environment`: a room with beds that has been opened to the outdoors shows
    `openToOutdoors: true` (it has merged with the outdoors, so it has no id).
 
+The preview and the reply warn (`closesOnlyWayOut`) when the plan would shut something in: once it and
+the blueprints already queued are built, a room, bed, person or stockpile has no way to walk to the rest
+of the map. The row gives the size of the closed part, what is in it and the entry that closes it. Leave
+an opening, plan a door, or place the rest of the plan that opens it before the walls are built. A
+forbidden door doesn't count as a way out, and unexplored ground counts as closed.
+
 Plan coolers and heaters before roofing, with a slot in an outer wall and clear ground on the exhaust
 side. The preview warns when a cooler's cooled or exhaust cell is or will be impassable, since a
 cooler does nothing until both are clear. `get_building` shows a cooler's rotation, cooled cell and exhaust cell, and
