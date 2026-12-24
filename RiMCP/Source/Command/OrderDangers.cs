@@ -8,8 +8,8 @@ using Verse.AI;
 
 namespace RiMCP.Command
 {
-    // Warns when an order just given takes its pawn within reach of a hostile turret or a sleeping
-    // hostile, or close enough to wake one. Why: docs/DESIGN.md#order-warnings
+    // Warns when an order just given takes its pawn within reach of a hostile's gun, awake or asleep,
+    // or close enough to wake one. Why: docs/DESIGN.md#order-warnings
     internal static class OrderDangers
     {
         // Jobs that act on their target from where the pawn stands.
@@ -18,12 +18,18 @@ namespace RiMCP.Command
             JobDefOf.AttackStatic, JobDefOf.UseVerbOnThingStatic, JobDefOf.Wait_Combat
         };
 
+        private const string Shells = "fires shells over walls";
+        private const string Moves = "awake and may move";
+
         private sealed class Watcher
         {
             public Thing Thing;
             public float Reach;
             public bool Asleep;
             public bool Wakes;
+            // Whether it only counts once the order leads into its reach from outside.
+            public bool OnlyEntered;
+            public string Note;
             public Func<IntVec3, bool> Covers;
         }
 
@@ -67,13 +73,18 @@ namespace RiMCP.Command
 
         private static OrderDangerRules.Danger Measure(Watcher watcher, IntVec3 start, List<IntVec3> way, List<IntVec3> ends)
         {
+            bool atStart = watcher.Covers(start);
+            if (atStart && watcher.OnlyEntered)
+            {
+                return null;
+            }
             List<IntVec3> covered = ends.Where(watcher.Covers).ToList();
             bool atEnd = covered.Count > 0;
             if (!atEnd)
             {
                 covered = way.Where(watcher.Covers).ToList();
             }
-            if (!OrderDangerRules.Enters(watcher.Covers(start), covered.Count > 0, atEnd))
+            if (!OrderDangerRules.Enters(atStart, covered.Count > 0, atEnd))
             {
                 return null;
             }
@@ -85,6 +96,7 @@ namespace RiMCP.Command
                 Reach = watcher.Reach,
                 Asleep = watcher.Asleep,
                 Wakes = watcher.Wakes,
+                Note = watcher.Note,
                 AtEnd = atEnd
             };
         }
@@ -109,18 +121,32 @@ namespace RiMCP.Command
         {
             bool asleep = IsAsleep(thing);
             Verb verb = GunOf(thing, asleep);
-            // A mortar reaches the whole map, so it says nothing about this order.
-            return verb == null || verb.ProjectileFliesOverhead() ? null : new Watcher
+            if (verb == null)
+            {
+                return null;
+            }
+            bool shells = verb.ProjectileFliesOverhead();
+            bool moves = !asleep && thing is Pawn;
+            return new Watcher
             {
                 Thing = thing,
                 Reach = verb.EffectiveRange,
                 Asleep = asleep,
-                Covers = cell => verb.CanHitTargetFrom(thing.Position, cell)
+                OnlyEntered = shells || moves,
+                Note = shells ? Shells : moves ? Moves : null,
+                Covers = cell => verb.CanHitTargetFrom(thing.Position, cell) && !(shells && UnderRock(cell, thing.Map))
             };
         }
 
-        // A turret that can fire now or once it wakes, or a sleeping pawn's gun. Awake pawns are in
-        // list_threats and move about, so they are left out.
+        // Only a mountain's roof stops a shell.
+        private static bool UnderRock(IntVec3 cell, Map map)
+        {
+            RoofDef roof = cell.GetRoof(map);
+            return roof != null && roof.isThickRoof;
+        }
+
+        // A turret that can fire now or once it wakes, or a pawn's gun, whether it sleeps or is awake
+        // and the game counts it as a threat, which one the player can't see is not.
         private static Verb GunOf(ThingWithComps thing, bool asleep)
         {
             Building_Turret turret = thing as Building_Turret;
@@ -128,8 +154,8 @@ namespace RiMCP.Command
             {
                 return turret.IsEverThreat && (asleep || !turret.ThreatDisabled(null)) ? turret.AttackVerb : null;
             }
-            Pawn sleeper = thing as Pawn;
-            return sleeper == null || !asleep || sleeper.Downed ? null : FightShots.Ranged(sleeper);
+            Pawn pawn = thing as Pawn;
+            return pawn == null || pawn.Downed || (!asleep && pawn.ThreatDisabled(null)) ? null : FightShots.Ranged(pawn);
         }
 
         private static Watcher Waker(ThingWithComps thing, Pawn pawn)

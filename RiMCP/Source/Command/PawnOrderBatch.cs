@@ -16,6 +16,7 @@ namespace RiMCP.Command
         public const int MaxBatchOrders = 20;
         private const string BatchTool = "order_pawns";
         private const string RejectedOutcome = "rejected";
+        internal const string WaitingOutcome = "awaitingInput";
         private static readonly HashSet<string> ClaimingOrders = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "equip", "wear" };
 
         public static BridgeResponse OrderPawns(BridgeRequest request, RouteMatch route)
@@ -59,10 +60,12 @@ namespace RiMCP.Command
                 outcomes.Add(GiveEntry(context, mapId, orders[index], index, claims));
             }
             int given = outcomes.Count(outcome => outcome.Given);
+            int waiting = outcomes.Count(outcome => outcome.Waiting);
             return new CommandResult(outcomes.Any(outcome => outcome.Changed), Dto.Obj(
                 Dto.Field("given", given),
-                Dto.Field("refused", outcomes.Count - given),
-                Dto.Field("refusals", OrderRefusals.Group(outcomes.Where(outcome => !outcome.Given)
+                Dto.Field("waiting", waiting == 0 ? (int?)null : waiting),
+                Dto.Field("refused", outcomes.Count - given - waiting),
+                Dto.Field("refusals", OrderRefusals.Group(outcomes.Where(outcome => outcome.Refusal != null)
                     .Select(outcome => new OrderRefusals.Refusal(outcome.Index, PawnName(context.Map, orders[outcome.Index].PawnId), outcome.Refusal)))),
                 Dto.Field("warnings", LiftWarnings(outcomes)),
                 Dto.Field("results", outcomes.Select(outcome => outcome.Dto).ToArray())));
@@ -123,7 +126,7 @@ namespace RiMCP.Command
                 return OrderOutcome.Refused(index, entry.PawnId, HttpStatus.BadRequest, "A " + order.Name + " order cannot be queued.");
             }
             OrderOutcome given = GiveChecked(context, order, ToBody(mapId, entry), entry.PawnId, queue, index);
-            if (given.Given)
+            if (given.Refusal == null)
             {
                 Claim(entry, index, claims);
             }
@@ -217,7 +220,8 @@ namespace RiMCP.Command
         }
     }
 
-    // One order's outcome in order_pawns; Refusal is null when it was given.
+    // One order's outcome in order_pawns: given, refused with Refusal, or waiting for the answer to a
+    // question in its result's dialogs.
     internal sealed class OrderOutcome
     {
         public readonly int Index;
@@ -233,9 +237,19 @@ namespace RiMCP.Command
             Dto = dto;
         }
 
+        public bool Waiting
+        {
+            get
+            {
+                object value;
+                Dictionary<string, object> result = Dto.TryGetValue("result", out value) ? value as Dictionary<string, object> : null;
+                return Refusal == null && result != null && result.TryGetValue("outcome", out value) && (value as string) == PawnOrderCommandService.WaitingOutcome;
+            }
+        }
+
         public bool Given
         {
-            get { return Refusal == null; }
+            get { return Refusal == null && !Waiting; }
         }
 
         public static OrderOutcome Refused(int index, string pawnId, int status, string reason)

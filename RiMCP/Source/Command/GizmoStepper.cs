@@ -307,7 +307,7 @@ namespace RiMCP.Command
         {
             try
             {
-                Press.Execute(data, entry.Origin, tool, Label(entry), thing, map, LocalTargetInfo.Invalid,
+                Press.Execute(data, entry.Origin, tool, Label(entry), thing, AimList.None,
                     () => entry.Command.ProcessInput(new Event()));
             }
             catch (Exception ex)

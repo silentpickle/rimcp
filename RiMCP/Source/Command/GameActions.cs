@@ -13,31 +13,25 @@ namespace RiMCP.Command
         public string Mod;
         public string Type;
         public string Unsupported;
-        // A right-click option may go on to ask for a target; AsksTarget when it is known to.
-        public bool MayAskTarget;
+        // Any option or button may go on to ask for a target; this is set when it is known to.
         public bool AsksTarget;
         // What the game says such an option will do, when it says so elsewhere.
         public string Caution;
+        // What it does that can't be taken back, or null. It then needs irreversible: true.
+        public string Irreversible;
 
         public bool IsMod
         {
             get { return Mod != null; }
         }
-
-        // The audit found that this game action never asks for a target.
-        public bool NeverAsksTarget
-        {
-            get { return !IsMod && !MayAskTarget; }
-        }
     }
 
-    // The game's own right-click options and buttons, audited for 1.6 and 1.7: those that go on to a
-    // window, and buttons that go on to a target RimMCP cannot check first, are refused. Anything a mod adds is mod content.
+    // The game's own right-click options and buttons, audited for 1.6 and 1.7: those with a tool of
+    // their own, and the few no call can finish, are refused. Anything a mod adds is mod content.
+    // Why: docs/DESIGN.md#what-stays-refused
     internal static class GameActions
     {
         private static readonly Assembly Game = typeof(Pawn).Assembly;
-
-        private const string AsksTarget = "It asks for a target, which RimMCP cannot check first yet.";
 
         // Every provider in the game, so one added in an update is noticed. The generic ones (a
         // thing's, a zone's, or a lord's own options, and work givers) are judged by Origins.
@@ -91,7 +85,7 @@ namespace RiMCP.Command
             { "FloatMenuOptionProvider_Romance", null },
             { "FloatMenuOptionProvider_StartRitual", null },
             { "FloatMenuOptionProvider_Strip", null },
-            { "FloatMenuOptionProvider_Trade", TradeWindow },
+            { "FloatMenuOptionProvider_Trade", null },
             { "FloatMenuOptionProvider_TransferEntity", null },
             { "FloatMenuOptionProvider_Wear", null },
             { "FloatMenuOptionProvider_WorkGivers", null },
@@ -99,20 +93,12 @@ namespace RiMCP.Command
         };
 
         // By the type whose code an option runs, or a base type of one, and for a thing's own options
-        // the thing clicked and its components. A comms console's calls run in the ship or faction called.
-        // An option whose window opens later is refused only if answer_dialog can't drive that window.
-        // Why: docs/DESIGN.md#windows-that-open-later
-        private static readonly Dictionary<string, Func<Thing, string>> Origins = new Dictionary<string, Func<Thing, string>>
+        // the thing clicked and its components. An option whose window opens later is refused only if
+        // answer_dialog can't drive that window. Why: docs/DESIGN.md#windows-that-open-later
+        private static readonly Dictionary<string, string> Origins = new Dictionary<string, string>
         {
-            { "PassingShip", thing => ShipCall },
-            { "TradeShip", thing => ShipCall },
-            { "Building_StylingStation", thing => "The styling station opens its window when the pawn reaches it; agents cannot use it yet." },
-            { "CompPilotConsole", thing => "Piloting opens the gravship's controls when the pawn reaches the console; agents cannot pilot yet." },
-            { "Building_VoidMonolith", thing => Find.Anomaly != null && Find.Anomaly.Level > 0 ? "Activating the monolith asks for confirmation when the pawn reaches it; agents cannot answer that yet." : null }
+            { "CompPilotConsole", "Piloting picks where to fly with the game's tile picker once the crew is ready, then places the whole gravship on the new map by hand. Neither is a window or a target, so agents cannot pilot yet." }
         };
-
-        private const string ShipCall = "Calling a ship opens the trade window when the pawn reaches the console. Trade with preview_trade and commit_trade instead.";
-        private const string TradeWindow = "Trading opens the trade window when the pawn reaches the trader. Trade with preview_trade and commit_trade instead.";
 
         public static readonly Dictionary<string, string> ButtonTypes = new Dictionary<string, string>
         {
@@ -151,26 +137,14 @@ namespace RiMCP.Command
         // callbacks into the helpers they call, and ability parts into the windows they open.
         private static readonly Dictionary<string, string> ButtonOrigins = new Dictionary<string, string>
         {
-            { "Building_GravEngine", AsksTarget },
-            { "Building_OutfitStand", AsksTarget },
-            { "Building_VoidMonolith", AsksTarget },
-            { "CompHackable", AsksTarget },
-            { "CompInteractable", AsksTarget },
-            { "CompInteractable_GravshipShieldGenerator", AsksTarget },
-            { "CompPlantable", AsksTarget },
-            { "CompSealable", AsksTarget },
-            { "CompUsable", AsksTarget },
             { "CompLaunchable", "Launch with commit_launch." },
-            { "Caravan", WorldTarget },
-            { "Settlement", WorldTarget },
-            { "WorldGizmoUtility", WorldTarget },
-            { "AnomalyUtility", "It opens the entity codex, which agents cannot use." },
-            { "FactionGiftUtility", "It opens the gift window. Use commit_trade with gift true to give goods instead." },
+            { "WorldGizmoUtility", "It opens the caravan window; form one with commit_caravan_draft." },
+            { "AnomalyUtility", "It opens the entity codex on the player's screen; read it with get_anomaly." },
             { "CompAssignableToPawn", "It opens the owner window; use assign_owner instead." },
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
         };
 
-        private const string WorldTarget = "It goes on to the world map, which agents cannot use yet.";
+        private const string RoyalLaunch = "Launch with commit_launch.";
         internal const string DevelopmentButton = "A development-mode tool, not part of play.";
 
         internal static bool DevelopmentOnly(string label)
@@ -178,30 +152,25 @@ namespace RiMCP.Command
             return label != null && (label.StartsWith("DEV:", StringComparison.OrdinalIgnoreCase) || label.StartsWith("(Debug)", StringComparison.OrdinalIgnoreCase));
         }
 
-        public static string OptionOriginReason(string type, Thing clicked)
+        public static string OptionOriginReason(string type)
         {
-            Func<Thing, string> check;
-            return Origins.TryGetValue(type, out check) ? check(clicked) : null;
+            string reason;
+            return Origins.TryGetValue(type, out reason) ? reason : null;
         }
 
-        // Royal permits go on to a target or the world map.
         public static string ButtonOriginReason(string type)
         {
             string reason;
-            if (ButtonOrigins.TryGetValue(type, out reason))
-            {
-                return reason;
-            }
-            return type.StartsWith("RoyalTitlePermitWorker", StringComparison.Ordinal) ? AsksTarget : null;
+            return ButtonOrigins.TryGetValue(type, out reason) ? reason : null;
         }
 
         public static ActionOrigin ForOption(FloatMenuOptionProvider provider, FloatMenuOption option, Thing clicked)
         {
             Type type = OriginType(option.action) ?? provider.GetType();
             ActionOrigin origin = Of(new[] { type, provider.GetType() });
-            origin.MayAskTarget = true;
             origin.AsksTarget = AimedOptions.Asks(provider.GetType().Name, type.Name);
-            origin.Caution = origin.AsksTarget ? AimedOptions.Caution(clicked, type.Name) : null;
+            origin.Irreversible = origin.IsMod ? null : Irreversible.Activation(type.Name, clicked, null);
+            origin.Caution = origin.AsksTarget && origin.Irreversible == null ? AimedOptions.Caution(clicked, type.Name) : null;
             if (DevelopmentOnly(option.Label))
             {
                 origin.Unsupported = DevelopmentButton;
@@ -218,7 +187,7 @@ namespace RiMCP.Command
                 return origin;
             }
             IEnumerable<Type> code = provider is FloatMenuOptionProvider_FromThing && clicked != null ? new[] { type }.Concat(Owners(clicked)) : new[] { type };
-            origin.Unsupported = code.SelectMany(Lineage).Select(each => OptionOriginReason(each.Name, clicked)).FirstOrDefault(found => found != null);
+            origin.Unsupported = code.SelectMany(Lineage).Select(each => OptionOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;
         }
 
@@ -245,10 +214,10 @@ namespace RiMCP.Command
             }
             if (command is Designator)
             {
-                origin.Unsupported = command is Designator_Build || command is Designator_Dropdown
-                    ? "It starts placing a building on the player's screen; place it with place_blueprint."
-                    : command is Designator_Install
-                        ? "It starts placing the building on the player's screen; install or move it with place_blueprint and its thingId."
+                origin.AsksTarget = command is Designator_Install;
+                origin.Unsupported = origin.AsksTarget ? null
+                    : command is Designator_Build || command is Designator_Dropdown
+                        ? "It starts placing a building on the player's screen; place it with place_blueprint."
                         : "A designator button: use designate.";
                 return origin;
             }
@@ -257,15 +226,17 @@ namespace RiMCP.Command
             {
                 reason = "RimMCP does not know this kind of button yet.";
             }
+            origin.AsksTarget = command is Command_Action && Lineage(type).Any(each => AimedOptions.ButtonAsks(each.Name));
+            origin.Irreversible = Irreversible.Activation(type.Name, null, () => command.Desc);
             origin.Unsupported = reason ?? ShuttleReason(type.Name, Callback(command)?.Method.Name) ?? code.SelectMany(Lineage).Select(each => ButtonOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;
         }
 
-        // A royal shuttle's Launch button picks a world target. The others on a waiting shuttle, Send and
+        // A royal shuttle's Launch button has a tool of its own. The others on a waiting shuttle, Send and
         // Dismiss, act at once. They all run in the same type, so the method tells them apart.
         internal static string ShuttleReason(string type, string method)
         {
-            return type == "ShipJob_Wait" && method != null && method.Contains("LaunchAction") ? WorldTarget : null;
+            return type == "ShipJob_Wait" && method != null && method.Contains("LaunchAction") ? RoyalLaunch : null;
         }
 
         public static Delegate Callback(Verse.Command command)

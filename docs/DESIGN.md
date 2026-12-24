@@ -270,6 +270,9 @@ read at once, where a tool per question would each need its own.
 
 - **The order is given, then warned about.** The game gives such an order without a word, and an
   agent may mean it. The warning comes in the same reply, so the order can be replaced at once.
+- **An awake shooter or a mortar counts only when the order leads into its reach from outside.** In a
+  fight every cell is in someone's reach, and a mortar's is the whole map, so repeating that for each order
+  would hide what is new. A mortar reaches every cell but those under a mountain's roof.
 - **The warned job is found by comparing job ids before and after.** One rule covers every order,
   menu option and mod option, whatever job it turns into. A repeated order adds no job, so it gives
   no warning again.
@@ -279,8 +282,10 @@ read at once, where a tool per question would each need its own.
   doors.
 - **The whole way is checked, at the cost of one path per target.** The path is worked out only when
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
-- **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
-  are in `list_threats`, walking out of reach, and the hostile the order itself targets.
+- **Left out:** walking out of reach, the hostile the order itself targets, and shooters the player can't
+  see or the game doesn't count as a threat.
+- **An order that waits for an answer is neither given nor refused.** The pawn does nothing until the
+  question is answered, so `order_pawns` counts it as `waiting`.
 ## Hostile sites
 
 - **A site is what stands close together.** The game keeps no list of a mechanoid cluster's parts
@@ -437,22 +442,57 @@ read at once, where a tool per question would each need its own.
 
 ## Options that ask for a target
 
-- **The option is chosen, then its question is answered.** The game starts targeting from the
-  option's own code, so choosing it and giving the aim to the targeter runs every check the game or
-  mod makes, with no rule copied here. This covers any option, known or not.
+- **One rule for everything pressed.** An option, a button, a dialog's answer and a caravan's button all
+  take the same aims, because the game starts targeting from the action's own code whatever was pressed.
+  Pressing it and giving the aim to the targeter runs every check the game or mod makes, with no rule
+  copied here. This covers any action, known or not.
+- **The aims are given as the game asks.** Some actions ask twice: who uses a psychic lance and on whom,
+  or what a skip moves and where to. Each question takes the next aim, as each click would, and a
+  question left without one cancels the rest. A place on the world map is its own aim, since a launch can
+  ask for the place and then for the cell to land on.
+- **The reason is looked for where the game puts it.** A click is refused in a message, in a label beside
+  the mouse, or by a yes-or-no check whose reason is in a method of the same type that returns it.
+- **The player's view comes back.** Picking a place shows the world map or another map. All of it happens
+  between two frames, and the map, the world view, the open tab and the tool in hand are put back.
+- **Installing is the same question asked another way.** The game hands the player a designator instead of
+  its targeter, so the cell goes to that designator's own check and order.
 - **A turret that takes no aim loses what was to follow.** Ending the game's targeting runs a last step
   even on Escape. For a rocketswarm launcher that step sends the pawn to fire whenever the launcher has
   a target, and it keeps the one from its last volley. So a refused aim drops that step first.
 - **The game's rejection message is the refusal.** Some options check the target only once it is
   given and say no in a message. The game drops a message that is still on screen, so those showing
   are set aside while the target is given and put back after.
-- **A game option with no aim is an error, a mod's is a reply.** The game's options do nothing before
-  they ask, so nothing has changed. A mod's may have, so its reply says that targeting was cancelled.
+- **A game action with no aim is an error, a mod's is a reply.** The game's options and buttons do nothing
+  before they ask, so nothing has changed. A mod's may have, so its reply says that targeting was
+  cancelled.
 - **`caution` repeats the game's own warning.** A few of these options do something serious with no
   confirmation. The game explains it on the thing's button, which an agent reading the menu does not
   see, so the menu and the refusal without an aim give that text.
 - **`asksTarget` is a hint, not a gate.** Some types give one option that asks and one that doesn't
   (an outfit stand), so an unmarked option can still ask.
+
+## What can't be undone
+
+- **`irreversible: true` is asked for only where the game asks nothing.** Sealing a pit or using a
+  neuroformer opens a confirmation, which is already a separate step. Waking the monolith, destroying the
+  golden cube or sending a nociosphere starts at once, so the call has to say it means it.
+- **The warning is the game's text.** Lists show it as `irreversible` and the refusal repeats it, so the
+  read before the call is the preview.
+- **Only these types are named, by hand.** The game does not mark what is permanent. A check fails if one
+  of the names leaves the game.
+- **An arrival is judged by its kind.** A launch started by a button offers its arrivals in a menu.
+  Attacking, or giving the load away, needs the same agreement there. `commit_launch` keeps its own
+  arguments, which say which loss is accepted.
+
+## What stays refused
+
+- **A button with a tool of its own points to it.** Launching pods, owners, building copies, designators,
+  forming or settling caravans and attacking a settlement each have a tool that previews, checks or asks
+  first. The buttons would do the same with less.
+- **Reading windows are not opened on the player's screen.** The entity codex is in `get_anomaly`.
+- **Piloting a gravship.** Its destination comes from the game's tile picker and the ship is then placed on
+  the new map by hand. Neither is a window, a targeter or a designator button.
+- **Development buttons** are not part of play.
 - **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
@@ -558,6 +598,9 @@ read at once, where a tool per question would each need its own.
   warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
   read from the option before it is pressed and checked again when the game makes the launch.
 - **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
+- **Three kinds of craft, one flight.** Pods, a shuttle called with a royal permit and the shuttle a caravan
+  travels with differ in fuel, range, arrivals and how they leave. Everything else about a launch is the
+  same, so one tool covers them, and their own Launch buttons point to it.
 
 ## What `get_events` leaves out
 
@@ -604,10 +647,8 @@ read at once, where a tool per question would each need its own.
   `answer_dialog`, and an order is refused only when `answer_dialog` can't drive its window.
 - **The conversation is the game's.** The options, their costs and their reasons come from the faction's
   own dialog tree, so a new option in an update or a mod works without a change here.
-- **Ships stay refused.** A call to one opens the trade window, which is not a dialog; the trade tools
-  do the same deal.
-- **The void monolith stays refused past its first level.** Its job asks nothing before most levels, and
-  a level can't be taken back.
+- **A call to a ship ends in the trade window,** as does walking up to a trader. The trade tools drive that
+  window whatever opened it, so neither is refused.
 - **Development options are closed.** With development mode on, the game adds options to a call that
   change goodwill for nothing. They are not part of play.
 - **A follow yields to any touch.** While following, the camera is put in place every frame, so anything

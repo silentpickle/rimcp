@@ -23,6 +23,8 @@ namespace RiMCP.Command
             public float Reach;
             public bool Asleep;
             public bool Wakes;
+            // What else to know about it, or null.
+            public string Note;
             // Within reach where the pawn stops for the order, rather than only on the way there.
             public bool AtEnd;
         }
@@ -62,7 +64,7 @@ namespace RiMCP.Command
 
         private static string Describe(Danger danger)
         {
-            string reach = danger.Wakes ? "wakes them within " : danger.Asleep ? "asleep, range " : "range ";
+            string reach = danger.Wakes ? "wakes them within " : (danger.Asleep ? "asleep, " : "") + (danger.Note == null ? "" : danger.Note + ", ") + "range ";
             return danger.Label + " " + Text(danger.Distance) + " cells away (" + reach + Text(danger.Reach) + ")";
         }
 

@@ -74,9 +74,18 @@ All notable changes to this project are documented in this file.
 - `set_pawn_assignment` takes `banish`, for any member of a caravan and for a free colonist on a map. It is refused with the game's own question until `accept: true`.
 - `set_pawn_assignment` takes what is done with an entity on a holding platform (`containment`, `extractBioferrite`) and a baby's feeding (`babyFeeder`, `babyFood`). `get_anomaly` shows a platform's `containmentMode` and `extractBioferrite`, and `get_pawn` a baby's `assignments.feeding`.
 
+- **Targets for every button.** `use_gizmo`, `answer_dialog` and `order_caravan` `press` take the targets `choose_pawn_action` takes, and all four take a second one (`aim2Id`, or `aim2X` and `aim2Z`) and a place on the world map (`aimWorldObjectId` or `aimTile`). This opens what was refused before: hacking, sealing, activating, using an item from its button, outfit stands, planting, inspecting a gravship engine, abilities with any second target or a world target, and royal permits. The game's own validator decides, and its reason is the refusal.
+- **What can't be undone.** The void monolith past its first level, obelisks, the golden cube, the fleshmass heart, void structures and an unnatural corpse can be activated with `irreversible: true`. `list_gizmos` and `list_pawn_actions` give the game's warning in `irreversible`, and the call without it is refused with that text.
+- `preview_launch` and `commit_launch` fly a shuttle called with a royal permit, and with `caravanId` the shuttle a caravan travels with. `order_caravan` `press` refuels it from the cargo.
+- `use_gizmo` presses **Install** and **Reinstall** with a cell and `rotation`, so a building can be moved.
+- `choose_pawn_action` can call a ship in orbit or walk up to a trader; the trade window that opens is dealt in with `commit_trade`. It can also send a pawn to a styling station.
+- Order `warnings` name awake hostile shooters and mortars, when the order leads into their reach from outside it.
+
 ### Changed
 
 - `set_pawn_assignment` refuses a prisoner's `Execution` until `accept: true`.
+- Sending a nociosphere needs `irreversible: true`; before, the option only carried a `caution`.
+- A press that shows the world map or another map to pick a place puts the player's view, open tab and tool in hand back.
 - A schedule is sent as blocks of hours everywhere (`{"assignment": "Sleep", "from": 22, "to": 6}`), as `list_work` with `sweep` already did, instead of 24 rows: in `get_pawn`, `list_pawns`, `list_work` and the reply of `set_pawn_assignment`. That reply's `changedHours` is now a count, which takes it from about 2.5 KB to a few hundred bytes.
 - **Trading in an open trade window.** `preview_trade` and `commit_trade` cover the trader whose trade window is open, however it was opened, so a caravan met on the road can be traded with: answer **Trade**, then trade. The deal closes the window, and the reply's `blockingDetails` gives the question beneath it. `answer_dialog` can close the trade window without trading.
 
@@ -135,6 +144,7 @@ All notable changes to this project are documented in this file.
 - `preview_launch` no longer accepts a flight to a tile where nothing can be done on arrival.
 - `get_map_view` marked creatures the player can't see, such as a hidden sightstealer, on the grid and in the `pawn` layer.
 - `get_building` listed what is inside a casket nobody has opened, such as an ancient one. It now gives `contents.unknown`, as the game does.
+- `order_pawns` counted an order that waits for the answer to a question as `given`. It is counted in `waiting` now.
 - Loading another game is no longer taken for the player moving the camera, which held `focus_camera` back for 5 seconds after each load.
 - `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.

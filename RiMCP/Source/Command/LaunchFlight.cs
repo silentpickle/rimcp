@@ -19,23 +19,18 @@ namespace RiMCP.Command
         private const string TooFar = "TransportPodDestinationBeyondMaximumRange";
         private const string TooLittleFuel = "TransportPodNotEnoughFuel";
         private const int ThereAndBack = 2;
-        private static readonly MethodInfo OptionsAt = typeof(CompLaunchable).GetMethod("GetTransportersFloatMenuOptionsAt", BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private const string Uncontrolled = "The colony does not choose where this shuttle goes. Load it here; list_gizmos has the button that sends it, if there is one.";
-
-        private readonly List<CompTransporter> pods;
-        private readonly CompLaunchable launchable;
+        private readonly LaunchCraft craft;
         private readonly PlanetTile tile;
         private readonly WorldObject target;
         private readonly int distance;
 
-        public LaunchFlight(List<CompTransporter> pods, PlanetTile tile, WorldObject target)
+        public LaunchFlight(LaunchCraft craft, PlanetTile tile, WorldObject target)
         {
-            this.pods = pods;
+            this.craft = craft;
             this.tile = tile;
             this.target = target;
-            launchable = pods[0].Launchable ?? throw new CommandException(HttpStatus.Conflict, Uncontrolled);
-            distance = Find.WorldGrid.TraversalDistanceBetween(launchable.parent.Tile, tile, passImpassable: true, int.MaxValue, canTraverseLayers: true);
+            distance = Find.WorldGrid.TraversalDistanceBetween(craft.Tile, tile, passImpassable: true, int.MaxValue, canTraverseLayers: true);
         }
 
         public Map LandingMap
@@ -43,59 +38,15 @@ namespace RiMCP.Command
             get { return Find.WorldObjects.MapParentAt(tile)?.Map; }
         }
 
-        private bool IsShuttle
-        {
-            get { return pods[0].Shuttle != null; }
-        }
-
-        private float Fuel
-        {
-            get { return pods.Min(pod => FuelOf(pod.Launchable)); }
-        }
-
         private float FuelNeeded
         {
-            get { return launchable.FuelNeededToLaunchAtDist(distance, tile.Layer); }
-        }
-
-        // No limit for one that burns none. A pod off its launcher reads as empty, as in the game.
-        public static float FuelOf(CompLaunchable launchable)
-        {
-            bool burnsNone = launchable == null || launchable.Refuelable == null && !(launchable is CompLaunchable_TransportPod);
-            return burnsNone ? float.PositiveInfinity : launchable.FuelLevel;
-        }
-
-        // Why it cannot take off now, wherever it is going, or null.
-        public static string NotReady(CompLaunchable launchable)
-        {
-            if (launchable == null)
-            {
-                return Uncontrolled;
-            }
-            AcceptanceReport ready = launchable.CanLaunch();
-            if (ready.Accepted)
-            {
-                return null;
-            }
-            return string.IsNullOrEmpty(ready.Reason) ? "The game does not allow a launch now." : GameText.Clean(ready.Reason);
-        }
-
-        public string[] StillToLoad
-        {
-            get { return LeftToLoad(pods); }
-        }
-
-        public static string[] LeftToLoad(IEnumerable<CompTransporter> pods)
-        {
-            return pods.Where(pod => pod.leftToLoad != null).SelectMany(pod => pod.leftToLoad)
-                .Where(group => group.CountToTransfer != 0 && group.HasAnyThing)
-                .Select(group => GameText.Clean(group.AnyThing.LabelCapNoCount) + " x" + group.CountToTransfer).ToArray();
+            get { return craft.FuelNeeded(distance, tile.Layer); }
         }
 
         // Why these pods cannot fly there now, in the game's words, or null.
         public string Refusal()
         {
-            string notReady = NotReady(launchable);
+            string notReady = craft.NotReady();
             if (notReady != null)
             {
                 return notReady;
@@ -108,7 +59,7 @@ namespace RiMCP.Command
             {
                 return "It takes a signal jammer to reach that place.";
             }
-            string key = RangeRefusal(distance, launchable.MaxLaunchDistanceAtFuelLevel(Fuel, tile.Layer), launchable.MaxLaunchDistanceEver(tile.Layer));
+            string key = RangeRefusal(distance, craft.RangeNow(tile.Layer), craft.RangeEver(tile.Layer));
             return key == null ? null : GameText.Clean(key.Translate().Resolve());
         }
 
@@ -125,8 +76,9 @@ namespace RiMCP.Command
 
         public Dictionary<string, object> Describe()
         {
-            bool loaded = pods[0].LoadingInProgressOrReadyToLaunch;
-            object[] arrivals = loaded ? Options(null).Select(DescribeOption).ToArray() : null;
+            bool loaded = craft.Loaded;
+            float fuel = craft.Fuel;
+            object[] arrivals = loaded ? craft.Options(tile, null).Select(DescribeOption).ToArray() : null;
             string refusal = Refusal() ?? (arrivals?.Length == 0 ? NothingThere : null);
             return Dto.Obj(
                 Dto.Field("targetTile", ReadUtil.TileId(tile)),
@@ -134,11 +86,11 @@ namespace RiMCP.Command
                 Dto.Field("accepted", refusal == null),
                 Dto.Field("blockedBy", refusal),
                 Dto.Field("tilesAway", Finite(distance)),
-                Dto.Field("rangeNow", Range(Fuel, launchable.MaxLaunchDistanceAtFuelLevel(Fuel, tile.Layer))),
+                Dto.Field("rangeNow", Range(fuel, craft.RangeNow(tile.Layer))),
                 Dto.Field("fuelNeeded", Finite(FuelNeeded)),
-                Dto.Field("fuel", Finite(Fuel)),
-                Dto.Field("stillToLoad", StillToLoad),
-                Dto.Field("warning", NoWayBack() ? GameText.Clean("ConfirmShuttleNotEnoughFuelToReturn".Translate(Fuel, FuelNeeded * ThereAndBack).Resolve()) : null),
+                Dto.Field("fuel", Finite(fuel)),
+                Dto.Field("stillToLoad", craft.StillToLoad),
+                Dto.Field("warning", NoWayBack() ? GameText.Clean("ConfirmShuttleNotEnoughFuelToReturn".Translate(fuel, FuelNeeded * ThereAndBack).Resolve()) : null),
                 Dto.Field("arrivals", arrivals),
                 Dto.Field("arrivalsNote", loaded ? null : "What can be done on arrival depends on the load. Load, then preview again."));
         }
@@ -157,17 +109,7 @@ namespace RiMCP.Command
 
         private bool NoWayBack()
         {
-            return IsShuttle && Fuel < FuelNeeded * ThereAndBack && target?.Faction?.IsPlayer != true;
-        }
-
-        // The menu the game shows for this tile. Each option launches through launch.
-        public List<FloatMenuOption> Options(Action<PlanetTile, TransportersArrivalAction> launch)
-        {
-            if (OptionsAt == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Choosing what pods do on arrival is unavailable on this game build.");
-            }
-            return ((IEnumerable<FloatMenuOption>)OptionsAt.Invoke(launchable, new object[] { tile, launch, IsShuttle })).ToList();
+            return craft.Returns && craft.Fuel < FuelNeeded * ThereAndBack && target?.Faction?.IsPlayer != true;
         }
 
         private object DescribeOption(FloatMenuOption option)
@@ -217,7 +159,7 @@ namespace RiMCP.Command
 
         private string GivenAway()
         {
-            string[] pawns = pods.SelectMany(pod => pod.innerContainer).OfType<Pawn>().Select(ReadUtil.PawnName).ToArray();
+            string[] pawns = craft.People.Select(ReadUtil.PawnName).ToArray();
             return pawns.Length == 0 ? null : "These go to the faction with the gift: " + string.Join(", ", pawns) + ".";
         }
 
@@ -239,46 +181,49 @@ namespace RiMCP.Command
         }
 
         // Presses the arrival chosen. A question the game asks first comes back in dialogs.
-        public Dictionary<string, object> Launch(string arrival, LocalTargetInfo cell, LaunchConsent consent)
+        public Dictionary<string, object> Launch(string arrival, AimList cell, LaunchConsent consent)
         {
-            string refusal = Refusal() ?? Unloaded(StillToLoad, consent.LeaveBehind);
+            string refusal = Refusal() ?? Unloaded(craft.StillToLoad, consent.LeaveBehind);
             if (refusal != null)
             {
                 throw new CommandException(HttpStatus.Conflict, refusal);
             }
-            List<FloatMenuOption> options = Options((to, action) =>
+            List<FloatMenuOption> options = craft.Options(tile, (to, action) =>
             {
                 Require(consent, RiskOf(action?.GetType(), action == null));
-                launchable.TryLaunch(to, action);
+                craft.Launch(to, action);
             });
             FloatMenuOption option = options[Choose(options.Select(each => GameText.Clean(each.Label)).ToArray(), arrival)];
             Require(consent, RiskOf(ArrivalType(option.action), IsLoss(option)));
             return Fly(option, cell);
         }
 
-        private Dictionary<string, object> Fly(FloatMenuOption option, LocalTargetInfo cell)
+        // The game shows the map it launches from or lands on; the player goes back to their own view.
+        private Dictionary<string, object> Fly(FloatMenuOption option, AimList cell)
         {
             string label = GameText.Clean(option.Label);
-            Map shown = Find.CurrentMap;
+            PlayerView view = PlayerView.Now();
             var data = Dto.Obj(Dto.Field("arrival", label), Dto.Field("targetTile", ReadUtil.TileId(tile)), Dto.Field("tilesAway", Finite(distance)));
             string message;
-            bool answered = Targets.Captured(() =>
+            bool answered;
+            try
             {
-                Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, launchable.parent, LandingMap, cell, option.action);
-                return Launched() || data.ContainsKey("dialogs");
-            }, out message);
+                answered = Targets.Captured(() =>
+                {
+                    Press.Execute(data, GameActions.Of(new[] { typeof(CompLaunchable) }), LaunchService.CommitTool, label, craft.Thing, cell, option.action);
+                    return craft.Launched || data.ContainsKey("dialogs");
+                }, out message);
+            }
+            finally
+            {
+                view?.Restore();
+            }
             if (!answered)
             {
-                Current.Game.CurrentMap = shown;
                 throw new CommandException(HttpStatus.Conflict, message ?? TargetingRefusal(data) ?? "The game did not launch.");
             }
-            data["launched"] = Launched();
+            data["launched"] = craft.Launched;
             return data;
-        }
-
-        private bool Launched()
-        {
-            return launchable.lastLaunchTick == Find.TickManager.TicksGame;
         }
 
         private static string TargetingRefusal(Dictionary<string, object> data)

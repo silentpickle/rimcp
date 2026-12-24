@@ -13,9 +13,6 @@ namespace RiMCP.Command
     internal static class Targets
     {
         private static readonly FieldInfo LiveMessages = typeof(Messages).GetField("liveMessages", BindingFlags.Static | BindingFlags.NonPublic);
-        private static readonly FieldInfo TargeterAction = typeof(Targeter).GetField("action", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly FieldInfo TargeterParams = typeof(Targeter).GetField("targetParams", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly FieldInfo TargeterValidator = typeof(Targeter).GetField("targetValidator", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo TargeterFinished = typeof(Targeter).GetField("actionWhenFinished", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo ForcedTarget = typeof(Building_TurretGun).GetField("forcedTarget", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -23,13 +20,13 @@ namespace RiMCP.Command
         internal static Func<bool> Active = () =>
         {
             Targeter map = MapTargeting();
-            WorldTargeter world = WorldTargeting();
+            WorldTargeter world = OnWorld();
             return map != null && map.IsTargeting || world != null && world.IsTargeting;
         };
 
         internal static Action Cancel = () =>
         {
-            WorldTargeter world = WorldTargeting();
+            WorldTargeter world = OnWorld();
             if (world != null && world.IsTargeting)
             {
                 world.StopTargeting();
@@ -41,24 +38,29 @@ namespace RiMCP.Command
             }
         };
 
+        public static void RequireShape(string thingId, int? x, int? z, string field)
+        {
+            if (!string.IsNullOrWhiteSpace(thingId) && (x.HasValue || z.HasValue))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give " + field + "Id or a cell, not both.");
+            }
+            if (x.HasValue != z.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
+            }
+        }
+
         public static LocalTargetInfo Parse(Map map, string thingId, int? x, int? z, string field)
         {
+            RequireShape(thingId, x, z, field);
             if (!string.IsNullOrWhiteSpace(thingId))
             {
-                if (x.HasValue || z.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Give " + field + "Id or a cell, not both.");
-                }
                 Thing thing = FindVisibleThing(map, thingId);
                 if (thing == null)
                 {
                     throw new CommandException(HttpStatus.NotFound, "No thing '" + thingId + "' on this map.");
                 }
                 return thing;
-            }
-            if (x.HasValue != z.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
             }
             if (!x.HasValue)
             {
@@ -184,61 +186,9 @@ namespace RiMCP.Command
             }
         }
 
-        // Gives the aim to targeting a press started, or cancels it as Escape does. Null if none started.
-        public static Dictionary<string, object> Resolve(LocalTargetInfo aim, Map map)
-        {
-            WorldTargeter world = WorldTargeting();
-            if (world != null && world.IsTargeting)
-            {
-                world.StopTargeting();
-                return Dto.Obj(Dto.Field("targeting", "cancelled"), Dto.Field("reason", "It asked for a world-map target, which agents cannot give yet; targeting was cancelled as Escape does."));
-            }
-            Targeter targeter = MapTargeting();
-            if (targeter == null || !targeter.IsTargeting)
-            {
-                return null;
-            }
-            bool given = false;
-            try
-            {
-                ITargetingSource source = targeter.targetingSource;
-                Action<LocalTargetInfo> action = TargeterAction == null ? null : TargeterAction.GetValue(targeter) as Action<LocalTargetInfo>;
-                TargetingParameters parameters = source != null ? source.targetParams : TargeterParams == null ? null : TargeterParams.GetValue(targeter) as TargetingParameters;
-                Func<LocalTargetInfo, bool> validator = TargeterValidator == null ? null : TargeterValidator.GetValue(targeter) as Func<LocalTargetInfo, bool>;
-                string refusal = source != null
-                    ? Check(source, aim, map) ?? (source.DestinationSelector != null ? "It asks for a second target, which agents cannot give for it yet." : null)
-                    : action == null ? "It started targeting that RimMCP cannot read."
-                    : Check(parameters, aim, map) ?? (validator != null && !validator(aim) ? "The game refuses that target." : null);
-                if (refusal != null)
-                {
-                    return Dto.Obj(Dto.Field("targeting", "cancelled"), Dto.Field("reason", refusal + " Targeting was cancelled as Escape does."));
-                }
-                List<AimedOptions.Said> said = AimedOptions.Hear(() =>
-                {
-                    if (source != null)
-                    {
-                        Give(source, aim);
-                    }
-                    else
-                    {
-                        action(aim);
-                    }
-                });
-                given = !said.Any(each => each.Refuses);
-                return AimedOptions.Outcome(said, Describe(aim));
-            }
-            finally
-            {
-                if (targeter.IsTargeting)
-                {
-                    Stop(targeter, given);
-                }
-            }
-        }
-
         // Ends targeting. When a turret took no aim, what was to follow is dropped first: a rocketswarm
         // launcher would send the pawn to fire at its last target. Why: docs/DESIGN.md#options-that-ask-for-a-target
-        private static void Stop(Targeter targeter, bool given)
+        internal static void Stop(Targeter targeter, bool given)
         {
             if (!given && targeter.targetingSource?.Caster is Building_Turret)
             {
@@ -258,9 +208,9 @@ namespace RiMCP.Command
 
         // Whether the pawn is already on its way to fire this turret, which now has the aim: the game
         // gives no second job for that.
-        public static bool Retargeted(Pawn pawn, Thing clicked, LocalTargetInfo aim)
+        public static bool Retargeted(Pawn pawn, Thing clicked)
         {
-            return aim.IsValid && ForcedTarget != null && clicked is Building_TurretGun && (LocalTargetInfo)ForcedTarget.GetValue(clicked) == aim &&
+            return ForcedTarget != null && clicked is Building_TurretGun && ((LocalTargetInfo)ForcedTarget.GetValue(clicked)).IsValid &&
                 pawn.CurJobDef == JobDefOf.InteractThing && pawn.CurJob.targetA.Thing == clicked;
         }
 
@@ -270,7 +220,7 @@ namespace RiMCP.Command
             return root == null || root.mapUI == null ? null : root.mapUI.targeter;
         }
 
-        private static WorldTargeter WorldTargeting()
+        internal static WorldTargeter OnWorld()
         {
             return Current.Game == null || Find.World == null || Find.World.UI == null ? null : Find.WorldTargeter;
         }

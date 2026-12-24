@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using RimWorld.Planet;
 using RiMCP.Read;
 using UnityEngine;
@@ -15,18 +16,28 @@ namespace RiMCP.Command
     internal static class CaravanButtons
     {
         private const string Subject = "a caravan's button";
-        private const string NeedsMore = "It needs a target or a switch, which only the player can give.";
+        private const string Unknown = "RimMCP does not know this kind of button yet.";
 
         // What to use instead for a button whose code is in this type, or null where pressing it is
         // enough. Types not named here follow the rules for every other button.
         private static readonly Dictionary<string, string> Origins = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            { "Caravan", "Pause and split are actions of order_caravan. A shuttle's launch and refueling need the player." },
             { "CaravanMergeUtility", "Merging is an action of order_caravan." },
-            { "CaravanVisitUtility", "Trade with preview_trade and commit_trade." },
-            { "Settlement", "Attack with set_caravan_route." },
-            { "RoyalTitlePermitWorker_DropResources", null }
+            { "Settlement", "Attack with set_caravan_route, which asks before it starts a war." }
         };
+
+        private const string OwnActions = "Pause and split are actions of order_caravan.";
+        private const string ShuttleLaunch = "Launch with commit_launch, which takes caravanId.";
+
+        // A caravan's own buttons all run in its type, so the method the game made them in tells them apart.
+        internal static string CaravanReason(string method)
+        {
+            if (method != null && method.Contains("GetRefuelGizmo"))
+            {
+                return null;
+            }
+            return method != null && method.Contains("GetLaunchGizmo") ? ShuttleLaunch : OwnActions;
+        }
 
         public static object[] Describe(Caravan caravan)
         {
@@ -43,9 +54,15 @@ namespace RiMCP.Command
             string unsupported = Unsupported(command);
             return Dto.Obj(
                 Dto.Field("button", Label(command)),
+                Dto.Field("on", On(command)),
                 Dto.Field("description", unsupported == null ? GameText.Clean(command.Desc) : null),
                 Dto.Field("disabledReason", unsupported == null ? DisabledReason(command) : null),
                 Dto.Field("unsupported", unsupported));
+        }
+
+        private static bool? On(Verse.Command command)
+        {
+            return command is Command_Toggle toggle && toggle.isActive != null ? toggle.isActive() : (bool?)null;
         }
 
         private static string Label(Verse.Command command)
@@ -66,16 +83,20 @@ namespace RiMCP.Command
         {
             ActionOrigin origin = GameActions.ForButton(command);
             string reason;
+            if (!origin.IsMod && origin.Type == nameof(Caravan))
+            {
+                return CaravanReason(GameActions.Callback(command)?.Method.Name);
+            }
             if (!origin.IsMod && origin.Type != null && Origins.TryGetValue(origin.Type, out reason))
             {
                 return reason;
             }
-            return origin.Unsupported ?? (command is Command_Action ? null : NeedsMore);
+            return origin.Unsupported ?? (command is Command_Action || command is Command_Toggle || command is Command_Ability ? null : Unknown);
         }
 
         public static CommandResult Press(Caravan caravan, CaravanOrders.OrderBody body)
         {
-            return CaravanSelection.With(new[] { caravan }, () => PressNow(caravan, Find(caravan, body.Button.Trim())));
+            return CaravanSelection.With(new[] { caravan }, () => PressNow(caravan, Find(caravan, body.Button.Trim()), body.Aims()));
         }
 
         private static Verse.Command Find(Caravan caravan, string label)
@@ -94,11 +115,14 @@ namespace RiMCP.Command
             return found[0];
         }
 
-        private static CommandResult PressNow(Caravan caravan, Verse.Command command)
+        private static CommandResult PressNow(Caravan caravan, Verse.Command command, AimList aims)
         {
             string label = Label(command);
             Dictionary<string, object> data = Dto.Obj(Dto.Field("caravanId", caravan.ID), Dto.Field("pressed", label));
-            RiMCP.Command.Press.Execute(data, GameActions.ForButton(command), CaravanOrders.Tool, Subject, null, null, LocalTargetInfo.Invalid, () => command.ProcessInput(new Event()));
+            ActionOrigin origin = GameActions.ForButton(command);
+            RiMCP.Command.Press.Execute(data, origin, CaravanOrders.Tool, Subject, null, aims, () => command.ProcessInput(new Event()));
+            PawnActionService.RequireAimTaken(data, origin, label, aims, true);
+            data["on"] = On(command);
             RiMCP.Command.Press.Report(data, "Pressed '" + label + "' of " + caravan.LabelCap);
             return new CommandResult(true, data);
         }

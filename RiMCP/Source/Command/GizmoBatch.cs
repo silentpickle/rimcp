@@ -119,7 +119,7 @@ namespace RiMCP.Command
             bool changed = false;
             IntVec3 cell = building.Position;
             AgentLog.About("Turn " + label + " " + (on ? "on" : "off") + " on " + AgentLog.Name(building), building);
-            Press.Execute(data, entry.Origin, BatchTool, label, building, map, LocalTargetInfo.Invalid, () => changed = PressToggle(entry, toggle, on, data));
+            Press.Execute(data, entry.Origin, BatchTool, label, building, AimList.None, () => changed = PressToggle(entry, toggle, on, data));
             changed |= ReportReplacement(building, cell, map, label, data);
             Pending(building, data);
             if (changed)

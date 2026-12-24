@@ -55,7 +55,7 @@ namespace RiMCP.Command
             string interactionId = route["interactionId"];
             var input = new DialogInput { Names = body.Names, Picks = body.Picks, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
             // Receipt first, so a retry is answered even after the dialog is forgotten.
-            RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimId, body.AimX, body.AimZ, input.Key());
+            RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimKey(), input.Key());
             return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
             {
                 Interaction interaction = Interactions.Find(interactionId);
@@ -76,15 +76,14 @@ namespace RiMCP.Command
                     data["cancelled"] = true;
                     return new CommandResult(true, data);
                 }
-                Map map = Current.Game == null ? null : Find.CurrentMap;
-                LocalTargetInfo aim = map == null ? LocalTargetInfo.Invalid : Targets.Parse(map, body.AimId, body.AimX, body.AimZ, "aim");
+                AimList aims = body.Aims();
                 Action choose;
                 DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, input, out choose);
                 ActionOrigin origin = Interactions.OriginOf(interaction, chosen);
                 string answered = chosen.Text + input.Suffix();
                 data["answered"] = answered;
                 data["origin"] = origin.Mod;
-                Press.Execute(data, origin, interaction.Tool, interaction.Subject, interaction.Selected, map, aim, choose, () => Interactions.Settle(interaction), interaction);
+                Press.Execute(data, origin, interaction.Tool, interaction.Subject, interaction.Selected, aims, choose, () => Interactions.Settle(interaction), interaction);
                 Press.Report(data, "Answered \"" + answered + "\" (" + interaction.Subject + ")", interaction.Selected);
                 return new CommandResult(true, data);
             });
@@ -212,7 +211,7 @@ namespace RiMCP.Command
                 Dto.Field("letterId", letterId),
                 Dto.Field("answered", chosen.Text),
                 Dto.Field("origin", origin.Mod));
-            Press.Execute(data, origin, "answer_letter", label, null, Find.CurrentMap, LocalTargetInfo.Invalid, choose, () => Interactions.Settle(interaction), interaction);
+            Press.Execute(data, origin, "answer_letter", label, null, AimList.None, choose, () => Interactions.Settle(interaction), interaction);
             Press.Report(data, "Chose \"" + chosen.Text + "\" for '" + label + "'", letter.lookTargets);
             data["letterWaiting"] = Find.LetterStack.LettersListForReading.Contains(letter);
             return new CommandResult(true, data);
@@ -452,7 +451,7 @@ namespace RiMCP.Command
         }
 
         [DataContract]
-        private sealed class AnswerDialogBody
+        private sealed class AnswerDialogBody : AimedBody
         {
             [DataMember(Name = "page")]
             public int? Page { get; set; }
@@ -465,15 +464,6 @@ namespace RiMCP.Command
 
             [DataMember(Name = "cancel")]
             public bool? Cancel { get; set; }
-
-            [DataMember(Name = "aimId")]
-            public string AimId { get; set; }
-
-            [DataMember(Name = "aimX")]
-            public int? AimX { get; set; }
-
-            [DataMember(Name = "aimZ")]
-            public int? AimZ { get; set; }
 
             [DataMember(Name = "picks")]
             public string[] Picks { get; set; }

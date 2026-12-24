@@ -45,8 +45,8 @@ something.
 | Observe | [`preview_ritual`](#preview_ritual) | Preview a player ideoligion ritual at a visible thing or cell. |
 | Observe | [`list_quests`](#list_quests) | Quests as the Quests tab lists them, hidden ones left out; tab picks available, active, or historical (with dismissed ones). |
 | Observe | [`answer_dialog`](#answer_dialog) | Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. |
-| Observe | [`list_pawn_actions`](#list_pawn_actions) | The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. |
-| Observe | [`list_gizmos`](#list_gizmos) | The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), disabledReason, origin, unsupported with why, and the tool that presses it. |
+| Observe | [`list_pawn_actions`](#list_pawn_actions) | The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, irreversible with what it does when that can't be undone, and unsupported with why. |
+| Observe | [`list_gizmos`](#list_gizmos) | The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), asksTarget when an action goes on to ask for one, irreversible with what it does when that can't be undone, disabledReason, origin, unsupported with why, and the tool that presses it. |
 | Observe | [`list_operations`](#list_operations) | Surgery and drugs given by a doctor, as the Health tab's Operations list. |
 | Observe | [`get_screen`](#get_screen) | What is on the player's screen now: view (map, world or menu); the map's center, room, zoom and visible rectangle, with the pawns, fires and human corpses in it; or the world objects in view; what is selected, its inspectTabs and the one open (inspectTab); the main tab and windows open; and how long ago the player moved the camera. |
 | Observe | [`get_colony_log`](#get_colony_log) | What people said and did to each other, and every blow and shot, as the Log tab words them, for the whole colony, oldest first: tick, kind (social or combat), text, pawnIds, and the battle's name on its first entry. |
@@ -119,7 +119,7 @@ something.
 | Pawn control | [`choose_pawn_action`](#choose_pawn_action) | Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. |
 | Pawn control | [`set_mech_group`](#set_mech_group) | Set a mechanitor's control group: its workMode, mechs to move into it (mechIds, from any of its other groups), or both; mechs move first. |
 | Pawn control | [`set_stepper`](#set_stepper) | Set a discovered stepper to a numeric target in its displayed units. |
-| Pawn control | [`use_gizmo`](#use_gizmo) | Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or a target button with targetId or x and z, and destinationX and destinationZ for a two-step ability, checked with the button's own rules before it is given. |
+| Pawn control | [`use_gizmo`](#use_gizmo) | Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or one that asks for a target. |
 | Pawn control | [`set_pawn_drafted`](#set_pawn_drafted) | Draft or undraft one player-controlled pawn by ThingID or load id. |
 | Pawn control | [`order_pawns`](#order_pawns) | Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. |
 | Pawn control | [`order_pawn`](#order_pawn) | Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. |
@@ -557,7 +557,7 @@ Quests as the Quests tab lists them, hidden ones left out; tab picks available, 
 
 *Observe · changes the game, destructive*
 
-Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names, and a window that lists choices takes picks. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.
+Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names, and a window that lists choices takes picks. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. An answer that goes on to ask for a target, such as where a royal permit lands, takes one as in use_gizmo. Needs the tool that opened it to be on.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -566,9 +566,15 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 | `option` | string |  | The option's id on that page. |
 | `value` | integer |  | For a count dialog: the count, within its valueRange. |
 | `cancel` | boolean |  | Close the dialog as Escape does, instead of choosing an option. |
-| `aimId` | string |  | For an answer that asks for a target: a thing's ThingID or load id. |
-| `aimX` | integer; 0–1000 |  | For an answer that asks for a target: cell x. |
-| `aimZ` | integer; 0–1000 |  | For an answer that asks for a target: cell z. |
+| `aimId` | string |  | If it asks for a target: a thing's or pawn's ThingID or load id. |
+| `aimX` | integer; 0–1000 |  | Or a cell: x. |
+| `aimZ` | integer; 0–1000 |  | Or a cell: z. |
+| `aim2Id` | string |  | If it asks for a second target: a thing or pawn. |
+| `aim2X` | integer; 0–1000 |  | Or a cell: x. |
+| `aim2Z` | integer; 0–1000 |  | Or a cell: z. |
+| `aimWorldObjectId` | integer; 0–2147483647 |  | If it asks for a place on the world map: a world object, from list_world. |
+| `aimTile` | string |  | Or a world tile id. |
+| `irreversible` | boolean |  | true to do what can't be undone, after reading the warning. |
 | `names` | array of string; ≤ 50 items |  | For a naming window: a name for each of its fields, in the order shown, instead of the names it offers. Repeat a value to keep it. |
 | `picks` | array of string; ≤ 50 items |  | For a window that lists choices in fields, such as a growth moment: the ids picked, as many of each role as its choose says. |
 | `rolePawns` | array of string; ≤ 50 items |  | For option cast of a ritual window: roleId=pawnId entries, from fields. Repeat a role for several pawns. A role named here is refilled; others keep their pawns. |
@@ -580,7 +586,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 
 *Observe · read-only*
 
-The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. A comms console lists every faction to call and any boss to summon. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
+The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, irreversible with what it does when that can't be undone, and unsupported with why. A comms console lists every faction and ship to call and any boss to summon. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -594,7 +600,7 @@ The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z
 
 *Observe · read-only*
 
-The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), disabledReason, origin, unsupported with why, and the tool that presses it. A mechanitor's control groups are in list_mech_groups instead. detail=normal adds descriptions.
+The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), asksTarget when an action goes on to ask for one, irreversible with what it does when that can't be undone, disabledReason, origin, unsupported with why, and the tool that presses it. A mechanitor's control groups are in list_mech_groups instead. detail=normal adds descriptions.
 
 Pass one of these argument sets: `thingId`; or `ids`.
 
@@ -856,12 +862,13 @@ Check an existing caravan's route to a world object (targetId) or, with action t
 
 *Observe · read-only*
 
-Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.
+Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. A shuttle called with a royal permit is one of them. With caravanId: the shuttle that caravan travels with. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `podIds` | array of string; ≤ 100 items |  |  |
+| `caravanId` | integer; 0–2147483647 |  | Instead of podIds: a caravan with a shuttle, from list_caravans. |
 | `pawnIds` | array of string; ≤ 100 items |  |  |
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply id from preview_launch view supplies. |
@@ -1618,12 +1625,13 @@ Found a colony on the tile where a caravan stands, as the game's Settle button d
 
 *Orders · changes the game, retry-safe, destructive*
 
-Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
+Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. A load already begun is not added to: load is refused until cancel. launch flies the group, or with caravanId a caravan and its shuttle, to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `podIds` | array of string; ≤ 100 items | yes |  |
+| `podIds` | array of string; ≤ 100 items |  |  |
+| `caravanId` | integer; 0–2147483647 |  | Instead of podIds: a caravan with a shuttle, from list_caravans. |
 | `pawnIds` | array of string; ≤ 100 items |  |  |
 | `supplies` | array of object; ≤ 100 items |  |  |
 | `supplies[].id` | string | yes | Supply id from preview_launch view supplies. |
@@ -1794,7 +1802,7 @@ Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what
 
 *Orders · changes the game, destructive*
 
-Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. equip gives thing, from the cargo or another member, to pawnId, and what it replaces goes to the cargo; unequip puts thing in the cargo. To banish a member, use set_pawn_assignment. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
+Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for or refueling its shuttle; one that asks where, such as a royal shuttle, takes aimTile or aimWorldObjectId. equip gives thing, from the cargo or another member, to pawnId, and what it replaces goes to the cargo; unequip puts thing in the cargo. To banish a member, use set_pawn_assignment. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1810,6 +1818,15 @@ Give a caravan on the world map one of its other orders. pause rests it where it
 | `lines[].thing` | string | yes | For split: the goods' def, or id when several rows share a def, from list_caravans. |
 | `lines[].count` | integer; 1–2147483647 | yes | How many the new caravan takes. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
+| `aimId` | string |  | If it asks for a target: a thing's or pawn's ThingID or load id. |
+| `aimX` | integer; 0–1000 |  | Or a cell: x. |
+| `aimZ` | integer; 0–1000 |  | Or a cell: z. |
+| `aim2Id` | string |  | If it asks for a second target: a thing or pawn. |
+| `aim2X` | integer; 0–1000 |  | Or a cell: x. |
+| `aim2Z` | integer; 0–1000 |  | Or a cell: z. |
+| `aimWorldObjectId` | integer; 0–2147483647 |  | If it asks for a place on the world map: a world object, from list_world. |
+| `aimTile` | string |  | Or a world tile id. |
+| `irreversible` | boolean |  | true to do what can't be undone, after reading the warning. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `commit_trade`
@@ -1838,7 +1855,7 @@ Access group `pawnControl`. Draft pawns and give them direct orders: equip, wear
 
 *Pawn control · changes the game, destructive*
 
-Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn. A call to a faction opens its conversation (traders, military aid and the rest) when the pawn reaches the console: that ends the advance_time run, whose reply has the dialog.
+Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. An option with irreversible needs irreversible: true. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn. A call to a faction opens its conversation (traders, military aid and the rest) when the pawn reaches the console, and a call to a ship its trade window, which commit_trade then deals in: that ends the advance_time run, whose reply has the dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1849,9 +1866,15 @@ Choose an option from list_pawn_actions (its revision and option, with the same 
 | `z` | integer; 0–1000 |  | The cell the menu was read on: z. |
 | `revision` | string | yes | The menu's revision from list_pawn_actions. |
 | `option` | string | yes | The option's id. |
-| `aimId` | string |  | For an option that asks for a target: a thing's ThingID or load id. |
-| `aimX` | integer; 0–1000 |  | For an option that asks for a target: cell x. |
-| `aimZ` | integer; 0–1000 |  | For an option that asks for a target: cell z. |
+| `aimId` | string |  | If it asks for a target: a thing's or pawn's ThingID or load id. |
+| `aimX` | integer; 0–1000 |  | Or a cell: x. |
+| `aimZ` | integer; 0–1000 |  | Or a cell: z. |
+| `aim2Id` | string |  | If it asks for a second target: a thing or pawn. |
+| `aim2X` | integer; 0–1000 |  | Or a cell: x. |
+| `aim2Z` | integer; 0–1000 |  | Or a cell: z. |
+| `aimWorldObjectId` | integer; 0–2147483647 |  | If it asks for a place on the world map: a world object, from list_world. |
+| `aimTile` | string |  | Or a world tile id. |
+| `irreversible` | boolean |  | true to do what can't be undone, after reading the warning. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
@@ -1891,7 +1914,7 @@ Set a discovered stepper to a numeric target in its displayed units. Uses the fe
 
 *Pawn control · changes the game, destructive*
 
-Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or a target button with targetId or x and z, and destinationX and destinationZ for a two-step ability, checked with the button's own rules before it is given. Use times to repeat an untargeted action up to 20 times and return its inspect text. dialogs has any question that follows, for answer_dialog.
+Press a button from list_gizmos (gizmo and revision) as a click does (when a mod replaces the thing to apply it, replacedBy gives the new one): an action, a toggle on a pawn or from a mod (on), or one that asks for a target. aimId, or aimX and aimZ, is who does it (hack, seal, activate, wear an outfit), what it is aimed at, or where; aim2Id, or aim2X and aim2Z, the second target if it asks again (an ability's destination); aimWorldObjectId or aimTile a place on the world map. The game's own rules decide, and a refusal gives its reason; without a target the reply says what it takes. Install and Reinstall take the cell as aimX and aimZ, and rotation. targetId, x, z, destinationX and destinationZ are other names for the first two. A button with irreversible needs irreversible: true. Use times to repeat an untargeted action up to 20 times and return its inspect text. dialogs has any question that follows, for answer_dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1901,11 +1924,21 @@ Press a button from list_gizmos (gizmo and revision) as a click does (when a mod
 | `revision` | string | yes | The buttons' revision from list_gizmos. |
 | `times` | integer; 1–20 |  | Number of presses for an untargeted action, defaults to 1. |
 | `on` | boolean |  | For a toggle: whether it should be on. |
-| `targetId` | string |  | For a target button: a thing's or pawn's ThingID or load id. |
-| `x` | integer; 0–1000 |  | For a target button: cell x. |
-| `z` | integer; 0–1000 |  | For a target button: cell z. |
-| `destinationX` | integer; 0–1000 |  | For a two-step ability: the destination's x. |
-| `destinationZ` | integer; 0–1000 |  | For a two-step ability: the destination's z. |
+| `rotation` | string; one of `north`, `east`, `south`, `west` |  | For Install or Reinstall: which way it faces. Defaults to how it stands now. |
+| `targetId` | string |  | Same as aimId. |
+| `x` | integer; 0–1000 |  | Same as aimX. |
+| `z` | integer; 0–1000 |  | Same as aimZ. |
+| `destinationX` | integer; 0–1000 |  | Same as aim2X. |
+| `destinationZ` | integer; 0–1000 |  | Same as aim2Z. |
+| `aimId` | string |  | If it asks for a target: a thing's or pawn's ThingID or load id. |
+| `aimX` | integer; 0–1000 |  | Or a cell: x. |
+| `aimZ` | integer; 0–1000 |  | Or a cell: z. |
+| `aim2Id` | string |  | If it asks for a second target: a thing or pawn. |
+| `aim2X` | integer; 0–1000 |  | Or a cell: x. |
+| `aim2Z` | integer; 0–1000 |  | Or a cell: z. |
+| `aimWorldObjectId` | integer; 0–2147483647 |  | If it asks for a place on the world map: a world object, from list_world. |
+| `aimTile` | string |  | Or a world tile id. |
+| `irreversible` | boolean |  | true to do what can't be undone, after reading the warning. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
@@ -1926,7 +1959,7 @@ Draft or undraft one player-controlled pawn by ThingID or load id.
 
 *Pawn control · changes the game, destructive*
 
-Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest: refusals names the refused pawns and the game's reason, one row per reason, with orders giving their places in the list. warnings names the orders that go within reach of hostile turrets or sleepers. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
+Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest: refusals names the refused pawns and the game's reason, one row per reason, with orders giving their places in the list. waiting counts orders not given yet, whose result has a question in dialogs for answer_dialog. warnings names the orders that go within reach of hostiles. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1945,7 +1978,7 @@ Give up to 20 order_pawn orders in one call, in order, each with order_pawn's ch
 
 *Pawn control · changes the game, retry-safe, destructive*
 
-Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. waitsBehind means the order could not start: it names the job in the way and why. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. warnings says when the order ends or passes within reach of a hostile turret or sleeping hostile, or close enough to wake one, with distances and ranges; the order is still given. Acts on the map shown in game.
+Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. waitsBehind means the order could not start: it names the job in the way and why. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. warnings says when the order ends or passes within reach of a hostile turret, mortar, shooter or sleeper, or close enough to wake one, with distances and ranges; the order is still given. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -22,38 +22,15 @@ namespace RiMCP.Command
         }
 
         // settle runs once the press has run, even when it failed.
-        public static void Execute(Dictionary<string, object> data, ActionOrigin origin, string tool, string subject, Thing selected, Map map, LocalTargetInfo aim, Action press, Action settle = null, Interaction continuing = null)
+        public static void Execute(Dictionary<string, object> data, ActionOrigin origin, string tool, string subject, Thing selected, AimList aims, Action press, Action settle = null, Interaction continuing = null)
         {
             Check(origin);
+            RequireAgreement(origin, subject, aims);
             List<Window> before = FollowUps.Snapshot();
             try
             {
                 // Targeting callbacks may read the selection, so it stays the agent's until targeting ends.
-                Selection.With(selected, () =>
-                {
-                    try
-                    {
-                        press();
-                    }
-                    catch
-                    {
-                        if (Targets.Active())
-                        {
-                            Targets.Cancel();
-                        }
-                        throw;
-                    }
-                    Dictionary<string, object> targeting = Targets.Resolve(aim, map);
-                    if (targeting != null)
-                    {
-                        data["targeting"] = targeting;
-                        if (origin.NeverAsksTarget)
-                        {
-                            data["unforeseen"] = true;
-                            Log.Warning("RimMCP: '" + subject + "' (" + origin.Type + ") started targeting, which its classification did not foresee.");
-                        }
-                    }
-                });
+                Selection.With(selected, () => Aimed(data, aims, press));
             }
             finally
             {
@@ -63,6 +40,49 @@ namespace RiMCP.Command
                 }
             }
             FollowUps.Report(data, tool, subject, FollowUps.OpenedSince(before), continuing, selected, origin);
+        }
+
+        private static void RequireAgreement(ActionOrigin origin, string subject, AimList aims)
+        {
+            string refusal = Irreversible.Refusal(origin.Irreversible, aims.Irreversible);
+            if (refusal != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "'" + subject + "': " + refusal);
+            }
+        }
+
+        // Presses, then gives the targets it asks for. The player's view comes back only if it asked:
+        // any other press may be meant to change it.
+        private static void Aimed(Dictionary<string, object> data, AimList aims, Action press)
+        {
+            aims.RequireThings();
+            PlayerView view = PlayerView.Now();
+            try
+            {
+                press();
+            }
+            catch
+            {
+                if (Targets.Active())
+                {
+                    Targets.Cancel();
+                    view?.Restore();
+                }
+                throw;
+            }
+            if (!Targets.Active())
+            {
+                view?.GiveBackTool();
+                return;
+            }
+            try
+            {
+                data["targeting"] = AimedPress.Resolve(aims);
+            }
+            finally
+            {
+                view?.Restore();
+            }
         }
 
         // The press's log entry, partly done when targeting it started was cancelled or refused.

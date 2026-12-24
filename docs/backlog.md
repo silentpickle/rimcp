@@ -46,6 +46,16 @@ What a player can click on a pawn, a caravan or a tab that no tool does, from an
 - **Auto-slaughter for a species the colony has none of:** `autoSlaughter` is named by an animal, so a limit can't be set
   before the first one arrives. Small, if it is ever missed.
 
+## Not doable yet
+
+### Piloting a gravship
+
+- **Where:** `RiMCP/Source/Command/GameActions.cs`, `CompPilotConsole` in `Origins`.
+- **What:** after the launch ritual the game picks the destination with `TilePicker`, then the player places the whole
+  ship on the new map with a designator of its own. Neither is a window or a targeter, so the console is refused.
+- **Fix:** offer the tile picker as a dialog that takes `aimTile` (its validator gives the reason in a message), and the
+  landing as one that takes a cell and `rotation`. Medium, and it needs an Odyssey save with a finished ship.
+
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things
