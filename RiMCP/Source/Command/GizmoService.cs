@@ -446,7 +446,13 @@ namespace RiMCP.Command
                     continue;
                 }
                 DrawnButtons.Check(command);
-                gizmos.Add(new GizmoEntry { Id = (gizmos.Count + 1).ToString(), Command = command, Kind = Kind(command), Origin = GameActions.ForButton(command) });
+                GizmoEntry entry = new GizmoEntry { Id = (gizmos.Count + 1).ToString(), Command = command, Kind = Kind(command), Origin = GameActions.ForButton(command) };
+                if (Tool(thing, entry) == "set_building_toggle")
+                {
+                    // Pressed only by the tool that is meant for it.
+                    entry.Origin.StandsFor = null;
+                }
+                gizmos.Add(entry);
             }
             return gizmos;
         }
@@ -480,6 +486,7 @@ namespace RiMCP.Command
         private static object Describe(Thing thing, GizmoEntry entry, bool full)
         {
             Command_Toggle toggle = entry.Command as Command_Toggle;
+            string barred = GameActions.Barred(entry.Origin);
             return Dto.Obj(
                 Dto.Field("id", entry.Id),
                 Dto.Field("label", Label(entry)),
@@ -491,8 +498,8 @@ namespace RiMCP.Command
                 Dto.Field("needsDestination", entry.Kind == "target" && Destination(entry.Command) ? (object)true : null),
                 Dto.Field("disabledReason", entry.Command.Disabled ? (string.IsNullOrEmpty(entry.Command.disabledReason) ? "Unavailable." : entry.Command.disabledReason.StripTags()) : null),
                 Dto.Field("origin", entry.Origin.Mod),
-                Dto.Field("unsupported", entry.Origin.Unsupported),
-                Dto.Field("tool", entry.Origin.Unsupported == null ? Tool(thing, entry) : null),
+                Dto.Field("unsupported", barred),
+                Dto.Field("tool", barred == null ? Tool(thing, entry) : null),
                 Dto.Field("description", full ? entry.Command.Desc.StripTags() : null));
         }
 

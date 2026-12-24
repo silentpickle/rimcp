@@ -98,6 +98,12 @@ off. Agents see only the tools that are on, and their tool list updates when you
 | Game setup | `gameSetup` | Save, load, leave, and set up new games. It can abandon a colony or overwrite a save. |
 | Presentation | `presentation` | Move the camera for viewers. Never changes the colony. |
 
+A button or right-click option that does the work of a tool in another group is refused while that tool is
+off, and the lists give it as `unsupported`: loading or unloading pods (`commit_launch`), **Install** and
+**Reinstall** (`place_blueprint`), a hitching spot's caravan (`commit_caravan_draft`), forbidding an item
+(`designate`), a thermostat (`set_target_temperature`), copied storage settings (`set_storage`), and an
+ideoligion's rituals and speeches (`start_ritual`).
+
 Each proxy can narrow this further for one agent with `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS`. See
 [Several agents at once](#several-agents-at-once). The mod's settings always win: a proxy cannot
 grant a tool the mod has turned off.

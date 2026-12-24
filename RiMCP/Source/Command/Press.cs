@@ -15,6 +15,11 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Forbidden, "Mods' menu options and buttons are off in RimMCP settings (Safety). This one is from " + origin.Mod + ".");
             }
+            string off = GameActions.SwitchedOff(origin.StandsFor, BridgeRuntime.Access);
+            if (off != null)
+            {
+                throw new CommandException(HttpStatus.Forbidden, off);
+            }
             if (Targets.Active())
             {
                 throw new CommandException(HttpStatus.Conflict, "The player is choosing a target in game; try again when they finish.");

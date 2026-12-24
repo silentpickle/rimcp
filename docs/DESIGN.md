@@ -553,6 +553,13 @@ read at once, where a tool per question would each need its own.
 - **A button with a tool of its own points to it.** Launching pods, owners, building copies, designators,
   forming or settling caravans and attacking a settlement each have a tool that previews, checks or asks
   first. The buttons would do the same with less.
+- **A button that does another tool's work goes by that tool's switch.** Some are allowed all the same,
+  because the game's window gives a choice the tool doesn't: loading pods, moving a building, a caravan
+  from a hitching spot, forbidding an item, a thermostat, pasting storage settings, starting a ritual.
+  Players turn powers off by group, so a press under Pawn control must not give back what Orders or
+  Administration withholds. `StandIns` names each with its tool, and the press is refused while that tool
+  is off. A building's own toggles are left out: `set_building_toggle` presses those and is the tool for
+  them. Bestowing and psychic rituals have no tool of their own, so they go by `use_gizmo` alone.
 - **Piloting a gravship.** Its destination comes from the game's tile picker and the ship is then placed on
   the new map by hand. Neither is a window, a targeter or a designator button.
 - **Development buttons** are not part of play.

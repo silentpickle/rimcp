@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
@@ -18,6 +20,8 @@ internal static partial class Program
         Test("PR2_inherited_button", CheckInheritedButton);
         Test("PR3_tool_kept", CheckToolKept);
         Test("PR4_brush_returned", CheckBrushReturned);
+        Test("PR5_borrowed_switch", CheckBorrowedSwitch);
+        Test("PR6_borrowed_names", CheckStandInNames);
     }
 
     // Made without its constructor, which for much of the game loads pictures or reads a map.
@@ -152,6 +156,64 @@ internal static partial class Program
         {
             Designator_AreaAllowed.selectedArea = null;
         }
+    }
+
+    private static void SetToolsOff(params string[] tools)
+    {
+        MethodInfo apply = mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetMethod("ApplyAccess", Static, null, new[] { typeof(string), typeof(IEnumerable<string>), typeof(IEnumerable<string>), typeof(IEnumerable<string>) }, null);
+        apply.Invoke(null, new object[] { "custom", AllGroups(), Array.Empty<string>(), tools });
+    }
+
+    // The game's own code for a button of this part, bound to one of its type.
+    private static object PartButton(Type written, object part)
+    {
+        MethodInfo press = written.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic).First(method => method.ReturnType == typeof(void) && method.Name.StartsWith("<CompGetGizmosExtra>", StringComparison.Ordinal));
+        return forButton(new Command_Action { action = (Action)Delegate.CreateDelegate(typeof(Action), part, press) });
+    }
+
+    private static void CheckBorrowedSwitch()
+    {
+        FloatMenuOption ritual = (FloatMenuOption)FormatterServices.GetUninitializedObject(typeof(FloatMenuOption));
+        var origins = new Dictionary<string, object>
+        {
+            { "loading pods", forButton(new Command_LoadToTransporter()) },
+            { "unloading them", PartButton(typeof(CompTransporter), Bare<CompTransporter>()) },
+            { "replanting, a kind of installing,", forButton(Bare<Designator_Replant>()) },
+            { "a hitching spot's caravan", PartButton(typeof(CompHitchingSpot), Bare<CompHitchingSpot>()) },
+            { "a thermostat", PartButton(typeof(CompTempControl), Bare<CompTempControl>()) },
+            { "a ritual's option", Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_StartRitual(), ritual, null) }
+        };
+        try
+        {
+            SetToolsOff("commit_launch", "place_blueprint", "commit_caravan_draft", "set_target_temperature", "start_ritual");
+            foreach (KeyValuePair<string, object> each in origins)
+            {
+                Check(((string)Invoke("RiMCP.Command.GameActions", "Barred", each.Value) ?? "").Contains("off in RimMCP settings"), each.Key + " is listed as switched off with its tool");
+                ExpectCommandError(Forbidden, () => Invoke("RiMCP.Command.Press", "Check", each.Value));
+            }
+            object ordinary = forButton(new Command_Action { action = Log.Clear });
+            Invoke("RiMCP.Command.Press", "Check", ordinary);
+            SetToolsOff("designate");
+            foreach (KeyValuePair<string, object> each in origins)
+            {
+                Check(Invoke("RiMCP.Command.GameActions", "Barred", each.Value) == null, each.Key + " can be pressed while its tool is on");
+                Invoke("RiMCP.Command.Press", "Check", each.Value);
+            }
+        }
+        finally
+        {
+            SetAccess("full", AllGroups());
+        }
+    }
+
+    // A type or a tool that was renamed would leave its button unguarded without a sound.
+    private static void CheckStandInNames()
+    {
+        var pairs = (Dictionary<string, string>)mod.GetType("RiMCP.Command.GameActions", true).GetField("StandIns", Static).GetValue(null);
+        var tools = new HashSet<string>(((IEnumerable)mod.GetType("RiMCP.Shared.ToolManifest", true).GetProperty("McpTools").GetValue(null)).Cast<object>().Select(tool => Field<string>(tool, "Name")));
+        HashSet<string> types = GameTypeNames();
+        Check(pairs.Keys.All(types.Contains), "every type is in the game: " + pairs.Keys.FirstOrDefault(name => !types.Contains(name)));
+        Check(pairs.Values.All(tools.Contains), "every tool is in the manifest: " + pairs.Values.FirstOrDefault(name => !tools.Contains(name)));
     }
 }
 

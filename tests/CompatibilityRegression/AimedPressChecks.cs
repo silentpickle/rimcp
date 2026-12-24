@@ -225,13 +225,19 @@ internal static partial class Program
         Check(cost(typeof(TransportersArrivalAction_FormCaravan)) == null && cost(null) == null, "other arrivals need no agreement");
     }
 
-    // A type the game renamed would lose its warning or its hint without a sound.
-    private static void CheckKnownAimTypes()
+    // Those the harness can build; a few need Unity modules it doesn't load.
+    private static HashSet<string> GameTypeNames()
     {
         Type[] types;
         try { types = typeof(Pawn).Assembly.GetTypes(); }
         catch (ReflectionTypeLoadException e) { types = e.Types; }
-        var names = new HashSet<string>(types.Where(type => type != null).Select(type => type.Name));
+        return new HashSet<string>(types.Where(type => type != null).Select(type => type.Name));
+    }
+
+    // A type the game renamed would lose its warning or its hint without a sound.
+    private static void CheckKnownAimTypes()
+    {
+        HashSet<string> names = GameTypeNames();
         IEnumerable<string> known = new[] { new[] { IrreversibleType, "Activations" }, new[] { AimedType, "AskingButtons" }, new[] { AimedType, "AlwaysAsk" } }
             .SelectMany(table => (IEnumerable<string>)mod.GetType(table[0], true).GetField(table[1], Static).GetValue(null));
         string unknown = known.FirstOrDefault(name => !names.Contains(name));

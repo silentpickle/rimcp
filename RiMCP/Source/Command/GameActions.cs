@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using RimWorld;
+using RiMCP.Bridge;
+using RiMCP.Settings;
 using Verse;
 
 namespace RiMCP.Command
@@ -19,6 +21,8 @@ namespace RiMCP.Command
         public string Caution;
         // What it does that can't be taken back, or null. It then needs irreversible: true.
         public string Irreversible;
+        // A tool of another access group that does the same, or null. The press goes by that tool's switch.
+        public string StandsFor;
 
         public bool IsMod
         {
@@ -145,6 +149,22 @@ namespace RiMCP.Command
             { "BuildCopyCommandUtility", "It starts placing a copy on the player's screen; place copies with place_blueprint." }
         };
 
+        // Buttons and options that do the work of a tool in another access group, by the type whose code
+        // runs or a base type of one. Why: docs/DESIGN.md#what-stays-refused
+        private static readonly Dictionary<string, string> StandIns = new Dictionary<string, string>
+        {
+            { "Command_LoadToTransporter", LaunchService.CommitTool },
+            { "CompTransporter", LaunchService.CommitTool },
+            { "Designator_Install", "place_blueprint" },
+            { "CompHitchingSpot", "commit_caravan_draft" },
+            { "CompForbiddable", "designate" },
+            { "CompTempControl", "set_target_temperature" },
+            { "StorageSettingsClipboard", "set_storage" },
+            { "Command_Ritual", "start_ritual" },
+            { "Command_AbilitySpeech", "start_ritual" },
+            { "FloatMenuOptionProvider_StartRitual", "start_ritual" }
+        };
+
         private const string RoyalLaunch = "Launch with commit_launch.";
         internal const string DevelopmentButton = "A development-mode tool, not part of play.";
 
@@ -165,6 +185,24 @@ namespace RiMCP.Command
             return ButtonOrigins.TryGetValue(type, out reason) ? reason : null;
         }
 
+        private static string StandIn(IEnumerable<Type> code)
+        {
+            string tool = null;
+            return code.SelectMany(Lineage).Any(each => StandIns.TryGetValue(each.Name, out tool)) ? tool : null;
+        }
+
+        // Why agents can't press this now, or null.
+        public static string Barred(ActionOrigin origin)
+        {
+            return origin.Unsupported ?? SwitchedOff(origin.StandsFor, BridgeRuntime.Access);
+        }
+
+        // Why a press that does this tool's work is refused, or null while the tool is on.
+        internal static string SwitchedOff(string tool, AccessState access)
+        {
+            return tool == null || access.AllowsTool(tool) ? null : "It does what " + tool + " does, which is off in RimMCP settings.";
+        }
+
         public static ActionOrigin ForOption(FloatMenuOptionProvider provider, FloatMenuOption option, Thing clicked)
         {
             Type type = OriginType(option.action) ?? provider.GetType();
@@ -181,6 +219,7 @@ namespace RiMCP.Command
             {
                 return origin;
             }
+            origin.StandsFor = StandIn(new[] { type, provider.GetType() });
             string reason;
             if (Providers.TryGetValue(provider.GetType().Name, out reason) && reason != null)
             {
@@ -213,6 +252,7 @@ namespace RiMCP.Command
             {
                 return origin;
             }
+            origin.StandsFor = StandIn(code);
             if (command is Designator)
             {
                 origin.AsksTarget = command is Designator_Install;
