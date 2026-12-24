@@ -108,12 +108,7 @@ namespace RiMCP.Command
             {
                 return TradeWindow.For(trade);
             }
-            RimWorld.Dialog_BeginLordJob ritual = window as RimWorld.Dialog_BeginLordJob;
-            if (ritual != null)
-            {
-                return RitualDialog.For(ritual);
-            }
-            return NamingDialog.Supports(window) ? NamingDialog.For((RimWorld.Dialog_GiveName)window) : null;
+            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window);
         }
 
         // A window that stops the clock, which an agent's call opened and no adapter can fill in: it

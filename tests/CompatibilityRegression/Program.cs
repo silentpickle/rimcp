@@ -137,6 +137,8 @@ internal static partial class Program
         RegisterSurgeryChecks();
         RegisterOverlordChecks();
         RegisterRitualDialogChecks();
+        RegisterNamingInputChecks();
+        RegisterNewGameSetupChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
         RegisterZoneRecordChecks();

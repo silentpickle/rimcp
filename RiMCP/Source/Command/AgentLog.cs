@@ -551,7 +551,8 @@ namespace RiMCP.Command
         {
             entry.Id = ++lastId;
             entry.LoadId = GameContext.LoadId;
-            bool inGame = Current.Game != null && Find.TickManager != null;
+            // A new game being set up already exists, but it has no date or tick until it starts.
+            bool inGame = Current.ProgramState == ProgramState.Playing && Current.Game != null && Find.TickManager != null;
             entry.Tick = inGame ? (int?)Find.TickManager.TicksGame : null;
             entry.When = inGame ? GameTime() : DateTime.Now.ToString("HH:mm:ss");
             return entry;

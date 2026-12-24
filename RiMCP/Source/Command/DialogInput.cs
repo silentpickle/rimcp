@@ -6,11 +6,13 @@ namespace RiMCP.Command
     // What an answer gives besides its option. A dialog says which of these it takes; most take none.
     internal sealed class DialogInput
     {
+        public const string NamesField = "names";
         public const string RolePawnsField = "rolePawns";
         public const string SpectatorIdsField = "spectatorIds";
 
         public static readonly DialogInput None = new DialogInput();
 
+        public string[] Names;
         public string[] RolePawns;
         public string[] SpectatorIds;
 
@@ -26,6 +28,13 @@ namespace RiMCP.Command
             return Given().FirstOrDefault(field => takes == null || !takes.Contains(field));
         }
 
+        // How the agent log and the reply tell this answer from one that gives nothing else.
+        public string Suffix()
+        {
+            return string.Concat(Fields().Where(field => field.Value != null)
+                .Select(field => " with " + field.Key + " " + string.Join(", ", field.Value)).ToArray());
+        }
+
         // As one value, so a retry with other inputs is told from the same one.
         public string Key()
         {
@@ -35,6 +44,7 @@ namespace RiMCP.Command
 
         private IEnumerable<KeyValuePair<string, string[]>> Fields()
         {
+            yield return new KeyValuePair<string, string[]>(NamesField, Names);
             yield return new KeyValuePair<string, string[]>(RolePawnsField, RolePawns);
             yield return new KeyValuePair<string, string[]>(SpectatorIdsField, SpectatorIds);
         }

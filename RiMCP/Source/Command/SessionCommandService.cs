@@ -19,8 +19,6 @@ namespace RiMCP.Command
     internal static class SessionCommandService
     {
         private const double MaxWaitSeconds = 30;
-        // GenText.IsValidFilename refuses longer names, so the game's save dialog does too.
-        internal const int MaxSaveNameLength = 40;
         // A load or a return to the main menu that takes longer than this is reported as failed.
         private static readonly TimeSpan TransitionTimeout = TimeSpan.FromMinutes(10);
         // RimWorld back at the main menu this long after a load began means the load failed.
@@ -530,9 +528,9 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' must be a save name.");
             }
             string trimmed = name.Trim();
-            if (trimmed.Length > MaxSaveNameLength)
+            if (trimmed.Length > SaveShape.MaxNameLength)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' is " + trimmed.Length + " characters long; the game allows save names of at most " + MaxSaveNameLength + " characters.");
+                throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "' is " + trimmed.Length + " characters long; the game allows save names of at most " + SaveShape.MaxNameLength + " characters.");
             }
             if (!GenText.IsValidFilename(trimmed))
             {

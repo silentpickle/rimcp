@@ -322,6 +322,11 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
 - **Follow-up questions.** A command that triggers an "are you sure?" returns it in `dialogs`, or
   comes back `awaitingInput`. Answer with `answer_dialog`, or leave it on screen for the player.
   Once the player answers or the page changes, the agent's answer is refused.
+- **Naming windows.** A dialog of kind `naming` lists its text boxes in `fields` (role, value shown,
+  `maxLength`, `suggested` names for a baby). Option `accept` takes the names shown; add `names`, one
+  for each field in order, to give your own. The window's own check decides, and its reason comes back.
+  This covers the faction, settlement and gravship, babies, animals, mechs and colonists, and every
+  rename window (areas, zones, storage, pens, bills, policies).
 - **Letters.** `get_events` lists alerts (with the pawns and places they concern), letters waiting
   (with a choice letter's options and `revision`), and the History tab page by page. Pass
   `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
@@ -731,7 +736,8 @@ a trader with no faction to please.
 read, in the Observe group. `setup_back` goes back a screen and
 `cancel_setup` abandons it. The player approves the start in game unless **Unattended game setup** is
 on; only then can agents answer setup questions with `answer_confirmation`. `list_scenarios` and
-`preview_scenario` show what each scenario starts with.
+`preview_scenario` show what each scenario starts with. `generate_world` takes `coverage` 5, 30, 50 or
+100; 5 is a small planet the game itself offers only in development mode.
 
 ### Reference and diagnostics
 

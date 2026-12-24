@@ -296,6 +296,9 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   the game's private checks it calls exist.
 - `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
   inspect tab names. Reading a real screen needs a running game.
+- `NamingInputChecks.cs`: names given to a naming window, their limits, locked fields and the window's refusal.
+- `NewGameSetupChecks.cs`: the agent log's entry for a change made while a new game is being set up,
+  the planet sizes `generate_world` takes, and the save-name limit in the schemas.
 - `RitualDialogChecks.cs`: what a ritual window's cast is refused for, the window's members the mod reads,
   and the inputs a dialog's answer may give. Filling a cast and beginning a ritual need a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

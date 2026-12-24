@@ -119,6 +119,16 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   they are selected for the call and the player's own selection is put back. Its question before one
   of two shuttles is destroyed then still comes, for `answer_dialog`.
 - **Splitting fills in the game's split window without showing it**, as caravan drafts do.
+## Naming windows
+
+- **Three kinds of window, one dialog.** The game has a base for naming the faction and settlement
+  (`Dialog_GiveName`), one for renaming things (`Dialog_Rename<T>`) and one window for pawns
+  (`Dialog_NamePawn`). They share no base, so each says how its fields are read, checked and accepted
+  (`NamingWindow`), and the rest is common.
+- **`names` goes with `accept`.** The window's validator judges the names given before anything is
+  written, so a refused name leaves the window as the player sees it.
+- **The accept code is repeated, not called.** The OK buttons act inside the game's drawing code. What
+  they do is copied for each kind, and the checks fail when an update renames a member they use.
 
 ## Mech control groups
 

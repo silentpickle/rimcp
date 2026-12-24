@@ -1,5 +1,5 @@
 {
- "description": "preview_ritual and start_ritual, which share RitualCommandService.Prepare: ritual and target refusals, each target blocker, the role change refusals, cast overrides and spectators, the full cast at a ritual spot, and a started role change. The save has no ritual spot, so M4_spot_placed builds one (a spot needs no work, so the build tool makes it at once) and the cases after it continue from that; RitualSpot94169 is the id the save's next thing id (86096) gives it, and M4_spot_listed records the real one. M4_funeral_error pins today's NullReferenceException for a funeral with no obligation. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "description": "preview_ritual and start_ritual, which share RitualCommandService.Prepare: ritual and target refusals, each target blocker, the role change refusals, cast overrides and spectators, the full cast at a ritual spot, and a started role change. The save has no ritual spot, so M4_spot_placed builds one (a spot needs no work, so the build tool makes it at once) and the cases after it continue from that; RitualSpot94169 is the id the save's next thing id (86096) gives it, and M4_spot_listed records the real one. M4_funeral_blocked is a funeral with no obligation, which once answered with a NullReferenceException. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
  "save": "Replay - Tedshobrad 628831",
  "tick": 628833,
  "volatile": [
@@ -99,7 +99,7 @@
    }
   },
   {
-   "name": "M4_funeral_error",
+   "name": "M4_funeral_blocked",
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_393",

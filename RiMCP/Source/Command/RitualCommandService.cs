@@ -141,6 +141,13 @@ namespace RiMCP.Command
             return ritual.GetType() == typeof(Precept_Ritual) && ritual.behavior?.def != null && ritual.obligationTargetFilter != null;
         }
 
+        // The game asks about a target without an obligation only for these. Others, such as a funeral,
+        // read the obligation without looking whether there is one.
+        internal static bool WorksWithoutObligation(Precept_Ritual ritual)
+        {
+            return ritual.isAnytime || (ritual.obligationTriggers?.Any(trigger => trigger is RitualObligationTrigger_Date) ?? false);
+        }
+
         // Each check runs even after an earlier one fails, so the reply lists every target blocker.
         private static void AddTargetBlockers(RitualPlan plan)
         {
@@ -150,6 +157,10 @@ namespace RiMCP.Command
             if (plan.Obligation == null && (!ritual.isAnytime || !ritual.activeObligations.NullOrEmpty()))
             {
                 plan.Blockers.Add("This ritual has no eligible obligation at this target.");
+            }
+            if (plan.Obligation == null && !WorksWithoutObligation(ritual))
+            {
+                return;
             }
 
             RitualTargetUseReport targetReport = ritual.CanUseTarget(plan.Target, plan.Obligation);

@@ -14,8 +14,6 @@ namespace RiMCP.Command
     // The world and starting site screens: generating the world, searching it, and choosing a site.
     internal static partial class SetupCommandService
     {
-        private static readonly int[] Coverages = { 30, 50, 100 };
-
         public static BridgeResponse GenerateWorld(BridgeRequest request, RouteMatch route)
         {
             WorldBody body = CommandUtil.ReadBody<WorldBody>(request);
@@ -25,9 +23,9 @@ namespace RiMCP.Command
             {
                 Page_CreateWorldParams page = SetupController.Require<Page_CreateWorldParams>(SetupController.World);
                 SetupController.RequireRevision(body.ExpectedRevision);
-                if (body.Coverage.HasValue && !Coverages.Contains(body.Coverage.Value))
+                if (body.Coverage.HasValue && !WorldShape.Coverages.Contains(body.Coverage.Value))
                 {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'coverage' must be 30, 50, or 100 (percent of the planet).");
+                    throw new CommandException(HttpStatus.BadRequest, "Field 'coverage' must be one of " + string.Join(", ", WorldShape.Coverages) + " (percent of the planet).");
                 }
                 if (body.Pollution.HasValue && (!ModsConfig.BiotechActive || body.Pollution.Value < 0 || body.Pollution.Value > 100))
                 {

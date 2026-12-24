@@ -240,10 +240,26 @@
    "error": "Unknown or fixed ritual role 'role_changer'."
   }
  },
- "M4_funeral_error": {
-  "isError": true,
+ "M4_funeral_blocked": {
+  "isError": false,
   "reply": {
-   "error": "NullReferenceException: Object reference not set to an instance of an object."
+   "data": {
+    "blockers": [
+     "This ritual has no eligible obligation at this target."
+    ],
+    "label": "funeral",
+    "ready": false,
+    "ritualId": "Precept_393",
+    "status": "blocked",
+    "target": {
+     "x": 110,
+     "y": 0,
+     "z": 114
+    }
+   },
+   "mapId": "0",
+   "schemaVersion": "1",
+   "truncated": false
   }
  },
  "M4_half_cell": {

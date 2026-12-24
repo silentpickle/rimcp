@@ -183,6 +183,19 @@ namespace RiMCP.Shared
         public const int MaxLength = 100;
     }
 
+    // A save's name. GenText.IsValidFilename refuses longer names, so the game's save dialog does too.
+    internal static class SaveShape
+    {
+        public const int MaxNameLength = 40;
+    }
+
+    // How much of the planet a new world covers, in percent. The world screen offers the smallest only
+    // in development mode; generating it needs nothing else.
+    internal static class WorldShape
+    {
+        public static readonly int[] Coverages = { 5, 30, 50, 100 };
+    }
+
     internal static class GizmoShape
     {
         public const int MaxTimes = 20;
@@ -420,7 +433,7 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Presentation, "focus-camera", "focus_camera", "Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. targetId also takes a zone, and worldObjectId shows a caravan, settlement or site in the world view. inspect selects the target and opens one of the inspect tabs the game shows for it, as clicking it does: a pawn's needs, health, gear, social, character, log, training, prisoner or guest, a workbench's bills, a shelf's storage and so on, by name or by the label on the tab. If the tab is not there, inspectTabs lists those that are. inspect none closes the pane; inspect none alone (no targetId or cell) closes it without moving the camera, even during the hold. Not shown in the agent log.", "/v1/camera/focus", FocusCameraInput(), IdempotentMutation(), Body("mapId", "targetId", "x", "z", "zoom", "motion", "seconds", "inspect", "worldObjectId")),
                 Post(ToolGroups.Decisions, "tell-player", "tell_player", "Tell the player something in game, in your own words: a plan, a warning, or something to look at. It shows as a message labelled as yours; attention: true sends a letter instead, which pauses the game if the player's options say so. Up to 280 characters; one note every 10 seconds, and 3 letters per in-game day. The agent log shows notes apart from what agents did.", "/v1/notes", TellPlayerInput(), Mutation(false, false), Body("text", "about", "x", "z", "attention", "requestId")),
                 Post(ToolGroups.Decisions, "respond-to-quest", "respond_to_quest", "Accept a quest offer as the Quests tab does, or dismiss or restore a quest. An offer with rewardChoices is accepted for one (reward, its index), and one that needs an accepter takes accepter, one of its accepters in list_quests. If the game asks first, as before giving royal favor, dialogs has the question for answer_dialog. Shown in game.", "/v1/quests/{questId}/response", RespondToQuestInput(), Mutation(false, true), Body("action", "reward", "accepter", "requestId")),
-                Post(ToolGroups.Observe, "answer-dialog", "answer_dialog", "Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.", "/v1/interactions/{interactionId}/answer", AnswerDialogInput(), Mutation(false, true), Body("page", "option", "value", "cancel", "aimId", "aimX", "aimZ", "rolePawns", "spectatorIds", "requestId")),
+                Post(ToolGroups.Observe, "answer-dialog", "answer_dialog", "Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.", "/v1/interactions/{interactionId}/answer", AnswerDialogInput(), Mutation(false, true), Body("page", "option", "value", "cancel", "aimId", "aimX", "aimZ", "names", "rolePawns", "spectatorIds", "requestId")),
                 Post(ToolGroups.Administration, "assign-owner", "assign_owner", "Assign a pawn to a bed, throne, or other building with owners, or unassign one, with the Assign dialog's checks (who it takes, bed size and kind, ideoligion). Assigning to a full bed replaces an owner, as in game; unassigned lists who lost it.", "/v1/buildings/{buildingId}/owners", AssignOwnerInput(), Mutation(false, true), Body("mapId", "pawnId", "action", "requestId")),
                 Get(ToolGroups.Observe, "pawn-actions", "list_pawn_actions", "The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.", "/v1/pawns/{pawnId}/actions", InputWithOptionalMap(true, new[] { "pawnId" }, Prop("pawnId", Str("Pawn ThingID or load id.")), Prop("targetId", Str("A thing's or pawn's ThingID or load id.")), Prop("x", Int("Cell x.", 0, 1000)), Prop("z", Int("Cell z.", 0, 1000))), "targetId", "x", "z"),
                 Post(ToolGroups.PawnControl, "choose-pawn-action", "choose_pawn_action", "Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn.", "/v1/pawns/{pawnId}/actions", ChoosePawnActionInput(), Mutation(false, true), Body("mapId", "targetId", "x", "z", "revision", "option", "aimId", "aimX", "aimZ", "requestId")),
@@ -591,7 +604,7 @@ namespace RiMCP.Shared
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["scenario"] = Str("Scenario name, as list_scenarios shows it, such as Crashlanded.");
             props["category"] = Str("The scenario's category from list_scenarios, such as FromDef for a built-in one or CustomLocal for the player's own. Needed only when two share a name.");
-            props["saveFirst"] = Str("When a colony is loaded: save it under this name first. Give this or discardUnsaved.");
+            props["saveFirst"] = SaveName("When a colony is loaded: save it under this name first. Give this or discardUnsaved.");
             props["discardUnsaved"] = Bool("When a colony is loaded: drop any unsaved changes. Give this or saveFirst.");
             props["overwrite"] = Bool("Let saveFirst replace an existing save with that name.");
             props["requestId"] = RequestIdProperty();
@@ -630,7 +643,7 @@ namespace RiMCP.Shared
         {
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["seed"] = Str("World seed.");
-            props["coverage"] = J(F("type", "integer"), F("enum", A(30, 50, 100)), F("description", "Percent of the planet to generate."));
+            props["coverage"] = J(F("type", "integer"), F("enum", WorldShape.Coverages), F("description", "Percent of the planet to generate. 5 is a small, quick world with few settlements."));
             props["rainfall"] = Str("Overall rainfall, as get_setup lists the options, such as Normal.");
             props["temperature"] = Str("Overall temperature, as get_setup lists the options, such as Normal.");
             props["population"] = Str("Overall population, as get_setup lists the options, such as Normal.");
@@ -869,6 +882,7 @@ namespace RiMCP.Shared
             props["aimId"] = Str("For an answer that asks for a target: a thing's ThingID or load id.");
             props["aimX"] = Int("For an answer that asks for a target: cell x.", 0, 1000);
             props["aimZ"] = Int("For an answer that asks for a target: cell z.", 0, 1000);
+            props["names"] = StrArray("For a naming window: a name for each of its fields, in the order shown, instead of the names it offers. Repeat a value to keep it.");
             props["rolePawns"] = StrArray("For option cast of a ritual window: roleId=pawnId entries, from fields. Repeat a role for several pawns. A role named here is refilled; others keep their pawns.");
             props["spectatorIds"] = StrArray("For option cast of a ritual window: everyone who watches, replacing the spectators shown.");
             props["requestId"] = SafeRetry();
@@ -963,10 +977,15 @@ namespace RiMCP.Shared
             return J(F("type", "number"), F("minimum", 0), F("maximum", 30), F("description", "Seconds to wait for it to finish before replying."));
         }
 
+        private static Dictionary<string, object> SaveName(string description)
+        {
+            return J(F("type", "string"), F("maxLength", SaveShape.MaxNameLength), F("description", description));
+        }
+
         private static Dictionary<string, object> SaveGameInput()
         {
             Dictionary<string, object> props = new Dictionary<string, object>();
-            props["name"] = Str("Save name: the file name without .rws, as list_saves shows it.");
+            props["name"] = SaveName("Save name: the file name without .rws, as list_saves shows it.");
             props["overwrite"] = Bool("Replace an existing save with this name.");
             props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
             props["waitSeconds"] = OperationWaitSeconds();
@@ -980,7 +999,7 @@ namespace RiMCP.Shared
             {
                 props["name"] = Str("The save to load, as list_saves shows it.");
             }
-            props["saveFirst"] = Str("Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded.");
+            props["saveFirst"] = SaveName("Save the loaded colony under this name first. Give this or discardUnsaved when a colony is loaded.");
             props["discardUnsaved"] = Bool("Drop any unsaved changes to the loaded colony. Give this or saveFirst when a colony is loaded.");
             props["overwrite"] = Bool("Let saveFirst replace an existing save with that name.");
             props["requestId"] = J(F("type", "string"), F("maxLength", RequestIdShape.MaxLength), F("description", "Optional id for safe retries."));
