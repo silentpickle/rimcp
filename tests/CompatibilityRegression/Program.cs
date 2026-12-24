@@ -119,6 +119,7 @@ internal static partial class Program
         RegisterPartitionColumnChecks();
         RegisterConstructionChecks();
         RegisterPlannedRouteChecks();
+        RegisterPowerRemovalChecks();
         RegisterTestIncidentChecks();
         RegisterAgentLogEndChecks();
         RegisterTradePreviewChecks();
