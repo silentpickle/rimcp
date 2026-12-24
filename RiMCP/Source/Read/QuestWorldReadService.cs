@@ -64,10 +64,11 @@ namespace RiMCP.Read
         {
             ReadContext context = ReadContext.From(request);
             FactionManager factions = Find.World == null ? null : Find.FactionManager;
+            bool ties = context.Request.Wants("factionTies");
 
             return ReadEnvelope.Ok(context, Dto.Obj(
-                Dto.Field("playerFaction", factions == null ? null : SerializeFaction(Faction.OfPlayer)),
-                Dto.Field("factions", factions == null ? new object[0] : factions.AllFactionsListForReading.Select(SerializeFaction).ToArray()),
+                Dto.Field("playerFaction", factions == null ? null : SerializeFaction(Faction.OfPlayer, false)),
+                Dto.Field("factions", factions == null ? new object[0] : factions.AllFactionsListForReading.Select(faction => SerializeFaction(faction, ties && !faction.Hidden)).ToArray()),
                 Dto.Field("worldObjects", SerializeWorldObjects(context.Request))), pageField: "worldObjects");
         }
 
@@ -235,9 +236,14 @@ namespace RiMCP.Read
             return name.StartsWith("Reward_") ? name.Substring("Reward_".Length) : name;
         }
 
-        private static object SerializeFaction(Faction faction)
+        private static object SerializeFaction(Faction faction, bool ties)
         {
-            return SummaryDto.FactionStatus(faction);
+            Dictionary<string, object> dto = SummaryDto.FactionStatus(faction);
+            if (ties)
+            {
+                FactionTies.AddTo(dto, faction);
+            }
+            return dto;
         }
 
         private static object SerializeWorldObjects(ReadRequest request)
