@@ -31,6 +31,7 @@ All notable changes to this project are documented in this file.
 - **Follow.** `follow_camera` (Presentation) keeps the camera on a pawn, a group on one map, or a caravan in the world view until it is stopped, the target is gone, `focus_camera` looks elsewhere, or the player moves the camera. `get_screen` says what is followed and why the last follow ended.
 - **Captions.** `set_caption` (Presentation) shows an agent's current plan as a subtitle over the game, under its name, until its time is up. It makes no sound, never stops the clock and isn't kept, unlike `tell_player`. One line per agent, three at most; `get_screen` lists them. It follows the **Agent messages** setting.
 - **Clean shots.** `hide_interface` (Presentation) hides the game's interface for up to 60 seconds with the game's own screenshot mode. It comes back when the time is up, at the player's first key or click, when a window needs an answer, or with `show: true`.
+- **A person's card.** `show_pawn_card` (Presentation) shows viewers a small window with one person's portrait, mood, worst injury, weapon and strongest tie. It never pauses the game and closes on its own.
 
 ### Changed
 

@@ -603,6 +603,10 @@ interface comes back when the time is up, when the player presses a key or click
 needs an answer; `show: true` brings it back at once. It is refused while a window is waiting, and
 leaves the player's own screenshot mode alone.
 
+`show_pawn_card` opens a small card about one person at the top left: portrait, mood, worst injury,
+weapon and strongest tie, kept up to date while it is open. It closes after `seconds` (15 by default),
+when another is shown, or with `hide: true`. It never pauses the game.
+
 ## Several agents at once
 
 Run one proxy per agent against the same game. Set on each proxy:

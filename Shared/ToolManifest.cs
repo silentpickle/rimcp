@@ -230,6 +230,13 @@ namespace RiMCP.Shared
         public const int MaxSeconds = 60;
     }
 
+    // show_pawn_card's limits, shared by the manifest's schema and the bridge's checks.
+    internal static class PawnCardShape
+    {
+        public const int DefaultSeconds = 15;
+        public const int MaxSeconds = 120;
+    }
+
     // follow_camera's cap, shared by the manifest's schema and the bridge's checks.
     internal static class FollowShape
     {
@@ -367,6 +374,7 @@ namespace RiMCP.Shared
                 Post(ToolGroups.Presentation, "follow-camera", "follow_camera", "Keep the game's camera on a thing as it moves (targetIds: one pawn, or a group on one map, shown whole), or on a caravan in the world view (worldObjectId). It goes on after the reply and ends when the target is gone, focus_camera looks elsewhere, stop is true, or the player moves the camera or changes the view, which holds agent moves for a few seconds as in focus_camera. get_screen's follow says what is followed and why the last one ended. focus_camera with inspect on the one followed keeps following.", "/v1/camera/follow", FollowCameraInput(), IdempotentMutation(), Body("targetIds", "worldObjectId", "zoom", "stop")),
                 Post(ToolGroups.Presentation, "set-caption", "set_caption", "Show viewers your current plan as a subtitle over the game, under your name, until seconds pass or you send another; clear=true takes it away. It is not a message: it makes no sound, stops nothing and is not kept. Use tell_player for what the player must see.", "/v1/caption", SetCaptionInput(), IdempotentMutation(), Body("text", "seconds", "clear")),
                 Post(ToolGroups.Presentation, "hide-interface", "hide_interface", "Hide the game's interface for a clean shot, for a set number of seconds. It comes back by itself when the time is up, at the player's first key or click, or when a window needs an answer; show=true brings it back at once. Captions and inspect tabs are hidden with it. Refused while a window is waiting.", "/v1/interface/hide", HideInterfaceInput(), IdempotentMutation(), Body("seconds", "show")),
+                Post(ToolGroups.Presentation, "pawn-card", "show_pawn_card", "Show viewers a small card about one person: portrait, mood, worst injury, weapon and strongest tie. It closes after seconds, when another is shown, or with hide=true, and never pauses the game. The reply gives the lines on it.", "/v1/pawn-card", PawnCardInput(), IdempotentMutation(), Body("pawnId", "seconds", "hide")),
                 Post(ToolGroups.Decisions, "tell-player", "tell_player", "Tell the player something in game, in your own words: a plan, a warning, or something to look at. It shows as a message labelled as yours; attention: true sends a letter instead, which pauses the game if the player's options say so. Up to 280 characters; one note every 10 seconds, and 3 letters per in-game day. The agent log shows notes apart from what agents did.", "/v1/notes", TellPlayerInput(), Mutation(false, false), Body("text", "about", "x", "z", "attention", "requestId")),
                 Post(ToolGroups.Decisions, "respond-to-quest", "respond_to_quest", "Accept a quest offer as the Quests tab does, or dismiss or restore a quest. An offer with rewardChoices is accepted for one (reward, its index), and one that needs an accepter takes accepter, one of its accepters in list_quests. If the game asks first, as before giving royal favor, dialogs has the question for answer_dialog. Shown in game.", "/v1/quests/{questId}/response", RespondToQuestInput(), Mutation(false, true), Body("action", "reward", "accepter", "requestId")),
                 Post(ToolGroups.Observe, "answer-dialog", "answer_dialog", "Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. Needs the tool that opened it to be on.", "/v1/interactions/{interactionId}/answer", AnswerDialogInput(), Mutation(false, true), Body("page", "option", "value", "cancel", "aimId", "aimX", "aimZ", "requestId")),
@@ -777,6 +785,15 @@ namespace RiMCP.Shared
             Dictionary<string, object> props = new Dictionary<string, object>();
             props["seconds"] = Int("How long to hide it, in real seconds. Defaults to " + CleanShotShape.DefaultSeconds + ".", 1, CleanShotShape.MaxSeconds);
             props["show"] = Bool("true brings the interface back now.");
+            return ObjectSchema(props);
+        }
+
+        private static Dictionary<string, object> PawnCardInput()
+        {
+            Dictionary<string, object> props = new Dictionary<string, object>();
+            props["pawnId"] = Str("The person's ThingID or load id.");
+            props["seconds"] = Int("How long to show it, in real seconds. Defaults to " + PawnCardShape.DefaultSeconds + ".", 1, PawnCardShape.MaxSeconds);
+            props["hide"] = Bool("true closes the card now.");
             return ObjectSchema(props);
         }
 
