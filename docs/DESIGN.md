@@ -503,6 +503,12 @@ read at once, where a tool per question would each need its own.
   has parents, but the parents have no child, and siblings are worked out from the parents. The stored list also holds
   relatives the player has never met, whom the tab leaves out, and mechs, which have only a number for a name.
 
+## Arguments a tool does not have
+
+- **The proxy refuses a call with an argument its tool doesn't have, and lists those it does.** It used to drop it in
+  silence, so a misspelled filter gave an unfiltered list that looked like the answer. The check sits in the proxy
+  because the tool list there covers every tool at once, and a proxy test holds each tool's schema to what it sends.
+
 ## A covered game window
 
 - **RimWorld 1.7 draws nothing while its window is covered, and one thing waits for the drawing.** The engine goes on

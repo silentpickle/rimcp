@@ -1,3 +1,4 @@
+mod arguments;
 mod manifest;
 #[cfg(test)]
 mod pins;
@@ -577,13 +578,16 @@ impl Proxy {
             Ok(found) => found,
             Err(reply) => return reply,
         };
+        if let Some(message) = arguments::refusal(tool, args) {
+            return result(id, tool_error(&message));
+        }
         let max_bytes = match reply_budget::requested(tool, args) {
             Ok(bytes) => bytes,
             Err(message) => return result(id, tool_error(&message)),
         };
         let path = match build_path(tool, args) {
             Ok(Some(path)) => path,
-            Ok(None) => return result(id, tool_error("Missing required argument.")),
+            Ok(None) => return result(id, tool_error(&arguments::missing(tool, args))),
             Err(error) => return failure(id, INTERNAL_ERROR, error),
         };
         let (request, data) = self.build_request(tool, args, &path);

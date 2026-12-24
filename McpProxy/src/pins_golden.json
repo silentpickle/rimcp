@@ -219,7 +219,7 @@
         "result": {
           "content": [
             {
-              "text": "Missing required argument.",
+              "text": "Missing required argument: id.",
               "type": "text"
             }
           ],

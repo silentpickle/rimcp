@@ -55,6 +55,8 @@ namespace RiMCP.Command
             }
             CompRefuelable fuel = thing.TryGetComp<CompRefuelable>();
             fuel?.Refuel(fuel.Props.fuelCapacity);
+            // The game gives art its story and a book its text along with the quality.
+            thing.TryGetComp<CompQuality>()?.SetQuality(QualityCategory.Normal, ArtGenerationContext.Colony);
             bool placed = Place(thing, Cell(map, body), map);
             return Dto.Obj(Dto.Field("fired", placed), Dto.Field("incident", null), Dto.Field("thing", placed ? ReadUtil.ThingId(thing) : null),
                 Dto.Field("count", thing.stackCount), Dto.Field("declined", placed ? null : "There is no room for it there."));

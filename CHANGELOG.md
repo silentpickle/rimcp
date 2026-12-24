@@ -139,6 +139,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A call with an argument its tool doesn't have is refused, naming the ones it takes. It used to be dropped in silence, so a misspelled filter gave an unfiltered list. "Missing required argument" now says which.
 - `preview_trade` and `preview_fight` no longer make the game log an error for a colonist who can't negotiate or shoot at all.
 - `get_pawn` `relations` lists the whole family as the Social tab does: children, siblings and other ties the game works out, mothers no longer labelled "Father", and `dead: true` for those who died. Relatives the player has never met, and mechs, are left out. `opinions` also works in a caravan.
 - `preview_trade` and `commit_trade` no longer leave color tags in a person's label.
