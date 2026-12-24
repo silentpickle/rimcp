@@ -97,11 +97,13 @@ internal static partial class Program
         Func<float, string> load = after => (string)Invoke(CargoType, "Load", HeavyLoad, after, CargoCapacity);
         Check(!load(CargoCapacity).Contains("too heavy"), "a full load still moves: " + load(CargoCapacity));
         Check(load(CargoCapacity + 1).Contains("too heavy"), "one kilogram more does not");
-        Func<bool, string> warn = pollutes => (string)Invoke(CargoType, "Warning", new List<string> { "40 Steel" }, load(CargoCapacity), pollutes);
+        Func<bool, bool, string> warnOf = (pollutes, angers) => (string)Invoke(CargoType, "Warning", new List<string> { "40 Steel" }, load(CargoCapacity), pollutes, angers);
+        Func<bool, string> warn = pollutes => warnOf(pollutes, false);
         foreach (string part in new[] { "Nothing dropped yet", "destroys", "40 Steel", "destroy true" })
         {
             Check(warn(false).Contains(part), "the refusal says '" + part + "': " + warn(false));
         }
         Check(warn(true).Contains("pollutes") && !warn(false).Contains("pollutes"), "pollution is named only when it follows");
+        Check(warnOf(true, true).Contains("goodwill") && warnOf(true, true).Contains("hostile") && !warn(true).Contains("goodwill"), "so is a faction's anger: " + warnOf(true, true));
     }
 }

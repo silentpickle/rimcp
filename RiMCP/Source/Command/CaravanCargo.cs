@@ -18,6 +18,7 @@ namespace RiMCP.Command
         public const int MaxLines = 50;
         private const string Tool = "drop_caravan_cargo";
         private const int MassDigits = 2;
+        private const string Angers = " The faction of a settlement on or near the tile loses goodwill for it: up to 1 for each item, less farther away, never under 1 in all. It can turn hostile and retaliate.";
 
         // The rows the Items tab shows: alike things together, across every carrier.
         public static List<TransferableImmutable> Rows(Caravan caravan)
@@ -95,7 +96,8 @@ namespace RiMCP.Command
             {
                 float left = caravan.MassUsage - drops.Sum(drop => drop.Count * drop.Row.AnyThing.GetStatValue(StatDefOf.Mass));
                 bool pollutes = drops.Any(drop => drop.Row.AnyThing.TryGetComp<CompDissolution>() != null);
-                throw new CommandException(HttpStatus.Conflict, Warning(drops.Select(drop => drop.Label).ToList(), Load(caravan.MassUsage, left, caravan.MassCapacity), pollutes));
+                bool angers = drops.Any(drop => drop.Row.AnyThing.TryGetComp<CompDissolutionEffect_Goodwill>() != null);
+                throw new CommandException(HttpStatus.Conflict, Warning(drops.Select(drop => drop.Label).ToList(), Load(caravan.MassUsage, left, caravan.MassCapacity), pollutes, angers));
             }
             Dictionary<string, object> before = LoadOf(caravan);
             drops.ForEach(drop => Abandon(caravan, drop));
@@ -142,10 +144,10 @@ namespace RiMCP.Command
             return found[0];
         }
 
-        internal static string Warning(List<string> labels, string load, bool pollutes)
+        internal static string Warning(List<string> labels, string load, bool pollutes, bool angers)
         {
             return "Nothing dropped yet. The game destroys what a caravan drops, and it cannot be picked up again: " + string.Join(", ", labels.ToArray()) + ". "
-                + load + (pollutes ? " Some of it dissolves and pollutes the tile." : "") + " Pass destroy true to go ahead.";
+                + load + (pollutes ? " Some of it dissolves and pollutes the tile." : "") + (angers ? Angers : "") + " Pass destroy true to go ahead.";
         }
 
         internal static string Load(float before, float after, float capacity)

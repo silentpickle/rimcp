@@ -667,7 +667,8 @@ To found another colony:
 An overweight caravan (`massUsed` over `massCapacity`) can't move, and a lighter one is faster.
 `list_caravans` with `include: ["inventory"]` lists its cargo, heaviest first, and
 `drop_caravan_cargo` drops some by `thing` and `count`. **The game destroys what is dropped.** Without
-`destroy: true` the tool only says what would be lost and the load after.
+`destroy: true` the tool only says what would be lost and the load after. Wastepacks also pollute the
+tile and cost goodwill with the faction of a settlement near it, which can turn hostile.
 
 `order_caravan` gives a caravan its other orders: `pause` and `resume`, `stop`, `merge` with
 `caravanIds` on the same tile, and `split` with the `pawnIds` who leave and the cargo they take in
