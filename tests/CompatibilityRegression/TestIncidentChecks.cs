@@ -124,6 +124,8 @@ internal static partial class Program
         Check(validate("{\"kind\":\"pawn\",\"def\":\"Colonist\",\"age\":7}") == null, "a child is valid");
         Check(validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"age\":7}").Contains("age applies only to pawn"), "age applies only to pawn");
         Check(validate("{\"kind\":\"favor\",\"pawnId\":\"Human1\"}").Contains("needs count"), "favor needs its count");
+        Check(validate("{\"kind\":\"hediff\",\"pawnId\":\"Human1\"}").Contains("needs def"), "hediff needs its def");
+        Check(validate("{\"kind\":\"hediff\",\"pawnId\":\"Human1\",\"def\":\"FoodPoisoning\"}") == null, "its severity may be left out");
         Check(validate("{\"kind\":\"need\",\"pawnId\":\"Mech1\",\"def\":\"MechEnergy\",\"count\":10}") == null, "a need at a percent is valid");
         Check(validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"count\":1000}") == null && validate("{\"kind\":\"thing\",\"def\":\"Steel\",\"count\":1001}") != null, "count has its limit");
         Check(validate("{\"kind\":\"birthday\"}").Contains("pawnId"), "a birthday needs its pawn");

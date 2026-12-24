@@ -18,6 +18,7 @@ namespace RiMCP.Command
         public const string Birthday = "birthday";
         public const string Favor = "favor";
         public const string Need = "need";
+        public const string Hediff = "hediff";
         public const int MaxCount = 1000;
         public const int MaxAge = 100;
         private const float Percent = 100f;
@@ -25,9 +26,9 @@ namespace RiMCP.Command
         // Which kinds take each argument, and which of them can't do without it.
         private static readonly Argument[] Arguments =
         {
-            new Argument("def", body => body.Def != null, new[] { Thing, Pawn, Quest, Need }, new[] { Thing, Pawn, Quest, Need }),
+            new Argument("def", body => body.Def != null, new[] { Thing, Pawn, Quest, Need, Hediff }, new[] { Thing, Pawn, Quest, Need, Hediff }),
             new Argument("stuff", body => body.Stuff != null, new[] { Thing }),
-            new Argument("count", body => body.Count.HasValue, new[] { Thing, Quest, Favor, Need }, new[] { Favor, Need }),
+            new Argument("count", body => body.Count.HasValue, new[] { Thing, Quest, Favor, Need, Hediff }, new[] { Favor, Need }),
             new Argument("age", body => body.Age.HasValue, new[] { Pawn })
         };
 
@@ -140,6 +141,16 @@ namespace RiMCP.Command
                 need.CurLevelPercentage = Math.Min(body.Count.Value, Percent) / Percent;
             }
             return TestFixtures.PawnResult(pawn, need != null, "This pawn has no such need.");
+        }
+
+        // An illness, addiction or wound by its def, at a severity given as a percent of 1.
+        public static Dictionary<string, object> GiveHediff(Map map, TestIncidentService.IncidentBody body)
+        {
+            Pawn pawn = TestFixtures.RequirePawn(map, body.PawnId);
+            Hediff hediff = HediffMaker.MakeHediff(TestFixtures.Named<HediffDef>(body.Def), pawn);
+            hediff.Severity = body.Count.HasValue ? body.Count.Value / Percent : hediff.Severity;
+            pawn.health.AddHediff(hediff);
+            return TestFixtures.PawnResult(pawn, true, null);
         }
 
         private static IntVec3 Cell(Map map, TestIncidentService.IncidentBody body)
