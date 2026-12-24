@@ -1560,7 +1560,7 @@ Access group `pawnControl`. Draft pawns and give them direct orders: equip, wear
 
 *Pawn control · changes the game, destructive*
 
-Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings is as for order_pawn.
+Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. An option that asks for a target (asksTarget), such as whom to dress in apparel, takes aimId, or aimX and aimZ, checked by the game's or the mod's own rules; without one the reply says what it takes. dialogs has any question that follows, for answer_dialog. warnings and waitsBehind are as for order_pawn.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1667,7 +1667,7 @@ Give up to 20 order_pawn orders in one call, in order, each with order_pawn's ch
 
 *Pawn control · changes the game, retry-safe, destructive*
 
-Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. warnings says when the order ends or passes within reach of a hostile turret or sleeping hostile, or close enough to wake one, with distances and ranges; the order is still given. Acts on the map shown in game.
+Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. waitsBehind means the order could not start: it names the job in the way and why. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. warnings says when the order ends or passes within reach of a hostile turret or sleeping hostile, or close enough to wake one, with distances and ranges; the order is still given. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

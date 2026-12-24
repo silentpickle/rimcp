@@ -96,12 +96,12 @@ namespace RiMCP.Command
                 Dto.Field("pawn", SummaryDto.Pawn(pawn)),
                 Dto.Field("chosen", label),
                 Dto.Field("origin", entry.Origin.Mod));
-            HashSet<int> jobsBefore = OrderDangers.JobIds(pawn);
+            HashSet<int> jobsBefore = OrderedJob.Ids(pawn);
             Press.Execute(data, entry.Origin, "choose_pawn_action", label, pawn, map, aim, () => entry.Option.Chosen(true, null));
-            RequireAimTaken(data, entry.Origin, label, aim, OrderDangers.HasNewJob(pawn, jobsBefore));
+            RequireAimTaken(data, entry.Origin, label, aim, OrderedJob.New(pawn, jobsBefore) != null);
             Press.Report(data, AgentLog.Name(pawn) + ": " + label, pawn, target);
             data["job"] = PawnJob(pawn);
-            OrderDangers.AddWarnings(data, pawn, jobsBefore);
+            OrderedJob.Describe(data, pawn, jobsBefore, false);
             return new CommandResult(true, data);
         }
 

@@ -32,6 +32,7 @@ internal static partial class Program
         Test("O4_asks_target", CheckAsksTarget);
         Test("O4_aim_outcome", CheckAimOutcome);
         Test("O4_aim_refusal", CheckAimRefusal);
+        Test("O5_wait_reason", CheckWaitReason);
     }
 
     private static object GroupRefusals(params object[][] refusals)
@@ -191,5 +192,22 @@ internal static partial class Program
         Check(AimRefusal(cancelled, true, false) == NoTarget, "a wrong aim gives the reason alone");
         Check(AimRefusal(AimOutcome(), true, true) == null, "a target the pawn acts on is not refused");
         Check(AimRefusal(AimOutcome(), true, false) != null, "a target nothing came of is reported");
+    }
+
+    private static void CheckWaitReason()
+    {
+        Func<bool, bool, bool, bool, string> reason = (fire, job, stage, finish) =>
+            (string)mod.GetType("RiMCP.Command.OrderedJob", true).GetMethods(Static)
+                .First(method => method.Name == "WaitReason" && method.GetParameters().Length > 1).Invoke(null, new object[] { fire, job, stage, finish });
+        string[] actual = { reason(true, false, false, true), reason(false, false, false, true), reason(false, true, false, true), reason(false, true, true, true), reason(false, true, true, false) };
+        string[] starts =
+        {
+            "The pawn is on fire;",
+            "The game does not let the player interrupt this job;",
+            "The game does not let the player interrupt this job at this stage;",
+            "The game finishes this job before a new order.",
+            "The game put this job first;"
+        };
+        Check(actual.Zip(starts, (text, start) => text.StartsWith(start, StringComparison.Ordinal)).All(same => same), "each cause has its own reason, in the game's order: " + string.Join("|", actual));
     }
 }
