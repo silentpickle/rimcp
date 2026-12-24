@@ -45,7 +45,8 @@ namespace RiMCP.Read
                     return UnknownKind(kind);
                 }
                 source = DefsForKind(resolved);
-                kind = resolved.Kind;
+                // A subclass has its parent's kind, but asking for it finds only its own defs.
+                kind = resolved.Type == resolved.DatabaseType ? resolved.Kind : TrimDefSuffix(kind);
             }
 
             // Indexes are already sorted, so the page stops scanning once it is full.
@@ -164,7 +165,8 @@ namespace RiMCP.Read
 
                 Dictionary<Type, DefKind> byType = new Dictionary<Type, DefKind>();
                 Dictionary<string, DefKind> byKey = new Dictionary<string, DefKind>();
-                foreach (Type type in DiscoverDefTypes())
+                // Listed types first, so "thing" is ThingDef and not a mod's subclass of it.
+                foreach (Type type in DiscoverDefTypes().OrderBy(ListedFirst))
                 {
                     DefKind kind = new DefKind(type, DatabaseTypeFor(type), KindForType(type), LegacyKindSortIndex(type));
                     byType[type] = kind;
@@ -283,7 +285,7 @@ namespace RiMCP.Read
 
         private static BridgeResponse UnknownKind(string kind)
         {
-            string examples = string.Join(", ", DefKinds().Take(12).Select(item => item.Kind).ToArray());
+            string examples = string.Join(", ", DefKinds().Select(item => item.Kind).Distinct().Take(12).ToArray());
             return BridgeResponse.Error(HttpStatus.BadRequest, "Unknown def kind '" + kind + "'. Use any loaded Def type name without the Def suffix, or one of: all, " + examples + ".");
         }
 
@@ -451,14 +453,13 @@ namespace RiMCP.Read
 
         private const int UnlistedSortIndex = 1000;
 
-        // A def's kind: a listed type's name for an instance of it or of a subclass, so a mod's
-        // ThingDef subclass reads as "thing". KindForType, by contrast, names a subclass for itself.
         private static string KindForDef(Def def)
         {
-            ListedKind listed = ListedKinds.FirstOrDefault(entry => entry.Type.IsInstanceOfType(def));
-            return listed != null ? listed.Kind : KindForType(def.GetType());
+            return KindForType(def.GetType());
         }
 
+        // A listed type's name for it and for its subclasses, so a mod's ThingDef subclass is a
+        // "thing"; any other type is named for itself.
         private static string KindForType(Type type)
         {
             int index = ListedIndex(type);
@@ -476,10 +477,16 @@ namespace RiMCP.Read
             return index >= 0 ? index : UnlistedSortIndex;
         }
 
-        // The type's place in ListedKinds, by exact type, or -1.
+        // The place in ListedKinds of the type, or of the listed type it derives from, or -1.
         private static int ListedIndex(Type type)
         {
-            return Array.FindIndex(ListedKinds, entry => entry.Type == type);
+            return Array.FindIndex(ListedKinds, entry => entry.Type.IsAssignableFrom(type));
+        }
+
+        // 0 for a listed type itself, which sorts before every other type's 1.
+        private static int ListedFirst(Type type)
+        {
+            return ListedKinds.Any(entry => entry.Type == type) ? 0 : 1;
         }
 
         private sealed class ListedKind

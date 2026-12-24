@@ -44,17 +44,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 - **Fix:** parse and format with `CultureInfo.InvariantCulture`. The pins `Q1_cursor_round` and `Q1_cursor_numbers` in
   `tests/CompatibilityRegression/ReadCoreChecks.cs` cover cursor round trips and should stay green. Small.
 
-### A ThingDef subclass has one kind as a def and another as a type
-
-- **Where:** `RiMCP/Source/Read/DefReadService.cs`, `KindForDef` and `KindForType`.
-- **What:** a mod's subclass of a listed type, such as `class MyThingDef : ThingDef`, reads as kind `thing` for each of
-  its defs (`KindForDef`), but its type is named for itself, `myThing` (`KindForType`), and sorts as unlisted.
-- **Why it matters:** an agent that lists kinds and then searches by one can see `myThing` in one place and never find
-  those defs under it, because they come back as `thing`.
-- **Fix:** decide which name is right (probably the listed parent's, `thing`) and make both functions agree. The pin
-  `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
-  commit. Small.
-
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things

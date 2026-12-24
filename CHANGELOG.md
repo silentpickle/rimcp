@@ -46,6 +46,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `search_defs` and `get_def` give a mod's subclass of a listed def type one kind, its parent's (`thing` for a `ThingDef` subclass), wherever the kind appears. Searching by the subclass's own name still finds just its defs.
 - A bill no longer looks ready while another bill has its gestator (`workbenchBusy`), while wastepacks are still inside (`wasteContainerFull`), or while its mechanitor is dead or suspended (`mechanitorAway`). A bill already forming no longer reports missing ingredients or workers.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
