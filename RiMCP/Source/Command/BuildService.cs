@@ -133,7 +133,9 @@ namespace RiMCP.Command
             }
             var plan = new BuildingPlan(buildings, body.Placements);
             if (body.Preview)
-                return CommandEnvelope.Ok(context, false, WithNotes(plan.Preview(map, rooms, body.Verdicts, body.Effects), buildings));
+                return CommandEnvelope.Ok(context, false, WithNotes(body.Stages
+                    ? plan.StagedPreview(map, rooms, body.Verdicts, body.Effects)
+                    : plan.Preview(map, rooms, body.Verdicts, body.Effects), buildings));
             // The material counts only when given: the game's default depends on what the colony has.
             RequestKey key = RequestKey.For("place_blueprint", requestId, map, (compact ? "shape:" : "") + string.Join(";", buildings.Select((building, i) =>
                 building.Def.defName + "," + (string.IsNullOrWhiteSpace(body.Placements[i].Stuff) || building.Stuff == null ? "" : building.Stuff.defName) + "," + BuildPlacement.RotationName(building.Rotation) + "," + body.Placements[i].X + "," + body.Placements[i].Z).ToArray()));
@@ -336,6 +338,8 @@ namespace RiMCP.Command
             [DataMember(Name = "verdicts")] public bool Verdicts { get; set; }
 
             [DataMember(Name = "effects")] public bool Effects { get; set; }
+
+            [DataMember(Name = "stages")] public bool Stages { get; set; }
 
             [DataMember(Name = "mapId")]
             public string MapId { get; set; }

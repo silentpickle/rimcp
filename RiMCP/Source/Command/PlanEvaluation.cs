@@ -21,15 +21,31 @@ namespace RiMCP.Command
                 .Where(thing => thing.Faction == Faction.OfPlayer && thing.Spawned && !thing.Position.Fogged(map));
         }
 
+        internal static IConstructible[] QueuedPlans(Map map)
+        {
+            return Pending(map).OfType<IConstructible>().ToArray();
+        }
+
+        internal static int QueuedNeed(IConstructible[] queued, ThingDef def)
+        {
+            return queued.Sum(plan => plan.ThingCountNeeded(def));
+        }
+
+        // Explored and not forbidden.
+        internal static int AllowedStock(Map map, ThingDef def)
+        {
+            return map.listerThings.ThingsOfDef(def).Where(thing =>
+                thing.Spawned && !thing.Position.Fogged(map) && !thing.IsForbidden(Faction.OfPlayer)).Sum(thing => thing.stackCount);
+        }
+
         internal static object MaterialBudget(Map map, Dictionary<string, int> costs)
         {
-            IConstructible[] queued = Pending(map).OfType<IConstructible>().ToArray();
+            IConstructible[] queued = QueuedPlans(map);
             return costs.OrderBy(pair => pair.Key).Select(pair =>
             {
                 ThingDef def = DefDatabase<ThingDef>.GetNamed(pair.Key);
-                int outstanding = queued.Sum(plan => plan.ThingCountNeeded(def));
-                int stock = map.listerThings.ThingsOfDef(def).Where(thing =>
-                    thing.Spawned && !thing.Position.Fogged(map) && !thing.IsForbidden(Faction.OfPlayer)).Sum(thing => thing.stackCount);
+                int outstanding = QueuedNeed(queued, def);
+                int stock = AllowedStock(map, def);
                 return Dto.Obj(Dto.Field("def", pair.Key), Dto.Field("plan", pair.Value), Dto.Field("queued", outstanding),
                     Dto.Field("allowedOnMap", stock), Dto.Field("remaining", stock - outstanding - pair.Value));
             }).ToArray();

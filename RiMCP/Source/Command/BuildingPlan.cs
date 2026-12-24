@@ -453,6 +453,8 @@ namespace RiMCP.Command
                 public readonly List<IntVec3> PenMarkers = new List<IntVec3>();
                 // Placements that are there already or can be placed, by index.
                 public readonly List<int> Standing = new List<int>();
+                // The ones of those still to be placed.
+                public readonly HashSet<int> New = new HashSet<int>();
                 public readonly Dictionary<IntVec3, List<BuildPlacement>> Accepted = new Dictionary<IntVec3, List<BuildPlacement>>();
                 public readonly HashSet<IntVec3> Supports = new HashSet<IntVec3>();
                 public readonly HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>> PlannedAnchors = new HashSet<Tuple<IntVec3, ThingDef, ThingDef, Rot4>>();
@@ -467,9 +469,38 @@ namespace RiMCP.Command
 
             public object Preview(Map map, PlacementBody[] rooms, bool includeVerdicts, bool includeEffects)
             {
+                return Reply(map, rooms, Judged(map, includeVerdicts), includeEffects);
+            }
+
+            // The preview with the plan listed as work to do, room by room.
+            public Dictionary<string, object> StagedPreview(Map map, PlacementBody[] rooms, bool includeVerdicts, bool includeEffects)
+            {
+                PreviewTally tally = Judged(map, includeVerdicts);
+                Dictionary<string, object> reply = Reply(map, rooms, tally, includeEffects);
+                reply["stages"] = new PlanStages(map, tally.Standing.Select(i => StageBuildingAt(i, tally)).ToList()).Describe();
+                return reply;
+            }
+
+            private StageBuilding StageBuildingAt(int index, PreviewTally tally)
+            {
+                return new StageBuilding
+                {
+                    Def = buildings[index].Def,
+                    Footprint = footprints[index],
+                    Cost = tally.New.Contains(index) ? buildings[index].Cost() : null
+                };
+            }
+
+            private PreviewTally Judged(Map map, bool includeVerdicts)
+            {
                 var tally = new PreviewTally(includeVerdicts);
                 for (int i = 0; i < buildings.Length; i++)
                     JudgePlacement(i, map, tally);
+                return tally;
+            }
+
+            private Dictionary<string, object> Reply(Map map, PlacementBody[] rooms, PreviewTally tally, bool includeEffects)
+            {
                 tally.Warnings.AddRange(PlacementWarnings(map));
                 tally.Warnings.AddRange(RouteWarnings(RoutesBefore(map), tally.Standing));
                 int[] effectIndices = includeEffects ? EffectIndices(map) : null;
@@ -566,6 +597,7 @@ namespace RiMCP.Command
                 if (b.Def.holdsRoof) tally.Supports.UnionWith(footprints[index]);
                 tally.PlannedAnchors.Add(identity);
                 tally.Standing.Add(index);
+                tally.New.Add(index);
                 tally.Ready++;
                 AddCosts(b, tally.Costs);
             }

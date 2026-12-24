@@ -7,7 +7,7 @@ internal static partial class Program
 {
     private const int DesignateBadRequest = 400;
     private const int DesignateConflict = 409;
-    private const string DesignateKindRefusal = "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, cancel.";
+    private const string DesignateKindRefusal = "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel.";
     private const string DesignateTargetRefusal = "Give either thingIds or rects.";
     private const string DesignateNoMap = "No active map is loaded.";
     private const string DesignateIds = "\"thingIds\":[\"Steel1\"]";
@@ -35,7 +35,7 @@ internal static partial class Program
     // Every kind is matched trimmed and ignoring case, so it gets as far as the map.
     private static void CheckDesignateKindAccepted()
     {
-        foreach (string kind in new[] { "forbid", "unforbid", "haul", "cut", "harvest", "chopWood", "mine", "deconstruct", "cancel", " FORBID ", "ChopWood", "\\tcancel\\n" })
+        foreach (string kind in new[] { "forbid", "unforbid", "haul", "cut", "harvest", "chopWood", "mine", "deconstruct", "uninstall", "cancel", " FORBID ", "ChopWood", "\\tcancel\\n" })
         {
             ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"," + DesignateIds + "}", DesignateConflict, DesignateNoMap);
             ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"," + DesignateRects + "}", DesignateConflict, DesignateNoMap);

@@ -808,7 +808,7 @@
  "M6_kind_unknown": {
   "isError": true,
   "reply": {
-   "error": "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, cancel."
+   "error": "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel."
   }
  },
  "M6_map_unknown": {

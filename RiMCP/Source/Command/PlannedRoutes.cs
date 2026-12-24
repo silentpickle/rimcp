@@ -156,10 +156,11 @@ namespace RiMCP.Command
             }
         }
 
-        // Unexplored cells count as closed, so a warning never gives away what lies there.
+        // People climb fences, which only stop animals, so a pen is open here. Unexplored cells count as
+        // closed, so a warning never gives away what lies there.
         private static bool OpenNow(IntVec3 cell, Map map)
         {
-            if (cell.Fogged(map) || !cell.Walkable(map))
+            if (cell.Fogged(map) || !cell.WalkableByNormal(map))
             {
                 return false;
             }

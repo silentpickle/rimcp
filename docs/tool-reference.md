@@ -107,7 +107,7 @@ something.
 | Orders | [`settle_caravan`](#settle_caravan) | Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). |
 | Orders | [`commit_launch`](#commit_launch) | Load, launch or unload pods or a shuttle from preview_launch. |
 | Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
-| Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. |
+| Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
 | Orders | [`build_roof`](#build_roof) | Preview or designate a Build Roof area with completed or queued structural supports. |
 | Orders | [`place_floor`](#place_floor) | Lay floors, smooth natural stone, or mix finishes in a single request using sections. |
@@ -1600,12 +1600,12 @@ Set or clear one animal's hunt, tame, or slaughter designation. Wild people can 
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
+Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `kind` | string; one of `forbid`, `unforbid`, `haul`, `cut`, `harvest`, `chopWood`, `mine`, `deconstruct`, `cancel` | yes | Order to apply. |
+| `kind` | string; one of `forbid`, `unforbid`, `haul`, `cut`, `harvest`, `chopWood`, `mine`, `deconstruct`, `uninstall`, `cancel` | yes | Order to apply. |
 | `thingIds` | array of string; ≤ 300 items |  | Ids of the things to order, such as items from find_things. Give these or rects. |
 | `rects` | array of object; ≤ 20 items |  | Cells whose items or plants get the order. Give these or thingIds. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
 | `rects[].x` | integer; 0–1000 | yes | West edge. |
@@ -1710,6 +1710,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `verdicts` | boolean |  | Include each expanded cell verdict and its zero-based input entry index. |
 | `effects` | boolean |  | Capture overlays for the first four supported placements in a preview. Requires Harmony. |
+| `stages` | boolean |  | With preview, list the work room by room: walls, doors, roof, floor and furniture, each with what is left, its material, and what the colony is short of by then. |
 | `preview` | boolean |  | Check against the current map and request, returning footprint, projected material cost, columns, exceptions and warnings (a cooler whose cooled or exhaust cell is or will be impassable, a powered building no conduit reaches or whose nearest conduit is on a grid with no generator or battery, or walls that close the only way to a room, bed, person or stockpile) without placing anything. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the original result. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |

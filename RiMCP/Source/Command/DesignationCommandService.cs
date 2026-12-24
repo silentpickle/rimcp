@@ -92,7 +92,20 @@ namespace RiMCP.Command
                 Designator = () => new Designator_Deconstruct(),
                 IsCandidate = (thing, tool) => thing.def.category == ThingCategory.Building && !thing.def.mineable,
                 IsSatisfied = (thing, tool) => HasDesignation(thing, DesignationDefOf.Deconstruct),
-                Refusal = thing => "This cannot be deconstructed.",
+                Refusal = thing => HasDesignation(thing, DesignationDefOf.Uninstall)
+                    ? "Already marked to be uninstalled: cancel that first."
+                    : "This cannot be deconstructed.",
+                TakesDown = true
+            },
+            // Uninstalling packs a building into an item that keeps its quality and can be moved.
+            new DesignationKind
+            {
+                Name = "uninstall",
+                Targets = ThingRequestGroup.BuildingArtificial,
+                Designator = () => new Designator_Uninstall(),
+                IsCandidate = (thing, tool) => thing.def.category == ThingCategory.Building && thing.def.Minifiable,
+                IsSatisfied = (thing, tool) => HasDesignation(thing, DesignationDefOf.Uninstall),
+                Refusal = UninstallRefusal,
                 TakesDown = true
             },
             // Cancel removes the orders on a thing, or a blueprint or frame itself. It holds once
@@ -210,6 +223,15 @@ namespace RiMCP.Command
             return thing.def.category != ThingCategory.Item ? "Only items can be forbidden." : "This item cannot be forbidden.";
         }
 
+        private static string UninstallRefusal(Thing thing)
+        {
+            if (!thing.def.Minifiable)
+            {
+                return "This cannot be uninstalled, only deconstructed.";
+            }
+            return HasDesignation(thing, DesignationDefOf.Deconstruct) ? "Already marked for deconstruction: cancel that first." : "This does not belong to the colony.";
+        }
+
         private static bool HasDesignation(Thing thing, DesignationDef def)
         {
             return thing.Map.designationManager.DesignationOn(thing, def) != null;
@@ -255,6 +277,7 @@ namespace RiMCP.Command
                 case "chopWood": return "chopping";
                 case "mine": return "mining";
                 case "deconstruct": return "deconstruction";
+                case "uninstall": return "uninstalling";
                 default: return kind;
             }
         }
