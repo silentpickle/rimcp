@@ -71,7 +71,8 @@ namespace RiMCP.Read
                 Dto.Field("name", GameText.Clean(pawn.LabelShortCap)),
                 Dto.Field("medicalCare", pawn.playerSettings == null ? null : pawn.playerSettings.medCare.ToString()),
                 Dto.Field("inBed", bed != null),
-                Dto.Field("inMedicalBed", bed != null && bed.Medical));
+                Dto.Field("inMedicalBed", bed != null && bed.Medical),
+                Dto.Field("bedProblem", OperationWarnings.BedProblem(pawn)?.Text));
         }
 
         public static List<Bill_Medical> Bills(Pawn pawn)
@@ -87,12 +88,14 @@ namespace RiMCP.Read
                 return Array.Empty<object>();
             }
             SurgeryDoctors doctors = new SurgeryDoctors(pawn);
-            return bills.Select((bill, index) => BookedRow(pawn, bill, index + 1, doctors)).ToArray();
+            MedicalCareCategory care = WorkGiver_DoBill.GetMedicalCareCategory(pawn);
+            BillInputs inputs = new BillInputs(pawn.Map, thing => !thing.def.IsMedicine || care.AllowsMedicine(thing.def));
+            return bills.Select((bill, index) => BookedRow(pawn, bill, index + 1, doctors, inputs)).ToArray();
         }
 
-        private static Dictionary<string, object> BookedRow(Pawn pawn, Bill_Medical bill, int position, SurgeryDoctors doctors)
+        private static Dictionary<string, object> BookedRow(Pawn pawn, Bill_Medical bill, int position, SurgeryDoctors doctors, BillInputs inputs)
         {
-            string[] missing = SurgeryOptions.Missing(bill.recipe, pawn.MapHeld).Select(def => def.label).ToArray();
+            object[] missing = BillStatus.Needs(bill, pawn, inputs, true).Where(need => !need.Enough).Select(need => need.ToDto()).ToArray();
             SurgeryDoctor best = doctors.Best(bill.recipe, bill.Part, bill.xenogerm);
             return Dto.Obj(
                 Dto.Field("position", position),

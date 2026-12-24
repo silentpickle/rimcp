@@ -195,9 +195,9 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.Conflict, "This pawn already has the most operations the game allows, " + BillStack.MaxCount + ".");
             }
             RecipeDef recipe = CommandUtil.ResolveDef<RecipeDef>(body.Recipe, "recipe", "Operation");
-            if (recipe.Worker is Recipe_ImplantXenogerm)
+            if (recipe.Worker is Recipe_ImplantXenogerm || recipe.Worker is Recipe_ImplantEmbryo)
             {
-                throw new CommandException(HttpStatus.Conflict, "The game books this from the xenogerm itself: use list_pawn_actions with the xenogerm as targetId, or its implant button in list_gizmos.");
+                throw new CommandException(HttpStatus.Conflict, "The game books this from the xenogerm or embryo itself: press its implant button (list_gizmos and use_gizmo with its id), then pick the patient with answer_dialog.");
             }
             List<SurgeryOption> options = SurgeryOptions.For(pawn).Where(option => option.Recipe == recipe).ToList();
             if (options.Count == 0)

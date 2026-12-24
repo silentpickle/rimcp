@@ -14,11 +14,14 @@ namespace RiMCP.Read
         private readonly Map map;
         private readonly TraverseParms traverse = TraverseParms.For(TraverseMode.PassDoors);
         private readonly Dictionary<IntVec3, Dictionary<Thing, bool>> reachable = new Dictionary<IntVec3, Dictionary<Thing, bool>>();
+        private readonly Func<Thing, bool> allowed;
         private List<Thing> candidates;
 
-        public BillInputs(Map map)
+        // allowed leaves out items the game bars for this giver, such as medicine a patient's care setting forbids.
+        public BillInputs(Map map, Func<Thing, bool> allowed = null)
         {
             this.map = map;
+            this.allowed = allowed ?? (thing => true);
         }
 
         public List<Thing> Candidates
@@ -26,7 +29,7 @@ namespace RiMCP.Read
             get
             {
                 return candidates ?? (candidates = map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver)
-                    .Where(thing => thing.Spawned && !thing.Position.Fogged(map) && !thing.IsForbidden(Faction.OfPlayer))
+                    .Where(thing => thing.Spawned && !thing.Position.Fogged(map) && !thing.IsForbidden(Faction.OfPlayer) && allowed(thing))
                     .ToList());
             }
         }
@@ -166,7 +169,8 @@ namespace RiMCP.Read
                 .FirstOrDefault(type => type != null);
         }
 
-        private static List<IngredientNeed> Needs(Bill bill, Building workbench, BillInputs inputs, bool detailed)
+        // workbench is the bench, or the patient of an operation.
+        public static List<IngredientNeed> Needs(Bill bill, Thing workbench, BillInputs inputs, bool detailed)
         {
             IntVec3 root = workbench.def.hasInteractionCell ? workbench.InteractionCell : workbench.Position;
             float radiusSquared = bill.ingredientSearchRadius * bill.ingredientSearchRadius;

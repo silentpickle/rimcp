@@ -420,7 +420,9 @@ who can still walk. Without a `pawnId`, it lists every patient with something bo
 
 `successPercent` is the game's own chance for the best doctor who may do it, with the best medicine the
 patient's care setting allows and the bed they are in now. It is left out when the operation can't fail.
-`noDoctor` means nobody on their feet with Doctor work on has the skill and is willing.
+`noDoctor` means nobody on their feet with Doctor work on has the skill and is willing. A booked row's
+`missingIngredients` gives what is `needed` and `available`, counting only what isn't forbidden, can be
+reached, and the care setting allows. `bedProblem` says when there is no bed to operate in.
 
 `set_operation` with `action: "add"` books a `recipe` from an offered row; `remove`, `move`, `suspend`
 and `resume` take a booked row's `id`. Drugs are operations too, which is how to give one to a patient
@@ -438,7 +440,8 @@ who can't get up. `preview: true` gives the `warnings` and changes nothing:
 | `cannotComplete` | the game will drop it, such as taking blood from someone who lost too much | no |
 
 An add with a warning that needs `accept` is refused, with the warnings' text, until `accept: true`.
-A xenogerm is implanted from the xenogerm itself, as in game.
+A xenogerm or embryo is implanted from the item, as in game: press its implant button with `use_gizmo` and
+pick the patient with `answer_dialog`.
 
 ### Zones, storage and crops
 
