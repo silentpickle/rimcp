@@ -333,6 +333,12 @@ namespace RiMCP.Read
 
     internal static class ReadUtil
     {
+        // A person's stat, 0 when a trait, backstory or role turns it off: asking then logs an error in the game.
+        public static float PersonStat(Pawn pawn, StatDef stat)
+        {
+            return stat.Worker.IsDisabledFor(pawn) ? 0f : pawn.GetStatValue(stat);
+        }
+
         public static Map ResolveMap(ReadRequest request)
         {
             return GameContext.ResolveMap(request == null ? null : request.MapId);

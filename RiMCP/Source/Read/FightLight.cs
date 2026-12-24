@@ -36,7 +36,7 @@ namespace RiMCP.Read
                 return 0f;
             }
             Light light = Lights.FirstOrDefault(each => each.Holds(target));
-            return light.Shooting == null ? 0f : pawn.GetStatValue(light.Shooting());
+            return light.Shooting == null ? 0f : ReadUtil.PersonStat(pawn, light.Shooting());
         }
 
         // Some unique weapons shoot as well through smoke and bad weather.

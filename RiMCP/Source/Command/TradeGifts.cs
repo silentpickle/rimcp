@@ -97,7 +97,7 @@ namespace RiMCP.Command
             return Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(tradeable.AnyThing)),
                 Dto.Field("def", tradeable.ThingDef?.defName),
-                Dto.Field("label", TradeDeals.LabelOf(tradeable)),
+                Dto.Field("label", TradeDeals.PlainLabel(tradeable)),
                 Dto.Field("colonyCount", tradeable.CountHeldBy(Transactor.Colony)),
                 Dto.Field("valueEach", TradeDeals.Price(tradeable, TradeAction.PlayerSells)),
                 Dto.Field("willTake", Takes(tradeable)));
@@ -126,7 +126,7 @@ namespace RiMCP.Command
             tradeable.AdjustTo(count);
             return Dto.Obj(
                 Dto.Field("def", tradeable.ThingDef?.defName),
-                Dto.Field("label", TradeDeals.LabelOf(tradeable)),
+                Dto.Field("label", TradeDeals.PlainLabel(tradeable)),
                 Dto.Field("count", count),
                 Dto.Field("valueEach", TradeDeals.Price(tradeable, TradeAction.PlayerSells)));
         }
@@ -135,10 +135,10 @@ namespace RiMCP.Command
         {
             if (!Takes(tradeable))
             {
-                return TradeSession.trader.TraderName + " does not take " + TradeDeals.LabelOf(tradeable) + ".";
+                return TradeSession.trader.TraderName + " does not take " + TradeDeals.PlainLabel(tradeable) + ".";
             }
             int most = tradeable.GetMaximumToTransfer();
-            return count > most ? "The colony can give " + most + " " + TradeDeals.LabelOf(tradeable) + " here, fewer than " + count + "." : null;
+            return count > most ? "The colony can give " + most + " " + TradeDeals.PlainLabel(tradeable) + " here, fewer than " + count + "." : null;
         }
 
         // Gives the lines. A gift worth less than one goodwill is refused, since the game would

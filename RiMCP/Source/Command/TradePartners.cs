@@ -250,7 +250,7 @@ namespace RiMCP.Command
                 LoadId = pawn.GetUniqueLoadID(),
                 Name = ReadUtil.PawnName(pawn),
                 Problem = problem,
-                PriceImprovement = pawn.GetStatValue(StatDefOf.TradePriceImprovement),
+                PriceImprovement = ReadUtil.PersonStat(pawn, StatDefOf.TradePriceImprovement),
                 Social = pawn.skills?.GetSkill(SkillDefOf.Social)?.Level
             };
         }

@@ -29,6 +29,12 @@ namespace RiMCP.Command
         // for the game's label code, can name rows by def.
         internal static Func<Tradeable, string> LabelOf = tradeable => tradeable.Label;
 
+        // The game colors part of a person's label for the player.
+        internal static string PlainLabel(Tradeable tradeable)
+        {
+            return LabelOf(tradeable).StripTags();
+        }
+
         // Opens a session with the trader, runs use, and ends the session whatever happens.
         public static T With<T>(ITrader trader, Pawn negotiator, Func<TradeDeal, T> use)
         {
@@ -88,7 +94,7 @@ namespace RiMCP.Command
             return Dto.Obj(
                 Dto.Field("id", ReadUtil.ThingId(tradeable.AnyThing)),
                 Dto.Field("def", tradeable.ThingDef?.defName),
-                Dto.Field("label", TradeDeals.LabelOf(tradeable)),
+                Dto.Field("label", TradeDeals.PlainLabel(tradeable)),
                 Dto.Field("colonyCount", tradeable.CountHeldBy(Transactor.Colony)),
                 Dto.Field("traderCount", tradeable.CountHeldBy(Transactor.Trader)),
                 Dto.Field("buyPrice", TradeFavor.Active ? null : (object)Price(tradeable, TradeAction.PlayerBuys)),
@@ -170,7 +176,7 @@ namespace RiMCP.Command
             TradeAction action = count > 0 ? TradeAction.PlayerBuys : TradeAction.PlayerSells;
             return Dto.Obj(
                 Dto.Field("def", tradeable.ThingDef?.defName),
-                Dto.Field("label", TradeDeals.LabelOf(tradeable)),
+                Dto.Field("label", TradeDeals.PlainLabel(tradeable)),
                 Dto.Field("action", count > 0 ? "bought" : "sold"),
                 Dto.Field("count", Math.Abs(count)),
                 Dto.Field("priceEach", Price(tradeable, action)),

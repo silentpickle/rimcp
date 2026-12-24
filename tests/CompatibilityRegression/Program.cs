@@ -249,6 +249,7 @@ internal static partial class Program
         RegisterCommsCallChecks();
         RegisterHiddenEventChecks();
         RegisterVisibleChecks();
+        RegisterFamilyChecks();
         RegisterAimedPressChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;

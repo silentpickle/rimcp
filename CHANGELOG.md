@@ -139,6 +139,9 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `preview_trade` and `preview_fight` no longer make the game log an error for a colonist who can't negotiate or shoot at all.
+- `get_pawn` `relations` lists the whole family as the Social tab does: children, siblings and other ties the game works out, mothers no longer labelled "Father", and `dead: true` for those who died. Relatives the player has never met, and mechs, are left out. `opinions` also works in a caravan.
+- `preview_trade` and `commit_trade` no longer leave color tags in a person's label.
 - An autosave or a map load no longer hangs, with every tool refused, while the game window is covered by another.
 - `advance_time`'s `caravanArrived` stop also fires when the colony's pods or shuttle land, saying where.
 - `preview_launch` no longer accepts a flight to a tile where nothing can be done on arrival.
