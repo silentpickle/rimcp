@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld;
@@ -14,6 +15,7 @@ internal static partial class Program
     private static void RegisterPressRuleChecks()
     {
         Test("PR1_install_turned", CheckInstallTurned);
+        Test("PR2_inherited_button", CheckInheritedButton);
     }
 
     // Made without its constructor, which for much of the game loads pictures or reads a map.
@@ -37,6 +39,49 @@ internal static partial class Program
         Invoke(InstallingType, "PutDown", tool, IntVec3.Zero, Rot4.East);
         Check(tool.TurnedTo == Rot4.South, "the game's own Select turns the tool to the usual facing");
         Check(tool.PlacedFacing == Rot4.East, "the building is put down facing the way that was checked: " + tool.PlacedFacing);
+    }
+
+    // The game's own code for the button, or the option, of every interactable part, bound to this one.
+    private static Action InheritedButton(CompInteractable part)
+    {
+        MethodInfo press = typeof(CompInteractable).GetMethods(BindingFlags.Instance | BindingFlags.NonPublic).First(method => method.Name.StartsWith("<CompGetGizmosExtra>", StringComparison.Ordinal));
+        return (Action)Delegate.CreateDelegate(typeof(Action), part, press);
+    }
+
+    private static Action InheritedOption(CompInteractable part)
+    {
+        MethodInfo choose = typeof(CompInteractable).GetNestedTypes(BindingFlags.NonPublic)
+            .SelectMany(type => type.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public))
+            .First(method => method.Name.StartsWith("<CompFloatMenuOptions>", StringComparison.Ordinal));
+        object closure = FormatterServices.GetUninitializedObject(choose.DeclaringType);
+        choose.DeclaringType.GetFields().First(field => field.FieldType == typeof(CompInteractable)).SetValue(closure, part);
+        return (Action)Delegate.CreateDelegate(typeof(Action), closure, choose);
+    }
+
+    private static string WarnedOf(Action code, bool option)
+    {
+        var chosen = (FloatMenuOption)FormatterServices.GetUninitializedObject(typeof(FloatMenuOption));
+        chosen.action = code;
+        object origin = option
+            ? Invoke("RiMCP.Command.GameActions", "ForOption", new FloatMenuOptionProvider_FromThing(), chosen, null)
+            : forButton(new Command_Action { action = code, defaultDesc = "It ends here." });
+        return Field<string>(origin, "Irreversible");
+    }
+
+    private static void CheckInheritedButton()
+    {
+        CompInteractable[] permanent =
+        {
+            Bare<CompObeliskTriggerInteractor>(), Bare<CompObeliskDeactivationInteractor>(), Bare<CompObelisk_Labyrinth>(), Bare<CompDestroyHeart>(),
+            Bare<CompDisableUnnaturalCorpse>(), Bare<CompGoldenCube>(), Bare<CompNociosphere>(), Bare<CompVoidStructure>()
+        };
+        foreach (CompInteractable part in permanent)
+        {
+            Check(WarnedOf(InheritedButton(part), false) == "It ends here.", part.GetType().Name + "'s button, whose code is in its base type, gives the game's warning");
+            Check(WarnedOf(InheritedOption(part), true) != null, "so does its right-click option");
+        }
+        CompInteractable turret = Bare<CompInteractableFoamTurret>();
+        Check(WarnedOf(InheritedButton(turret), false) == null && WarnedOf(InheritedOption(turret), true) == null, "a foam turret's needs no agreement");
     }
 }
 

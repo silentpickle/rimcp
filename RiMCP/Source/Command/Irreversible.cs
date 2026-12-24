@@ -38,11 +38,12 @@ namespace RiMCP.Command
             { typeof(TransportersArrivalAction_GiveGift), "Everyone and everything aboard goes to the faction as a gift." }
         };
 
-        // The warning for running this type's code on a thing, or null when it needs no agreement.
+        // The warning for an action that belongs to these types, or null when it needs no agreement.
         // described gives what the game's button says it does, where the caller has the button.
-        public static string Activation(string type, Thing thing, Func<string> described)
+        public static string Activation(IEnumerable<Type> actsOn, Thing thing, Func<string> described)
         {
-            if (type == null || !Activations.Contains(type) || type == nameof(Building_VoidMonolith) && !PastFirstLevel())
+            string type = actsOn.Select(each => each.Name).FirstOrDefault(Activations.Contains);
+            if (type == null || type == nameof(Building_VoidMonolith) && !PastFirstLevel())
             {
                 return null;
             }

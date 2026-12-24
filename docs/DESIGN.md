@@ -536,6 +536,9 @@ read at once, where a tool per question would each need its own.
   read before the call is the preview.
 - **Only these types are named, by hand.** The game does not mark what is permanent. A check fails if one
   of the names leaves the game.
+- **An action counts by what it runs on, not only by where its code is.** The game writes the button and the
+  option of every interactable part once, in their base type, so the code alone says nothing about
+  whether it is an obelisk or a foam turret.
 - **An arrival is judged by its kind.** A launch started by a button offers its arrivals in a menu.
   Attacking, or giving the load away, needs the same agreement there. `commit_launch` keeps its own
   arguments, which say which loss is accepted.

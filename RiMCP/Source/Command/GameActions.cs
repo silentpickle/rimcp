@@ -170,7 +170,7 @@ namespace RiMCP.Command
             Type type = OriginType(option.action) ?? provider.GetType();
             ActionOrigin origin = Of(new[] { type, provider.GetType() });
             origin.AsksTarget = AimedOptions.Asks(provider.GetType().Name, type.Name);
-            origin.Irreversible = origin.IsMod ? null : Irreversible.Activation(type.Name, clicked, null);
+            origin.Irreversible = origin.IsMod ? null : Irreversible.Activation(ActsOn(option.action, type), clicked, null);
             origin.Caution = origin.AsksTarget && origin.Irreversible == null ? AimedOptions.Caution(clicked, type.Name) : null;
             if (DevelopmentOnly(option.Label))
             {
@@ -228,7 +228,7 @@ namespace RiMCP.Command
                 reason = "RimMCP does not know this kind of button yet.";
             }
             origin.AsksTarget = command is Command_Action && Lineage(type).Any(each => AimedOptions.ButtonAsks(each.Name));
-            origin.Irreversible = Irreversible.Activation(type.Name, null, () => command.Desc);
+            origin.Irreversible = Irreversible.Activation(ActsOn(Callback(command), type), null, () => command.Desc);
             origin.Unsupported = reason ?? ShuttleReason(type.Name, Callback(command)?.Method.Name) ?? code.SelectMany(Lineage).Select(each => ButtonOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;
         }
@@ -300,6 +300,13 @@ namespace RiMCP.Command
             }
         }
 
+        // What an action belongs to: the type its code is written in, then the one it runs on, each with
+        // its base types. The game writes the button of every interactable part once, in their base type.
+        private static IEnumerable<Type> ActsOn(Delegate callback, Type written)
+        {
+            return Lineage(written).Concat(Lineage(Owner(callback)?.GetType()));
+        }
+
         private static IEnumerable<Type> Lineage(Type type)
         {
             for (Type each = type; each != null && each != typeof(object); each = each.BaseType)
@@ -327,6 +334,20 @@ namespace RiMCP.Command
                 type = type.DeclaringType;
             }
             return type;
+        }
+
+        // What a callback runs on: the object itself, or the one a lambda's closure keeps. Null for code
+        // that runs on nothing.
+        public static object Owner(Delegate callback)
+        {
+            Type type = OriginType(callback);
+            object target = callback?.Target;
+            if (target == null || type.IsInstanceOfType(target))
+            {
+                return target;
+            }
+            FieldInfo kept = target.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(field => type.IsAssignableFrom(field.FieldType));
+            return kept?.GetValue(target);
         }
 
         // RimMCP's own code counts, such as the confirmation it opens before accepting a quest.

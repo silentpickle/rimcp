@@ -202,16 +202,16 @@ internal static partial class Program
         Check(Equals(refused["targeting"], "refused") && Equals(refused["reason"], "Downed."), "the game's answer to a target is a refusal");
     }
 
-    private static string Activation(string type, string described)
+    private static string Activation(string described, params Type[] actsOn)
     {
-        return (string)Invoke(IrreversibleType, "Activation", type, null, (Func<string>)(() => described));
+        return (string)Invoke(IrreversibleType, "Activation", actsOn, null, (Func<string>)(() => described));
     }
 
     private static void CheckIrreversibleActions()
     {
-        Check(Activation("CompGoldenCube", "Destroy the <b>golden cube</b>.") == "Destroy the golden cube.", "the warning is the game's own text for the button");
-        Check(!string.IsNullOrEmpty(Activation("CompGoldenCube", "")), "a button the game does not explain still warns");
-        Check(Activation("CompHackable", "Hack it.") == null && Activation(null, "Hack it.") == null, "other buttons need no agreement");
+        Check(Activation("Destroy the <b>golden cube</b>.", typeof(CompGoldenCube)) == "Destroy the golden cube.", "the warning is the game's own text for the button");
+        Check(!string.IsNullOrEmpty(Activation("", typeof(CompGoldenCube))), "a button the game does not explain still warns");
+        Check(Activation("Hack it.", typeof(CompHackable)) == null && Activation("Hack it.") == null, "other buttons need no agreement");
         Func<string, bool, string> refusal = (warning, agreed) => (string)Invoke(IrreversibleType, "Refusal", warning, agreed);
         Check(refusal("Wakes it.", false).StartsWith("Wakes it.", StringComparison.Ordinal) && refusal("Wakes it.", false).Contains("irreversible true"), "without agreement the warning is the refusal");
         Check(refusal("Wakes it.", true) == null && refusal(null, false) == null, "agreeing, or nothing to agree to, goes ahead");
