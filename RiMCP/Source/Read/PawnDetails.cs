@@ -113,9 +113,18 @@ namespace RiMCP.Read
                 .Select(entry => Dto.Obj(
                     Dto.Field("pawnId", ReadUtil.ThingId(entry.other)),
                     Dto.Field("name", ReadUtil.PawnName(entry.other)),
+                    Dto.Field("relation", RelationLabel(pawn, entry.other)),
                     Dto.Field("opinion", entry.opinion),
                     Dto.Field("ofThisPawn", entry.other.relations == null ? (int?)null : entry.other.relations.OpinionOf(pawn))))
                 .ToArray();
+        }
+
+        // What the other is to this pawn, as the Social tab words it: the closest relation, including
+        // ones the game works out, such as siblings and cousins, which are in no pawn's own list.
+        private static string RelationLabel(Pawn pawn, Pawn other)
+        {
+            PawnRelationDef relation = other.relations == null ? null : pawn.GetMostImportantRelation(other);
+            return relation == null ? null : relation.GetGenderSpecificLabelCap(other);
         }
 
         // A prisoner's recruitment state: what the warden is set to do, and how far along it is.

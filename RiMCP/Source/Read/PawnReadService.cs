@@ -87,9 +87,10 @@ namespace RiMCP.Read
 
         // Pawns under fog, such as insects or sleeping mechanoids in an unopened ancient shrine, are
         // hidden from the player, so every pawn read, and anything said about a pawn, leaves them out.
+        // So is a creature that has made itself invisible.
         public static bool Visible(Map map, Pawn pawn)
         {
-            return !pawn.Position.Fogged(map);
+            return !pawn.Position.Fogged(map) && !pawn.IsHiddenFromPlayer();
         }
 
         public static Pawn FindPawn(Map map, string id)
