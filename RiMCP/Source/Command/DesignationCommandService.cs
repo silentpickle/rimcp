@@ -61,8 +61,8 @@ namespace RiMCP.Command
                 Name = "harvest",
                 Targets = ThingRequestGroup.Plant,
                 Designator = () => new Designator_PlantsHarvest(),
-                IsCandidate = (thing, tool) => thing.def.plant != null && !thing.def.plant.IsTree && thing.def.plant.harvestTag == "Standard" && thing is Plant && ((Plant)thing).HarvestableNow,
-                IsSatisfied = (thing, tool) => thing.def.plant != null && !thing.def.plant.IsTree && HasDesignation(thing, DesignationDefOf.HarvestPlant),
+                IsCandidate = (thing, tool) => Crop(thing.def) && ((Plant)thing).HarvestableNow,
+                IsSatisfied = (thing, tool) => Crop(thing.def) && HasDesignation(thing, DesignationDefOf.HarvestPlant),
                 Refusal = thing => "This plant cannot be harvested now."
             },
             new DesignationKind
@@ -184,6 +184,12 @@ namespace RiMCP.Command
                 reason = string.IsNullOrWhiteSpace(report.Reason) ? kind.Refusal(thing) : report.Reason.StripTags();
                 return "rejected";
             }
+            // The kind's own rule holds however the thing was named, even where the game would allow more.
+            if (!kind.IsCandidate(thing, designator))
+            {
+                reason = kind.Refusal(thing);
+                return "rejected";
+            }
             designator.DesignateThing(thing);
             return "applied";
         }
@@ -207,6 +213,12 @@ namespace RiMCP.Command
         private static bool HasDesignation(Thing thing, DesignationDef def)
         {
             return thing.Map.designationManager.DesignationOn(thing, def) != null;
+        }
+
+        // A plant harvested for food or goods, fruit trees such as cocoa included; other trees give wood.
+        private static bool Crop(ThingDef def)
+        {
+            return def.plant != null && def.plant.harvestTag == "Standard";
         }
 
         // A tree with wood to take, which the cut tool leaves alone.

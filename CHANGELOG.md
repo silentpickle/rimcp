@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `designate` `harvest` by `rects` takes fruit trees such as cocoa, as the game's harvest tool does, and an order already on one reads `alreadySatisfied`. Each kind's own rule (such as `cut` leaving grown trees to `chopWood`) now holds for `thingIds` as well as `rects`.
 - `designate`: `defName` with `thingIds` limits the order to that def, as it does with `rects`; it was read and then ignored. Things of another def are rejected with the reason.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
