@@ -5,6 +5,9 @@ use serde_json::{Map, Value};
 
 use crate::manifest::Tool;
 
+/// Agents are told to give every change one. A tool without it is safe to repeat as it is.
+const RETRY_ID: &str = "requestId";
+
 /// Why the call can't be sent as it is: an argument nobody would read. A dropped filter would
 /// answer a different question than the one asked. What the schema leaves out but the game reads,
 /// such as mapId on every read, still goes through.
@@ -13,7 +16,7 @@ pub fn refusal(tool: &Tool, args: &Value) -> Option<String> {
     let unknown: Vec<&String> = args
         .as_object()?
         .keys()
-        .filter(|key| !known.contains_key(*key) && !sent(tool, key))
+        .filter(|key| *key != RETRY_ID && !known.contains_key(*key) && !sent(tool, key))
         .collect();
     if unknown.is_empty() {
         return None;
@@ -129,5 +132,7 @@ mod tests {
         let tools = built_in();
         let tool = named(&tools, "list_world");
         assert_eq!(refusal(tool, &json!({"mapId": "0"})), None);
+        let repeatable = named(&tools, "set_pawn_assignment");
+        assert_eq!(refusal(repeatable, &json!({"requestId": "a"})), None);
     }
 }
