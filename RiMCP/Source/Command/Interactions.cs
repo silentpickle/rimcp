@@ -102,7 +102,8 @@ namespace RiMCP.Command
             {
                 return NamingDialog.For((RimWorld.Dialog_GiveName)window);
             }
-            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window);
+            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window) ??
+                GrowthDialog.For(window as RimWorld.Dialog_GrowthMomentChoices) ?? DryadCasteDialog.For(window as RimWorld.Dialog_ChangeDryadCaste);
         }
 
         private static DialogAdapter Slider(Dialog_Slider slider)

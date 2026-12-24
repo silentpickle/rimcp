@@ -537,7 +537,7 @@ Quests as the Quests tab lists them, hidden ones left out; tab picks available, 
 
 *Observe · changes the game, destructive*
 
-Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.
+Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names, and a window that lists choices takes picks. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -550,6 +550,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 | `aimX` | integer; 0–1000 |  | For an answer that asks for a target: cell x. |
 | `aimZ` | integer; 0–1000 |  | For an answer that asks for a target: cell z. |
 | `names` | array of string; ≤ 50 items |  | For a naming window: a name for each of its fields, in the order shown, instead of the names it offers. Repeat a value to keep it. |
+| `picks` | array of string; ≤ 50 items |  | For a window that lists choices in fields, such as a growth moment: the ids picked, as many of each role as its choose says. |
 | `rolePawns` | array of string; ≤ 50 items |  | For option cast of a ritual window: roleId=pawnId entries, from fields. Repeat a role for several pawns. A role named here is refilled; others keep their pawns. |
 | `spectatorIds` | array of string; ≤ 50 items |  | For option cast of a ritual window: everyone who watches, replacing the spectators shown. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
@@ -1692,7 +1693,7 @@ Access group `decisions`. Answer letters and quest offers: who joins the colony,
 
 *Decisions · changes the game, destructive*
 
-Answer a letter waiting (letterId) as its dialog does, by option and revision from get_events; refused if its options changed since. dismiss: true dismisses it where the game allows. Shown in game. If the answer leads to another question, dialogs has it for answer_dialog.
+Answer a letter waiting (letterId) as its dialog does, by option and revision from get_events; refused if its options changed since. dismiss: true dismisses it where the game allows. open: true opens a letter answered in its own window, such as a growth moment, and gives the window in dialogs. Shown in game. If the answer leads to another question, dialogs has it for answer_dialog.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1700,6 +1701,7 @@ Answer a letter waiting (letterId) as its dialog does, by option and revision fr
 | `option` | string |  | The option's id from the letter's options in get_events. |
 | `revision` | string |  | The letter's revision from get_events, with option. |
 | `dismiss` | boolean |  | Dismiss the letter instead of answering it, as right-clicking it does. |
+| `open` | boolean |  | Open a letter whose reason in get_events says it is answered in its own window. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 

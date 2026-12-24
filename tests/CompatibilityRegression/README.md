@@ -245,6 +245,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
+- `ChoiceWindowChecks.cs`: which picks answer a window that lists choices, and the members those windows are driven by.
 - `NamingInputChecks.cs`: names given to a naming window, their limits, locked fields and the window's refusal.
 - `NewGameSetupChecks.cs`: the agent log's entry for a change made while a new game is being set up,
   the planet sizes `generate_world` takes, and the save-name limit in the schemas.

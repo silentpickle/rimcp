@@ -101,6 +101,7 @@ namespace RiMCP.Read
                 Quest quest = choice == null || choice.quest == null || choice.quest.hidden ? null : choice.quest;
                 List<LetterChoice> choices = choice == null ? new List<LetterChoice>() : LetterChoices.Of(choice);
                 bool answerable = LetterChoices.Answerable(choices);
+                bool ownWindow = choice == null && !letter.CanDismissWithRightClick;
                 letters.Add(Dto.Obj(
                     Dto.Field("id", letter.ID),
                     Dto.Field("label", Clean(letter.Label.ToString())),
@@ -113,9 +114,9 @@ namespace RiMCP.Read
                     Dto.Field("canDismiss", letter.CanDismissWithRightClick),
                     Dto.Field("postedBy", AgentLog.PostedBy(letter.GetUniqueLoadID())),
                     Dto.Field("targets", Targets(letter.lookTargets)),
-                    // A letter with its own window, which cannot be dismissed, is answered by the player.
-                    Dto.Field("answeredBy", choice == null && !letter.CanDismissWithRightClick ? "player" : null),
-                    Dto.Field("reason", choice == null && !letter.CanDismissWithRightClick ? LeftToPlayer(letter) : null),
+                    // A letter with its own window, which cannot be dismissed, is answered there.
+                    Dto.Field("answeredBy", ownWindow && !OpensForAgents(letter) ? "player" : null),
+                    Dto.Field("reason", ownWindow ? LeftToPlayer(letter) : null),
                     Dto.Field("revision", answerable ? LetterChoices.Revision(GameContext.LoadId, letter, choices) : null),
                     Dto.Field("options", answerable ? choices.Select(option => (object)Dto.Obj(
                         Dto.Field("id", option.Id),
@@ -125,10 +126,15 @@ namespace RiMCP.Read
             return letters;
         }
 
+        public static bool OpensForAgents(Letter letter)
+        {
+            return letter is ChoiceLetter_GrowthMoment && GrowthDialog.Complete;
+        }
+
         public static string LeftToPlayer(Letter letter)
         {
-            return letter is ChoiceLetter_GrowthMoment
-                ? "is answered in its own window, choosing what a child learns at a growth moment; agents cannot use it yet, so it is left to the player."
+            return OpensForAgents(letter)
+                ? "is answered in its own window, choosing what a child learns at a growth moment: answer_letter with open true gives it as a dialog."
                 : "opens its own window, which agents cannot answer yet; it is left to the player.";
         }
 
