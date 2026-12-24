@@ -103,7 +103,7 @@ namespace RiMCP.Read
             UrgentlyHungry += ColonyDangers.UrgentlyHungry(pawn) ? 1 : 0;
             if (ColonyDangers.Bleeding(pawn))
             {
-                bleeders.Add(new Bleeder { Pawn = pawn, Downed = pawn.Downed, TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
+                bleeders.Add(new Bleeder { Pawn = pawn, Downed = ColonyDangers.Downed(pawn), TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
             }
             DangerLevel risk = ColonyDangers.BreakRisk(pawn);
             if (risk != DangerLevel.None)

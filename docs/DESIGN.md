@@ -222,12 +222,13 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **One reason per mech, taken in the order a player fixes them.** The game only answers whether a
   mech may use a recharger (`CanPawnChargeCurrently`) and never says which check failed, so each
   check is read by itself and the first that fails is that recharger's reason.
-- **A mech stopped by its orders names those first.** In Escort or dormant mode, when drafted, or
-  above its group's range, no recharger would help.
+- **A mech stopped by its orders names those first.** In Escort or dormant mode, or when drafted, no
+  recharger would help. A mech still above its group's range names a lasting recharger fault if there
+  is one, as it will meet that fault once it drops below.
 - **The danger row leaves out what the player chose or waiting settles:** a drafted or dormant mech,
-  a queue for a busy recharger, and one about to go to a free one.
-- **Low is 25% of full.** This is RimMCP's number. A group's own range can be set so low that the
-  game never sends the mech, and that is a reason worth naming.
+  one above its group's range, a queue for a busy recharger, and one about to go to a free one.
+- **Low is 25% of full.** This is RimMCP's number. A group sends its mechs at 5% unless changed, too
+  late to learn that no recharger works.
 
 ## Construction warnings
 
