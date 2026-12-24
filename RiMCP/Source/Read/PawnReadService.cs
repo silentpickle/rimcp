@@ -67,7 +67,7 @@ namespace RiMCP.Read
             Pawn pawn = FindPawnOrHeld(context.Map, id);
             if (pawn == null)
             {
-                return null;
+                return DeadPawnRead.Describe(id);
             }
 
             // One pawn defaults to normal detail. An explicit projection can skip that work.

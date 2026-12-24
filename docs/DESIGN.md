@@ -257,3 +257,6 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   would look dead at night. Whether a grid has too little is judged on what it makes and uses now.
 - **The deconstruct order is given, then warned about.** It can be cancelled until a colonist does the
   work, and `designate` has no preview.
+- **Hostiles' losses are recorded, not stopped on.** A fight has dozens, and each stop costs the agent
+  a turn. Those in one frame share an event, and all together they may fill only half of the event
+  list, so the colony's own events always have room. The summary counts them all.

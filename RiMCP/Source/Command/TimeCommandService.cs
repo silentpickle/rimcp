@@ -236,6 +236,7 @@ namespace RiMCP.Command
                 Dto.Field("pawn", change.PawnId == null ? null : Dto.Obj(
                     Dto.Field("id", change.PawnId),
                     Dto.Field("name", change.PawnName))),
+                Dto.Field("count", change.Count > 1 ? (object)change.Count : null),
                 Dto.Field("detail", change.Detail),
                 Dto.Field("letterId", change.LetterId),
                 Dto.Field("construction", change.Construction == null ? null : Dto.Obj(
