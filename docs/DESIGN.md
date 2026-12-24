@@ -610,8 +610,8 @@ read at once, where a tool per question would each need its own.
 ## What the screen shows
 
 - **Each tab's own rule decides.** A read gives what the game would draw, by the same test: a graph only
-  developers see, a condition hidden by another, a building research still locks and the contents of an
-  unopened casket are all left out.
+  developers see, a condition hidden by another, a building research still locks, a hediff that isn't
+  visible yet and the contents of an unopened casket are all left out.
 - **Sections, asked for by name.** These reads are for one question now and then, so they are `include`
   sections of the tool an agent already uses. `get_history` is its own tool because a status reply is
   already near its byte budget.
