@@ -1,64 +1,79 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace RiMCP.Command
 {
-    // Shows viewers a pawn's inspect tab: selects the pawn and opens the tab, as clicking does.
+    // Shows viewers an inspect tab of a thing, zone or world object: selects it and opens the tab, as
+    // clicking does.
     internal static class CameraInspect
     {
-        public const string None = "none";
-
-        private static readonly Dictionary<string, Type> Tabs = new Dictionary<string, Type>
+        public static void Validate(string inspect, bool hasTarget)
         {
-            { "needs", typeof(ITab_Pawn_Needs) },
-            { "health", typeof(ITab_Pawn_Health) },
-            { "gear", typeof(ITab_Pawn_Gear) },
-            { "social", typeof(ITab_Pawn_Social) },
-            { "character", typeof(ITab_Pawn_Character) },
-        };
-
-        public static void Validate(string inspect, string targetId)
-        {
-            if (inspect == null)
+            if (inspect != null && inspect != InspectTabs.None && !hasTarget)
             {
-                return;
-            }
-            if (inspect != None && !Tabs.ContainsKey(inspect))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' must be one of " + string.Join(", ", Tabs.Keys.Concat(new[] { None })) + ".");
-            }
-            if (inspect != None && string.IsNullOrEmpty(targetId))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' needs a pawn targetId.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' needs a targetId or worldObjectId.");
             }
         }
 
         // Clears the selection, which closes the inspect pane.
         public static string Close()
         {
+            if (WorldRendererUtility.WorldSelected)
+            {
+                Find.WorldSelector.ClearSelection();
+                return InspectTabs.None;
+            }
             Find.Selector.ClearSelection();
             Find.MainTabsRoot.EscapeCurrentTab(false);
-            return None;
+            return InspectTabs.None;
         }
 
-        // Returns the tab now open, or none.
-        public static string Show(Thing thing, string inspect)
+        // A thing or a zone on the map shown.
+        public static void Show(object selectable, string inspect, Dictionary<string, object> reply)
         {
-            if (inspect == None)
+            if (inspect == InspectTabs.None)
             {
-                return Close();
+                reply["inspect"] = Close();
+                return;
             }
             Find.Selector.ClearSelection();
-            if (!(thing is Pawn))
+            Thing thing = selectable as Thing;
+            if (selectable != null && (thing == null || thing.def.selectable))
             {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'inspect' opens a pawn's tabs; the target is not a pawn.");
+                Find.Selector.Select(selectable, false, false);
             }
-            Find.Selector.Select(thing, false, false);
-            InspectTabBase tab = InspectPaneUtility.OpenTab(Tabs[inspect]);
-            return tab == null ? None : inspect;
+            Open(inspect, reply);
+        }
+
+        public static void Show(WorldObject worldObject, string inspect, Dictionary<string, object> reply)
+        {
+            if (inspect == InspectTabs.None)
+            {
+                reply["inspect"] = Close();
+                return;
+            }
+            Find.WorldSelector.ClearSelection();
+            Find.WorldSelector.Select(worldObject, false);
+            Open(inspect, reply);
+        }
+
+        // The reply gives the tab now open, and when the one asked for isn't shown, those that are.
+        private static void Open(string inspect, Dictionary<string, object> reply)
+        {
+            IInspectPane pane = InspectTabs.Pane();
+            InspectTabBase tab = InspectTabs.ByName(pane, inspect);
+            if (tab == null)
+            {
+                reply["inspect"] = InspectTabs.Open(pane) ?? InspectTabs.None;
+                reply["inspectTabs"] = InspectTabs.Names(pane);
+                reply["inspectReason"] = "The game shows no '" + inspect + "' tab here now.";
+                return;
+            }
+            InspectTabs.Show(pane, tab);
+            reply["inspect"] = InspectTabs.Name(tab);
         }
     }
 }

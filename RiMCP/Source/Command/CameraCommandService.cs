@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.Serialization;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using RiMCP.Util;
@@ -198,13 +199,17 @@ namespace RiMCP.Command
             {
                 return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, Held(hold.Value));
             }
+            if (body.WorldObjectId.HasValue)
+            {
+                return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, FocusWorld(body));
+            }
             Focus focus = Resolve(body);
             CameraView? previous = CameraWatch.Current();
             float size = Move(focus, body);
             Dictionary<string, object> reply = Reply(focus, body.Motion, size, previous);
             if (body.Inspect != null)
             {
-                reply["inspect"] = CameraInspect.Show(focus.Thing, body.Inspect);
+                CameraInspect.Show(focus.Target, body.Inspect, reply);
             }
             return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, reply);
         }
@@ -213,8 +218,46 @@ namespace RiMCP.Command
         // It ignores the player's hold, since the camera does not move.
         internal static bool IsCloseOnly(FocusCameraBody body)
         {
-            return body.Inspect == CameraInspect.None && string.IsNullOrEmpty(body.TargetId)
-                && !body.X.HasValue && !body.Z.HasValue;
+            return body.Inspect == InspectTabs.None && !HasTarget(body) && !body.X.HasValue && !body.Z.HasValue;
+        }
+
+        private static bool HasTarget(FocusCameraBody body)
+        {
+            return !string.IsNullOrEmpty(body.TargetId) || body.WorldObjectId.HasValue;
+        }
+
+        // The world view, turned to a caravan, settlement or site. It always cuts, as the game does.
+        private static Dictionary<string, object> FocusWorld(FocusCameraBody body)
+        {
+            WorldObject target = WorldTarget(body.WorldObjectId.Value);
+            CameraView? previous = CameraWatch.Current();
+            CameraJumper.TryShowWorld();
+            Find.WorldCameraDriver.JumpTo(target.Tile);
+            Dictionary<string, object> reply = Dto.Obj(
+                Dto.Field("moved", true),
+                Dto.Field("view", "world"),
+                Dto.Field("worldObjectId", target.ID),
+                Dto.Field("label", target.LabelCap.StripTags()),
+                Dto.Field("tile", ReadUtil.TileId(target.Tile)));
+            if (previous.HasValue)
+            {
+                reply["previous"] = View(previous.Value, Find.CameraDriver.config);
+            }
+            if (body.Inspect != null)
+            {
+                CameraInspect.Show(target, body.Inspect, reply);
+            }
+            return reply;
+        }
+
+        internal static WorldObject WorldTarget(int id)
+        {
+            WorldObject target = Find.WorldObjects.AllWorldObjects.FirstOrDefault(each => each.ID == id && each.SelectableNow);
+            if (target == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "No world object '" + id + "' on the world map.");
+            }
+            return target;
         }
 
         private static Dictionary<string, object> CloseOnly()
@@ -228,15 +271,7 @@ namespace RiMCP.Command
             {
                 return;
             }
-            bool hasCell = body.X.HasValue || body.Z.HasValue;
-            if (body.X.HasValue != body.Z.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
-            }
-            if (hasCell == !string.IsNullOrEmpty(body.TargetId))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Give targetId, or x and z, but not both.");
-            }
+            RequireOneTarget(body);
             if (body.Motion != null && body.Motion != Pan && body.Motion != Cut)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'motion' must be pan or cut.");
@@ -245,10 +280,23 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
             }
-            CameraInspect.Validate(body.Inspect, body.TargetId);
+            CameraInspect.Validate(body.Inspect, HasTarget(body));
             if (body.Seconds.HasValue && (body.Seconds.Value < 0f || body.Seconds.Value > MaxPanSeconds))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'seconds' must be from 0 to " + MaxPanSeconds + ".");
+            }
+        }
+
+        private static void RequireOneTarget(FocusCameraBody body)
+        {
+            if (body.X.HasValue != body.Z.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give both x and z for a cell.");
+            }
+            int given = new[] { body.X.HasValue, !string.IsNullOrEmpty(body.TargetId), body.WorldObjectId.HasValue }.Count(each => each);
+            if (given != 1)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Give one of targetId, x and z, or worldObjectId.");
             }
         }
 
@@ -275,7 +323,23 @@ namespace RiMCP.Command
                 return Cell(map ?? Find.CurrentMap, body.X.Value, body.Z.Value);
             }
             Thing thing = FindThing(map, body.TargetId);
-            return new Focus(thing.Map, thing.Position, thing);
+            if (thing != null)
+            {
+                return new Focus(thing.Map, thing.Position, thing, thing.LabelShortCap.StripTags());
+            }
+            Zone zone = Maps(map).Select(each => ZoneReadService.FindZone(each, body.TargetId)).FirstOrDefault(found => found != null && found.Cells.Count > 0);
+            if (zone != null)
+            {
+                return new Focus(zone.Map, MiddleOf(zone.Cells), zone, zone.label);
+            }
+            throw new CommandException(HttpStatus.NotFound, "No visible thing or zone '" + body.TargetId + "'" + (map == null ? " on any map." : " on map " + map.uniqueID + "."));
+        }
+
+        // The zone's own cell nearest its middle, so a ring or an L is not shown by its hole.
+        internal static IntVec3 MiddleOf(List<IntVec3> cells)
+        {
+            IntVec3 middle = new IntVec3((int)cells.Average(cell => cell.x), 0, (int)cells.Average(cell => cell.z));
+            return cells.OrderBy(cell => cell.DistanceToSquared(middle)).First();
         }
 
         private static Focus Cell(Map map, int x, int z)
@@ -285,19 +349,19 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "That cell is off the map.");
             }
-            return new Focus(map, cell, null);
+            return new Focus(map, cell, null, null);
         }
 
         // On the map given, else the map shown first and then the others.
         private static Thing FindThing(Map map, string id)
         {
+            return Maps(map).Select(each => Visible(each, id)).FirstOrDefault(found => found != null);
+        }
+
+        private static IEnumerable<Map> Maps(Map map)
+        {
             IEnumerable<Map> maps = map != null ? new[] { map } : new[] { Find.CurrentMap }.Concat(Find.Maps.Where(each => each != Find.CurrentMap));
-            Thing thing = maps.Where(each => each != null).Select(each => Visible(each, id)).FirstOrDefault(found => found != null);
-            if (thing == null)
-            {
-                throw new CommandException(HttpStatus.NotFound, "No visible thing '" + id + "'" + (map == null ? " on any map." : " on map " + map.uniqueID + "."));
-            }
-            return thing;
+            return maps.Where(each => each != null);
         }
 
         private static Thing Visible(Map map, string id)
@@ -360,10 +424,11 @@ namespace RiMCP.Command
                 Dto.Field("z", focus.Cell.z),
                 Dto.Field("zoom", CameraZoom.Level(size, config.sizeRange.min, config.sizeRange.max)),
                 Dto.Field("motion", motion == Cut ? Cut : Pan));
-            if (focus.Thing != null)
+            if (focus.Target != null)
             {
-                data["targetId"] = ReadUtil.ThingId(focus.Thing);
-                data["label"] = focus.Thing.LabelShortCap.StripTags();
+                Thing thing = focus.Target as Thing;
+                data["targetId"] = thing == null ? ZoneReadService.ZoneId(focus.Map, (Zone)focus.Target) : ReadUtil.ThingId(thing);
+                data["label"] = focus.Label;
             }
             if (previous.HasValue)
             {
@@ -385,13 +450,16 @@ namespace RiMCP.Command
         {
             public readonly Map Map;
             public readonly IntVec3 Cell;
-            public readonly Thing Thing;
+            // The thing or zone looked at; null for a bare cell.
+            public readonly object Target;
+            public readonly string Label;
 
-            public Focus(Map map, IntVec3 cell, Thing thing)
+            public Focus(Map map, IntVec3 cell, object target, string label)
             {
                 Map = map;
                 Cell = cell;
-                Thing = thing;
+                Target = target;
+                Label = label;
             }
         }
 
@@ -403,6 +471,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "targetId")]
             public string TargetId { get; set; }
+
+            [DataMember(Name = "worldObjectId")]
+            public int? WorldObjectId { get; set; }
 
             [DataMember(Name = "x")]
             public int? X { get; set; }
