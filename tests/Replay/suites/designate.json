@@ -1,5 +1,5 @@
 {
- "description": "designate (DesignationCommandService.Designate): every kind by thingIds and by rects, with applied, alreadySatisfied and rejected outcomes, the per-group 'No such' reasons, duplicate and blank ids, load ids, fog, a two-cell building counted once, the defName filter (and its being ignored with thingIds), cells outside the map, the 300-target cap on rects (notProcessed) and on thingIds (300 accepted, 301 refused), and each refusal. Every case that can apply a designation is marked mutates. Only tick is volatile: the reply has no other field that changes between identical calls of the paused save.",
+ "description": "designate (DesignationCommandService.Designate): every kind by thingIds and by rects, with applied, alreadySatisfied and rejected outcomes, the per-group 'No such' reasons, duplicate and blank ids, load ids, fog, a two-cell building counted once, the defName filter by rects and by thingIds, cells outside the map, the 300-target cap on rects (notProcessed) and on thingIds (300 accepted, 301 refused), and each refusal. Every case that can apply a designation is marked mutates. Only tick is volatile: the reply has no other field that changes between identical calls of the paused save.",
  "save": "Replay - Tedshobrad 628831",
  "tick": 628833,
  "volatile": [

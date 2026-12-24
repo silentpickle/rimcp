@@ -466,10 +466,10 @@
   "reply": {
    "changed": false,
    "data": {
-    "alreadySatisfied": 2,
+    "alreadySatisfied": 1,
     "applied": 0,
     "kind": "forbid",
-    "rejectedCount": 1,
+    "rejectedCount": 2,
     "results": [
      {
       "def": {
@@ -478,7 +478,7 @@
       },
       "id": "ChunkGranite86240",
       "outcome": "rejected",
-      "reason": "This item cannot be forbidden."
+      "reason": "Left out: defName limits this order to Steel."
      },
      {
       "def": {
@@ -494,7 +494,8 @@
        "label": "Donkey corpse"
       },
       "id": "Corpse_Donkey55854",
-      "outcome": "alreadySatisfied"
+      "outcome": "rejected",
+      "reason": "Left out: defName limits this order to Steel."
      }
     ]
    },

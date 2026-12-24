@@ -116,8 +116,8 @@ namespace RiMCP.Command
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            DesignationRun run = new DesignationRun(kind, kind.Designator(), context.Map);
             ThingDef defFilter = string.IsNullOrWhiteSpace(body.DefName) ? null : CommandUtil.ResolveDef<ThingDef>(body.DefName, "defName", "Thing");
+            DesignationRun run = new DesignationRun(kind, kind.Designator(), context.Map, defFilter);
 
             AgentLog.About(Designated(kind.Name, null, false));
             if (byIds)
@@ -126,7 +126,7 @@ namespace RiMCP.Command
             }
             else
             {
-                run.InRects(body.Rects, defFilter);
+                run.InRects(body.Rects);
             }
             run.Log();
             return run.Reply(context);
@@ -163,6 +163,12 @@ namespace RiMCP.Command
                 return "plant";
             }
             return kind.Targets == ThingRequestGroup.HaulableEver ? "item" : "thing";
+        }
+
+        // Why defName leaves this thing out, or null when it doesn't.
+        private static string OtherDef(ThingDef def, ThingDef wanted)
+        {
+            return wanted == null || def == wanted ? null : "Left out: defName limits this order to " + wanted.defName + ".";
         }
 
         private static string Apply(Designator designator, DesignationKind kind, Thing thing, out string reason)
@@ -248,6 +254,8 @@ namespace RiMCP.Command
             private readonly DesignationKind kind;
             private readonly Designator designator;
             private readonly Map map;
+            // Null when the order takes any def.
+            private readonly ThingDef defFilter;
             // Null for an order that takes nothing down.
             private readonly PowerRemoval power;
             private readonly List<object> results = new List<object>();
@@ -258,8 +266,9 @@ namespace RiMCP.Command
             private readonly List<string> refusals = new List<string>();
             private int applied, satisfied, rejected, outside, skipped;
 
-            public DesignationRun(DesignationKind kind, Designator designator, Map map)
+            public DesignationRun(DesignationKind kind, Designator designator, Map map, ThingDef defFilter)
             {
+                this.defFilter = defFilter;
                 this.kind = kind;
                 this.designator = designator;
                 this.map = map;
@@ -310,14 +319,14 @@ namespace RiMCP.Command
             }
 
             // The kind's candidates in the explored cells, oldest first, up to the cap; the rest are counted.
-            public void InRects(CellRectBody[] rects, ThingDef defFilter)
+            public void InRects(CellRectBody[] rects)
             {
                 // A building covering several cells is listed in each of them, hence Distinct.
                 List<Thing> inCells = CommandCells.FromRects(rects, map, "rects", out outside)
                     .Where(cell => !cell.Fogged(map))
                     .SelectMany(cell => cell.GetThingList(map))
                     .Distinct()
-                    .Where(thing => IsRectTarget(thing, defFilter))
+                    .Where(thing => IsRectTarget(thing))
                     .OrderBy(thing => thing.thingIDNumber)
                     .ToList();
                 skipped = Math.Max(0, inCells.Count - MaxTargets);
@@ -327,9 +336,9 @@ namespace RiMCP.Command
                 }
             }
 
-            private bool IsRectTarget(Thing thing, ThingDef defFilter)
+            private bool IsRectTarget(Thing thing)
             {
-                return thing.Spawned && kind.IsCandidate(thing, designator) && (defFilter == null || thing.def == defFilter);
+                return thing.Spawned && kind.IsCandidate(thing, designator) && OtherDef(thing.def, defFilter) == null;
             }
 
             private void Record(string id, Thing thing)
@@ -351,7 +360,8 @@ namespace RiMCP.Command
                     reason = "No such " + TargetNoun(kind) + " on this map.";
                     return "rejected";
                 }
-                return Apply(designator, kind, thing, out reason);
+                reason = OtherDef(thing.def, defFilter);
+                return reason == null ? Apply(designator, kind, thing, out reason) : "rejected";
             }
 
             private void Tally(Thing thing, string outcome, string reason)

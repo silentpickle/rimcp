@@ -19,18 +19,16 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `M4_funeral_error` in `tests/Replay/suites/rituals.json` pins today's exception; the fix changes it, in its own `fix:`
   commit. Small.
 
-### `designate` has three quirks
+### `designate` has two quirks
 
 - **Where:** `RiMCP/Source/Command/DesignationCommandService.cs`, `Designate` and `DesignationRun`.
 - **What:**
-  1. With `thingIds`, an unknown `defName` is refused, but a valid one is silently ignored (it is resolved before the
-     ids-or-rectangles choice).
-  2. By ids, the kind's candidate rule is never checked, so `cut` by id can mark a grown tree, which the tool description
+  1. By ids, the kind's candidate rule is never checked, so `cut` by id can mark a grown tree, which the tool description
      says `cut` leaves to `chopWood`.
-  3. The 301-ids refusal and the rectangle refusals come after the agent log's "About" entry is written, so a refused
+  2. The 301-ids refusal and the rectangle refusals come after the agent log's "About" entry is written, so a refused
      call still leaves an entry.
 - **Fix:** decide what each should do; each is a small `fix:` commit. `tests/Replay/suites/designate.json` pins today's
-  behaviour (`M6_forbid_ids`, `M6_cut_ids`, `M6_ids_over`, `M6_rect_wide`), so each fix re-records its cases.
+  behaviour (`M6_cut_ids`, `M6_ids_over`, `M6_rect_wide`), so each fix re-records its cases.
 
 ### History cursors depend on the machine's number format
 
