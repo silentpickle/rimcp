@@ -35,6 +35,8 @@ internal static partial class Program
         Test("AP9_known_types", CheckKnownAimTypes);
         Test("AP10_caravan_shuttle", CheckCaravanShuttleButtons);
         Test("AP11_install_facing", CheckInstallFacing);
+        Test("AP12_waiting_orders", CheckWaitingOrders);
+        Test("AP13_awake_hostiles", CheckAwakeHostiles);
     }
 
     private static object AimBody(params object[] fieldsAndValues)
@@ -255,6 +257,28 @@ internal static partial class Program
         bed.defaultPlacingRot = Rot4.South;
         Check(facing("east") == Rot4.East && facing(null) == Rot4.South, "the facing asked for, or the usual one");
         ExpectCommandError(BadRequest400, () => facing("up"));
+    }
+
+    private static void CheckWaitingOrders()
+    {
+        Type type = mod.GetType("RiMCP.Command.OrderOutcome", true);
+        Func<string, string, string> state = (outcome, refusal) =>
+        {
+            var row = new Dictionary<string, object> { { "result", new Dictionary<string, object> { { "outcome", outcome } } } };
+            object made = Activator.CreateInstance(type, 0, false, refusal, row);
+            return type.GetProperty("Given").GetValue(made, null) + " " + type.GetProperty("Waiting").GetValue(made, null);
+        };
+        Check(state("jobIssued", null) == "True False", "an order the pawn took is given");
+        Check(state("awaitingInput", null) == "False True", "one the game asks about waits, and is not given yet");
+        Check(state("rejected", "No path") == "False False", "a refused one is neither");
+    }
+
+    private static void CheckAwakeHostiles()
+    {
+        object shooter = OrderDanger("Raider", FirstTurretDistance, TurretRange, false, false, true);
+        shooter.GetType().GetField("Note").SetValue(shooter, "awake and may move");
+        string text = WarningText(shooter);
+        Check(text == "hostileInReach This order stops within reach of hostiles: Raider 9.2 cells away (awake and may move, range 28.9).", "an awake shooter says it may move: " + text);
     }
 }
 
