@@ -177,6 +177,7 @@ All notable changes to this project are documented in this file.
 - `use_gizmo` presses a quest shuttle's **Send** and a royal shuttle's **Dismiss** button. They were refused as if they went on to the world map, which only the royal shuttle's **Launch** does.
 - `use_gizmo` **Install** and **Reinstall** place the building the way `rotation` asks, or the way it stood. The game turns its tool to the usual facing as it is taken up, so the blueprint could face another way, over cells that were never checked, while the reply gave the facing asked for. `rotation` in the reply is now the blueprint's own.
 - The buttons of an obelisk, a fleshmass heart, an unnatural corpse, a void structure, the golden cube and a held nociosphere need `irreversible: true`, as do the right-click options of the first five. The game writes most of them once, in a type they share, so `use_gizmo` and `choose_pawn_action` went ahead without asking, and `list_gizmos` gave no warning.
+- An agent's press no longer spoils the tool the player is holding. Their **Install** tool came back only by failing the call after the order was given, so a retry gave it twice; a building they had turned came back facing the usual way; and **Expand** or **Shrink** under **Manage areas** left them with a brush that painted the area with their next click. Such a brush is put away and the reply says so in `toolPutAway`.
 
 ## [2.0.0] - 2026-11-28
 

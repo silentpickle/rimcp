@@ -552,7 +552,8 @@ outer wall during a heat wave or cold snap.
 
   The game's own rules decide and their reason is the refusal. The reply's `targeting` has what was
   taken, with `then` for the second target and `gameSays` for any message. The player's camera, map and
-  tool in hand stay as they were.
+  tool in hand stay as they were. A button that hands the mouse a tool, such as **Expand** under **Manage
+  areas**, does nothing for an agent: the tool is put away again and `toolPutAway` names it.
 - **Royal permits** start from the button on the titled pawn: `use_gizmo`, then `answer_dialog` with the
   permit and `aimX` and `aimZ` for where the troops, supplies, strike or shuttle should come.
 - **What can't be undone** needs `irreversible: true`: the monolith past its first level, the obelisks,

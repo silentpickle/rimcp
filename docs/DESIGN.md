@@ -508,6 +508,11 @@ read at once, where a tool per question would each need its own.
   the mouse, or by a yes-or-no check whose reason is in a method of the same type that returns it.
 - **The player's view comes back.** Picking a place shows the world map or another map. All of it happens
   between two frames, and the map, the world view, the open tab and the tool in hand are put back.
+- **The player's tool is put back, not taken up again.** The game puts a tool down when a button is pressed
+  or a window opens. Taking it up again turns a building to its usual facing and reads what is selected
+  just then, which can fail after the press has acted. So the tool goes back into the game's own field as
+  it was. A tool the press itself handed over, such as an area brush, is put away: an agent has no mouse,
+  and the player's next click would paint with it. On another map the tool stays away, as in the game.
 - **Installing is the same question asked another way.** The game hands the player a designator instead of
   its targeter, so the cell goes to that designator's own check and order. Taking the designator up turns
   it to the usual facing, so the facing that was checked is set again before the order, and the reply

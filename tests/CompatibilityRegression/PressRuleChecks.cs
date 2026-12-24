@@ -16,6 +16,8 @@ internal static partial class Program
     {
         Test("PR1_install_turned", CheckInstallTurned);
         Test("PR2_inherited_button", CheckInheritedButton);
+        Test("PR3_tool_kept", CheckToolKept);
+        Test("PR4_brush_returned", CheckBrushReturned);
     }
 
     // Made without its constructor, which for much of the game loads pictures or reads a map.
@@ -82,6 +84,74 @@ internal static partial class Program
         }
         CompInteractable turret = Bare<CompInteractableFoamTurret>();
         Check(WarnedOf(InheritedButton(turret), false) == null && WarnedOf(InheritedOption(turret), true) == null, "a foam turret's needs no agreement");
+    }
+
+    private static object Held(DesignatorManager hand)
+    {
+        return Activator.CreateInstance(mod.GetType("RiMCP.Command.HeldTool", true), hand);
+    }
+
+    private static string GiveBack(object held, bool sameMap)
+    {
+        return (string)held.GetType().GetMethod("GiveBack").Invoke(held, new object[] { sameMap });
+    }
+
+    private static DesignatorManager Hand(Designator tool)
+    {
+        var hand = new DesignatorManager();
+        typeof(DesignatorManager).GetField("selectedDesignator", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(hand, tool);
+        return hand;
+    }
+
+    // The game's Install tool reads the selected thing whenever it is taken up, and fails without one.
+    private static void CheckToolKept()
+    {
+        FieldInfo facing = typeof(Designator_Place).GetField("placingRot", BindingFlags.Instance | BindingFlags.NonPublic);
+        Designator_Install tool = Bare<Designator_Install>();
+        facing.SetValue(tool, Rot4.East);
+        DesignatorManager hand = Hand(tool);
+        object held = Held(hand);
+        hand.Deselect();
+        Check(GiveBack(held, true) == null && hand.SelectedDesignator == tool, "the player's tool is back in their hand, whatever is selected");
+        Check((Rot4)facing.GetValue(tool) == Rot4.East, "facing as they had turned it");
+        hand.Deselect();
+        Check(GiveBack(held, false) == null && hand.SelectedDesignator == null, "on another map it stays away, as the game has it");
+        Check(GiveBack(Held(hand), true) == null && hand.SelectedDesignator == null, "an empty hand stays empty");
+    }
+
+    private static void CheckBrushReturned()
+    {
+        InstallTool tool = Bare<InstallTool>();
+        tool.Placing = SouthFacing();
+        Designator_AreaAllowedExpand brush = Bare<Designator_AreaAllowedExpand>();
+        brush.defaultLabel = "Expand allowed area";
+        Area_Allowed theirs = Bare<Area_Allowed>();
+        Area_Allowed other = Bare<Area_Allowed>();
+        Action<DesignatorManager> press = pressed =>
+        {
+            Designator_AreaAllowed.selectedArea = other;
+            pressed.Select(brush);
+        };
+        Designator_AreaAllowed.selectedArea = theirs;
+        try
+        {
+            DesignatorManager hand = Hand(tool);
+            object held = Held(hand);
+            press(hand);
+            Check(GiveBack(held, true) == brush.defaultLabel && hand.SelectedDesignator == tool, "a brush the press handed over is put away and named, and the player's tool is back");
+            hand = Hand(null);
+            held = Held(hand);
+            press(hand);
+            Check(GiveBack(held, true) == brush.defaultLabel && hand.SelectedDesignator == null, "an empty hand is empty again");
+            hand = Hand(brush);
+            held = Held(hand);
+            press(hand);
+            Check(GiveBack(held, true) == brush.defaultLabel && hand.SelectedDesignator == brush && Designator_AreaAllowed.SelectedArea == theirs, "the player's own brush paints their area again, not the one pressed");
+        }
+        finally
+        {
+            Designator_AreaAllowed.selectedArea = null;
+        }
     }
 }
 
