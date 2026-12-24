@@ -20,7 +20,7 @@ namespace RiMCP.Read
             new Section("skills", "backstory", PawnDetails.Backstory),
             new Section("gear", "gear", PawnReadService.SerializeGear),
             new Section("gear", "inventory", PawnReadService.SerializeInventory),
-            new Section("relations", "relations", PawnReadService.SerializeRelations),
+            new Section("relations", "relations", PawnRelations.Serialize),
             new Section("bio", "bio", PawnBio.Describe, true),
             new Section("log", "log", ColonyLogReadService.ForPawn, true),
         };

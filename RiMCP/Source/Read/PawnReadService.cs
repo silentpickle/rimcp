@@ -309,7 +309,7 @@ namespace RiMCP.Read
             }
             if (FullOrAsked(detail, request, "relations"))
             {
-                dto["relations"] = SerializeRelations(pawn);
+                dto["relations"] = PawnRelations.Serialize(pawn);
                 dto["opinions"] = PawnDetails.Opinions(pawn);
             }
         }
@@ -827,24 +827,6 @@ namespace RiMCP.Read
             return pawn.inventory.innerContainer
                 .Select(ThingSummary)
                 .ToArray();
-        }
-
-        public static object SerializeRelations(Pawn pawn)
-        {
-            if (pawn.relations == null)
-            {
-                return new object[0];
-            }
-            List<object> relations = new List<object>();
-            foreach (DirectPawnRelation relation in pawn.relations.DirectRelations)
-            {
-                relations.Add(Dto.Obj(
-                    Dto.Field("defName", relation.def == null ? null : relation.def.defName),
-                    Dto.Field("label", ReadUtil.DefLabel(relation.def)),
-                    Dto.Field("otherPawnId", relation.otherPawn == null ? null : ReadUtil.ThingId(relation.otherPawn)),
-                    Dto.Field("otherPawn", relation.otherPawn == null ? null : ReadUtil.PawnName(relation.otherPawn))));
-            }
-            return relations;
         }
 
         private static object ThingSummary(Thing thing)

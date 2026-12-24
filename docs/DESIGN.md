@@ -497,6 +497,12 @@ read at once, where a tool per question would each need its own.
   a turn. Those in one frame share an event, and all together they may fill only half of the event
   list, so the colony's own events always have room. The summary counts them all.
 
+## Family and other ties
+
+- **`relations` follows the Social tab, not the game's stored list.** The game stores a tie on one side only: a child
+  has parents, but the parents have no child, and siblings are worked out from the parents. The stored list also holds
+  relatives the player has never met, whom the tab leaves out, and mechs, which have only a number for a name.
+
 ## A covered game window
 
 - **RimWorld 1.7 draws nothing while its window is covered, and one thing waits for the drawing.** The engine goes on

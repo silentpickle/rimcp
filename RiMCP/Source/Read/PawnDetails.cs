@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using RiMCP.Command;
 using Verse;
 
@@ -100,15 +101,16 @@ namespace RiMCP.Read
                 Dto.Field("count", thought.Count > 1 ? (int?)thought.Count : null))).ToArray();
         }
 
-        // This pawn's opinion of each other colonist, slave or prisoner on its map, lowest first.
+        // This pawn's opinion of each other colonist, slave or prisoner on its map or in its caravan,
+        // lowest first.
         public static object Opinions(Pawn pawn)
         {
-            if (pawn.relations == null || pawn.MapHeld == null)
+            IEnumerable<Pawn> company = pawn.relations == null ? null : Company(pawn);
+            if (company == null)
             {
                 return null;
             }
-            return PawnReadService.PawnsForFilter(pawn.MapHeld, "core")
-                .Select(role => role.Pawn)
+            return company
                 .Where(other => other != pawn)
                 .Select(other => new { other, opinion = pawn.relations.OpinionOf(other) })
                 .OrderBy(entry => entry.opinion)
@@ -119,6 +121,13 @@ namespace RiMCP.Read
                     Dto.Field("opinion", entry.opinion),
                     Dto.Field("ofThisPawn", entry.other.relations == null ? (int?)null : entry.other.relations.OpinionOf(pawn))))
                 .ToArray();
+        }
+
+        private static IEnumerable<Pawn> Company(Pawn pawn)
+        {
+            return pawn.MapHeld != null
+                ? PawnReadService.PawnsForFilter(pawn.MapHeld, "core").Select(role => role.Pawn)
+                : pawn.GetCaravan()?.PawnsListForReading.Where(member => member.RaceProps.Humanlike);
         }
 
         // What the other is to this pawn, as the Social tab words it: the closest relation, including
