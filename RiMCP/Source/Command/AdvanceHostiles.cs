@@ -41,19 +41,21 @@ namespace RiMCP.Command
                 IEnumerable<Pawn> hostiles = map.attackTargetsCache.TargetsHostileToColony.OfType<Pawn>();
                 foreach (Pawn pawn in hostiles.Where(pawn => PawnReadService.Visible(map, pawn)))
                 {
-                    now.Hostiles[pawn.thingIDNumber] = See(map, pawn);
+                    HostileSight earlier = null;
+                    before?.Hostiles.TryGetValue(pawn.thingIDNumber, out earlier);
+                    now.Hostiles[pawn.thingIDNumber] = See(map, pawn, earlier);
                 }
             }
             if (before == null)
             {
                 return;
             }
-            foreach (var earlier in before.Hostiles.Where(pair => InSight(pair.Value) && !now.Hostiles.ContainsKey(pair.Key)))
+            foreach (var lost in before.Hostiles.Where(pair => InSight(pair.Value) && !now.Hostiles.ContainsKey(pair.Key)))
             {
-                HostileSight gone = Gone(earlier.Value);
+                HostileSight gone = Gone(lost.Value);
                 if (gone != null)
                 {
-                    now.Hostiles[earlier.Key] = gone;
+                    now.Hostiles[lost.Key] = gone;
                 }
             }
         }
@@ -121,11 +123,12 @@ namespace RiMCP.Command
             return ", with " + names + (unnamed > 0 ? " and " + unnamed + " more" : "");
         }
 
-        private static HostileSight See(Map map, Pawn pawn)
+        // The name is taken from the last frame, as writing it anew every frame costs the most here.
+        private static HostileSight See(Map map, Pawn pawn, HostileSight earlier)
         {
             return new HostileSight
             {
-                Pawn = pawn, Id = pawn.ThingID, Name = ReadUtil.PawnName(pawn), Map = map.uniqueID,
+                Pawn = pawn, Id = earlier?.Id ?? pawn.ThingID, Name = earlier?.Name ?? ReadUtil.PawnName(pawn), Map = map.uniqueID,
                 Downed = pawn.Downed, Fleeing = IsFleeing(pawn)
             };
         }

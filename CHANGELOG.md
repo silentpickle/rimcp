@@ -97,6 +97,7 @@ All notable changes to this project are documented in this file.
 - An order that has to wait says so: `waitsBehind` on `order_pawn`, `order_pawns` and `choose_pawn_action` names the job in the way and why the game won't interrupt it.
 - `preview_fight` counts light, blind smoke and point-blank shots at someone lying down in the hit chance from candidate cells, as the game does from the pawn's own cell, and marks lines that smoke crosses with `smoke`. Colonists without a ranged weapon get `melee`, the chance that a blow lands on each target.
 - `order_pawns` gives `refusals`: the pawns whose order was refused, by name, with the game's reason, one row per reason. Before, the reasons were only inside the separate results.
+- The turn digest's `advance.stoppedBy` says whom the stop was about (`pawnId`, `pawn`).
 
 ### Fixed
 
