@@ -658,7 +658,8 @@ The rest of the Animals tab is `set_pawn_assignment`: `master` with `masterId` (
 the skill, and `medicalCare` and `allowedArea` as for people. `autoSlaughter` sets how many of the animal's
 species to keep, with `limits` such as `{"males": 1, "females": 6}`; -1 is no limit, and one left out
 keeps its value. When animals would be slaughtered at once, the call is refused with their names until
-`accept: true`. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
+`accept: true`. The refusal and the reply's `toSlaughter` name the first 20; `toSlaughterCount` counts
+all that are marked. Sterilizing is an operation: `set_operation` with recipe `Sterilize`. `get_pawn` with
 `include: ["assignments"]` shows an animal's settings under `animal`.
 
 `get_pawn` or `list_pawns` with `include: ["animal"]` gives an animal's row in the Animals or Wildlife

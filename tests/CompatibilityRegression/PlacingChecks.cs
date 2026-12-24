@@ -26,6 +26,7 @@ internal static partial class Program
         Test("PL11_gear_hooks", CheckGearHooks);
         Test("PL12_held_settings", CheckHeldSettings);
         Test("PL13_kinds_listed", CheckKindsListed);
+        Test("PL14_big_herd", CheckBigHerd);
     }
 
     private static string MoveRefusal(bool packed, bool minifiable, bool ours)
@@ -124,6 +125,18 @@ internal static partial class Program
         object limits = Activator.CreateInstance(mod.GetType(LimitsType, true));
         SetProps(limits, "Total", total, "Males", males, "Pregnant", pregnant);
         return limits;
+    }
+
+    private static void CheckBigHerd()
+    {
+        const int Named = 20;
+        const int Herd = 60;
+        Func<int, string> refusal = count => (string)Invoke(PrisonerService, "SlaughterAtOnce", (object)Enumerable.Range(1, count).Select(number => "Chicken " + number).ToArray());
+        Check(refusal(Named).EndsWith("Chicken 20.", StringComparison.Ordinal), "a small herd is named in full: " + refusal(Named));
+        Check(refusal(Named + 1).Contains("21 animals") && refusal(Named + 1).EndsWith("Chicken 20 and 1 more.", StringComparison.Ordinal), "past that the rest are counted: " + refusal(Named + 1));
+        var reply = new Dictionary<string, object>();
+        Invoke(PrisonerService, "AddMarked", reply, Enumerable.Repeat((Pawn)null, Herd).ToList(), (Func<Pawn, object>)(pawn => "a chicken"));
+        Check((int)reply["toSlaughterCount"] == Herd && ((object[])reply["toSlaughter"]).Length == Named, "the reply counts the herd and names the first");
     }
 
     private static void CheckSlaughterLimits()

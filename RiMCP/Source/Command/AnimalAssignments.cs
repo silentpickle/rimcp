@@ -116,16 +116,30 @@ namespace RiMCP.Command
             if (added.Count > 0 && body.Accept != true)
             {
                 Apply(manager, config, previous);
-                throw new CommandException(HttpStatus.Conflict, Consent.Ask("Handlers would slaughter " + AgentLog.Count(added.Count, "animal") + " at once: " + string.Join(", ", added.Select(AgentLog.Name).ToArray()) + "."));
+                throw new CommandException(HttpStatus.Conflict, Consent.Ask(SlaughterAtOnce(added.Select(AgentLog.Name).ToArray())));
             }
             bool changed = !wanted.Same(previous);
             LogLimits(animal, changed);
-            return new CommandResult(changed, Dto.Obj(
+            Dictionary<string, object> reply = Dto.Obj(
                 Dto.Field("assignmentKind", PawnSettingRules.AutoSlaughter),
                 Dto.Field("species", animal.def.defName),
                 Dto.Field("previousLimits", previous.Describe()),
-                Dto.Field("limits", wanted.Describe()),
-                Dto.Field("toSlaughter", manager.AnimalsToSlaughter.Where(each => each.def == animal.def).Select(CommandUtil.PawnSummary).ToArray())));
+                Dto.Field("limits", wanted.Describe()));
+            AddMarked(reply, manager.AnimalsToSlaughter.Where(each => each.def == animal.def).ToList(), CommandUtil.PawnSummary);
+            return new CommandResult(changed, reply);
+        }
+
+        // A big herd would not fit a reply, so only the first are named.
+        internal static void AddMarked(Dictionary<string, object> reply, List<Pawn> marked, Func<Pawn, object> row)
+        {
+            reply["toSlaughterCount"] = marked.Count;
+            reply["toSlaughter"] = marked.Take(MaxNamed).Select(row).ToArray();
+        }
+
+        internal static string SlaughterAtOnce(string[] names)
+        {
+            string more = names.Length > MaxNamed ? " and " + (names.Length - MaxNamed) + " more" : "";
+            return "Handlers would slaughter " + AgentLog.Count(names.Length, "animal") + " at once: " + string.Join(", ", names.Take(MaxNamed).ToArray()) + more + ".";
         }
 
         private static void Apply(AutoSlaughterManager manager, AutoSlaughterConfig config, AutoSlaughterLimits limits)

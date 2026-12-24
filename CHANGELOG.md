@@ -182,6 +182,7 @@ All notable changes to this project are documented in this file.
 - `order_caravan` `equip` and `unequip` no longer take the built-in weapon off a combat mech in the caravan. Like the Gear tab, they move only what colonists and prisoners hold and wear, and the cargo.
 - Landing a called shuttle at a site of a faction that is not hostile, where the game counts entering as an attack, needs `irreversible: true` in `answer_dialog`, and the refusal gives the goodwill it costs. The game gives no warning, so the war came as a surprise.
 - `commit_launch` for pods on a map the player isn't looking at no longer clears what they had selected or closes the inspect pane.
+- `set_pawn_assignment` `autoSlaughter` on a big herd no longer answers with more than a reply holds. The refusal and `toSlaughter` name the first 20 animals, and the new `toSlaughterCount` counts them all.
 
 ## [2.0.0] - 2026-11-28
 
