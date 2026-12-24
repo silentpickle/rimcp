@@ -622,6 +622,11 @@ An overweight caravan (`massUsed` over `massCapacity`) can't move, and a lighter
 `drop_caravan_cargo` drops some by `thing` and `count`. **The game destroys what is dropped.** Without
 `destroy: true` the tool only says what would be lost and the load after.
 
+`order_caravan` gives a caravan its other orders: `pause` and `resume`, `stop`, `merge` with
+`caravanIds` on the same tile, and `split` with the `pawnIds` who leave and the cargo they take in
+`lines`. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
+ambushes), and what it `forages` a day.
+
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
 

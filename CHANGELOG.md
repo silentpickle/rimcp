@@ -63,6 +63,8 @@ All notable changes to this project are documented in this file.
 
 - The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
 
+- **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
+
 ### Changed
 
 - A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
@@ -88,6 +90,7 @@ All notable changes to this project are documented in this file.
 - The `lowFood` danger's `count` is the nutrition still needed to reach the game's Low food threshold, and its label gives the stored amount and the threshold. It used to be the stored amount, so an empty store read major with count 0. The `medicineDays` danger says that it counts loose medicine as well as stored.
 - `designate` `harvest` by `rects` takes fruit trees such as cocoa, as the game's harvest tool does, and an order already on one reads `alreadySatisfied`. Each kind's own rule (such as `cut` leaving grown trees to `chopWood`) now holds for `thingIds` as well as `rects`.
 - `designate`: `defName` with `thingIds` limits the order to that def, as it does with `rects`; it was read and then ignored. Things of another def are rejected with the reason.
+- `commit_trade` with a trader pawn that has a quest to give (Odyssey) now brings the quest, as closing the trade window does. Before, the quest was never offered. The reply has `questReceived`.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 - Mood thoughts that the game hides from the Needs tab, such as an addict's `PsychiteWithdrawal` at mood 0 before withdrawal starts, no longer appear in `get_pawn` `thoughts` or among a danger's causes.
 - `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.

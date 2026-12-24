@@ -154,17 +154,13 @@ namespace RiMCP.Command
             return left + (after > capacity ? ", still too heavy to move." : ".");
         }
 
-        // The game rechecks ImmobilizedByMass only once a second, so the masses are compared here.
-        private static Dictionary<string, object> LoadOf(Caravan caravan)
+        internal static Dictionary<string, object> LoadOf(Caravan caravan)
         {
-            bool tooHeavy = caravan.MassUsage > caravan.MassCapacity;
-            PlanetTile next = caravan.pather.Moving ? caravan.pather.nextTile : PlanetTile.Invalid;
-            float speed = TilesPerDayCalculator.ApproxTilesPerDay(caravan.TicksPerMove, caravan.Tile, next, immobile: tooHeavy || caravan.Shuttle != null);
             return Dto.Obj(
                 Dto.Field("massUsed", Round(caravan.MassUsage)),
                 Dto.Field("massCapacity", Round(caravan.MassCapacity)),
-                Dto.Field("tooHeavyToMove", tooHeavy),
-                Dto.Field("tilesPerDay", Round(speed)));
+                Dto.Field("immobilizedByMass", caravan.ImmobilizedByMass),
+                Dto.Field("tilesPerDay", Round(TilesPerDayCalculator.ApproxTilesPerDay(caravan))));
         }
 
         // The Items tab's own button, whose count slider is answered here.

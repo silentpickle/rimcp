@@ -128,6 +128,7 @@ namespace RiMCP.Bridge
             { "preview-trade", TradeService.Preview },
             { "commit-trade", TradeService.Commit },
             { "drop-caravan-cargo", CaravanCargo.Drop },
+            { "order-caravan", CaravanOrders.Order },
             { "preview-fight", FightPlanService.PreviewFight },
             { "operations", SurgeryReadService.List },
             { "set-operation", SurgeryCommandService.Set },

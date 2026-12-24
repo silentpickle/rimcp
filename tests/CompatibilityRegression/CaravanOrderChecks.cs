@@ -1,0 +1,62 @@
+using System;
+
+// order_caravan before the game is touched: which arguments each action takes, and who must stay and
+// leave in a split. Pausing, merging and splitting need caravans on a world map, so they can only be
+// checked live (docs/verification.md, Caravan orders).
+internal static partial class Program
+{
+    private const string CaravanOrdersType = "RiMCP.Command.CaravanOrders";
+    private const int TooManyCaravans = 101;
+
+    private static void RegisterCaravanOrderChecks()
+    {
+        Test("CO1_order_arguments", CheckCaravanOrderArguments);
+        Test("CO2_order_cargo", CheckCaravanOrderCargo);
+        Test("CO3_split_owners", CheckSplitOwners);
+    }
+
+    private static string ValidateOrder(string action, int[] caravanIds = null, string[] pawnIds = null, Array lines = null, string loadId = "load-1")
+    {
+        object body = Activator.CreateInstance(CommandType("CaravanOrders+OrderBody"));
+        Action<string, object> set = (name, value) => body.GetType().GetProperty(name).SetValue(body, value, null);
+        set("Action", action);
+        set("CaravanIds", caravanIds);
+        set("PawnIds", pawnIds);
+        set("Lines", lines);
+        set("ExpectedLoadId", loadId);
+        return (string)Invoke(CaravanOrdersType, "Validate", body);
+    }
+
+    private static void CheckCaravanOrderArguments()
+    {
+        int[] caravans = { 1 };
+        string[] pawns = { "Human1" };
+        foreach (string action in new[] { "pause", "resume", "stop" })
+        {
+            Check(ValidateOrder(action) == null, action + " takes nothing else");
+            Check(ValidateOrder(action, caravans) != null && ValidateOrder(action, null, pawns) != null, action + " refuses ids meant for another action");
+        }
+        Check(ValidateOrder("merge", caravans) == null && ValidateOrder("merge") != null, "merge needs caravanIds");
+        Check(ValidateOrder("merge", new int[TooManyCaravans]) != null, "too many caravans are refused");
+        Check(ValidateOrder("split", null, pawns) == null && ValidateOrder("split") != null, "split needs pawnIds");
+        Check(ValidateOrder("split", caravans, pawns) != null, "split takes no caravanIds");
+        Check(ValidateOrder(null) != null && ValidateOrder("Pause") != null, "an unknown action is refused");
+        Check(ValidateOrder("pause", loadId: null) != null, "the load is required");
+    }
+
+    private static void CheckCaravanOrderCargo()
+    {
+        string[] pawns = { "Human1" };
+        Check(ValidateOrder("split", null, pawns, Lines("Steel", 1)) == null, "a split can take cargo");
+        Check(ValidateOrder("split", null, pawns, Lines("Steel", 0)) != null, "a zero count is refused");
+        Check(ValidateOrder("stop", lines: Lines("Steel", 1)) != null, "nothing else takes cargo");
+    }
+
+    private static void CheckSplitOwners()
+    {
+        Func<int, int, string> refusal = (leaving, staying) => (string)Invoke("RiMCP.Command.CaravanSplit", "OwnersRefusal", leaving, staying);
+        Check(refusal(1, 1) == null, "one colonist on each side is enough");
+        Check(refusal(0, 1).Contains("new caravan"), "the new caravan needs one");
+        Check(refusal(1, 0).Contains("left behind"), "so does the one left behind");
+    }
+}

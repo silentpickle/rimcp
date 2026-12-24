@@ -306,6 +306,7 @@ namespace RiMCP.Read
                 Dto.Field("immobilizedByMass", caravan.ImmobilizedByMass),
                 Dto.Field("massUsed", caravan.MassUsage),
                 Dto.Field("massCapacity", caravan.MassCapacity),
+                Dto.Field("travel", CaravanOrders.Travel(caravan)),
                 Dto.Field("foodEstimateCapped", food.days >= DaysWorthOfFoodCalculator.InfiniteDaysWorthOfFood),
                 Dto.Field("estimatedFoodDays", food.days),
                 Dto.Field("estimatedTicksToArrive", travel),
