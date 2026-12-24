@@ -40,6 +40,10 @@ namespace RiMCP.Read
             int budget = ReadReplyBudget.MaxBytes(context.Request) - OtherBytes;
             data["paused"] = Find.TickManager.Paused;
             data[view] = view == WorldView ? World(budget) : MapNow(context.Request.Detail != ReadDetail.Summary, budget);
+            if (context.Request.Wants("readouts") && Find.CurrentMap != null)
+            {
+                data["readouts"] = ScreenReadouts.Describe(Find.CurrentMap);
+            }
             AddInterface(data);
             AddPlayer(data);
             return ReadEnvelope.Ok(context, data);
