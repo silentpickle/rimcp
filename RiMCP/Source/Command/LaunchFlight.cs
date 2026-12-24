@@ -39,7 +39,7 @@ namespace RiMCP.Command
 
         public Map LandingMap
         {
-            get { return (target as MapParent)?.Map; }
+            get { return Find.WorldObjects.MapParentAt(tile)?.Map; }
         }
 
         private bool IsShuttle
@@ -180,7 +180,7 @@ namespace RiMCP.Command
 
         private bool IsLanding(FloatMenuOption option)
         {
-            return LandingMap != null && option.Label == "LandInExistingMap".Translate(target.Label);
+            return LandingMap != null && option.Label == "LandInExistingMap".Translate(LandingMap.Parent.Label);
         }
 
         // The arrival an option makes: the game builds most options from a method generic in it.
@@ -202,7 +202,8 @@ namespace RiMCP.Command
             {
                 return new LaunchRisk { Loses = GivenAway() };
             }
-            return new LaunchRisk { War = IsAttack(arrival) ? WarDeclaration.Describe(target) : null };
+            WorldObject attacked = Attacked(arrival);
+            return new LaunchRisk { War = attacked == null ? null : WarDeclaration.Describe(attacked) };
         }
 
         private string GivenAway()
@@ -211,14 +212,21 @@ namespace RiMCP.Command
             return pawns.Length == 0 ? null : "These go to the faction with the gift: " + string.Join(", ", pawns) + ".";
         }
 
-        private bool IsAttack(Type arrival)
+        // What an arrival attacks, or null. The options are the tile's, so what stands there counts,
+        // even when the flight was asked for by something else on it, such as a caravan.
+        private WorldObject Attacked(Type arrival)
         {
             if (arrival == typeof(TransportersArrivalAction_VisitSite))
             {
-                return WarDeclaration.EnteringIsAttack(target);
+                Site site = Find.WorldObjects.SiteAt(tile);
+                return WarDeclaration.EnteringIsAttack(site) ? site : null;
             }
-            bool attacks = arrival == typeof(TransportersArrivalAction_AttackSettlement) || arrival == typeof(TransportersArrivalAction_TransportShip);
-            return attacks && WarDeclaration.CanTarget(target);
+            if (arrival != typeof(TransportersArrivalAction_AttackSettlement) && arrival != typeof(TransportersArrivalAction_TransportShip))
+            {
+                return null;
+            }
+            Settlement settlement = Find.WorldObjects.SettlementAt(tile);
+            return WarDeclaration.CanTarget(settlement) ? settlement : null;
         }
 
         // Presses the arrival chosen. A question the game asks first comes back in dialogs.
