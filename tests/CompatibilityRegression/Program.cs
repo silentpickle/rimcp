@@ -251,6 +251,7 @@ internal static partial class Program
         RegisterHiddenEventChecks();
         RegisterVisibleChecks();
         RegisterFamilyChecks();
+        RegisterPlayerSightChecks();
         RegisterAimedPressChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;

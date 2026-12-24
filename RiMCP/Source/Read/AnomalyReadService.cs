@@ -139,7 +139,7 @@ namespace RiMCP.Read
         {
             return Find.StudyManager.GetStudiableThingsAndPlatforms(map)
                 .Except(platforms)
-                .Where(thing => thing.Spawned && !thing.Position.Fogged(map))
+                .Where(thing => PlayerSight.Sees(map, thing))
                 .Select(thing => new { thing, study = thing.TryGetComp<CompStudiable>() })
                 .Where(found => found.study != null && found.study.StudyUnlocked())
                 .OrderBy(found => found.thing.thingIDNumber)

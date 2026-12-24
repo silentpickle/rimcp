@@ -144,6 +144,7 @@ All notable changes to this project are documented in this file.
 ### Fixed
 
 - `get_pawn` health lists only the conditions the Health tab shows. It gave away a hidden metalhorror infection, a pregnancy nobody had noticed yet and a disease still incubating, for the living, those away and the dead.
+- An id learned while a creature was in the open no longer finds it once it turns invisible, such as a revenant after an attack. `focus_camera`, `play_tour`, `get_info`, `use_gizmo`, `list_gizmos`, `order_pawn`, `preview_fight`, `tell_player` and every aim answer as for an id that isn't there, and an order's `warnings` don't name it. Only fog was checked.
 - A refused load of pods, and any other order the game had just refused in a preview, gives the game's reason. The second refusal in one frame came back as "The game refused this load."
 - A caravan formed with `commit_caravan_draft` toward a hostile town no longer leaves with orders to attack it, nor to enter a site or hold peace talks: it only travels there, as the tool says.
 - A call with an argument its tool doesn't have is refused, naming the ones it takes. It used to be dropped in silence, so a misspelled filter gave an unfiltered list. "Missing required argument" now says which.

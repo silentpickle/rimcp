@@ -91,7 +91,7 @@ namespace RiMCP.Read
         // So is a creature that has made itself invisible.
         public static bool Visible(Map map, Pawn pawn)
         {
-            return !pawn.Position.Fogged(map) && !pawn.IsHiddenFromPlayer();
+            return PlayerSight.Sees(map, pawn);
         }
 
         public static Pawn FindPawn(Map map, string id)

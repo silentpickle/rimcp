@@ -612,6 +612,10 @@ read at once, where a tool per question would each need its own.
 - **Each tab's own rule decides.** A read gives what the game would draw, by the same test: a graph only
   developers see, a condition hidden by another, a building research still locks, a hediff that isn't
   visible yet and the contents of an unopened casket are all left out.
+- **One test for what is in sight.** `PlayerSight` weighs fog and creatures that have made themselves
+  invisible. Reads of creatures, lookups by id, order targets and camera moves all ask it, so an id learned
+  while a creature was in the open finds nothing once it hides, and the refusal is the one for an id that
+  was never there.
 - **Sections, asked for by name.** These reads are for one question now and then, so they are `include`
   sections of the tool an agent already uses. `get_history` is its own tool because a status reply is
   already near its byte budget.

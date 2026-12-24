@@ -323,7 +323,7 @@ namespace RiMCP.Command
             IEnumerable<Thing> candidates = order.Target == TargetKind.Item ? map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver)
                 : order.Target == TargetKind.Pawn ? map.mapPawns.AllPawnsSpawned.Cast<Thing>()
                 : map.mapPawns.AllPawnsSpawned.Cast<Thing>().Concat(map.listerThings.AllThings);
-            Thing target = candidates.FirstOrDefault(thing => thing.Spawned && !thing.Position.Fogged(map) && (thing.ThingID == body.TargetId || thing.GetUniqueLoadID() == body.TargetId));
+            Thing target = candidates.FirstOrDefault(thing => thing.HasId(body.TargetId) && PlayerSight.Sees(map, thing));
             if (target == null)
             {
                 // Only a holder the player can see is named; one under fog is not found, as in reads.
