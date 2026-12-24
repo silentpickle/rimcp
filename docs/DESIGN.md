@@ -44,3 +44,18 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Construction warnings
+
+- **A closed way out is found on the planned map, not from the shapes in the request.** Walls,
+  corridors, porches and large machines all close a way in the same sense, so the check marks each
+  cell open or closed as it will be once the plan and every queued blueprint are built, splits the
+  map into the parts people can walk around in, and compares that with the map without the plan. No
+  list of risky layouts is needed.
+- **Only what this plan closes is reported.** Earlier blueprints count as built on both sides of the
+  comparison, so a place they already closed is not blamed on every later plan. Previewing the same
+  plan again still warns, because its own blueprints are left out of the starting map.
+- **The largest piece left is "the rest of the map".** Every other piece that holds a room, bed,
+  person or stockpile is reported. An empty sealed gap, such as the space in a double wall, is not.
+- **It warns and does not refuse.** Sealing something in can be the point, and a door may come in the
+  next call.
