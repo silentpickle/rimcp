@@ -25,6 +25,7 @@ All notable changes to this project are documented in this file.
 - **What is on screen.** `get_screen` (Observe) reads the player's screen now: map or world view, the camera's center, room, zoom and visible rectangle, the pawns, fires and human corpses in it, what is selected with its inspect tabs and the open one, the main tab and windows open, and how long ago the player moved the camera. Fogged cells and hidden pawns are left out.
 - **The Log tab.** `get_pawn` and `list_pawns` take `include: ["log"]` (or `fields: ["log"]`) for the latest 20 social and combat entries on a pawn's Log tab, worded as the tab words them. `get_colony_log` (Observe) reads the whole colony's as a feed with a cursor, so nothing between two reads is missed; it says when the game may have dropped entries.
 - `focus_camera` `inspect` opens any tab the game shows for the target, found from the target's own tabs: log, training, prisoner and guest on a pawn, bills, storage, contents and so on for buildings, by name or by the label on the tab. When it isn't there, the reply lists the tabs that are (`inspectTabs`) instead of failing. `targetId` also takes a zone, and `worldObjectId` shows a caravan, settlement or site in the world view with its own tabs.
+- **Follow.** `follow_camera` (Presentation) keeps the camera on a pawn, a group on one map, or a caravan in the world view until it is stopped, the target is gone, `focus_camera` looks elsewhere, or the player moves the camera. `get_screen` says what is followed and why the last follow ended.
 
 ### Changed
 

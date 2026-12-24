@@ -215,6 +215,12 @@ namespace RiMCP.Shared
         public const int MaxMechs = 50;
     }
 
+    // follow_camera's cap, shared by the manifest's schema and the bridge's checks.
+    internal static class FollowShape
+    {
+        public const int MaxTargets = 30;
+    }
+
     internal static class ReplyLimits
     {
         public const string Argument = "maxBytes";
@@ -343,6 +349,7 @@ namespace RiMCP.Shared
                 Get(ToolGroups.Observe, "quests", "list_quests", "Quests as the Quests tab lists them, hidden ones left out; tab picks available, active, or historical (with dismissed ones). An available quest shows canAccept (else reason and unmetRequirements), expiresInTicks, rewardChoices (each with index, value, and needsAccepter), and accepters: the colonists who can accept it. An accepted quest shows its accepter and the reward chosen. detail=normal adds the description and parts.", "/v1/quests", Input(Detail(), Limit(), Cursor(), Prop("tab",EnumString("Quests tab. Defaults to all three.", "available", "active", "historical"))), "tab"),
                 Post(ToolGroups.Decisions, "answer-letter", "answer_letter", "Answer a letter waiting (letterId) as its dialog does, by option and revision from get_events; refused if its options changed since. dismiss: true dismisses it where the game allows. Shown in game. If the answer leads to another question, dialogs has it for answer_dialog.", "/v1/letters/{letterId}/answer", AnswerLetterInput(), Mutation(false, true), Body("option", "revision", "dismiss", "requestId")),
                 Post(ToolGroups.Presentation, "focus-camera", "focus_camera", "Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. Pans smoothly by default (seconds sets the pan for long moves; shorter moves take less), or cut jumps at once; zoom picks the game's zoom level. Changing maps, or leaving the world view, always cuts. Things in fog are not found. For a few seconds after the player moves the camera, it stays where they put it: the reply says held, with retryAfterSeconds. previous gives where the camera was, to cut back. targetId also takes a zone, and worldObjectId shows a caravan, settlement or site in the world view. inspect selects the target and opens one of the inspect tabs the game shows for it, as clicking it does: a pawn's needs, health, gear, social, character, log, training, prisoner or guest, a workbench's bills, a shelf's storage and so on, by name or by the label on the tab. If the tab is not there, inspectTabs lists those that are. inspect none closes the pane; inspect none alone (no targetId or cell) closes it without moving the camera, even during the hold. Not shown in the agent log.", "/v1/camera/focus", FocusCameraInput(), IdempotentMutation(), Body("mapId", "targetId", "x", "z", "zoom", "motion", "seconds", "inspect", "worldObjectId")),
+                Post(ToolGroups.Presentation, "follow-camera", "follow_camera", "Keep the game's camera on a thing as it moves (targetIds: one pawn, or a group on one map, shown whole), or on a caravan in the world view (worldObjectId). It goes on after the reply and ends when the target is gone, focus_camera looks elsewhere, stop is true, or the player moves the camera or changes the view, which holds agent moves for a few seconds as in focus_camera. get_screen's follow says what is followed and why the last one ended. focus_camera with inspect on the one followed keeps following.", "/v1/camera/follow", FollowCameraInput(), IdempotentMutation(), Body("targetIds", "worldObjectId", "zoom", "stop")),
                 Post(ToolGroups.Decisions, "tell-player", "tell_player", "Tell the player something in game, in your own words: a plan, a warning, or something to look at. It shows as a message labelled as yours; attention: true sends a letter instead, which pauses the game if the player's options say so. Up to 280 characters; one note every 10 seconds, and 3 letters per in-game day. The agent log shows notes apart from what agents did.", "/v1/notes", TellPlayerInput(), Mutation(false, false), Body("text", "about", "x", "z", "attention", "requestId")),
                 Post(ToolGroups.Decisions, "respond-to-quest", "respond_to_quest", "Accept a quest offer as the Quests tab does, or dismiss or restore a quest. An offer with rewardChoices is accepted for one (reward, its index), and one that needs an accepter takes accepter, one of its accepters in list_quests. If the game asks first, as before giving royal favor, dialogs has the question for answer_dialog. Shown in game.", "/v1/quests/{questId}/response", RespondToQuestInput(), Mutation(false, true), Body("action", "reward", "accepter", "requestId")),
                 Post(ToolGroups.Observe, "answer-dialog", "answer_dialog", "Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. Needs the tool that opened it to be on.", "/v1/interactions/{interactionId}/answer", AnswerDialogInput(), Mutation(false, true), Body("page", "option", "value", "cancel", "aimId", "aimX", "aimZ", "requestId")),
@@ -736,6 +743,16 @@ namespace RiMCP.Shared
             props["seconds"] = J(F("type", "number"), F("minimum", 0), F("maximum", 5), F("description", "Pan duration in seconds for a move of 70 cells or more; shorter moves are quicker, as in game. Default 1."));
             props["inspect"] = Str("With targetId or worldObjectId: select it and open this inspect tab for viewers, such as health, log, bills or storage. none clears the selection and closes the pane; with nothing to look at it leaves the camera where it is.");
             props["worldObjectId"] = Int("A caravan's or world object's id from list_caravans or list_world, to show in the world view.", 0, int.MaxValue);
+            return ObjectSchema(props);
+        }
+
+        private static Dictionary<string, object> FollowCameraInput()
+        {
+            Dictionary<string, object> props = new Dictionary<string, object>();
+            props["targetIds"] = StringItems("A pawn's ThingID or load id.", FollowShape.MaxTargets);
+            props["worldObjectId"] = Int("A caravan's id from list_caravans.", 0, int.MaxValue);
+            props["zoom"] = EnumString("The game's zoom level on the map; omit to keep the current zoom, or to fit a group.", "closest", "close", "middle", "far", "furthest");
+            props["stop"] = Bool("true stops following and leaves the camera where it is.");
             return ObjectSchema(props);
         }
 

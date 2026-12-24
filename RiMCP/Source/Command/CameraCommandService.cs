@@ -115,6 +115,29 @@ namespace RiMCP.Command
             quietUntil = now + seconds + PanGraceSeconds;
         }
 
+        // Whether the last agent move has had time to finish.
+        public static bool Settled(float now)
+        {
+            return now >= quietUntil;
+        }
+
+        // An agent keeping the camera in place, frame by frame, with nothing to wait for.
+        public static void Track(CameraView placed)
+        {
+            expected = placed;
+        }
+
+        public static void PlayerMoved(float now)
+        {
+            lastPlayerMove = now;
+            expected = null;
+        }
+
+        public static bool PlayerMovedSince(float then)
+        {
+            return lastPlayerMove.HasValue && lastPlayerMove.Value > then;
+        }
+
         public static float? HoldRemaining(float now)
         {
             if (!lastPlayerMove.HasValue)
@@ -193,10 +216,7 @@ namespace RiMCP.Command
         {
             FocusCameraBody body = CommandUtil.ReadBody<FocusCameraBody>(request);
             Validate(body);
-            if (Current.Game == null || Current.ProgramState != ProgramState.Playing || Find.CameraDriver == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "No game is loaded; the camera moves on a map in game.");
-            }
+            RequireGame();
             if (IsCloseOnly(body))
             {
                 return CommandEnvelope.Ok(CommandUtil.ContextFor(null), false, CloseOnly());
@@ -221,6 +241,14 @@ namespace RiMCP.Command
             return CommandEnvelope.Ok(CommandUtil.ContextFor(focus.Map.uniqueID.ToString()), false, reply);
         }
 
+        internal static void RequireGame()
+        {
+            if (Current.Game == null || Current.ProgramState != ProgramState.Playing || Find.CameraDriver == null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "No game is loaded; the camera moves on a map in game.");
+            }
+        }
+
         // inspect none with nothing to look at: close the pane, camera untouched.
         // It ignores the player's hold, since the camera does not move.
         internal static bool IsCloseOnly(FocusCameraBody body)
@@ -238,8 +266,8 @@ namespace RiMCP.Command
         {
             WorldObject target = WorldTarget(body.WorldObjectId.Value);
             CameraView? previous = CameraWatch.Current();
-            CameraJumper.TryShowWorld();
-            Find.WorldCameraDriver.JumpTo(target.Tile);
+            CameraFollow.OnFocus(target);
+            ShowWorld(target);
             Dictionary<string, object> reply = Dto.Obj(
                 Dto.Field("moved", true),
                 Dto.Field("view", "world"),
@@ -255,6 +283,12 @@ namespace RiMCP.Command
                 CameraInspect.Show(target, body.Inspect, reply);
             }
             return reply;
+        }
+
+        internal static void ShowWorld(WorldObject target)
+        {
+            CameraJumper.TryShowWorld();
+            Find.WorldCameraDriver.JumpTo(target.Tile);
         }
 
         internal static WorldObject WorldTarget(int id)
@@ -283,14 +317,19 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'motion' must be pan or cut.");
             }
-            if (body.Zoom != null && !CameraZoom.Levels.Contains(body.Zoom))
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
-            }
+            ValidateZoom(body.Zoom);
             CameraInspect.Validate(body.Inspect, HasTarget(body));
             if (body.Seconds.HasValue && (body.Seconds.Value < 0f || body.Seconds.Value > MaxPanSeconds))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'seconds' must be from 0 to " + MaxPanSeconds + ".");
+            }
+        }
+
+        internal static void ValidateZoom(string zoom)
+        {
+            if (zoom != null && !CameraZoom.Levels.Contains(zoom))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'zoom' must be one of " + string.Join(", ", CameraZoom.Levels) + ".");
             }
         }
 
@@ -313,7 +352,7 @@ namespace RiMCP.Command
             return GenMath.LerpDoubleClamped(0f, FullPanCells, 0f, seconds, distance);
         }
 
-        private static Dictionary<string, object> Held(float remaining)
+        internal static Dictionary<string, object> Held(float remaining)
         {
             return Dto.Obj(
                 Dto.Field("moved", false),
@@ -359,6 +398,16 @@ namespace RiMCP.Command
             return new Focus(map, cell, null, null);
         }
 
+        internal static Thing RequireThing(string id)
+        {
+            Thing thing = FindThing(null, id);
+            if (thing == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "No visible thing '" + id + "' on any map.");
+            }
+            return thing;
+        }
+
         // On the map given, else the map shown first and then the others.
         private static Thing FindThing(Map map, string id)
         {
@@ -379,20 +428,32 @@ namespace RiMCP.Command
         // Returns the zoom size the camera goes to.
         private static float Move(Focus focus, FocusCameraBody body)
         {
-            bool switched = Show(focus.Map);
+            float size = SizeFor(body.Zoom);
+            CameraFollow.OnFocus(focus.Target);
+            Travel(focus.Map, focus.Cell.ToVector3Shifted(), size, body.Motion, body.Seconds);
+            return size;
+        }
+
+        // The size for a zoom level, or the size now when none is asked for.
+        internal static float SizeFor(string zoom)
+        {
             CameraMapConfig config = Find.CameraDriver.config;
-            float size = body.Zoom == null ? Find.CameraDriver.RootSize : CameraZoom.Size(body.Zoom, config.sizeRange.min, config.sizeRange.max);
-            Vector3 target = InsideEdge(focus.Cell.ToVector3Shifted(), focus.Map.Size);
-            float seconds = switched || body.Motion == Cut ? 0f : PanSeconds(body.Seconds ?? DefaultPanSeconds, Distance(target));
-            CameraWatch.Expect(new CameraView(focus.Map.uniqueID, target.x, target.z, size), seconds, Time.realtimeSinceStartup);
+            return zoom == null ? Find.CameraDriver.RootSize : CameraZoom.Size(zoom, config.sizeRange.min, config.sizeRange.max);
+        }
+
+        internal static void Travel(Map map, Vector3 to, float size, string motion, float? longest)
+        {
+            bool switched = Show(map);
+            Vector3 target = InsideEdge(to, map.Size);
+            float seconds = switched || motion == Cut ? 0f : PanSeconds(longest ?? DefaultPanSeconds, Distance(target));
+            CameraWatch.Expect(new CameraView(map.uniqueID, target.x, target.z, size), seconds, Time.realtimeSinceStartup);
             if (seconds > 0f)
             {
                 // The duration passed is the full-distance one; the game scales it the same way.
-                Find.CameraDriver.PanToMapLocAndSize(target, size, body.Seconds ?? DefaultPanSeconds);
-                return size;
+                Find.CameraDriver.PanToMapLocAndSize(target, size, longest ?? DefaultPanSeconds);
+                return;
             }
             Find.CameraDriver.SetRootPosAndSize(target, size);
-            return size;
         }
 
         // Where the game will keep the camera, so an edge cell does not look like the player's move.

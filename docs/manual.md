@@ -582,6 +582,13 @@ the tab now open; when the one asked for isn't shown, `inspectTabs` lists those 
 id as `targetId` to show a stockpile's storage tab, and `worldObjectId` to show a caravan or settlement
 in the world view.
 
+`follow_camera` keeps the camera on what moves: `targetIds` for one pawn or a group on one map, shown
+whole unless you give `zoom`, or `worldObjectId` for a caravan. It goes on after the reply. It ends when
+the target is gone or out of sight, you send `stop: true`, `focus_camera` looks at something else, or
+the player pans, zooms or changes the view; the player then has the camera for the usual few seconds.
+`get_screen` gives `follow`, with `reason` once it has ended. A pawn who is carried or dies is followed
+as its carrier or corpse.
+
 ## Several agents at once
 
 Run one proxy per agent against the same game. Set on each proxy:

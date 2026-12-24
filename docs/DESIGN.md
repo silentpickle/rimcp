@@ -56,3 +56,8 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The log feed's cursor is the entry's number.** The game numbers social and combat entries from one
   counter, so a single number marks what was read in both. The cursor covers only entries that fit the
   reply, so a small `maxBytes` makes more pages and never loses one.
+- **A follow yields to any touch.** While following, the camera is put in place every frame, so anything
+  that moved it since the last one is the player, down to a single light key press. A normal agent move
+  allows half a cell of drift, because the game nudges the camera itself.
+- **A follow never uses `SetRootPosAndSize`.** That method also clears the player's drag, so calling it
+  every frame would lock them out.
