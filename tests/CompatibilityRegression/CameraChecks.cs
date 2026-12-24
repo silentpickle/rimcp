@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Runtime.Serialization;
 using UnityEngine;
 using Verse;
 
@@ -29,6 +30,7 @@ internal static partial class Program
         Test("P1_zoom_edges", CheckZoomEdges);
         Test("P2_player_hold", CheckPlayerHold);
         Test("P2_move_tolerance", CheckMoveTolerance);
+        Test("P2_other_game", CheckOtherGameCamera);
         Test("P3_focus_arguments", CheckFocusArguments);
         Test("P3_pan_duration", CheckPanDuration);
         Test("P3_map_edge", CheckMapEdge);
@@ -136,6 +138,32 @@ internal static partial class Program
         }
         finally
         {
+            Invoke(watch, "Reset");
+        }
+    }
+
+    // Another game's camera starts elsewhere; that is no move of the player's.
+    private static void CheckOtherGameCamera()
+    {
+        Type watch = CameraType("CameraWatch");
+        Type oldGames = CameraType("OldGames");
+        Invoke(watch, "Reset");
+        try
+        {
+            Observe(View(MapA, StartX, StartZ, StartSize), 0f);
+            Observe(View(MapA, StartX + FullPanCells, StartZ, StartSize), 1f);
+            Check(Hold(1f).HasValue, "the player's move in the first game is seen");
+
+            Current.Game = (Game)FormatterServices.GetUninitializedObject(typeof(Game));
+            Invoke(oldGames, "Update");
+            Check((float?)Invoke(watch, "SincePlayerMove", 1f) == null, "the move does not follow into another game");
+            Observe(View(MapB, StartX, StartZ, StartSize), 1f);
+            Check(Hold(1f) == null, "where another game's camera starts is not a move");
+        }
+        finally
+        {
+            Current.Game = null;
+            Invoke(oldGames, "Update");
             Invoke(watch, "Reset");
         }
     }

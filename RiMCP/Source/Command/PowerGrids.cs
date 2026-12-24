@@ -143,6 +143,13 @@ namespace RiMCP.Command
                 .Select(node => after.GridOf[node]).Distinct().Count();
         }
 
+        // The same count when it is more than there were, or null when no grid is split.
+        public static int? SplitInto(PowerNode[] nodes, IEnumerable<int> removed, PowerGrids before, PowerGrids after)
+        {
+            int pieces = PiecesLeft(nodes, removed, before, after);
+            return pieces > before.PoweredGrids(removed).Count ? pieces : (int?)null;
+        }
+
         private static bool Matters(PowerNode node)
         {
             return node.Generator || node.Battery || node.Uses > 0f;
@@ -167,14 +174,14 @@ namespace RiMCP.Command
             return LossCodes[supply];
         }
 
-        // What taking buildings down does, from how many grids are left and how each building that loses out is fed.
-        public static string Reason(int pieces, IEnumerable<PowerSupply> losses)
+        // What taking buildings down does, from how many grids a split leaves (null for none) and how each building that loses out is fed.
+        public static string Reason(int? splitInto, IEnumerable<PowerSupply> losses)
         {
             List<string> effects = losses.GroupBy(loss => loss).OrderBy(group => group.Key)
                 .Select(group => "leaves " + group.Count() + (group.Count() == 1 ? " building" : " buildings") + " with " + LossTexts[group.Key]).ToList();
-            if (pieces > 1)
+            if (splitInto.HasValue)
             {
-                effects.Insert(0, "splits the power grid into " + pieces);
+                effects.Insert(0, "splits the power grid into " + splitInto);
             }
             return "Taking this down " + string.Join(", ", effects.ToArray()) + ". Lay a conduit around it first, or cancel the order.";
         }

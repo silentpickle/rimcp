@@ -3,7 +3,7 @@ using Verse;
 namespace RiMCP.Command
 {
     // Once another game is loaded, or the player leaves to the main menu, drops what RimMCP kept
-    // from the old one, so the old game is not held in memory. Main thread only.
+    // from the old one, so the old game is not held in memory or taken for the new one. Main thread only.
     internal static class OldGames
     {
         private static readonly System.WeakReference<Game> seen = new System.WeakReference<Game>(null);
@@ -19,6 +19,7 @@ namespace RiMCP.Command
             CommandReceipts.ForgetOtherGames();
             AdvanceRunner.ForgetOtherGames();
             Interactions.ForgetOtherGames();
+            CameraWatch.Reset();
         }
     }
 }

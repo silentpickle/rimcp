@@ -20,6 +20,7 @@ internal static partial class Program
 
     private static readonly int[] LowerLine = { 4 };
     private static readonly int[] FirstConduit = { 1 };
+    private static readonly int[] TwoGridEnds = { 1, 5 };
 
     private static void RegisterPowerRemovalChecks()
     {
@@ -31,6 +32,7 @@ internal static partial class Program
         Test("PW6_earlier_orders", CheckEarlierOrders);
         Test("PW7_warning_text", CheckPowerReason);
         Test("PW8_game_grid", CheckGameGrid);
+        Test("PW9_two_grids", CheckTwoGridsUnsplit);
     }
 
     // The drawing's buildings in reading order; a lamp starts with no parent, so it finds the nearest conduit.
@@ -127,6 +129,19 @@ internal static partial class Program
         const string twoWays = "G-U/---";
         CheckGolden(PowerAfter(twoWays, LowerLine, 1), "2|2:None", "the second way goes with this order");
         CheckGolden(PowerAfter("G-U-U", FirstConduit, 3), "0|", "the last user had no power left to lose");
+    }
+
+    // One order takes the only conduit in a lamp's reach and the spare end of another grid.
+    private static void CheckTwoGridsUnsplit()
+    {
+        const string Drawing = "G-.....L/......../......../......../......../......../......../G--.....";
+        CheckGolden(PowerAfter(Drawing, Array.Empty<int>(), TwoGridEnds), "2|2:None", "the lamp goes dark and both grids stay whole");
+        string[] rows = Drawing.Split('/');
+        Array nodes = PowerNodes(rows);
+        object before = GridsWithout(rows, nodes, Array.Empty<int>());
+        Check(Invoke(PowerGridsType, "SplitInto", nodes, TwoGridEnds, before, GridsWithout(rows, nodes, TwoGridEnds)) == null, "two whole grids are not a split");
+        CheckGolden((string)Invoke(PowerGridsType, "Reason", null, Array.CreateInstance(mod.GetType("RiMCP.Command.PowerSupply", true), 1)),
+            "Taking this down leaves 1 building with no power. Lay a conduit around it first, or cancel the order.", "the warning without a split");
     }
 
     private static void CheckPowerReason()

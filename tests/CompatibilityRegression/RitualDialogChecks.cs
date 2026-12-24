@@ -43,6 +43,7 @@ internal static partial class Program
         Test("SU1_begin_text", CheckBeginText);
         Test("SU2_window_members", CheckRitualWindowMembers);
         Test("SU2_outcome_shares", CheckOutcomeShares);
+        Test("SU2_launch_warnings", CheckLaunchWarnings);
         Test("SU3_unwanted_input", CheckUnwantedInput);
         Test("SU3_input_order", CheckInputOrder);
         Test("SU5_missing_obligation", CheckMissingObligation);
@@ -136,6 +137,19 @@ internal static partial class Program
         Check(shares[0] == RareShare && shares[1] == CommonShare, "outcomes share the total weight");
         Check(((float?[])Invoke(RitualWindowType, "Shares", NoWeight)).Single() == null, "outcomes without weight have no chance to show");
         Check(((float?[])Invoke(RitualWindowType, "Shares", Array.Empty<float>())).Length == 0, "a ritual without outcomes shows none");
+    }
+
+    private static string LaunchText(bool visitorsLeave, bool animalsBoard, bool mechsBoard)
+    {
+        return string.Join("|", ((IEnumerable<string>)Invoke(RitualWindowType, "LaunchWarnings", visitorsLeave, animalsBoard, mechsBoard)).ToArray());
+    }
+
+    private static void CheckLaunchWarnings()
+    {
+        Check(LaunchText(false, false, false).Length == 0, "a launch with every checkbox off warns of nothing");
+        Check(LaunchText(true, false, false).Contains("visitor"), "a launch says it sends visitors away");
+        Check(LaunchText(false, true, false).Contains("animal"), "a launch says it boards the animals");
+        Check(LaunchText(false, false, true).Contains("mech"), "a launch says it boards the mechs");
     }
 
     private static object DialogInputOf(string field, params string[] values)
