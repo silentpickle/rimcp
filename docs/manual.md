@@ -426,7 +426,8 @@ reached, and the care setting allows. `bedProblem` says when there is no bed to 
 
 `set_operation` with `action: "add"` books a `recipe` from an offered row; `remove`, `move`, `suspend`
 and `resume` take a booked row's `id`. Drugs are operations too, which is how to give one to a patient
-who can't get up. `preview: true` gives the `warnings` and changes nothing:
+who can't get up. `preview: true` changes nothing. It gives the best `doctor`, `deathIfFailsPercent` (how
+often a failed try kills) and the `warnings`:
 
 | Warning | Meaning | Needs `accept` |
 |---|---|---|

@@ -89,6 +89,7 @@ namespace RiMCP.Command
                 Dto.Field("needsAccept", warnings.Any(warning => warning.NeedsAccept)),
                 Dto.Field("warnings", Rows(warnings)),
                 Dto.Field("doctor", doctor == null ? null : doctor.Row()),
+                Dto.Field("deathIfFailsPercent", SurgeryDoctors.DeathIfFailsPercent(option.Recipe)),
                 Dto.Field("noDoctor", doctor == null ? (object)true : null));
         }
 
