@@ -438,7 +438,8 @@ group set to Escort leave with their mechanitor's caravan.
 
 A mech low on energy has `notRecharging`: `why` names what stops it and `rechargers` counts those for its
 kind by what stops each. `fullOfWastepacks` means that the packs have to be hauled out before the
-recharger takes another mech. A `mechsNotCharging` danger lists the mechs that waiting will not help.
+recharger takes another mech. A `mechsNotCharging` danger lists the mechs that waiting will not help, and
+`rechargersFull` the full rechargers, before any mech runs low.
 
 ### Research
 

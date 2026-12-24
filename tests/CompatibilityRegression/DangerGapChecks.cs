@@ -119,5 +119,7 @@ internal static partial class Program
         Check(RowSummary(ChargeRows(MechShutdownEdge).Single()) == "mechsNotCharging|minor|1", "above that it is minor");
         Check(Json.Serialize(ChargeRows(LowMechEnergy)).Contains("\"why\":\"fullOfWastepacks\""), "the row says why");
         Check(ProbeRows("MechChargeProbe").Count == 0, "no mechs in trouble, no row");
+        var full = new List<Thing> { new Thing { def = PlainDef("PinRecharger"), thingIDNumber = PinPawnNumber } };
+        Check(RowSummary(ProbeRows("MechChargeProbe", "FullRechargers", full).Single()) == "rechargersFull|minor|1", "a full recharger is named before any mech is low");
     }
 }

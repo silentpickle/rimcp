@@ -201,10 +201,12 @@ namespace RiMCP.Read
         }
     }
 
-    // Mechs that are low on energy and stay so until the player does something.
+    // Mechs that are low on energy and stay so until the player does something, and rechargers that
+    // take no mech until they are emptied, whether or not one is low yet.
     internal sealed class MechChargeProbe : DangerProbe
     {
         public readonly List<ChargeProblem> Found = new List<ChargeProblem>();
+        public readonly List<Thing> FullRechargers = new List<Thing>();
 
         public override void Read(Map map, IList<Pawn> core, FoodSummary food)
         {
@@ -216,9 +218,30 @@ namespace RiMCP.Read
                 .Where(pawn => pawn.IsColonyMech)
                 .Select(MechCharging.Of)
                 .Where(problem => problem != null && MechCharging.IsDanger(problem.Why)));
+            FullRechargers.AddRange(map.listerBuildings.AllBuildingsColonistOfClass<Building_MechCharger>().Where(charger => charger.IsFullOfWaste));
         }
 
         public override void AddRows(List<Dictionary<string, object>> rows)
+        {
+            AddMechRow(rows);
+            AddFullRow(rows);
+        }
+
+        private void AddFullRow(List<Dictionary<string, object>> rows)
+        {
+            if (FullRechargers.Count == 0)
+            {
+                return;
+            }
+            rows.Add(DangerSnapshot.Row("mechs", "rechargersFull", DangerLevel.Minor,
+                "Mech rechargers are full of toxic wastepacks and take no mech until the packs are hauled out.",
+                FullRechargers.Count, "list_mech_groups", FullRechargers.Take(MaxExamples).Select(charger => Dto.Obj(
+                    Dto.Field("id", ReadUtil.ThingId(charger)),
+                    Dto.Field("def", charger.def.defName),
+                    Dto.Field("position", ReadUtil.Cell(charger.Position))))));
+        }
+
+        private void AddMechRow(List<Dictionary<string, object>> rows)
         {
             if (Found.Count == 0)
             {
