@@ -143,6 +143,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A refused load of pods, and any other order the game had just refused in a preview, gives the game's reason. The second refusal in one frame came back as "The game refused this load."
 - A caravan formed with `commit_caravan_draft` toward a hostile town no longer leaves with orders to attack it, nor to enter a site or hold peace talks: it only travels there, as the tool says.
 - A call with an argument its tool doesn't have is refused, naming the ones it takes. It used to be dropped in silence, so a misspelled filter gave an unfiltered list. "Missing required argument" now says which.
 - `preview_trade` and `preview_fight` no longer make the game log an error for a colonist who can't negotiate or shoot at all.

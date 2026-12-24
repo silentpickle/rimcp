@@ -12,7 +12,6 @@ namespace RiMCP.Command
 {
     internal static class Targets
     {
-        private static readonly FieldInfo LiveMessages = typeof(Messages).GetField("liveMessages", BindingFlags.Static | BindingFlags.NonPublic);
         private static readonly FieldInfo TargeterFinished = typeof(Targeter).GetField("actionWhenFinished", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo ForcedTarget = typeof(Building_TurretGun).GetField("forcedTarget", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -228,15 +227,11 @@ namespace RiMCP.Command
         // A refusal the game shows as a message, taken as the reason.
         internal static bool Captured(Func<bool> check, out string message)
         {
-            IList<Message> live = LiveMessages == null ? null : LiveMessages.GetValue(null) as IList<Message>;
-            int before = live == null ? 0 : live.Count;
-            Message last = live == null || before == 0 ? null : live[before - 1];
-            bool passed = check();
-            message = null;
-            if (!passed && live != null && live.Count > 0 && (live.Count > before || live[live.Count - 1] != last))
-            {
-                message = live[live.Count - 1].text.StripTags();
-            }
+            bool passed = false;
+            // The game drops a message it already shows from the same frame, such as a preview's, so this
+            // listens with none showing.
+            List<AimedOptions.Said> said = AimedOptions.Hear(() => passed = check());
+            message = passed ? null : said.LastOrDefault()?.Text;
             return passed;
         }
     }
