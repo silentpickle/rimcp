@@ -1,6 +1,7 @@
 using RiMCP.Bridge;
 using RiMCP.Command;
 using RiMCP.Read;
+using RiMCP.Util;
 using UnityEngine;
 
 namespace RiMCP
@@ -19,6 +20,7 @@ namespace RiMCP
             BridgeRuntime.SetApplicationFocused(Application.isFocused);
             BridgeRuntime.SetRunInBackground(Application.runInBackground);
             UI.AgentActivity.Start();
+            AppNap.HoldOff();
             GameObject gameObject = new GameObject("RiMCP Driver");
             DontDestroyOnLoad(gameObject);
             instance = gameObject.AddComponent<RiMCPUnityDriver>();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.InteropServices;
 
 internal static partial class Program
 {
@@ -9,6 +10,7 @@ internal static partial class Program
         Test("HE1_waited_frames", CheckWaitedFrames);
         Test("HE2_event_members", CheckLongEventMembers);
         Test("HE3_pods_landed", CheckPodsLanded);
+        Test("HE4_nap_held", CheckNapHeld);
     }
 
     private static void CheckWaitedFrames()
@@ -27,6 +29,20 @@ internal static partial class Program
         FieldInfo displayed = (FieldInfo)service.GetField("Displayed", Static).GetValue(null);
         Check(displayed != null && displayed.FieldType == typeof(bool), "the game still marks a long event as displayed");
     }
+
+    // Asks the real system. The class it asks through comes with Foundation, which the game always loads.
+    private static void CheckNapHeld()
+    {
+        const int Now = 2;
+        bool mac = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+        Check(!mac || dlopen("/System/Library/Frameworks/Foundation.framework/Foundation", Now) != IntPtr.Zero, "Foundation loads");
+        Check((bool)Invoke("RiMCP.Util.AppNap", "HoldOff") == mac, "macOS grants the activity, and no other system is asked");
+        Check((bool)Invoke("RiMCP.Util.AppNap", "HoldOff") == mac, "a second call keeps the first");
+    }
+
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    [DllImport("/usr/lib/libSystem.dylib", CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
+    private static extern IntPtr dlopen(string path, int mode);
 
     private static void CheckPodsLanded()
     {

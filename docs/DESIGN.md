@@ -616,6 +616,10 @@ read at once, where a tool per question would each need its own.
 - **An event that has waited half a second undrawn counts as shown.** A visible window draws the message within a frame
   or two, so nothing changes for a player who is looking. Forcing the engine to draw a covered window instead would
   wait on macOS for a picture nobody sees.
+- **The mod tells macOS that the game is at work.** App Nap slows an app nobody can see: its timers fire so seldom that
+  the clock made 9 ticks in 85 seconds. The engine does nothing against it, so `AppNap` begins the system's own activity
+  for it (`NSProcessInfo.beginActivity`) and holds it until the game quits. The kind it asks for still lets the Mac go
+  to sleep by itself.
 
 ## Presentation
 
