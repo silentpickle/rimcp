@@ -48,6 +48,17 @@ namespace RiMCP.Command
         private static readonly FieldInfo SliderValue = typeof(Dialog_Slider).GetField("curValue", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo SliderConfirm = typeof(Dialog_Slider).GetField("confirmAction", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        // Windows with an adapter in a file of its own; each gives null for any other window.
+        private static readonly Func<Window, DialogAdapter>[] OwnFiles =
+        {
+            window => RitualDialog.For(window as RimWorld.Dialog_BeginLordJob),
+            window => PawnNameDialog.For(window as Dialog_NamePawn),
+            window => RenameDialog.For(window),
+            window => GrowthDialog.For(window as RimWorld.Dialog_GrowthMomentChoices),
+            window => DryadCasteDialog.For(window as RimWorld.Dialog_ChangeDryadCaste),
+            window => WanderersDialog.For(window as RimWorld.Dialog_ChooseNewWanderers)
+        };
+
         public string Kind;
         public Window Window;
         public Func<bool> IsOpen;
@@ -108,8 +119,7 @@ namespace RiMCP.Command
             {
                 return TradeWindow.For(trade);
             }
-            return RitualDialog.For(window as RimWorld.Dialog_BeginLordJob) ?? PawnNameDialog.For(window as Dialog_NamePawn) ?? RenameDialog.For(window) ??
-                GrowthDialog.For(window as RimWorld.Dialog_GrowthMomentChoices) ?? DryadCasteDialog.For(window as RimWorld.Dialog_ChangeDryadCaste);
+            return OwnFiles.Select(adapt => adapt(window)).FirstOrDefault(dialog => dialog != null);
         }
 
         // A window that stops the clock, which an agent's call opened and no adapter can fill in: it
