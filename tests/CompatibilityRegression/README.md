@@ -245,6 +245,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
+- `NamingInputChecks.cs`: names given to a naming window, their limits, locked fields and the window's refusal.
 - `RitualDialogChecks.cs`: what a ritual window's cast is refused for, the window's members the mod reads,
   and the inputs a dialog's answer may give. Filling a cast and beginning a ritual need a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

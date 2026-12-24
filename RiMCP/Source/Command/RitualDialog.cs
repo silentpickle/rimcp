@@ -33,7 +33,7 @@ namespace RiMCP.Command
 
         public static DialogAdapter For(Dialog_BeginLordJob dialog)
         {
-            IRitualCast cast = CastOf(dialog);
+            IRitualCast cast = dialog == null ? null : CastOf(dialog);
             return cast == null ? null : new DialogAdapter
             {
                 Kind = Kind,

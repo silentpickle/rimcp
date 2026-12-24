@@ -537,7 +537,7 @@ Quests as the Quests tab lists them, hidden ones left out; tab picks available, 
 
 *Observe · changes the game, destructive*
 
-Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.
+Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. Refused once that page is no longer showing: the player answered or closed it, or it moved on or changed, which makes a new page to read. A naming window takes your own names with names. A ritual window shows its cast, blockers and expected quality in fields: change the cast with option cast, then choose begin. Needs the tool that opened it to be on.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -549,6 +549,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 | `aimId` | string |  | For an answer that asks for a target: a thing's ThingID or load id. |
 | `aimX` | integer; 0–1000 |  | For an answer that asks for a target: cell x. |
 | `aimZ` | integer; 0–1000 |  | For an answer that asks for a target: cell z. |
+| `names` | array of string; ≤ 50 items |  | For a naming window: a name for each of its fields, in the order shown, instead of the names it offers. Repeat a value to keep it. |
 | `rolePawns` | array of string; ≤ 50 items |  | For option cast of a ritual window: roleId=pawnId entries, from fields. Repeat a role for several pawns. A role named here is refilled; others keep their pawns. |
 | `spectatorIds` | array of string; ≤ 50 items |  | For option cast of a ritual window: everyone who watches, replacing the spectators shown. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |

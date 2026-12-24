@@ -1,18 +1,34 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using RimWorld;
-using RiMCP.Read;
 using Verse;
 using RiMCP.Util;
 using static RiMCP.Util.GameText;
 
 namespace RiMCP.Command
 {
-    // The game's naming windows (faction, settlement, both, or a gravship). Their OK button lives in
-    // IMGUI drawing code, so accepting repeats what that button does: trim the displayed names, ask
-    // the window's own validators, then call its own Named and NamedSecond and close it. Editing or
-    // randomizing names is not offered; the player can still do both.
+    // A window that asks for one or more names, whatever they name.
+    internal sealed class NamingWindow
+    {
+        public Window Window;
+        public Func<string> Question;
+        public Func<List<NameField>> Fields;
+        // The window's own reason not to take these names, or null.
+        public Func<string[], string> Refusal;
+        // Gives the names and closes the window, as its OK button does.
+        public Action<string[]> Accept;
+        public bool CanCancel;
+        // Set only where a test stands in for the window stack.
+        public Func<bool> IsOpen;
+        public Func<bool> Covered;
+    }
+
+    // The game's naming windows (faction, settlement, both, or a gravship), and what every naming window
+    // shares as a dialog. Their OK button lives in IMGUI drawing code, so accepting repeats what that
+    // button does: trim the names, ask the window's own validators, then call its own Named and
+    // NamedSecond and close it.
     internal static class NamingDialog
     {
         public const string Kind = "naming";
@@ -68,84 +84,86 @@ namespace RiMCP.Command
 
         internal static DialogAdapter For(Dialog_GiveName dialog, Host host)
         {
+            return Adapter(new NamingWindow
+            {
+                Window = dialog,
+                Question = () => Prompt(dialog, host),
+                Fields = () => Fields(dialog),
+                Refusal = names => Refusal(dialog, host, names),
+                Accept = names => Accept(dialog, host, names),
+                IsOpen = host.IsOpen,
+                Covered = host.Covered
+            });
+        }
+
+        // An answer without names takes the ones shown.
+        internal static DialogAdapter Adapter(NamingWindow naming)
+        {
+            string[] chosen = null;
             return new DialogAdapter
             {
                 Kind = Kind,
-                Window = dialog,
-                IsOpen = host.IsOpen,
-                PageKey = () => dialog,
+                Window = naming.Window,
+                IsOpen = naming.IsOpen ?? (() => Find.WindowStack.IsOpen(naming.Window)),
+                PageKey = () => naming.Window,
                 Title = () => null,
-                Question = () => Prompt(dialog, host),
-                Options = () => new List<DialogOption> { AcceptOption(dialog) },
-                NotReady = option => Refusal(dialog, host),
-                CanCancel = () => false,
-                Choose = option => Accept(dialog, host),
-                Cancel = () => { },
-                Covered = host.Covered,
-                Fields = () => Describe(dialog)
+                Question = naming.Question,
+                Options = () => new List<DialogOption> { AcceptOption(naming.Fields()) },
+                NotReady = option => null,
+                CanCancel = () => naming.CanCancel,
+                Choose = option => naming.Accept(chosen),
+                Cancel = () => naming.Window.Close(),
+                Covered = naming.Covered ?? (() => DialogAdapter.Covers(naming.Window)),
+                Fields = () => naming.Fields().Select(field => field.ToDto()).ToArray(),
+                Takes = new[] { DialogInput.NamesField },
+                InputRefusal = (option, input) => NameRules.Refusal(naming.Fields(), input.Names) ??
+                    naming.Refusal(NameRules.Chosen(naming.Fields(), input.Names)),
+                Fill = input => chosen = NameRules.Chosen(naming.Fields(), input.Names)
             };
         }
 
         // The names shown now, with their roles and the window's length limits.
-        internal static object[] Describe(Dialog_GiveName dialog)
+        private static List<NameField> Fields(Dialog_GiveName dialog)
         {
             string[] roles = RolesOf(dialog);
-            object first = NameField(roles[0], Current(dialog), (int)FirstCharLimit.GetValue(dialog, null));
-            if (!UsesSecond(dialog))
+            var fields = new List<NameField> { new NameField { Role = roles[0], Value = Current(dialog), MaxLength = (int)FirstCharLimit.GetValue(dialog, null) } };
+            if (UsesSecond(dialog))
             {
-                return new[] { first };
+                fields.Add(new NameField { Role = roles[1], Value = CurrentSecond(dialog), MaxLength = (int)SecondCharLimit.GetValue(dialog, null) });
             }
-            return new[] { first, NameField(roles[1], CurrentSecond(dialog), (int)SecondCharLimit.GetValue(dialog, null)) };
-        }
-
-        private static object NameField(string role, string value, int maxLength)
-        {
-            return Dto.Obj(Dto.Field("role", role), Dto.Field("value", value), Dto.Field("maxLength", maxLength));
+            return fields;
         }
 
         // The names are part of the option's text, so a name the player edits makes a new page and an
         // answer read from the old one is refused.
-        private static DialogOption AcceptOption(Dialog_GiveName dialog)
+        private static DialogOption AcceptOption(List<NameField> fields)
         {
-            string text = UsesSecond(dialog)
-                ? "OK: accept \"" + Current(dialog) + "\" and \"" + CurrentSecond(dialog) + "\""
-                : "OK: accept \"" + Current(dialog) + "\"";
-            return new DialogOption(AcceptId, 0, text, null);
+            string shown = string.Join(" and ", fields.Select(field => "\"" + field.Value + "\""));
+            return new DialogOption(AcceptId, 0, "OK: accept " + shown + ", or the names given", null);
         }
 
-        // Null when the game would take the names shown; otherwise its own refusal message.
-        private static string Refusal(Dialog_GiveName dialog, Host host)
+        // Null when the game would take the names; otherwise its own refusal message.
+        private static string Refusal(Dialog_GiveName dialog, Host host, string[] names)
         {
-            if (!Valid(IsValidName, dialog, Current(dialog)))
+            if (!Valid(IsValidName, dialog, names[0]))
             {
                 return Message(host, InvalidNameMessageKey, dialog, "The game refuses this name.");
             }
-            if (UsesSecond(dialog) && !Valid(IsValidSecondName, dialog, CurrentSecond(dialog)))
+            if (names.Length > 1 && !Valid(IsValidSecondName, dialog, names[1]))
             {
                 return Message(host, InvalidSecondNameMessageKey, dialog, "The game refuses the second name.");
             }
             return null;
         }
 
-        private static void Accept(Dialog_GiveName dialog, Host host)
+        private static void Accept(Dialog_GiveName dialog, Host host, string[] names)
         {
-            string refusal = Refusal(dialog, host);
-            if (refusal != null)
+            Reflect.Call(Named, dialog, names[0]);
+            if (names.Length > 1)
             {
-                throw new CommandException(HttpStatus.Conflict, refusal);
+                Reflect.Call(NamedSecond, dialog, names[1]);
             }
-            string first = Current(dialog);
-            Reflect.Call(Named, dialog, first);
-            if (UsesSecond(dialog))
-            {
-                string second = CurrentSecond(dialog);
-                Reflect.Call(NamedSecond, dialog, second);
-                host.Notify(Translated(host, GainedNameMessageKey, dialog, first, second));
-            }
-            else
-            {
-                host.Notify(Translated(host, GainedNameMessageKey, dialog, first));
-            }
+            host.Notify(Translated(host, GainedNameMessageKey, dialog, names.Cast<object>().ToArray()));
             host.Close();
         }
 

@@ -48,6 +48,17 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The bestower's button is checked apart.** The game decides whether it can be pressed while it draws
   it, which never happens for an agent (`DrawnButtons`).
 
+## Naming windows
+
+- **Three kinds of window, one dialog.** The game has a base for naming the faction and settlement
+  (`Dialog_GiveName`), one for renaming things (`Dialog_Rename<T>`) and one window for pawns
+  (`Dialog_NamePawn`). They share no base, so each says how its fields are read, checked and accepted
+  (`NamingWindow`), and the rest is common.
+- **`names` goes with `accept`.** The window's validator judges the names given before anything is
+  written, so a refused name leaves the window as the player sees it.
+- **The accept code is repeated, not called.** The OK buttons act inside the game's drawing code. What
+  they do is copied for each kind, and the checks fail when an update renames a member they use.
+
 ## Mech control groups
 
 - **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no

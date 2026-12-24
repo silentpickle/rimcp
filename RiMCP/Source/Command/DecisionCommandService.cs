@@ -53,7 +53,7 @@ namespace RiMCP.Command
             }
             int page = body.Page.Value;
             string interactionId = route["interactionId"];
-            var input = new DialogInput { RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
+            var input = new DialogInput { Names = body.Names, RolePawns = body.RolePawns, SpectatorIds = body.SpectatorIds };
             // Receipt first, so a retry is answered even after the dialog is forgotten.
             RequestKey key = RequestKey.For("answer_dialog", requestId, null, interactionId, page, body.Option, body.Value, cancel, body.AimId, body.AimX, body.AimZ, input.Key());
             return CommandReceipts.Once(CommandUtil.ContextFor(null), key, () =>
@@ -81,10 +81,11 @@ namespace RiMCP.Command
                 Action choose;
                 DialogOption chosen = Interactions.Prepare(interaction, page, body.Option, body.Value, input, out choose);
                 ActionOrigin origin = Interactions.OriginOf(interaction, chosen);
-                data["answered"] = chosen.Text;
+                string answered = chosen.Text + input.Suffix();
+                data["answered"] = answered;
                 data["origin"] = origin.Mod;
                 Press.Execute(data, origin, interaction.Tool, interaction.Subject, interaction.Selected, map, aim, choose, () => Interactions.Settle(interaction), interaction);
-                Press.Report(data, "Answered \"" + chosen.Text + "\" (" + interaction.Subject + ")", interaction.Selected);
+                Press.Report(data, "Answered \"" + answered + "\" (" + interaction.Subject + ")", interaction.Selected);
                 return new CommandResult(true, data);
             });
         }
@@ -440,6 +441,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "aimZ")]
             public int? AimZ { get; set; }
+
+            [DataMember(Name = "names")]
+            public string[] Names { get; set; }
 
             [DataMember(Name = "rolePawns")]
             public string[] RolePawns { get; set; }
