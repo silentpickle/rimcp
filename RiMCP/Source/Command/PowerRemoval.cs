@@ -27,7 +27,7 @@ namespace RiMCP.Command
             buildings = comps.Select(comp => (Building)comp.parent).ToArray();
             Dictionary<CompPower, int> indexes = Enumerable.Range(0, comps.Length).ToDictionary(index => comps[index]);
             nodes = comps.Select(comp => Node(comp, indexes)).ToArray();
-            marked = Indexes(building => Marked(building));
+            marked = Indexes(Marked);
         }
 
         // Null when nothing is fed worse and no grid is split.
@@ -57,7 +57,7 @@ namespace RiMCP.Command
                 Dto.Field("grids", pieces),
                 Dto.Field("losesPower", losses.Take(MaxListed).Select(loss => Dto.Obj(
                     Dto.Field("id", ReadUtil.ThingId(buildings[loss.Key])),
-                    Dto.Field("label", buildings[loss.Key].LabelNoCount),
+                    Dto.Field("label", buildings[loss.Key].def.label),
                     Dto.Field("position", ReadUtil.Cell(buildings[loss.Key].Position)),
                     Dto.Field("supply", PowerGrids.LossCode(loss.Value)))).ToArray()),
                 Dto.Field("omitted", losses.Count > MaxListed ? (object)(losses.Count - MaxListed) : null));
@@ -68,9 +68,9 @@ namespace RiMCP.Command
             return new HashSet<int>(Enumerable.Range(0, buildings.Length).Where(index => wanted(buildings[index])));
         }
 
-        private static bool Marked(Building building)
+        private bool Marked(Building building)
         {
-            DesignationManager designations = building.Map.designationManager;
+            DesignationManager designations = map.designationManager;
             return designations.DesignationOn(building, DesignationDefOf.Deconstruct) != null
                 || designations.DesignationOn(building, DesignationDefOf.Uninstall) != null;
         }
