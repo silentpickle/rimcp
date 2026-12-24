@@ -57,3 +57,15 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   the site reads `dormant` until something that shoots or bites is awake.
 - **A sleeping mechanoid belongs to its site.** It has no row of its own, so `total` counts rows.
   `hostiles` still counts it, as it did before, because stop conditions and pacing read that number.
+
+## Mech recharging
+
+- **One reason per mech, taken in the order a player fixes them.** The game only answers whether a
+  mech may use a recharger (`CanPawnChargeCurrently`) and never says which check failed, so each
+  check is read by itself and the first that fails is that recharger's reason.
+- **A mech stopped by its orders names those first.** In Escort or dormant mode, when drafted, or
+  above its group's range, no recharger would help.
+- **The danger row leaves out what the player chose or waiting settles:** a drafted or dormant mech,
+  a queue for a busy recharger, and one about to go to a free one.
+- **Low is 25% of full.** This is RimMCP's number. A group's own range can be set so low that the
+  game never sends the mech, and that is a reason worth naming.

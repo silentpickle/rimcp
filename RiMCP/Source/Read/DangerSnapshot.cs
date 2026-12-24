@@ -54,6 +54,7 @@ namespace RiMCP.Read
             () => new SubdueProbe(),
             () => new KidnapProbe(),
             () => new PowerProbe(),
+            () => new MechChargeProbe(),
             () => new WorkFailureProbe(),
             () => new BillSkillProbe(),
         };
