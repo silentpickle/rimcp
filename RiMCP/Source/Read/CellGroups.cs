@@ -61,7 +61,7 @@ namespace RiMCP.Read
         }
 
         // The colony building closest to the cells and how far it is, or null when the map has none.
-        public static object NearestColonyBuilding(Map map, ICollection<IntVec3> cells)
+        public static NearestBuilding NearestColonyBuilding(Map map, ICollection<IntVec3> cells)
         {
             Building nearest = null;
             float best = float.MaxValue;
@@ -74,11 +74,22 @@ namespace RiMCP.Read
                     nearest = building;
                 }
             }
-            return nearest == null ? null : Dto.Obj(
-                Dto.Field("id", ReadUtil.ThingId(nearest)),
-                Dto.Field("def", nearest.def.defName),
-                Dto.Field("position", ReadUtil.Cell(nearest.Position)),
-                Dto.Field("distance", (int)Math.Round(best)));
+            return nearest == null ? null : new NearestBuilding { Building = nearest, Distance = best };
+        }
+    }
+
+    internal sealed class NearestBuilding
+    {
+        public Building Building;
+        public float Distance;
+
+        public object ToDto()
+        {
+            return Dto.Obj(
+                Dto.Field("id", ReadUtil.ThingId(Building)),
+                Dto.Field("def", Building.def.defName),
+                Dto.Field("position", ReadUtil.Cell(Building.Position)),
+                Dto.Field("distance", (int)Math.Round(Distance)));
         }
     }
 }

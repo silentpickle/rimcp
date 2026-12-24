@@ -435,7 +435,7 @@ Get full details for one zone or area by id.
 
 *Observe · read-only*
 
-Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed.
+Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. hazards gives pollution and every visible fire on the map grouped into blazes, worst first: fires, homeFires (those in the home area, which colonists fight), bounds and nearestColonyBuilding with its distance. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

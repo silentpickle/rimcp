@@ -189,7 +189,7 @@ namespace RiMCP.Read
             return visibleFires.Count(inHomeArea);
         }
 
-        private static bool InHomeArea(Map map, IntVec3 cell)
+        internal static bool InHomeArea(Map map, IntVec3 cell)
         {
             return map.areaManager?.Home != null && map.areaManager.Home[cell];
         }

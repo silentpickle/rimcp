@@ -82,7 +82,7 @@ namespace RiMCP.Read
                 Dto.Field("turrets", Nonzero(Things.Count(thing => thing.Range != null))),
                 Dto.Field("turretRange", Things.Max(thing => thing.Range)),
                 Dto.Field("position", ReadUtil.Cell(cells[0])),
-                Dto.Field("nearestColonyBuilding", CellGroups.NearestColonyBuilding(map, cells)));
+                Dto.Field("nearestColonyBuilding", CellGroups.NearestColonyBuilding(map, cells)?.ToDto()));
         }
 
         private static object Describe(HostileThing thing)

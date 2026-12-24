@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- `get_environment` `hazards` groups the map's fires into blazes instead of listing the first 50 cells: each `blaze` has `fires`, `homeFires`, `bounds` and `nearestColonyBuilding` with its distance, the worst first (most fires in the home area, then closest to a building). Past 20 blazes, one `moreBlazes` entry counts the rest.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.

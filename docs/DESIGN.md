@@ -69,3 +69,11 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a queue for a busy recharger, and one about to go to a free one.
 - **Low is 25% of full.** This is RimMCP's number. A group's own range can be set so low that the
   game never sends the mech, and that is a reason worth naming.
+
+## Blazes
+
+- **Fires are read as blazes.** One wildfire is hundreds of cells, and a cell list cut at a limit
+  hid where the rest burned. What an agent decides is where to send people, so each blaze gives its
+  size, bounds and the closest thing the colony could lose.
+- **Fires in the home area rank first.** Colonists fight only those, and the game's alert counts
+  only those. Among the rest, the closest to a colony building comes first, then the biggest.
