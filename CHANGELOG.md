@@ -151,6 +151,7 @@ All notable changes to this project are documented in this file.
 - In `play_tour`, a cell without `mapId` is on the map shown when the tour starts. After a shot of someone on another map it was shown on that map, under the wrong caption. A map that closes during a tour is passed over like any missing target.
 - `list_world` `factionTies` gives `naturalGoodwill` only where the Factions tab does. A permanent enemy, such as pirates, had 0, as if it would calm down. A quest's temporary faction now has its `relation`, as in the tab.
 - `get_info` with `include: ["art"]` reads a packed sculpture too, as its Art tab does. It gave nothing, as if the piece depicted nothing.
+- `set_zone` on planning marks says when the game made more than one plan of them, as it does of patches that don't touch or a plan cut in two: `alsoCreated` lists the others with their ids. The reply named one, so deleting it left the rest on the map.
 - A refused load of pods, and any other order the game had just refused in a preview, gives the game's reason. The second refusal in one frame came back as "The game refused this load."
 - A caravan formed with `commit_caravan_draft` toward a hostile town no longer leaves with orders to attack it, nor to enter a site or hold peace talks: it only travels there, as the tool says.
 - A call with an argument its tool doesn't have is refused, naming the ones it takes. It used to be dropped in silence, so a misspelled filter gave an unfiltered list. "Missing required argument" now says which.

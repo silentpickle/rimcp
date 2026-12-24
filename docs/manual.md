@@ -637,6 +637,8 @@ them. `assign_owner` assigns beds, thrones and other owned buildings.
 something is meant to go. `list_zones` with `include: ["plans"]` lists the marks on the map, the
 player's too, and their ids work with `get_zone` and `set_zone` (`add`, `remove`, `label`, `delete`).
 A cell in another plan is refused, so an agent never paints over the player's marks by accident.
+The game keeps each patch of touching cells as its own plan. When an edit leaves several, the reply's
+`zone` is one of them and `alsoCreated` lists the others, each with its id and `cellCount`.
 
 ### Animals
 

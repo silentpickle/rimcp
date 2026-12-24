@@ -20,6 +20,7 @@ internal static partial class Program
     private const int SightDeerId = 5102;
     private const int SightMapSide = 10;
     private const int SightNotFound = 404;
+    private const int SightSketchSide = 50;
 
     private static void RegisterPlayerSightChecks()
     {
@@ -190,6 +191,17 @@ internal static partial class Program
             stay.affectedPawns = new List<Pawn> { pawn };
             stay.extraFaction = new ExtraFaction(Blank<Faction>(), ExtraFactionType.HomeFaction);
             Game.questManager.ExtraFactionQuestParts.Add(stay);
+        }
+
+        // What the game needs to keep plans, on a map wide enough for them.
+        public void Sketch()
+        {
+            Map.info.Size = new IntVec3(SightSketchSide, 1, SightSketchSide);
+            Map.cellIndices = new CellIndices(Map);
+            Map.planManager = new PlanManager(Map);
+            Map.floodFiller = new FloodFiller(Map);
+            Map.mapDrawer = Blank<MapDrawer>();
+            Game.uniqueIDsManager = new UniqueIDsManager();
         }
 
         // Another faction, hostile to the player's.

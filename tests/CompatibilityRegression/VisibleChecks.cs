@@ -36,6 +36,7 @@ internal static partial class Program
     private const float TourLastShot = 7f;
     private const int RoughGroundCost = 2;
     private const int NearFireCost = 150;
+    private const int PlanRow = 20;
 
     private static void RegisterVisibleChecks()
     {
@@ -56,6 +57,7 @@ internal static partial class Program
         Test("VS15_closed_map", CheckClosedMap);
         Test("VS16_packed_art", CheckPackedArt);
         Test("VS17_faction_ties", CheckFactionTies);
+        Test("VS18_parted_plan", CheckPartedPlan);
     }
 
     private static void CheckPathSymbols()
@@ -248,6 +250,52 @@ internal static partial class Program
         };
         Check(wrong.All(json => TourRefusal(json) != null), "passes: " + wrong.FirstOrDefault(json => TourRefusal(json) == null));
         Check(TourRefusal("{\"shots\":[{\"x\":1,\"z\":1},{\"x\":1}]}").StartsWith("shots[1]: ", StringComparison.Ordinal), "a refusal says which shot");
+    }
+
+    // A strip whose middle is erased: the game makes a second plan of the far end, and the reply names it.
+    private static void CheckPartedPlan()
+    {
+        WithSightGame(sight =>
+        {
+            sight.Sketch();
+            var strip = new Plan(null, sight.Map.planManager);
+            Marks(20, 21, 22, 23).ForEach(strip.AddCell);
+            Dictionary<string, object> shorter = ErasePlan(sight, strip, Marks(20));
+            Check(Parts(shorter).Length == 0 && PlanCells(shorter) == "3", "one patch is one plan: " + Json.Serialize(shorter));
+            Dictionary<string, object> cut = ErasePlan(sight, strip, Marks(22));
+            Check(PlanCells(cut) == "1, 1", "a strip cut in two: " + Json.Serialize(cut));
+            string id = (string)Parts(cut)[0]["id"];
+            Check(id != strip.GetUniqueLoadID() && Invoke("RiMCP.Read.PlanMarks", "Find", sight.Map, id) != null, "the second goes by its own id, not " + id);
+        });
+    }
+
+    // Cells of one row, by their x.
+    private static List<IntVec3> Marks(params int[] columns)
+    {
+        return columns.Select(x => new IntVec3(x, 0, PlanRow)).ToList();
+    }
+
+    private static Dictionary<string, object> ErasePlan(SightGame sight, Plan plan, List<IntVec3> cells)
+    {
+        Type type = mod.GetType(PlanCommandType + "+PlanEdit", true);
+        object edit = Activator.CreateInstance(type, true);
+        type.GetField("Map").SetValue(edit, sight.Map);
+        type.GetField("Plan").SetValue(edit, plan);
+        type.GetField("Add").SetValue(edit, new List<IntVec3>());
+        type.GetField("Remove").SetValue(edit, cells);
+        object result = Invoke(PlanCommandType, "Apply", edit);
+        return (Dictionary<string, object>)result.GetType().GetField("Data").GetValue(result);
+    }
+
+    private static Dictionary<string, object>[] Parts(Dictionary<string, object> reply)
+    {
+        return reply.TryGetValue("alsoCreated", out object parts) ? (Dictionary<string, object>[])parts : Array.Empty<Dictionary<string, object>>();
+    }
+
+    // How many cells each plan of the reply has, fewest first.
+    private static string PlanCells(Dictionary<string, object> reply)
+    {
+        return string.Join(", ", Parts(reply).Append((Dictionary<string, object>)reply["zone"]).Select(plan => (int)plan["cellCount"]).OrderBy(count => count));
     }
 
     // The Art tab of a packed sculpture is that of the sculpture inside.

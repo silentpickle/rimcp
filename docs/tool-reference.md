@@ -1505,7 +1505,7 @@ Set several Work-tab priorities in one call (up to 100 entries of pawnId, workTy
 
 *Administration · changes the game, destructive*
 
-Create (kind and add, with requestId), grow, shrink, rename, or delete (by zoneId) a stockpile or growing zone. Cells are checked as the game's zone tools do; rejected cells are listed with reasons. A zone grows only into touching cells and keeps its connected part after removals. set_storage changes what a stockpile takes. kind plan draws planning marks instead, which order nothing; change or delete one by its id from list_zones include plans. Acts on the map shown in game.
+Create (kind and add, with requestId), grow, shrink, rename, or delete (by zoneId) a stockpile or growing zone. Cells are checked as the game's zone tools do; rejected cells are listed with reasons. A zone grows only into touching cells and keeps its connected part after removals. set_storage changes what a stockpile takes. kind plan draws planning marks instead, which order nothing; change or delete one by its id from list_zones include plans. Marks that don't touch are plans of their own, listed in alsoCreated. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

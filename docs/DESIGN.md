@@ -606,6 +606,9 @@ read at once, where a tool per question would each need its own.
 - **Not the game's plan tool.** That tool works on the player's selection, and paints over other plans.
   The mod adds and removes the cells itself, leaves the selection alone, and refuses a cell in another plan:
   most plans are the player's notes. It never merges two plans that touch.
+- **The game's split stands, and is reported.** Patches that don't touch become plans of their own, with the
+  same name. The reply lists them, since an agent that deletes only the id it was given would leave the rest
+  on the player's map.
 - **Left out of the default list.** Plans order nothing, so `list_zones` gives them only with
   `include: ["plans"]`.
 
