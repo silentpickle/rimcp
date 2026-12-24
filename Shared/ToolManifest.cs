@@ -377,6 +377,8 @@ namespace RiMCP.Shared
                 Get(ToolGroups.Observe, "preview-caravan-route", "preview_caravan_route", "Check an existing caravan's route to a world object (targetId) or, with action travel, a tile. Action settle says whether a colony can be founded on tile (default: where the caravan stands), the game's warnings, and canSettleNearby when it can't. Returns game acceptance and estimated travel ticks from the current tile. Attacking a faction that is not hostile adds war: the goodwill it costs.", "/v1/caravans/{id}/route", CaravanRouteInput(false), "targetId", "action", "tile"),
                 Put(ToolGroups.Orders, "set-caravan-route", "set_caravan_route", "Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. Attacking a faction that is not hostile means war and needs declareWar. Rechecks the route. Pass requestId for safe retries.", "/v1/caravans/{id}/route", CaravanRouteInput(true), Mutation(true, true), Body("targetId", "action", "tile", "declareWar", "requestId")),
                 Post(ToolGroups.Orders, "settle-caravan", "settle_caravan", "Found a colony on the tile where a caravan stands, as the game's Settle button does (an operation; see get_operation). The caravan ends, and its people and goods are put on a new map; the result has its mapId. Check first with preview_caravan_route action settle. Refused without confirm true, and by the game's own rules and its limit on colonies." + OperationRetries, "/v1/caravans/{id}/settle", SettleInput(), Mutation(false, true), Body("confirm", "requestId"), "waitSeconds"),
+                Post(ToolGroups.Observe, "preview-launch", "preview_launch", "Transport pods and shuttles on a map. Without podIds, lists them: state (empty, loading, loaded), mass, fuel, rangeTiles, and why one can't load or launch. With podIds: view lists the pawns or supplies that can go aboard; pawnIds and supplies check a load against capacity; targetId or tile checks the flight, and once loaded gives arrivals, the game's own choices there (land, attack, gift, form a caravan), with war or loses when one can't be taken back.", "/v1/launch/preview", LaunchInput(false), ReadOnly(), Body("mapId", "podIds", "view", "pawnIds", "supplies", "targetId", "tile"), "limit", "cursor"),
+                Post(ToolGroups.Orders, "commit-launch", "commit_launch", "Load, launch or unload pods or a shuttle from preview_launch. load gives the game's loading order for exactly the pawnIds and supplies named, all podIds as one group; colonists then carry it aboard as time passes. launch flies the group to targetId or tile and does arrival on landing. cancel stops loading and puts everything back out. dialogs has any question the game asks first, for answer_dialog. Pods are used up; a shuttle is not.", "/v1/launch", LaunchInput(true), Mutation(true, true), Body("mapId", "podIds", "action", "pawnIds", "supplies", "targetId", "tile", "arrival", "x", "z", "leaveBehind", "loseContents", "declareWar", "requestId")),
                 Get(ToolGroups.Observe, "defs-search", "search_defs", "Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. sourceMod is the defining mod, not later patchers.", "/v1/defs/search", Input(Limit(), Cursor(), Prop("kind",DefKind()), Prop("query", Str("Search text for defName, label, or description.")), Prop("category", Str("Optional category filter."))), "kind", "query", "category"),
                 Get(ToolGroups.Observe, "info", "get_info", "Info-card stats for a visible thing or a definition, with research prerequisites and component classes. Filter stats by label or stat defName with query. include=[\"explanations\"] adds the game's stat reports.", "/v1/info",
                     Input(MapId(), Include("explanations", "inspectText", "buttons"), Limit(), Cursor(), Prop("thingId", Str("Visible thing ID.")), Prop("defName", Str("Def name from search_defs.")),
@@ -1380,6 +1382,33 @@ namespace RiMCP.Shared
                 props["requestId"] = SafeRetry();
             }
             return ObjectSchema(props, write ? new[] { "mapId", "pawnIds", "expectedRevision", "expectedLoadId" } : new[] { "pawnIds" });
+        }
+
+        private static Dictionary<string, object> LaunchInput(bool write)
+        {
+            var props = MapProperty();
+            props["podIds"] = J(F("type", "array"), F("maxItems", 100), F("items", Str("A pod or shuttle id from preview_launch.")));
+            props["pawnIds"] = J(F("type", "array"), F("maxItems", 100), F("items", Str("A pawn id from preview_launch view pawns.")));
+            props["supplies"] = J(F("type", "array"), F("maxItems", 100),
+                F("items", ObjectSchema(J(F("id", Str("Supply id from preview_launch view supplies.")), F("count", Int("Units to load.", 1, int.MaxValue))), "id", "count")));
+            props["targetId"] = Int("World object to fly to, from list_world.", 0, int.MaxValue);
+            props["tile"] = Str("Or a tile id to fly to.");
+            if (!write)
+            {
+                props["view"] = EnumString("List what can go aboard podIds.", "pawns", "supplies");
+                props["limit"] = Limit().Schema;
+                props["cursor"] = Cursor().Schema;
+                return ObjectSchema(props);
+            }
+            props["action"] = EnumString("What to do with the pods.", "load", "launch", "cancel");
+            props["arrival"] = Str("With launch: the arrival to use, as preview_launch gives it. Needed when there is more than one.");
+            props["x"] = Int("Landing cell, for an arrival with needsCell.", 0, 1000);
+            props["z"] = Int("Landing cell.", 0, 1000);
+            props["leaveBehind"] = Bool("true to launch before everything is aboard.");
+            props["loseContents"] = Bool("true for an arrival with loses: everything aboard is lost, or people go with a gift.");
+            props["declareWar"] = Bool("true for an arrival with war: it attacks a faction that is not hostile.");
+            props["requestId"] = SafeRetry();
+            return ObjectSchema(props, "podIds", "action", "expectedLoadId");
         }
 
         private static Dictionary<string, object> SettleInput()

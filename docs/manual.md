@@ -494,6 +494,27 @@ To found another colony:
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.
 
+### Transport pods and shuttles
+
+1. `preview_launch` lists the pods and shuttles on the map: `state` (`empty`, `loading`, `loaded`), mass,
+   `fuel`, `rangeTiles`, and `cannotLoad` or `cannotLaunch` with the game's reason.
+2. `preview_launch` with `podIds` and `view` `pawns` or `supplies` gives what can go aboard. Pods next to
+   each other can be one group; a shuttle goes alone.
+3. `preview_launch` with `podIds`, `pawnIds` and `supplies` checks the load: `accepted` or `blockedBy`,
+   and mass against capacity. Add `targetId` or `tile` for the distance, range and fuel of the flight.
+4. `commit_launch` with `action: "load"` and the same selection. The load is exactly what is named.
+   Colonists carry it aboard and walk in as time passes; `stillToLoad` empties as they do.
+5. `preview_launch` with `podIds` and the target again: `flight.arrivals` has the game's choices there. One
+   with `needsCell` takes `x` and `z` on that map. One with `war` or `loses` can't be taken back.
+6. `commit_launch` with `action: "launch"`, the target, and `arrival` copied from the preview. A question
+   the game asks first comes back in `dialogs` for `answer_dialog`.
+
+A launch is refused until it has `leaveBehind: true` when something is still to load, `declareWar: true` for
+an arrival with `war`, and `loseContents: true` for one with `loses`: everything lost at a tile where nobody
+can form a caravan, or people who would go with a gift. `action: "cancel"` puts the load back out. A
+quest's shuttle can be loaded here, but the colony doesn't choose where it goes. A shuttle travelling with
+a caravan can't be launched yet.
+
 ### Trading
 
 Trading uses the game's own trade deal without opening the trade window: the same tradeables,

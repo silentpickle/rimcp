@@ -67,3 +67,18 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   tile at a time, so a refused tile comes with the nearest ones the same check accepts.
 - **The game's own warning is read, not rebuilt.** The two methods that write it are private, so they
   are found by name. If a game update hides them, settling is refused rather than done unwarned.
+
+## Transport pods and shuttles
+
+- **The game's loading window does the work.** Which pods can go together, what may be loaded, the
+  mass and how a load is split between pods are all in that window and its button. A call presses the
+  button, fills in the window's own list, accepts, and takes the window off the screen again before
+  a frame is drawn. The player's own window is never touched: a call is refused while it is open.
+- **Loading and launching are one tool with two actions.** Colonists take hours to load, so they can't
+  be one call, and they share the pods, the target and the refusals.
+- **The arrivals are the game's menu.** Every kind of world object adds its own options, and mods add
+  more, so the options are read from the game and chosen by label, never listed here.
+- **What can't be undone is agreed to by name.** The game launches an attack from a pod without the
+  warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
+  read from the option before it is pressed and checked again when the game makes the launch.
+- **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.
