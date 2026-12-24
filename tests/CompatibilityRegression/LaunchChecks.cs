@@ -29,6 +29,7 @@ internal static partial class Program
         Test("PO5_arrival_type", CheckArrivalType);
         Test("PO6_unloaded_pods", CheckUnloadedPods);
         Test("PO7_shuttle_buttons", CheckShuttleButtons);
+        Test("PO8_second_load", CheckSecondLoad);
     }
 
     private static string[] Ids(params string[] ids)
@@ -81,6 +82,14 @@ internal static partial class Program
         ExpectCommandError(Conflict, () => WantedLoad(Ids("stranger"), LaunchSupplies()));
     }
 
+    private static void CheckSecondLoad()
+    {
+        Func<bool, string, string> refusal = (loading, button) => (string)Invoke(LoadingType, "LoadRefusal", loading, button);
+        Check(refusal(true, null).Contains("action cancel"), "pods already loading take no second load, though the game shows its button");
+        Check(refusal(true, "no fuel").Contains("action cancel"), "being loaded is said before the button's own reason");
+        Check(refusal(false, null) == null && refusal(false, "no fuel") == "no fuel", "otherwise the button decides");
+    }
+
     private static void CheckLaunchRange()
     {
         Func<int, int, int, string> refusal = (distance, now, ever) => (string)Invoke(FlightType, "RangeRefusal", distance, now, ever);
@@ -91,6 +100,10 @@ internal static partial class Program
         Check(refusal(int.MaxValue, int.MaxValue, int.MaxValue).Contains("MaximumRange"), "a place with no way to it is out of range, whatever the range");
         Check(Invoke(FlightType, "Finite", double.PositiveInfinity) == null && Invoke(FlightType, "Finite", (double)int.MaxValue) == null, "no limit is left out");
         Check((double)Invoke(FlightType, "Finite", (double)LaunchFar) == LaunchFar, "a limit is given");
+        Func<float, int, object> range = (fuel, game) => Invoke(FlightType, "Range", fuel, game);
+        Check(Convert.ToInt32(range(0f, int.MaxValue)) == 0 && range(0f, int.MaxValue) != null, "an empty pod goes nowhere, though the game gives it no limit");
+        Check(range(float.PositiveInfinity, int.MaxValue) == null, "one that burns no fuel has no limit");
+        Check(Convert.ToInt32(range(1f, LaunchFar)) == LaunchFar, "with fuel the range is the game's");
     }
 
     private static void CheckArrivalChoice()

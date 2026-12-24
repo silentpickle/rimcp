@@ -199,7 +199,8 @@ read at once, where a tool per question would each need its own.
   previews a route, and dropping cargo stays apart because it destroys things.
 - **Merging goes through the world selection.** The game merges the caravans that are selected, so
   they are selected for the call and the player's own selection is put back. Its question before one
-  of two shuttles is destroyed then still comes, for `answer_dialog`.
+  of two shuttles is destroyed then still comes, for `answer_dialog`. The game keeps one shared list for
+  that question and merges whatever is in it when it is answered, so another merge is refused until then.
 - **Splitting fills in the game's split window without showing it**, as caravan drafts do.
 ## Naming windows
 
@@ -461,6 +462,9 @@ read at once, where a tool per question would each need its own.
   a frame is drawn. The player's own window is never touched: a call is refused while it is open.
 - **Loading and launching are one tool with two actions.** Colonists take hours to load, so they can't
   be one call, and they share the pods, the target and the refusals.
+- **A load can't be changed, only canceled.** The game keeps its load button on pods that are loading,
+  and accepting its window again puts out whatever the new list leaves out. A caller adding one
+  forgotten item would lose the rest, so a second load is refused.
 - **The arrivals are the game's menu.** Every kind of world object adds its own options, and mods add
   more, so the options are read from the game and chosen by label, never listed here.
 - **What can't be undone is agreed to by name.** The game launches an attack from a pod without the

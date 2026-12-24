@@ -132,7 +132,7 @@ namespace RiMCP.Command
                 Dto.Field("accepted", refusal == null),
                 Dto.Field("blockedBy", refusal),
                 Dto.Field("tilesAway", Finite(distance)),
-                Dto.Field("rangeNow", Finite(launchable.MaxLaunchDistanceAtFuelLevel(Fuel, tile.Layer))),
+                Dto.Field("rangeNow", Range(Fuel, launchable.MaxLaunchDistanceAtFuelLevel(Fuel, tile.Layer))),
                 Dto.Field("fuelNeeded", Finite(FuelNeeded)),
                 Dto.Field("fuel", Finite(Fuel)),
                 Dto.Field("stillToLoad", StillToLoad),
@@ -145,6 +145,12 @@ namespace RiMCP.Command
         internal static object Finite(double value)
         {
             return double.IsInfinity(value) || value >= int.MaxValue ? null : (object)value;
+        }
+
+        // The game's range for an empty tank is no limit at all, the same as for a pod that burns nothing.
+        internal static object Range(float fuel, int gameRange)
+        {
+            return fuel > 0 ? Finite(gameRange) : 0;
         }
 
         private bool NoWayBack()

@@ -265,8 +265,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   refused plans and the expansion limit, partitions and line openings.
 - `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
   duration and the map edge.
-- `CaravanOrderChecks.cs`: which arguments each `order_caravan` action takes, who must stay in a split, and
-  which caravan buttons are pressed.
+- `CaravanOrderChecks.cs`: which arguments each `order_caravan` action takes, who must stay in a split,
+  which caravan buttons are pressed, and a merge that waits for an earlier one's question.
 - `CaravanCargoChecks.cs`: `drop_caravan_cargo`'s arguments, the row each line names, and the warning that
   dropped goods are destroyed.
 - `CaravanArrivalChecks.cs`: which arrival each caravan action makes at a target, peace talks included, the
@@ -291,7 +291,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   goodwill limits.
 - `CaravanSettleChecks.cs`: which actions take a tile, tile ids, the search for tiles nearby, and
   `settle_caravan`'s refusal without `confirm`.
-- `LaunchChecks.cs`: load lines and counts, launch range, choosing an arrival, reading its kind from the
+- `LaunchChecks.cs`: load lines and counts, a second load refused, launch range, choosing an arrival, reading its kind from the
   game's option, and what is still to load.
 - `BillWorkerChecks.cs`: which workers a bill's menu offers for a recipe, and how a restriction reads.
 - `AutonomousBillChecks.cs`: when a gestator's bill keeps the others waiting, a cycle's time left, and

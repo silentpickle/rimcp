@@ -665,7 +665,8 @@ To found another colony:
 An overweight caravan (`massUsed` over `massCapacity`) can't move, and a lighter one is faster.
 `list_caravans` with `include: ["inventory"]` lists its cargo, heaviest first, and
 `drop_caravan_cargo` drops some by `thing` and `count`. **The game destroys what is dropped.** Without
-`destroy: true` the tool only says what would be lost and the load after.
+`destroy: true` the tool only says what would be lost and the load after. Wastepacks also pollute the
+tile and cost goodwill with the faction of a settlement near it, which can turn hostile.
 
 `order_caravan` gives a caravan its other orders: `pause` and `resume`, `stop`, `merge` with
 `caravanIds` on the same tile, and `split` with the `pawnIds` who leave and the cargo they take in
@@ -697,13 +698,14 @@ ship goes through `preview_trade` and `commit_trade`.
 ### Transport pods and shuttles
 
 1. `preview_launch` lists the pods and shuttles on the map: `state` (`empty`, `loading`, `loaded`), mass,
-   `fuel`, `rangeTiles`, and `cannotLoad` or `cannotLaunch` with the game's reason.
+   `fuel`, `rangeTiles` (left out when there is no limit), and `cannotLoad` or `cannotLaunch` with why.
 2. `preview_launch` with `podIds` and `view` `pawns` or `supplies` gives what can go aboard. Pods next to
    each other can be one group; a shuttle goes alone.
 3. `preview_launch` with `podIds`, `pawnIds` and `supplies` checks the load: `accepted` or `blockedBy`,
    and mass against capacity. Add `targetId` or `tile` for the distance, range and fuel of the flight.
 4. `commit_launch` with `action: "load"` and the same selection. The load is exactly what is named.
-   Colonists carry it aboard and walk in as time passes; `stillToLoad` empties as they do.
+   Colonists carry it aboard and walk in as time passes; `stillToLoad` empties as they do. Pods already
+   loading or loaded take no second load (`cannotLoad`): use `action: "cancel"`, then load everything again.
 5. `preview_launch` with `podIds` and the target again: `flight.arrivals` has the game's choices there. One
    with `needsCell` takes `x` and `z` on that map. One with `war` or `loses` can't be taken back.
 6. `commit_launch` with `action: "launch"`, the target, and `arrival` copied from the preview. A question

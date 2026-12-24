@@ -22,6 +22,7 @@ namespace RiMCP.Command
         private static readonly MethodInfo TryAccept = Window.GetMethod("TryAccept", Private);
         private static readonly PropertyInfo MassUsage = Window.GetProperty("MassUsage", Private);
         private static readonly PropertyInfo MassCapacity = Window.GetProperty("MassCapacity", Private);
+        private const string AlreadyLoading = "It is already loading or loaded, and a new load would put out whatever it does not name. Launch it, or use commit_launch with action cancel to unload it and start over.";
         private static readonly object[] Hooks = { Transferables, CountsChanged, NeedsConfirmation, CheckForErrors, TryAccept, MassUsage, MassCapacity };
 
         private readonly Dialog_LoadTransporters dialog;
@@ -80,27 +81,49 @@ namespace RiMCP.Command
             return pod.CompGetGizmosExtra().OfType<Command_LoadToTransporter>().FirstOrDefault();
         }
 
+        // Why no load can be ordered for a pod now, or null.
         public static string Refusal(CompTransporter pod)
+        {
+            return LoadRefusal(pod.LoadingInProgressOrReadyToLaunch, ButtonRefusal(pod));
+        }
+
+        // The game keeps its load button on a loading pod. Why: docs/DESIGN.md#transport-pods-and-shuttles
+        internal static string LoadRefusal(bool loading, string button)
+        {
+            return loading ? AlreadyLoading : button;
+        }
+
+        public static void RequireLoadable(List<CompTransporter> pods)
+        {
+            RequireNone(pods, Refusal);
+        }
+
+        private static string ButtonRefusal(CompTransporter pod)
         {
             Command_LoadToTransporter button = ButtonOf(pod);
             if (button == null)
             {
-                return pod.LoadingInProgressOrReadyToLaunch ? "It is already loading. Launch it, or commit_launch with action cancel to start over." : "The game does not offer to load it now.";
+                return "The game does not offer to load it now.";
             }
             return button.Disabled ? GameText.Clean(button.disabledReason) : null;
         }
 
-        // The buttons of the pods together, as if they were all selected when one was pressed.
-        private static Command_LoadToTransporter LoadCommand(List<CompTransporter> pods)
+        private static void RequireNone(List<CompTransporter> pods, Func<CompTransporter, string> refusalOf)
         {
             foreach (CompTransporter pod in pods)
             {
-                string refusal = Refusal(pod);
+                string refusal = refusalOf(pod);
                 if (refusal != null)
                 {
                     throw new CommandException(HttpStatus.Conflict, GameText.Clean(pod.parent.LabelCap) + ": " + refusal);
                 }
             }
+        }
+
+        // The buttons of the pods together, as if they were all selected when one was pressed.
+        private static Command_LoadToTransporter LoadCommand(List<CompTransporter> pods)
+        {
+            RequireNone(pods, ButtonRefusal);
             if (pods.Count > 1 && (!pods[0].Groupable || pods.Any(pod => pod.parent.def != pods[0].parent.def)))
             {
                 throw new CommandException(HttpStatus.Conflict, "Only pods of one kind can be loaded together, and a shuttle goes alone.");
