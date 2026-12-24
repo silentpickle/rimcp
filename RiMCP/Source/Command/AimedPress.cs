@@ -107,13 +107,13 @@ namespace RiMCP.Command
 
         private static string Refusal(Targeter targeter, LocalTargetInfo aim, Map map)
         {
+            if (Ends == null || Action == null || (targeter.targetingSource == null && Action.GetValue(targeter) == null))
+            {
+                return "It started targeting that RimMCP cannot read.";
+            }
             if (targeter.targetingSource != null)
             {
                 return Targets.Check(targeter.targetingSource, aim, map);
-            }
-            if (Action.GetValue(targeter) == null || Ends == null)
-            {
-                return "It started targeting that RimMCP cannot read.";
             }
             Func<LocalTargetInfo, bool> validator = Validator.GetValue(targeter) as Func<LocalTargetInfo, bool>;
             return Targets.Check(Parameters.GetValue(targeter) as TargetingParameters, aim, map) ?? (validator == null ? null : Reason(validator, aim));
