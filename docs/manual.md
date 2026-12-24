@@ -509,7 +509,8 @@ to one pawn.
 A workbench that does the work itself, such as a mech gestator, takes one bill at a time. A started
 bill has `forming`: its `stage` (`gathering`, `preparing` waits for the mechanitor to start the next
 cycle, `forming`, `formed` waits for the mechanitor to finish), cycles done and in all, and the time
-left in the cycle. The other bills there show the blocker `workbenchBusy`, and `wasteContainerFull`
+left in the cycle. Deleting a bill whose new mech is in the gestator destroys the mech; the reply names it in
+`destroyedMech`. The other bills there show the blocker `workbenchBusy`, and `wasteContainerFull`
 means wastepacks have to be hauled out first. `noWorker` adds the game's own `reasons`, such as too
 little bandwidth.
 
@@ -520,7 +521,8 @@ materials. `status` there is the inspector's text, with what it waits for and th
 
 `list_operations` with a `pawnId` reads that patient's Health tab: `booked` operations in order, and
 `offered`, what the game lets you book now. A row's `parts` are the body parts it can be done on; pass
-one's `part` number. `disabledReason` is the game's own. An operation whose implant or drug isn't on the
+one's `part` number. `disabledReason` is the game's own, or says that a xenogerm or embryo is booked from
+the item. An operation whose implant or drug isn't on the
 map is not listed, as in game. `noOperations` says the game takes none on this pawn now, such as a guest
 who can still walk. Without a `pawnId`, it lists every patient with something booked.
 

@@ -101,6 +101,9 @@ internal static partial class Program
         Func<string, string[], string> reason = (reported, missing) => (string)Invoke(SurgeryOptionsType, "DisabledReason", reported, missing);
         Check(reason(null, Array.Empty<string>()) == null && reason("", Array.Empty<string>()) == null, "nothing missing leaves it enabled");
         Check(reason("Too small", NoMedicine) == "Too small", "the game's own reason comes before missing ingredients");
+        Func<Type, object> fromItem = worker => Invoke(SurgeryOptionsType, "BookedFromItem", new RecipeDef { defName = "RegressionItem", workerClass = worker });
+        Check(fromItem(typeof(Recipe_ImplantXenogerm)) != null && fromItem(typeof(Recipe_ImplantEmbryo)) != null, "a xenogerm or embryo is booked from the item");
+        Check(fromItem(typeof(Recipe_RemoveBodyPart)) == null, "any other operation is booked here");
         Check(reason(null, NoMedicineOrWood) == "no medicine, no wood", "each missing ingredient is named");
     }
 
@@ -136,7 +139,7 @@ internal static partial class Program
         Check(percent(1f) == WholePercent && percent(AboveCertain) == WholePercent, "never above 100");
         Check(percent(LikelyChance) == LikelyPercent, "a chance reads as a whole percent");
         Func<SurgeryOutcomeEffectDef, object> death = effect => Invoke("RiMCP.Read.SurgeryDoctors", "DeathIfFailsPercent",
-            new RecipeDef { surgeryOutcomeEffect = effect, deathOnFailedSurgeryChance = LikelyChance });
+            HealthPawn(), new RecipeDef { surgeryOutcomeEffect = effect, deathOnFailedSurgeryChance = LikelyChance });
         Check(death(null) == null, "an operation that can't fail has no chance of death");
         Check((int)death(new SurgeryOutcomeEffectDef()) == LikelyPercent, "one that can fail gives the recipe's");
     }
@@ -181,6 +184,7 @@ internal static partial class Program
         Check(kind(remove, null, none) == null, "an operation on the whole body takes no part");
         Check(kind(install, leg, none) == "losesPart", "a prosthetic in place of a healthy part loses that part");
         Check(kind(install, leg, new[] { OnPart(typeof(Hediff), leg, true) }) == null, "one in place of a diseased part is the cure");
+        Check(kind(install, leg, new[] { OnPart(typeof(Hediff_Injury), leg, true) }) == "losesPart", "a bruise heals, so the part under it is still a loss");
         Check(kind(install, leg, new[] { OnPart(typeof(Hediff_MissingPart), leg, true) }) == null, "one where the part is gone loses nothing");
         Check(kind(typeof(Recipe_RemoveImplant), leg, none) == null, "an implant comes out without the part");
     }

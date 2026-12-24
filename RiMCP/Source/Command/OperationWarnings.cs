@@ -84,8 +84,13 @@ namespace RiMCP.Command
         private static OperationWarning Kills(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
         {
             bool kills = recipe.Worker is Recipe_ExecuteByCut
-                || (recipe.Worker is Recipe_RemoveBodyPart && part != null && pawn.health.WouldDieAfterAddingHediff(HediffDefOf.MissingBodyPart, part, MissingPartSeverity));
+                || (recipe.Worker is Recipe_RemoveBodyPart && part != null && DiesWithout(pawn, part));
             return kills ? new OperationWarning("kills", "This operation kills " + pawn.LabelShortCap + ".", true) : null;
+        }
+
+        internal static bool DiesWithout(Pawn pawn, BodyPartRecord part)
+        {
+            return pawn.health.WouldDieAfterAddingHediff(HediffDefOf.MissingBodyPart, part, MissingPartSeverity);
         }
 
         private static OperationWarning LosesPart(Pawn pawn, RecipeDef recipe, BodyPartRecord part)
@@ -94,10 +99,16 @@ namespace RiMCP.Command
             {
                 return null;
             }
-            bool replacesHealthy = recipe.Worker is Recipe_InstallArtificialBodyPart && HealthUtility.PartRemovalIntent(pawn, part) == BodyPartRemovalIntent.Harvest;
+            bool replacesHealthy = recipe.Worker is Recipe_InstallArtificialBodyPart && !pawn.health.hediffSet.hediffs.Any(hediff => hediff.Part == part && IsLastingHarm(hediff));
             return replacesHealthy || recipe.Worker is Recipe_RemoveBodyPart
                 ? new OperationWarning("losesPart", pawn.LabelShortCap + " loses the natural " + part.Label + " for good.", true)
                 : null;
+        }
+
+        // Recipe_RemoveBodyPart.GetPartsToApplyOn's test for a part worth taking off: a wound that heals is no reason to replace it.
+        private static bool IsLastingHarm(Hediff hediff)
+        {
+            return hediff.Visible && hediff.def.isBad && (!(hediff is Hediff_Injury) || hediff.IsPermanent());
         }
 
         // A change of the whole body that no operation takes back and that doesn't pass.

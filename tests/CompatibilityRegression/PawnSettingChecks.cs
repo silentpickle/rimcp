@@ -35,6 +35,8 @@ internal static partial class Program
         string[] one = { "Human1" };
         string[] blank = { " " };
         Check(refusal(one, null, "allowedArea", null) == null && refusal(null, "Colonists", "allowedArea", null) == null, "pawnIds or a filter is enough");
+        Check(refusal(Array.Empty<string>(), "colonists", "allowedArea", null) == null, "an empty pawnIds leaves the choice to the filter");
+        Check(!(bool)Invoke(PrisonerService, "NamesPawns", (object)Array.Empty<string>()) && (bool)Invoke(PrisonerService, "NamesPawns", (object)one), "and only listed ids replace it");
         Check(refusal(null, null, "schedule", null) != null && refusal(one, "colonists", "schedule", null) != null, "neither and both are refused");
         Check(refusal(Enumerable.Repeat("Human1", TooManyPawns).ToArray(), null, "schedule", null) != null, "the batch has a limit");
         Check(refusal(blank, null, "schedule", null) != null, "an empty id is refused");

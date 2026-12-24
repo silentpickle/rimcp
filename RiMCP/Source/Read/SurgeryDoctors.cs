@@ -76,10 +76,14 @@ namespace RiMCP.Read
             return Percent(effect.GetQuality(bill.recipe, doctor, patient, new List<Thing>(), bill.Part, bill));
         }
 
-        // The recipe's own chance that a failed try kills. Null when the operation cannot fail.
-        public static int? DeathIfFailsPercent(RecipeDef recipe)
+        // The recipe's own chance that a failed try kills, which spares the Deathless. Null when the operation cannot fail.
+        public static int? DeathIfFailsPercent(Pawn patient, RecipeDef recipe)
         {
-            return recipe.surgeryOutcomeEffect == null ? (int?)null : Percent(recipe.deathOnFailedSurgeryChance);
+            if (recipe.surgeryOutcomeEffect == null)
+            {
+                return null;
+            }
+            return PawnReadService.IsDeathless(patient) ? 0 : Percent(recipe.deathOnFailedSurgeryChance);
         }
 
         internal static int Percent(float chance)
