@@ -18,7 +18,8 @@ namespace RiMCP.Command
     }
 
     // The game's trade deal, opened without its window: the same tradeables, prices, and silver
-    // accounting as Dialog_Trade, always closed again before the call returns.
+    // accounting as Dialog_Trade. The session closes again before the call returns, or goes back to
+    // the trade window that had it.
     internal static class TradeDeals
     {
         public const int MaxLines = 50;
@@ -28,7 +29,7 @@ namespace RiMCP.Command
         // for the game's label code, can name rows by def.
         internal static Func<Tradeable, string> LabelOf = tradeable => tradeable.Label;
 
-        // Opens a session with the trader, runs use, and closes the session whatever happens.
+        // Opens a session with the trader, runs use, and ends the session whatever happens.
         public static T With<T>(ITrader trader, Pawn negotiator, Func<TradeDeal, T> use)
         {
             return Open(trader, negotiator, false, use);
@@ -43,10 +44,12 @@ namespace RiMCP.Command
 
         private static T Open<T>(ITrader trader, Pawn negotiator, bool gift, Func<TradeDeal, T> use)
         {
-            if (TradeSession.Active)
+            string blocked = TradeWindow.OtherBlocked(trader);
+            if (blocked != null)
             {
-                throw new CommandException(HttpStatus.Conflict, "A trade is already open in game. Close the trade window first.");
+                throw new CommandException(HttpStatus.Conflict, blocked);
             }
+            HeldSession held = TradeWindow.IsOpen() ? new HeldSession() : null;
             // TradeSession.SetupWith without its warning and on-screen message; cannotSellReasons
             // reach the reply instead.
             TradeSession.trader = trader;
@@ -60,6 +63,7 @@ namespace RiMCP.Command
             finally
             {
                 Close();
+                held?.Restore();
             }
         }
 

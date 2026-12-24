@@ -23,14 +23,18 @@ All notable changes to this project are documented in this file.
 - **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
 
+- **Trading in an open trade window.** `preview_trade` and `commit_trade` cover the trader whose trade window is open, however it was opened, so a caravan met on the road can be traded with: answer **Trade**, then trade. The deal closes the window, and the reply's `blockingDetails` gives the question beneath it. `answer_dialog` can close the trade window without trading.
+
 ### Changed
 
+- A window that stops the clock, opened by an agent's own call, can be closed with `answer_dialog` when Escape would close it. Before, it was only listed in `windowsLeftForPlayer`.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.
 
 ### Fixed
 
+- `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
 ## [2.0.0] - 2026-11-28

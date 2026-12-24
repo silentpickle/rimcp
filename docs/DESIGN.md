@@ -35,6 +35,24 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   person, so `giveGifts` sends the caravan there without that arrival, and `commit_trade` gives the
   gift once it stands on the tile.
 
+## Trade windows
+
+- **A window an agent opened is never left without a way out.** Answering "Trade" to a caravan met on
+  the road opens the trade window over the question, and both hold the clock. `answer_dialog` can
+  close the trade window, and any other clock-stopping window an agent's call opened that Escape
+  would close.
+- **The window's trader is a trader like any other.** The game keeps a met caravan only in the
+  question's own code, so the open window is the one place to find it. `preview_trade` lists its
+  trader first, and `commit_trade` trades and then closes the window, as the Accept button does.
+- **The deal is worked out beside the window's own.** The session goes back to the window after each
+  call, so numbers the player has typed there survive a preview.
+- **Only the window's trader can be traded with while it is open.** Another deal would change goods
+  the window is already showing.
+- **An open window is what counts, not an active session.** The game never closes its trade session,
+  so after one trade by hand `TradeSession.Active` stays true for good.
+- **Windows the player opened are not offered for closing**, except the trade window: they are the
+  player's to finish.
+
 ## Mech control groups
 
 - **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no

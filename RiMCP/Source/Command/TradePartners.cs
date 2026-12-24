@@ -10,12 +10,14 @@ using Verse.AI;
 namespace RiMCP.Command
 {
     // Who the colony can trade with: a ship in orbit over the map (through a comms console), a
-    // trader pawn on the map, or a settlement a colony caravan is visiting.
+    // trader pawn on the map, a settlement a colony caravan is visiting, or whoever the trade window on
+    // screen is with, such as a caravan met on the road.
     internal sealed class TradePartner
     {
         public const string Orbital = "orbital";
         public const string TraderPawn = "pawn";
         public const string Settlement = "settlement";
+        public const string MetCaravan = "caravan";
 
         public string Id;
         public string Kind;
@@ -25,6 +27,8 @@ namespace RiMCP.Command
         public Caravan Caravan;
         // Asked about for a gift, not a trade: the game's rules for who takes one differ.
         public bool Gift;
+        // The game's trade window is open with this trader.
+        public bool InWindow;
 
         public string Delivery
         {
@@ -52,6 +56,7 @@ namespace RiMCP.Command
                 Dto.Field("traderKind", Trader.TraderKind?.defName),
                 Dto.Field("faction", Trader.Faction?.Name),
                 Dto.Field("caravanId", Caravan?.ID),
+                Dto.Field("windowOpen", InWindow ? (bool?)true : null),
                 Dto.Field("blockedBy", TradePartners.Blocked(this)));
         }
     }
@@ -61,13 +66,20 @@ namespace RiMCP.Command
         // Every partner reachable now from the map (or, with no map, from colony caravans).
         public static IEnumerable<TradePartner> All(Map map)
         {
-            return Ships(map).Concat(TraderPawns(map)).Concat(Settlements(CaravanVisitUtility.SettlementVisitedNow));
+            return WithWindow(Ships(map).Concat(TraderPawns(map)).Concat(Settlements(CaravanVisitUtility.SettlementVisitedNow)));
+        }
+
+        // The open trade window's trader comes first, and only once.
+        private static IEnumerable<TradePartner> WithWindow(IEnumerable<TradePartner> found)
+        {
+            TradePartner open = TradeWindow.Partner();
+            return open == null ? found : new[] { open }.Concat(found.Where(partner => !ReferenceEquals(partner.Trader, open.Trader)));
         }
 
         // Every partner a gift could go to: those above, and hostile settlements a caravan waits at.
         public static IEnumerable<TradePartner> AllForGifts(Map map)
         {
-            foreach (TradePartner partner in Ships(map).Concat(TraderPawns(map)).Concat(Settlements(TradeGifts.SettlementAt)))
+            foreach (TradePartner partner in WithWindow(Ships(map).Concat(TraderPawns(map)).Concat(Settlements(TradeGifts.SettlementAt))))
             {
                 partner.Gift = true;
                 yield return partner;
@@ -89,7 +101,7 @@ namespace RiMCP.Command
             TradePartner found = partners.FirstOrDefault(partner => Matches(partner, traderId));
             if (found == null)
             {
-                throw new CommandException(HttpStatus.NotFound, "No trader '" + traderId + "'. Call preview_trade without traderId to list the ships in orbit, trader pawns on the map, and settlements a caravan is visiting.");
+                throw new CommandException(HttpStatus.NotFound, "No trader '" + traderId + "'. Call preview_trade without traderId to list the ships in orbit, trader pawns on the map, settlements a caravan is visiting, and the trader of an open trade window.");
             }
             return found;
         }
@@ -142,7 +154,7 @@ namespace RiMCP.Command
         // Why the colony cannot trade with this partner now, or give it a gift, or null.
         public static string Blocked(TradePartner partner)
         {
-            return partner.Gift ? TradeGifts.Blocked(partner) : TradeBlocked(partner);
+            return TradeWindow.OtherBlocked(partner.Trader) ?? (partner.Gift ? TradeGifts.Blocked(partner) : TradeBlocked(partner));
         }
 
         public static string TradeBlocked(TradePartner partner)
@@ -154,6 +166,10 @@ namespace RiMCP.Command
             if (partner.Trader.TradeCurrency != TradeCurrency.Silver)
             {
                 return partner.Trader.TraderName + " trades for royal favor, which agents cannot trade yet.";
+            }
+            if (partner.InWindow)
+            {
+                return partner.Gift ? null : TradeWindow.TradeBlocked();
             }
             switch (partner.Kind)
             {
@@ -228,7 +244,7 @@ namespace RiMCP.Command
             return reachable ? null : ReadUtil.PawnName(pawn) + " cannot reach a powered comms console.";
         }
 
-        public static NegotiatorOption Option(TradePartner partner, Pawn pawn)
+        public static NegotiatorOption Option(Pawn pawn, string problem)
         {
             return new NegotiatorOption
             {
@@ -236,7 +252,7 @@ namespace RiMCP.Command
                 Id = pawn.ThingID,
                 LoadId = pawn.GetUniqueLoadID(),
                 Name = ReadUtil.PawnName(pawn),
-                Problem = NegotiatorProblem(partner, pawn),
+                Problem = problem,
                 PriceImprovement = pawn.GetStatValue(StatDefOf.TradePriceImprovement),
                 Social = pawn.skills?.GetSkill(SkillDefOf.Social)?.Level
             };
@@ -244,7 +260,9 @@ namespace RiMCP.Command
 
         public static NegotiatorOption Negotiator(TradePartner partner, string negotiatorId)
         {
-            return NegotiatorChoice.Pick(Candidates(partner).Select(pawn => Option(partner, pawn)).ToList(), negotiatorId);
+            return partner.InWindow
+                ? TradeWindow.Negotiator(negotiatorId)
+                : NegotiatorChoice.Pick(Candidates(partner).Select(pawn => Option(pawn, NegotiatorProblem(partner, pawn))).ToList(), negotiatorId);
         }
     }
 
@@ -257,13 +275,14 @@ namespace RiMCP.Command
         public string Problem;
         public float PriceImprovement;
         public int? Social;
+        public bool InWindow;
 
         public object Describe(bool requested)
         {
             return Dto.Obj(
                 Dto.Field("pawnId", Id),
                 Dto.Field("name", Name),
-                Dto.Field("chosen", requested ? "requested" : "best"),
+                Dto.Field("chosen", InWindow ? "tradeWindow" : requested ? "requested" : "best"),
                 Dto.Field("tradePriceImprovement", Math.Round(PriceImprovement, NegotiatorChoice.PriceDigits)),
                 Dto.Field("socialSkill", Social));
         }

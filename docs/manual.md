@@ -480,7 +480,7 @@ reforming while threats remain.
 ### Trading
 
 Trading uses the game's own trade deal without opening the trade window: the same tradeables,
-prices and silver as the window shows.
+prices and silver as the window shows. When the window is open already, the tools trade in it.
 
 1. `preview_trade` without `traderId` lists who the colony can trade with: ships in orbit over the
    map (`PassingShip_N`), trader pawns on the map (their pawn id), and settlements a colony caravan
@@ -498,7 +498,16 @@ prices and silver as the window shows.
 
 The negotiator does not walk to the console or trader; the trade happens at once. Goods bought from
 a ship arrive by drop pod near the trade beacons, and goods sold must be beside a powered beacon. A
-trader pawn's goods are placed beside it; a caravan's go into its inventory. Traders that take royal
+trader pawn's goods are placed beside it; a caravan's go into its inventory.
+
+A caravan met on the road asks a question first. Answer **Trade** with `answer_dialog`: the game opens
+its trade window over the question. `preview_trade` then lists the met caravan with `windowOpen: true`,
+and `commit_trade` trades and closes the window. To leave without trading, close the window with
+`answer_dialog`. Either way the question is back: trade again, or answer **Move on** to free the clock.
+The same works for a trade window opened any other way. While one is open, only its trader can be
+traded with, and its negotiator is the one the game chose.
+
+Traders that take royal
 favor are not supported.
 
 #### Gifts

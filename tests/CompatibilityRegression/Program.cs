@@ -121,6 +121,7 @@ internal static partial class Program
         RegisterTradePreviewChecks();
         RegisterTradeCommitChecks();
         RegisterTradeGiftChecks();
+        RegisterTradeWindowChecks();
         RegisterMechGroupChecks();
         RegisterFightPlanChecks();
         RegisterBridgeServerChecks();
