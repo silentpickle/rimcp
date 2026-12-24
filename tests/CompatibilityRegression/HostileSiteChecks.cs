@@ -1,0 +1,112 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Verse;
+
+// Hostile sites (a sleeping mechanoid cluster, turrets, a hive): how things are joined into one
+// site, what state and danger a site has, and its row. Finding them needs a live map.
+internal static partial class Program
+{
+    private const int JoinReach = 12;
+    private const int FarCell = 75;
+    private const int DayTicks = 60000;
+    private const float SiteShortRange = 25f;
+    private const float SiteLongRange = 32f;
+    private const int LaterTicks = 90000;
+
+    private static void RegisterHostileSiteChecks()
+    {
+        Test("HS1_cells_joined", CheckCellsJoined);
+        Test("HS2_site_state", CheckSiteState);
+        Test("HS3_site_level", CheckSiteLevel);
+        Test("HS4_cluster_entry", CheckClusterEntry);
+    }
+
+    private static IntVec3[][] GroupCells(int reach, params IntVec3[] cells)
+    {
+        var groups = (IEnumerable)Invoke("RiMCP.Read.CellGroups", "Group", cells, reach);
+        return groups.Cast<IEnumerable<IntVec3>>().Select(group => group.ToArray()).ToArray();
+    }
+
+    private static void CheckCellsJoined()
+    {
+        var first = new IntVec3(0, 0, 0);
+        var onReach = new IntVec3(JoinReach, 0, 0);
+        var pastReach = new IntVec3(JoinReach + 1, 0, 0);
+        Check(GroupCells(JoinReach, first, onReach).Length == 1, "cells exactly the reach apart are one group");
+        Check(GroupCells(JoinReach, first, pastReach).Length == 2, "cells one further are two");
+        Check(GroupCells(JoinReach, first, onReach, new IntVec3(JoinReach, 0, JoinReach)).Length == 1, "a chain of cells is one group");
+        Check(GroupCells(JoinReach, first, first).Single().Length == 1, "a cell given twice is counted once");
+        Check(GroupCells(JoinReach).Length == 0, "no cells, no groups");
+    }
+
+    private static object HostileThing(string def, string state, bool attacks, int x, int? ticksLeft = null, float? range = null)
+    {
+        object value = Enum.Parse(ReadType("HostileState"), state);
+        return NewRead("HostileThing", "Id", def + x, "Def", def, "Label", def, "Cell", new IntVec3(x, 0, 0), "State", value, "Attacks", attacks, "TicksLeft", ticksLeft, "Range", range);
+    }
+
+    private static IList HostileThings(params object[] things)
+    {
+        IList list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(ReadType("HostileThing")));
+        foreach (object thing in things)
+        {
+            list.Add(thing);
+        }
+        return list;
+    }
+
+    private static string SiteState(params object[] things)
+    {
+        return Decide("HostileSites", "StateOf", HostileThings(things));
+    }
+
+    private static void CheckSiteState()
+    {
+        object asleep = HostileThing("Turret", "Dormant", true, 0);
+        object awake = HostileThing("Turret", "Active", true, 1);
+        object adjuster = HostileThing("ClimateAdjuster", "Active", false, 2);
+        object countdown = HostileThing("ActivatorCountdown", "Countdown", false, 2, DayTicks);
+        object spent = HostileThing("ActivatorCountdown", "Disabled", false, 2);
+        Check(SiteState(asleep, adjuster) == "Dormant", "a running climate adjuster does not make a sleeping cluster active");
+        Check(SiteState(asleep, adjuster, countdown) == "Countdown", "a countdown outranks sleep");
+        Check(SiteState(asleep, countdown, awake) == "Active", "one waking turret makes the site active");
+        Check(SiteState(adjuster, spent) == "Active", "a climate adjuster alone is active");
+        Check(SiteState(spent) == "Disabled", "a spent activator alone is disabled");
+    }
+
+    private static string SiteLevel(string state, int? ticksLeft)
+    {
+        return Decide("HostileSites", "LevelOf", Enum.Parse(ReadType("HostileState"), state), ticksLeft);
+    }
+
+    private static void CheckSiteLevel()
+    {
+        Check(SiteLevel("Active", null) == "Major", "an active site is major");
+        Check(SiteLevel("Dormant", null) == "Minor", "a sleeping site is minor");
+        Check(SiteLevel("Disabled", null) == "Minor", "a disabled site is minor");
+        Check(SiteLevel("Countdown", DayTicks) == "Minor", "a countdown of a whole day is minor");
+        Check(SiteLevel("Countdown", DayTicks - 1) == "Major", "a countdown under a day is major");
+    }
+
+    // The cluster that read as zero threats: sleeping turrets, a countdown and a climate adjuster.
+    private static void CheckClusterEntry()
+    {
+        IList things = HostileThings(
+            HostileThing("Turret", "Dormant", true, 0, null, SiteShortRange),
+            HostileThing("Turret", "Dormant", true, 1, null, SiteLongRange),
+            HostileThing("ActivatorCountdown", "Countdown", false, JoinReach, LaterTicks),
+            HostileThing("ClimateAdjuster", "Active", false, 2),
+            HostileThing("Hive", "Active", true, FarCell));
+        object[] sites = ((IEnumerable)Invoke("RiMCP.Read.HostileSites", "Join", things)).Cast<object>().ToArray();
+        Check(sites.Length == 2, "the cluster is one site and the far hive another: " + sites.Length);
+        object cluster = sites[0];
+        Func<string, object> read = name => cluster.GetType().GetProperty(name, Members).GetValue(cluster);
+        Check(read("State").ToString() == "Countdown", "the cluster is counting down: " + read("State"));
+        Check((int?)read("TicksLeft") == LaterTicks, "it names the ticks left");
+        Check(read("Level").ToString() == "Minor", "with more than a day left it is minor");
+        Check(((ICollection)cluster.GetType().GetField("Things", Members).GetValue(cluster)).Count == things.Count - 1, "everything in the cluster is in its entry");
+    }
+}

@@ -178,6 +178,7 @@ namespace RiMCP.Read
             (snapshot, rows) => snapshot.AddExposedRow(rows),
             (snapshot, rows) => snapshot.AddHungryRow(rows),
             (snapshot, rows) => snapshot.AddThreatRows(rows),
+            (snapshot, rows) => snapshot.AddHostileSiteRow(rows),
             (snapshot, rows) => snapshot.AddLowFoodRow(rows),
             (snapshot, rows) => snapshot.AddRottingRow(rows),
             (snapshot, rows) => snapshot.AddWorkRow(rows)
@@ -242,6 +243,17 @@ namespace RiMCP.Read
             Add(rows, Threats.Hostiles, "threat", "hostilesPresent", DangerLevel.Major, "Hostile pawns are on the map.", "list_threats");
             Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", DangerLevel.Major, "Manhunters, or predators hunting the colony's people or animals.", "list_threats");
             Add(rows, Threats.Fires, "fire", "fires", DangerLevel.Major, "Fires are burning in the home area.", "list_threats");
+        }
+
+        private void AddHostileSiteRow(List<Dictionary<string, object>> rows)
+        {
+            if (Threats == null || Threats.Sites.Count == 0)
+            {
+                return;
+            }
+            rows.Add(Row("threat", "hostileSites", Threats.Sites.Max(site => site.Level),
+                "Hostile turrets, hives or a mechanoid cluster stand on the map: keep out of turret range. A dormant site wakes when attacked or approached, or when its countdown ends.",
+                Threats.Sites.Count, "list_threats?detail=full", Threats.Sites.Take(MaxExamples).Select(site => site.Brief(map))));
         }
 
         private void AddLowFoodRow(List<Dictionary<string, object>> rows)

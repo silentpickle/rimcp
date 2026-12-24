@@ -194,6 +194,10 @@ Start every session with `get_game_context`, then `get_colony_status` or `get_tu
 Dangers are defined once: the digest's `risks` counts them, and `get_colony_status` `topRisks` and
 `list_threats` `dangers` list them. Drill down only when a decision needs more.
 
+`list_threats` `threats` has a row for each waking hostile pawn, manhunter, hunting predator and fire in
+the home area, and one `hostileSite` row for each mechanoid cluster, turret nest or hive, asleep or
+awake. Read a site's `state`, `ticksLeft` and `turretRange` before sending anyone past it.
+
 ### Read controls shared by most reads
 
 | Control | Effect |

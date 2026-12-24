@@ -44,3 +44,16 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Hostile sites
+
+- **A site is what stands close together.** The game keeps no list of a mechanoid cluster's parts
+  once it has landed, so things within 12 cells of each other are joined. One rule covers clusters,
+  turret nests, hives and siege guns, and a big cluster stays one entry.
+- **Only what can attack or wake is listed.** Attack targets, the game's own mech cluster threats
+  (`GenHostility.IsDefMechClusterThreat`) and buildings that sleep, count down, watch for movement
+  or change the weather. A hostile base's walls and beds are not dangers.
+- **What attacks decides the state.** A cluster's climate adjuster runs while its turrets sleep, so
+  the site reads `dormant` until something that shoots or bites is awake.
+- **A sleeping mechanoid belongs to its site.** It has no row of its own, so `total` counts rows.
+  `hostiles` still counts it, as it did before, because stop conditions and pacing read that number.
