@@ -210,7 +210,8 @@ namespace RiMCP.Shared
         public const string Cells = "cells";
         public const int MaxDetailedCells = 64;
         public static string[] Layers => new[] { Roof, Designations, "terrain", "fertility", "passable", "zone", "area", "room",
-            "temperature", "building", "blueprint", "item", "plant", "pawn", "effects", "soilPatch", "ore", "buildSite", "reach", "chokepoints" };
+            "temperature", "building", "blueprint", "item", "plant", "pawn", "effects", "soilPatch", "ore", "buildSite", "reach", "chokepoints",
+            "light", "beauty", "pathCost", "snow", "gas", "pollution", "filth", "plan" };
         public const int DefaultGridSize = 32;
         public const int MaxFineGridSize = 40;
         public const int MaxCoarseGridSize = 48;
