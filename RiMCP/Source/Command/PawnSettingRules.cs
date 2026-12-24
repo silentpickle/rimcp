@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI.Group;
 
@@ -43,6 +44,11 @@ namespace RiMCP.Command
         public bool KnowsDig;
         public bool KnowsForage;
         public bool AutoSlaughters;
+        public bool InCaravan;
+        public bool LastCaravanOwner;
+        public bool FreeOnMap;
+        public bool Lodger;
+        public bool Downed;
 
         public static PawnStanding Of(Pawn pawn)
         {
@@ -52,6 +58,7 @@ namespace RiMCP.Command
             AddSettings(standing, pawn);
             AddTrackers(standing, pawn);
             AddTraining(standing, pawn);
+            AddPlace(standing, pawn);
             return standing;
         }
 
@@ -111,6 +118,16 @@ namespace RiMCP.Command
             standing.AutoSlaughters = pawn.IsAnimal && AutoSlaughterManager.CanEverAutoSlaughter(pawn);
         }
 
+        private static void AddPlace(PawnStanding standing, Pawn pawn)
+        {
+            Caravan caravan = pawn.GetCaravan();
+            standing.InCaravan = caravan != null;
+            standing.LastCaravanOwner = caravan != null && !caravan.PawnsListForReading.Any(other => other != pawn && caravan.IsOwner(other));
+            standing.FreeOnMap = pawn.IsFreeColonist && pawn.Spawned;
+            standing.Lodger = pawn.IsQuestLodger();
+            standing.Downed = pawn.Downed;
+        }
+
         // A trainable from an expansion that is off has no def.
         private static bool Knows(Pawn pawn, TrainableDef trainable)
         {
@@ -141,6 +158,7 @@ namespace RiMCP.Command
         public const string AnimalDig = "animalDig";
         public const string AnimalForage = "animalForage";
         public const string AutoSlaughter = "autoSlaughter";
+        public const string Banish = "banish";
 
         private static readonly KeyValuePair<string, Func<PawnStanding, string>>[] Rules =
         {
@@ -163,6 +181,7 @@ namespace RiMCP.Command
             Rule(AnimalDig, pawn => TrainedRefusal(pawn, pawn.KnowsDig, "digging")),
             Rule(AnimalForage, pawn => TrainedRefusal(pawn, pawn.KnowsForage, "foraging")),
             Rule(AutoSlaughter, SlaughterRefusal),
+            Rule(Banish, BanishRefusal),
         };
 
         // The first of these that is true says what the pawn is.
@@ -302,6 +321,20 @@ namespace RiMCP.Command
                 return "it is only for the colony's animals, and this is " + Kind(pawn);
             }
             return pawn.AutoSlaughters ? null : "the game never slaughters a dryad or another faction's animal by itself";
+        }
+
+        // A caravan's Gear and Social tabs offer it for every member, and the Bio card for a colonist on a map.
+        private static string BanishRefusal(PawnStanding pawn)
+        {
+            if (pawn.InCaravan)
+            {
+                return pawn.LastCaravanOwner ? "the caravan needs one colonist to lead it" : null;
+            }
+            if (!pawn.FreeOnMap || pawn.Lodger)
+            {
+                return "off a caravan, the game banishes only the colony's free people on a map, and this is " + (pawn.Lodger ? "a quest lodger" : Kind(pawn));
+            }
+            return pawn.Downed ? "the game does not banish someone who is downed on a map" : null;
         }
 
         private static string Kind(PawnStanding pawn)

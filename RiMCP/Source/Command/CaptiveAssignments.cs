@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RimWorld.Planet;
 using RiMCP.Bridge;
 using RiMCP.Read;
 using RiMCP.Util;
@@ -49,6 +50,26 @@ namespace RiMCP.Command
             Consent.Require(accept, from != null && !from.HostileTo(Faction.OfPlayer)
                 ? "ExectueNeutralFactionSlave".Translate(slave.Named("PAWN"), from.Named("FACTION")).Resolve().StripTags()
                 : ExecutionText(slave));
+        }
+
+        // The Banish button of the Bio card and of a caravan's tabs, for whoever they show it. The question is the
+        // game's own: what the pawn takes along, who minds, and whether it would be left to die.
+        private static CommandResult Banish(CommandContext context, string pawnId, SetPawnAssignmentBody body)
+        {
+            Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.Banish);
+            string name = AgentLog.Name(pawn);
+            AgentLog.About("Banish " + name, pawn);
+            Consent.Require(body.Accept, GameText.Clean(PawnBanishUtility.GetBanishPawnDialogText(pawn)));
+            object summary = CommandUtil.PawnSummary(pawn);
+            Caravan caravan = pawn.GetCaravan();
+            PawnBanishUtility.Banish(pawn);
+            AgentLog.Done("Banished " + name);
+            return new CommandResult(true, Dto.Obj(
+                Dto.Field("assignmentKind", PawnSettingRules.Banish),
+                Dto.Field("pawn", summary),
+                Dto.Field("died", pawn.Dead ? (object)true : null),
+                Dto.Field("caravanId", caravan?.ID),
+                Dto.Field("load", caravan == null ? null : CaravanCargo.LoadOf(caravan))));
         }
 
         private static string ExecutionText(Pawn pawn)

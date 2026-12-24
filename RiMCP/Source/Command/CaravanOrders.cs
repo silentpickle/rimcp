@@ -30,7 +30,9 @@ namespace RiMCP.Command
                 { "stop", (caravan, body) => Stop(caravan) },
                 { "merge", Merge },
                 { "split", CaravanSplit.Run },
-                { "press", CaravanButtons.Press }
+                { "press", CaravanButtons.Press },
+                { "equip", CaravanGear.Equip },
+                { "unequip", CaravanGear.Unequip }
             };
 
         public static BridgeResponse Order(BridgeRequest request, RouteMatch route)
@@ -42,7 +44,7 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, invalid);
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For(Tool, requestId, null, route["id"], body.Action, body.Button,
+            RequestKey key = RequestKey.For(Tool, requestId, null, route["id"], body.Action, body.Button, body.PawnId, body.Thing, body.Accept,
                 string.Join(",", (body.CaravanIds ?? Array.Empty<int>()).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray()),
                 string.Join(",", body.PawnIds ?? Array.Empty<string>()),
                 Json.Serialize((body.Lines ?? Array.Empty<TradeLine>()).Select(line => Dto.Obj(Dto.Field("thing", line?.Thing), Dto.Field("count", line?.Count))).ToArray()));
@@ -72,11 +74,23 @@ namespace RiMCP.Command
             {
                 return "press takes button, a label from list_caravans with include buttons, and nothing else does.";
             }
-            if (body.Lines == null)
+            string gear = GearRefusal(body);
+            if (gear != null || body.Lines == null)
             {
-                return null;
+                return gear;
             }
             return body.Action == "split" ? CaravanCargo.Validate(body.Lines) : "Only split takes lines.";
+        }
+
+        private static string GearRefusal(OrderBody body)
+        {
+            if ((body.Action == "equip") != !string.IsNullOrWhiteSpace(body.PawnId))
+            {
+                return "equip takes pawnId, the member who gets the item, and nothing else does.";
+            }
+            return (body.Action == "equip" || body.Action == "unequip") != !string.IsNullOrWhiteSpace(body.Thing)
+                ? "equip and unequip take thing, the id of a weapon or apparel from list_caravans, and nothing else does."
+                : null;
         }
 
         // What the caravan's own gizmo shows about travel, besides load and food.
@@ -179,6 +193,9 @@ namespace RiMCP.Command
             [DataMember(Name = "button")] public string Button { get; set; }
             [DataMember(Name = "caravanIds")] public int[] CaravanIds { get; set; }
             [DataMember(Name = "pawnIds")] public string[] PawnIds { get; set; }
+            [DataMember(Name = "pawnId")] public string PawnId { get; set; }
+            [DataMember(Name = "thing")] public string Thing { get; set; }
+            [DataMember(Name = "accept")] public bool? Accept { get; set; }
             [DataMember(Name = "lines")] public TradeLine[] Lines { get; set; }
             [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }

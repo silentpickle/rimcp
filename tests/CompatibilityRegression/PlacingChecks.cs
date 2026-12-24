@@ -21,6 +21,9 @@ internal static partial class Program
         Test("PL6_slave_settings", CheckSlaveSettings);
         Test("PL7_slaughter_limits", CheckSlaughterLimits);
         Test("PL8_accept_first", CheckConsentText);
+        Test("PL9_banish_rules", CheckBanishRules);
+        Test("PL10_gear_arguments", CheckGearArguments);
+        Test("PL11_gear_hooks", CheckGearHooks);
     }
 
     private static string MoveRefusal(bool packed, bool minifiable, bool ours)
@@ -151,5 +154,46 @@ internal static partial class Program
         Invoke("RiMCP.Command.Consent", "Require", true, "x");
         ExpectCommandError(Conflict, () => Invoke("RiMCP.Command.Consent", "Require", false, "x"));
         ExpectCommandError(Conflict, () => Invoke("RiMCP.Command.Consent", "Require", null, "x"));
+    }
+
+    private static string BanishRefusal(params string[] flags)
+    {
+        return (string)Invoke(SettingRules, "Refusal", "banish", HumanStanding(flags.Concat("OfColony,Colonist".Split(',')).ToArray()));
+    }
+
+    private static void CheckBanishRules()
+    {
+        Check(BanishRefusal("FreeOnMap") == null, "a free colonist on a map can be banished");
+        Check(BanishRefusal("FreeOnMap", "Downed").Contains("downed") && BanishRefusal("FreeOnMap", "Lodger").Contains("lodger"), "not when downed, nor a lodger");
+        Check(BanishRefusal("InCaravan", "Downed") == null, "a caravan can leave anyone behind, downed or not");
+        Check(BanishRefusal("InCaravan", "LastCaravanOwner").Contains("lead"), "but not the last who can lead it");
+        Check(Invoke(SettingRules, "Refusal", "banish", Standing("Animal", "OfColony", "InCaravan")) == null, "animals too, from a caravan");
+        Check(Invoke(SettingRules, "Refusal", "banish", Standing("Animal", "OfColony")) != null, "but not on a map");
+        Check(Invoke(PrisonerService, "BatchRefusal", null, "colonists", "banish", null) != null, "one pawn at a time");
+    }
+
+    private static string ValidateGear(string action, string pawnId, string thing)
+    {
+        object body = Activator.CreateInstance(CommandType("CaravanOrders+OrderBody"));
+        SetProps(body, "Action", action, "PawnId", pawnId, "Thing", thing, "ExpectedLoadId", "load-1");
+        return (string)Invoke(CaravanOrdersType, "Validate", body);
+    }
+
+    private static void CheckGearArguments()
+    {
+        Check(ValidateGear("equip", "Human1", "Gun_Revolver2") == null, "equip takes a member and a thing");
+        Check(ValidateGear("equip", null, "Gun_Revolver2") != null && ValidateGear("equip", "Human1", " ") != null, "and needs both");
+        Check(ValidateGear("unequip", null, "Gun_Revolver2") == null, "unequip takes the thing");
+        Check(ValidateGear("unequip", "Human1", "Gun_Revolver2") != null && ValidateGear("unequip", null, null) != null, "and only that");
+        Check(ValidateGear("pause", null, "Gun_Revolver2") != null && ValidateGear("stop", "Human1", null) != null, "nothing else takes them");
+    }
+
+    // The Gear tab's private members the tool lets go of an item with.
+    private static void CheckGearHooks()
+    {
+        foreach (string hook in "Dragged,DropOnPawn,DropOnCargo,ShowsWeapon".Split(','))
+        {
+            Check(CommandType("CaravanGear").GetField(hook, Static).GetValue(null) != null, hook + " is not in this game");
+        }
     }
 }

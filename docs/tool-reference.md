@@ -93,7 +93,7 @@ something.
 | Administration | [`set_target_temperature`](#set_target_temperature) | Set a heater's, cooler's or other thermostat's target temperature in °C directly, as its gizmos would step to it. |
 | Administration | [`set_operation`](#set_operation) | Book, cancel, reorder, suspend or resume an operation on a patient: surgery, or a drug a doctor gives. |
 | Administration | [`set_pawn_work_priority`](#set_pawn_work_priority) | Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 lowest. |
-| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. |
+| Administration | [`set_pawn_assignment`](#set_pawn_assignment) | Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); clear forced apparel, so a pawn goes back to its apparel policy after a wear order; or banish a free colonist on a map, or any member of a caravan. |
 | Administration | [`set_pawn_assignments`](#set_pawn_assignments) | Give one setting to many pawns at once, named by pawnIds or by a list_pawns filter, such as one allowed area for every colonist. |
 | Administration | [`set_animal_training`](#set_animal_training) | Set desired training flags for one colony animal by TrainableDef defName. |
 | Administration | [`set_research_project`](#set_research_project) | Set the current research project by ResearchProjectDef defName. |
@@ -795,11 +795,11 @@ List factions and world objects. Each faction gives its goodwill toward the colo
 
 *Observe · read-only*
 
-Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first; "buttons" the buttons it shows where it is now, such as handing over goods a settlement asked for, making camp, or calling royal aid.
+Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first; "gear" what each person holds and wears, with ids; "buttons" the buttons it shows where it is now, such as handing over goods a settlement asked for, making camp, or calling royal aid.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `include` | array of string; one of `inventory`, `buttons` |  | Extra sections to add. |
+| `include` | array of string; one of `inventory`, `gear`, `buttons` |  | Extra sections to add. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 
@@ -1335,13 +1335,13 @@ Set a player pawn's priority for a work type: 0 disables it, 1 is highest, 4 low
 
 *Administration · changes the game, retry-safe*
 
-Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); or clear forced apparel, so a pawn goes back to its apparel policy after a wear order. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
+Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, hostility response, allowed area, carried medicine, or what wardens do with a prisoner or slave; an animal's master, following, digging and foraging, and its species' auto-slaughter limits (named by any animal of it); clear forced apparel, so a pawn goes back to its apparel policy after a wear order; or banish a free colonist on a map, or any member of a caravan. A pawn takes what the game's own tabs offer for it, so a guest takes medical care and a colonist in a mental break takes everything; a refusal names what can be set. allowedArea says whether the pawn respects it now.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnId` | string | yes | Pawn ThingID or load id. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter`, `banish` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |
@@ -1365,7 +1365,7 @@ Set one Assign-style pawn setting: schedule, policy, medical care, self-tend, ho
 | `limits.femalesYoung` | integer; -1–9999 |  | Most young females; -1 is no limit. |
 | `limits.pregnant` | boolean |  | Whether pregnant animals may be slaughtered. |
 | `limits.bonded` | boolean |  | Whether bonded animals may be slaughtered. |
-| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner or slave, or limits that slaughter animals at once. |
+| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner or slave, banishing, or limits that slaughter animals at once. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `set_pawn_assignments`
@@ -1378,7 +1378,7 @@ Give one setting to many pawns at once, named by pawnIds or by a list_pawns filt
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `pawnIds` | array of string; 1–100 items |  | The pawns to set. Give this or filter. |
-| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter` | yes | Assign-style setting to change. |
+| `assignmentKind` | string; one of `schedule`, `policy`, `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine`, `clearForcedApparel`, `prisonerInteraction`, `slaveInteraction`, `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, `autoSlaughter`, `banish` | yes | Assign-style setting to change. |
 | `assignments` | array of object; ≥ 1 items |  | Required when assignmentKind is schedule. Ranges are half-open, non-overlapping, and use hours 0 through 24. |
 | `assignments[].startHour` | integer; 0–23 | yes | Inclusive start hour from 0 to 23. |
 | `assignments[].endHour` | integer; 1–24 | yes | Exclusive end hour from 1 to 24. |
@@ -1402,7 +1402,7 @@ Give one setting to many pawns at once, named by pawnIds or by a list_pawns filt
 | `limits.femalesYoung` | integer; -1–9999 |  | Most young females; -1 is no limit. |
 | `limits.pregnant` | boolean |  | Whether pregnant animals may be slaughtered. |
 | `limits.bonded` | boolean |  | Whether bonded animals may be slaughtered. |
-| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner or slave, or limits that slaughter animals at once. |
+| `accept` | boolean |  | Go ahead with what a refusal warned of: killing a prisoner or slave, banishing, or limits that slaughter animals at once. |
 | `filter` | string; one of `core`, `colony`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `babies`, `children`, `colonyAnimal`, `colonyAnimals`, `animals`, `colonyMech`, `colonyMechs`, `mechs`, `ghoul`, `ghouls`, `wildAnimal`, `wildAnimals`, `wildlife`, `hostile`, and 8 more |  | Set every pawn of this list_pawns filter instead, such as colonists. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
@@ -1765,12 +1765,15 @@ Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what
 
 *Orders · changes the game, destructive*
 
-Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
+Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. equip gives thing, from the cargo or another member, to pawnId, and what it replaces goes to the cargo; unequip puts thing in the cargo. To banish a member, use set_pawn_assignment. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
-| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split`, `press` | yes | The order. |
+| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split`, `press`, `equip`, `unequip` | yes | The order. |
+| `pawnId` | string |  | For equip: the member who gets the item, from list_caravans. |
+| `thing` | string |  | For equip and unequip: the id of a weapon or apparel, from list_caravans include gear (worn or held) or inventory (cargo). |
+| `accept` | boolean |  | For equip: go ahead with a weapon that bonds to whoever takes it, after a refusal that says so. |
 | `button` | string |  | For press: the button's label, from list_caravans. |
 | `caravanIds` | array of integer; 0–2147483647; 1–100 items |  |  |
 | `pawnIds` | array of string; 1–100 items |  |  |

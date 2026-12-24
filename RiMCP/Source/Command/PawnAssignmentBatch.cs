@@ -54,6 +54,10 @@ namespace RiMCP.Command
             {
                 return "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", ReadShape.PawnFilters) + ".";
             }
+            if (kind == PawnSettingRules.Banish)
+            {
+                return "Banishing can't be taken back, so do it one pawn at a time with set_pawn_assignment.";
+            }
             bool oneAtATime = (kind == PawnSettingRules.PrisonerInteraction || kind == PawnSettingRules.SlaveInteraction) && OneAtATimeModes.Contains(interactionMode, StringComparer.OrdinalIgnoreCase);
             return oneAtATime ? interactionMode + " can't be taken back once done, so set it one person at a time with set_pawn_assignment." : null;
         }

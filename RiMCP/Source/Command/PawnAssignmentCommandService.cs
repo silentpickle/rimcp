@@ -30,6 +30,7 @@ namespace RiMCP.Command
                 { PawnSettingRules.AnimalDig, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.AnimalDig) },
                 { PawnSettingRules.AnimalForage, (context, pawnId, body) => SetSwitch(context, pawnId, body, PawnSettingRules.AnimalForage) },
                 { PawnSettingRules.AutoSlaughter, SetAutoSlaughter },
+                { PawnSettingRules.Banish, Banish },
             };
 
         public static string[] KindNames

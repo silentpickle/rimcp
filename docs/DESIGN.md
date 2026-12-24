@@ -178,7 +178,21 @@ read at once, where a tool per question would each need its own.
 - **Rows are the Items tab's rows.** Goods that differ in quality, material or wear are separate, so
   a def that fits several is refused and an id is asked for.
 - **No tool moves goods between carriers or forbids them.** The game shares cargo out by itself and
-  has no such order for a caravan.
+  has no such order for a caravan. Weapons and apparel are given to a member with
+  [`order_caravan`](#caravan-gear).
+## Caravan gear
+
+- **The Gear tab does the moving.** A tab of our own is given the item as if it were being dragged and lets
+  go of it, so the game's checks, what it says when it refuses, and where replaced gear goes are all its
+  own. The player's open tab, and anything being dragged in it, is left alone.
+- **A persona weapon is asked about first.** The tab would ask in a window whose answer reads the caravan
+  selected at that moment, which an agent's later answer can't promise. So the question comes back as a
+  refusal, and `accept` presses Yes while the caravan is still selected.
+- **Banishing is a pawn setting, not a caravan order.** The game has one act with two buttons, the Bio
+  card's and the caravan tabs', so `set_pawn_assignment` has one kind that works in both places and is
+  refused where neither button is shown. The game's question, with what goes along and who minds, is
+  the refusal until `accept`.
+
 ## Ritual window
 
 - **The window is the preview.** Every ritual that asks for a cast opens the same game window

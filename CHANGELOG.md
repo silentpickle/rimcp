@@ -57,6 +57,8 @@ All notable changes to this project are documented in this file.
 - `set_pawn_assignment` and `set_pawn_assignments` take the rest of the Animals tab: `master`, `followDrafted`, `followFieldwork`, `animalDig`, `animalForage`, and `autoSlaughter` with a species' `limits`, refused with the animals' names until `accept: true` when it would slaughter some at once. `get_pawn` shows them under `assignments.animal`.
 - `set_pawn_assignment` takes `slaveInteraction`, a prisoner's modes that run beside the main one (`Bloodfeed`, `HemogenFarm`, with `enabled`) and the `ideoligionId` to convert to. It warns when no warden can do it. `get_pawn` has a `slave` block with the mode, suppression and days between rebellions, and a prisoner's `alsoOn`.
 - `designate_animal` takes `release`, to let an animal go to the wild, warns when the animal is bonded to someone, and asks for `accept` before slaughtering or releasing one that belongs to another faction.
+- `order_caravan` takes `equip` and `unequip`, to move weapons and apparel between a caravan's members and its cargo as its Gear tab does, and `list_caravans` takes `include: ["gear"]`.
+- `set_pawn_assignment` takes `banish`, for any member of a caravan and for a free colonist on a map. It is refused with the game's own question until `accept: true`.
 
 ### Changed
 

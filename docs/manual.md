@@ -701,6 +701,13 @@ tile and cost goodwill with the faction of a settlement near it, which can turn 
 the caravan has visited it, make camp, or call royal aid to the caravan. A question that follows, such
 as the one before goods are handed over, waits for `answer_dialog`.
 
+`order_caravan` `equip` gives a weapon or apparel to a member: `pawnId`, and `thing`, the item's id from
+`list_caravans` with `include: ["gear", "inventory"]`, whether it is cargo or on someone else. What it
+replaces goes to the cargo, and so does what `unequip` takes off. To leave someone behind,
+`set_pawn_assignment` `banish` works on any member of a caravan, and on a free colonist on a map. It is
+refused with the game's own question (what they take along, who will mind, whether they are left to
+die) until `accept: true`. It can't be undone.
+
 `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
 ambushes), and what it `forages` a day.
 
