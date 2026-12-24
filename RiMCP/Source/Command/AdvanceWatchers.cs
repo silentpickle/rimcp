@@ -9,11 +9,12 @@ namespace RiMCP.Command
     // several rows use it. Rows still record events that are not stopping conditions for this run.
     internal static class AdvanceWatchers
     {
+        public const string Assault = "assault";
         public const string HomeFire = "homeFire";
 
         private delegate void Compare(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events);
 
-        private enum SourceOrder { Threat, Fires, Food, PawnsAndCaravans, Letters }
+        private enum SourceOrder { Threat, Groups, Fires, Food, PawnsAndCaravans, Letters }
 
         private sealed class Source
         {
@@ -48,6 +49,7 @@ namespace RiMCP.Command
         }
 
         private static readonly Source Threats = new Source(SourceOrder.Threat, AdvanceRunner.CaptureThreats);
+        private static readonly Source Groups = new Source(SourceOrder.Groups, AdvanceGroups.Capture);
         private static readonly Source Fires = new Source(SourceOrder.Fires, AdvanceFires.Capture);
         private static readonly Source Food = new Source(SourceOrder.Food, AdvanceRunner.CaptureFood);
         private static readonly Source Pawns = new Source(SourceOrder.PawnsAndCaravans, AdvanceRunner.CapturePawnsAndCaravans);
@@ -62,6 +64,7 @@ namespace RiMCP.Command
             Pawn("breakRisk", "an extreme mental break risk", (before, now) => !now.Dead && Reached(now.BreakRisk, before.BreakRisk, DangerLevel.Extreme), now => "extreme break risk"),
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
+            new Watcher(Assault, "an attack starting", Groups, AdvanceGroups.Detect),
             new Watcher(HomeFire, "a fire in the home area", Fires, AdvanceFires.Detect),
             Appeared("lowFood", "low food", Food, observation => observation.LowFood),
             Letter("threatLetter", "a threat letter", letter => letter.Threat, defaultStop: true, stopAlias: "letter"),

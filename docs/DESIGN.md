@@ -51,3 +51,7 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   there when the run began doesn't end it. That is what lets an agent carry on through a fight.
 - **A blaze is one event.** Fires within a spark's reach of each other are one blaze, and a fire near
   an earlier one is that blaze spreading. One stop per burning cell would end every run at once.
+- **An attack is what the game calls one.** Its group stages already say which are high danger
+  (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
+  while still gathering, so they are left out; a short list adds the entity and hive attacks that
+  don't say it.

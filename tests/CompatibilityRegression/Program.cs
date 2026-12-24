@@ -109,6 +109,7 @@ internal static partial class Program
         RegisterRouterJsonChecks();
         RegisterAdvanceChoiceChecks();
         RegisterAdvanceFireChecks();
+        RegisterAdvanceGroupChecks();
         RegisterRescueRaceChecks();
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();
