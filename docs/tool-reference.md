@@ -74,7 +74,7 @@ something.
 | Observe | [`preview_trade`](#preview_trade) | Preview trading with a ship in orbit (needs a powered comms console and orbital trade beacon), a trader pawn on the map, or a settlement a colony caravan is visiting. |
 | Diagnostics | [`list_mods`](#list_mods) | Loaded mods in load order (positions from 0), or scope=installed for every installed mod, with the game version, pending changes, and the game's warnings about the mod list. |
 | Diagnostics | [`get_mod`](#get_mod) | One mod's metadata, dependencies, compatibility, assemblies, and settings panel names (not its settings values). |
-| Diagnostics | [`export_reference`](#export_reference) | Write loaded building, research, and setup catalogs as JSON under RimWorld's save-data folder. |
+| Diagnostics | [`export_reference`](#export_reference) | Write the loaded buildings, research (with what each project unlocks), setup lists, trait degrees, work types and xenotypes as JSON under RimWorld's save-data folder. |
 | Diagnostics | [`get_game_log`](#get_game_log) | Recent in-game log entries, newest first (not the full Player.log). |
 | Diagnostics | [`get_game_settings`](#get_game_settings) | Global game options and the colony's storyteller and difficulty, with the choices. |
 | Diagnostics | [`spawn_test_incident`](#spawn_test_incident) | Test fixtures only: fire an incident now with the game's own worker, forced, on a map: orbitalTrader (optional traderKind), traderCaravan (optional traderKind), raid or kidnapRaid (optional points), fire (at x and z, or a random home-area cell), solarFlare, or wandererJoin (a joiner's choice letter, for the choiceLetter stop). |
@@ -994,7 +994,7 @@ One mod's metadata, dependencies, compatibility, assemblies, and settings panel 
 
 *Diagnostics · changes the game, destructive*
 
-Write loaded building, research, and setup catalogs as JSON under RimWorld's save-data folder. Returns the new local path and record counts.
+Write the loaded buildings, research (with what each project unlocks), setup lists, trait degrees, work types and xenotypes as JSON under RimWorld's save-data folder. Returns the new local path and record counts.
 
 No parameters besides `maxBytes`.
 

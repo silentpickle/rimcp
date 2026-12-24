@@ -34,6 +34,8 @@ All notable changes to this project are documented in this file.
 
 - `get_anomaly` (Observe), with the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated, the entities discovered, dark research, each holding platform's containment, escape risk and study, and what else on the map can be studied.
 
+- `export_reference` adds `traits.json` (every degree with its stats and skills, and what it conflicts with), `work-types.json` and `xenotypes.json` (with genes), and gives what each research project `unlocks`. The export's `schemaVersion` is now 2.
+
 ### Changed
 
 - The proxy's startup guidance and the getting-started guide follow how agents play now: main alone runs the clock, dialogs, drafting and blueprints; the steward has a standing assignment (work, schedules, beds); a tactician plans fights. The unused sentinel and builder roles are gone. Every mention of `advance_time` says to give a `speed`.

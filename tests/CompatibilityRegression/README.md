@@ -249,6 +249,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `ToolListChecks.cs`: the tool list's fingerprint, which tells an old proxy its list is out of date.
 - `FoodFlowChecks.cs`: food eaten, cooked and harvested per day, pawns joining, and days to grow.
 - `AnomalyChecks.cs`: the edge of safe containment, and entities that can't escape.
+- `ReferenceCatalogChecks.cs`: a trait's degrees in the reference export.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

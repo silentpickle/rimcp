@@ -87,7 +87,7 @@ namespace RiMCP.Read
             return manager == null || CurrentProjectField == null ? null : CurrentProjectField.GetValue(manager) as ResearchProjectDef;
         }
 
-        public static object SerializeProject(ResearchProjectDef project, ReadDetail detail)
+        public static Dictionary<string, object> SerializeProject(ResearchProjectDef project, ReadDetail detail)
         {
             if (project == null)
             {
