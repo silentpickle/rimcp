@@ -42,6 +42,9 @@ namespace RiMCP.Command
         public string Value;
         public float? Min;
         public float? Max;
+        // The least a range's ends stay apart, and the step they are rounded to.
+        public float Gap;
+        public float RoundTo;
         public bool On;
         public bool Disabled;
 

@@ -1488,6 +1488,22 @@ mod tests {
     }
 
     #[test]
+    fn l2_window_answer() {
+        const BUDGET: u64 = 1024;
+        let body = json!({"changed": true, "data": {
+            "interactionId": "dialog-3", "page": 9, "answered": "Accept", "changes": "x".repeat(BUDGET as usize),
+            "dialogs": [{"interactionId": "dialog-4", "page": 10, "subject": "Are you sure?", "options": [{"id": "ok"}]}]
+        }})
+        .to_string();
+        let reply = disconnected_proxy().tool_reply("answer_dialog", false, true, body, BUDGET);
+        let data = &reply["structuredContent"]["data"];
+        assert_eq!(data["page"], 9);
+        assert_eq!(data["dialogs"][0]["interactionId"], "dialog-4");
+        assert!(data["dialogs"][0].get("options").is_none());
+        assert!(data.get("changes").is_none());
+    }
+
+    #[test]
     fn l2_result_ceiling() {
         const JSON_ESCAPE_BYTES: usize = 2;
         const ENVELOPE_RESERVE: usize = 128;

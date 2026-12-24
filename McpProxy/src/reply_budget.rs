@@ -72,11 +72,16 @@ fn copy_receipt(source: &Value, reduced: &mut Value) {
         "rejectedCount",
         "given",
         "refused",
+        "interactionId",
+        "page",
+        "answered",
+        "closed",
     ] {
         if let Some(value) = source_data.get(key) {
             copy_receipt_field(&mut receipt, key, value);
         }
     }
+    copy_dialogs(source_data.get("dialogs"), &mut receipt);
     if receipt
         .as_object()
         .is_some_and(|receipt| !receipt.is_empty())
@@ -94,6 +99,29 @@ fn copy_receipt(source: &Value, reduced: &mut Value) {
             reduced["budget"]["omittedFields"] = json!(omitted);
         }
         reduced["data"] = receipt;
+    }
+}
+
+/// A question the game asked must not be lost with the rest: which ones are open, so they can be read.
+fn copy_dialogs(dialogs: Option<&Value>, receipt: &mut Value) {
+    const MAX_DIALOGS: usize = 4;
+    let named: Vec<Value> = dialogs
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .take(MAX_DIALOGS)
+        .map(|dialog| {
+            let mut short = json!({});
+            for key in ["interactionId", "kind", "page", "subject"] {
+                if let Some(value) = dialog.get(key) {
+                    copy_receipt_field(&mut short, key, value);
+                }
+            }
+            short
+        })
+        .collect();
+    if !named.is_empty() {
+        receipt["dialogs"] = json!(named);
     }
 }
 

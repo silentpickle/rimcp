@@ -48,6 +48,11 @@ internal static partial class Program
         Test("AW15_table_columns", CheckTableColumns);
         Test("AW16_sorted_table", CheckSortedTable);
         Test("AW17_worded_row", CheckWordedRow);
+        Test("AW18_swapped_rows", CheckSwappedRows);
+        Test("AW19_range_gap", CheckRangeGap);
+        Test("AW20_same_depth", CheckSameDepth);
+        Test("AW21_player_back", CheckPlayerBack);
+        Test("AW22_changes_budget", CheckChangesBudget);
     }
 
     private static Type WindowType(string name)
@@ -239,11 +244,12 @@ internal static partial class Program
     {
         Type[] rule = { typeof(bool), typeof(bool), typeof(bool), typeof(bool) };
         MethodInfo method = WindowType("WindowOwners").GetMethod("MayOffer", Static, null, rule, null);
-        Func<bool, bool, bool, bool, bool> may = (players, holdsClock, letGo, unattended) => (bool)method.Invoke(null, new object[] { players, holdsClock, letGo, unattended });
+        Func<bool, bool, bool, bool, bool> may = (players, holdsClock, letGo, playerAway) => (bool)method.Invoke(null, new object[] { players, holdsClock, letGo, playerAway });
         Check(may(false, true, false, false), "a window the game opened that stops the clock is offered");
         Check(!may(false, false, false, false), "one that stops nothing is nobody's question");
-        Check(!may(true, true, false, false) && !may(true, true, false, true), "the player's own is theirs while they are there");
-        Check(may(true, false, true, true) && !may(true, false, true, false), "and is offered only once Unattended play has let it go");
+        Check(!may(true, true, false, false) && !may(true, true, false, true), "the player's own is theirs until Unattended play lets it go");
+        Check(may(true, false, true, true) && !may(true, false, true, false), "and again from when they are back");
+        Check(may(false, false, true, false), "one the game opened stays on offer after it was let go");
     }
 
     private static void CheckPageChanges()
@@ -252,6 +258,63 @@ internal static partial class Program
         Check(of.Invoke(null, new[] { PageOf(StockLine(FirstCount)), PageOf(StockLine(FirstCount)) }) == null, "nothing changed is null");
         var changes = (Dictionary<string, object>)of.Invoke(null, new[] { PageOf(StockLine(FirstCount)), PageOf(StockLine(LaterCount)) });
         Check(!changes.ContainsKey("controls") && ((object[])changes["newLines"]).Length == 1 && (string)((object[])changes["goneLines"])[0] == "Steel | 250", "a line whose text changed is gone and new");
+    }
+
+    // Rows told apart by a number alone share an id key, so the id alone can't say which one is meant.
+    private static void CheckSwappedRows()
+    {
+        MethodInfo swapped = WindowType("DrawnPage").GetMethod("Swapped", Static);
+        Func<object, object, string> answer = (before, after) => (string)swapped.Invoke(null, new[] { ControlsOf(before)[0], ControlsOf(after)[0] });
+        object read = PeopleTable("Muffalo 1", "Muffalo 2");
+        object sorted = PeopleTable("Muffalo 2", "Muffalo 1");
+        Check(IdsOf(read).SequenceEqual(IdsOf(sorted)), "the ids alone don't show the swap");
+        string refused = answer(read, sorted);
+        Check(refused != null && refused.Contains("Muffalo 2") && refused.Contains("Muffalo 1"), "the refusal names both rows: " + refused);
+        Check(answer(read, PeopleTable("Muffalo 1", "Muffalo 2")) == null, "a row still in its place is answered");
+        Check(answer(PageOf(StockLine(FirstCount)), PageOf(StockLine(LaterCount))) == null, "a count that changes beside a control is no swap");
+    }
+
+    private static void CheckRangeGap()
+    {
+        const float Gap = 0.05f;
+        object range = With(Settable("range", 0f, 1f), "Gap", Gap);
+        CheckTakes(range, "0.3~0.8 0.5~0.55", "0.5~0.5 0.5~0.54");
+        string refusal = (string)Invoke(WindowCommands + "DrawnValue", "Refusal", range, "0.5~0.5");
+        Check(refusal.Contains("0.05 apart"), "the refusal says how far apart: " + refusal);
+    }
+
+    // A read before an answer goes as far as the one it is held against, however long that takes.
+    private static void CheckSameDepth()
+    {
+        const int Pages = 20;
+        const int ReadBefore = 14;
+        const long Quick = 1;
+        const long Slow = 5000;
+        MethodInfo goesOn = WindowType("WindowPasses").GetMethod("GoesOn", Static);
+        Func<int, int, long, int?, bool> on = (read, pages, spent, asFar) => (bool)goesOn.Invoke(null, new object[] { read, pages, spent, asFar });
+        Check(on(1, Pages, Quick, null) && !on(1, Pages, Slow, null), "a first read stops when it takes too long");
+        Check(on(ReadBefore - 1, Pages, Slow, ReadBefore) && !on(ReadBefore, Pages, Quick, ReadBefore), "the next goes exactly as far");
+        Check(!on(1, 1, Quick, ReadBefore), "or to the end of a list that got shorter");
+    }
+
+    private static void CheckPlayerBack()
+    {
+        const float Grace = 60f;
+        const float Touched = 1000f;
+        MethodInfo away = WindowType("UnattendedPlay").GetMethod("Away", Static);
+        Func<float, bool> after = seconds => (bool)away.Invoke(null, new object[] { Touched, Touched + seconds });
+        Check(!after(0f) && !after(Grace - 1f) && after(Grace), "the player counts as away once nothing was touched for the grace");
+    }
+
+    private static void CheckChangesBudget()
+    {
+        const int Lines = 12;
+        const int Letters = 300;
+        const int Most = 1400;
+        object[][] lines = Enumerable.Range(0, Lines).Select(row => new[] { Mark("Label", 0, row * LineHeight, CellWidth, new string((char)('a' + row), Letters)) }).ToArray();
+        object changes = WindowType("DrawnChanges").GetMethod("Of", Static).Invoke(null, new[] { PageOf(StockLine(FirstCount)), PageOf(lines) });
+        string text = (string)Invoke("RiMCP.Util.Json", "Serialize", changes);
+        Check(text.Length < Most && text.Contains("more; get_dialog"), "long lines are cut to a share of the reply, and counted: " + text.Length);
     }
 
     private static object AccessWith(string[] groups, params string[] toolsOff)

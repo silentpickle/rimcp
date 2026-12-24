@@ -35,7 +35,7 @@ namespace RiMCP.Command
         private readonly HashSet<DrawnMark> named = new HashSet<DrawnMark>();
         private readonly List<Line> lines = new List<Line>();
         private readonly HashSet<string> ids = new HashSet<string>();
-        private readonly Dictionary<string, int> twins = new Dictionary<string, int>();
+        private readonly Dictionary<string, List<DrawnControl>> twins = new Dictionary<string, List<DrawnControl>>();
 
         private sealed class Line
         {
@@ -139,7 +139,7 @@ namespace RiMCP.Command
 
         private static DrawnControl Typed(DrawnMark mark, DrawnMark face, string icon)
         {
-            DrawnControl control = new DrawnControl { Mark = mark.Answerable ? mark : null, Value = mark.Value, Min = mark.Min, Max = mark.Max };
+            DrawnControl control = new DrawnControl { Mark = mark.Answerable ? mark : null, Value = mark.Value, Min = mark.Min, Max = mark.Max, Gap = mark.Gap };
             control.DisabledReason = mark.Answerable && !face.Disabled ? null : "Unavailable.";
             string ticked = null;
             if (face.Kind == DrawnKind.Tick || icon != null && TickIcons.TryGetValue(icon, out ticked))
@@ -334,16 +334,27 @@ namespace RiMCP.Command
         private string Identify(DrawnControl control, string written, string heading)
         {
             string key = control.Kind + "\n" + WithoutNumbers(control.Mark == null || control.Pressed || control.Kind == DrawnControl.Tick ? written : null) + "\n" + WithoutNumbers(heading);
-            int twin;
-            twins.TryGetValue(key, out twin);
-            twins[key] = twin + 1;
-            string hash = Fingerprint.Of(key + "\n" + twin);
+            control.Line = heading;
+            string hash = Fingerprint.Of(key + "\n" + Twins(key, control));
             int letters = IdLetters;
             while (!ids.Add(control.Kind[0] + hash.Substring(0, letters)))
             {
                 letters++;
             }
             return control.Kind[0] + hash.Substring(0, letters);
+        }
+
+        // How many controls before this one have the same key.
+        private int Twins(string key, DrawnControl control)
+        {
+            List<DrawnControl> same;
+            if (!twins.TryGetValue(key, out same))
+            {
+                same = twins[key] = new List<DrawnControl>();
+            }
+            same.Add(control);
+            same.ForEach(each => each.HasTwin = same.Count > 1);
+            return same.Count - 1;
         }
 
         private static string WithoutNumbers(string text)

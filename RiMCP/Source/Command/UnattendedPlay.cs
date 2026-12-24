@@ -14,11 +14,13 @@ namespace RiMCP.Command
         private static readonly HoldTimer Timer = new HoldTimer(GraceSeconds);
         private static readonly List<Window> Released = new List<Window>();
         private static Vector3 lastMouse;
+        private static float lastPresent = float.NegativeInfinity;
         private static bool letGo;
 
         public static void Update()
         {
             bool playerPresent = PlayerPresent();
+            lastPresent = playerPresent ? Time.realtimeSinceStartup : lastPresent;
             RestoreClosed();
             if (!BridgeRuntime.UnattendedPlay || Current.ProgramState != ProgramState.Playing)
             {
@@ -40,6 +42,17 @@ namespace RiMCP.Command
         public static List<Window> Waiting()
         {
             return Released.Where(window => window.IsOpen).ToList();
+        }
+
+        // On, and nobody has touched the game for as long as it takes to let a window go.
+        public static bool PlayerAway
+        {
+            get { return BridgeRuntime.UnattendedPlay && Away(lastPresent, Time.realtimeSinceStartup); }
+        }
+
+        internal static bool Away(float lastPresent, float now)
+        {
+            return now - lastPresent >= GraceSeconds;
         }
 
         public static bool LetGo(Window window)

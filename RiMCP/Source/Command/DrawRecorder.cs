@@ -133,19 +133,19 @@ namespace RiMCP.Command
             return false;
         }
 
-        private static bool NumberRange(Rect __0, ref FloatRange __2, float __3, float __4)
+        private static bool NumberRange(Rect __0, ref FloatRange __2, float __3, float __4, float __7, float __10)
         {
-            if (Active == null || !Active.Offer(new DrawnMark { Kind = DrawnKind.Range, Rect = __0, Value = DrawnValue.Text(DrawnValue.Text(__2.min), DrawnValue.Text(__2.max)), Min = __3, Max = __4 }))
+            if (Active == null || !Active.Offer(new DrawnMark { Kind = DrawnKind.Range, Rect = __0, Value = DrawnValue.Text(DrawnValue.Text(__2.min), DrawnValue.Text(__2.max)), Min = __3, Max = __4, Gap = __7, RoundTo = __10 }))
             {
                 return true;
             }
-            DrawnValue.Read(Active.Set, ref __2);
+            DrawnValue.Read(Active.Set, ref __2, __10);
             return false;
         }
 
-        private static bool WholeRange(Rect __0, ref IntRange __2, int __3, int __4)
+        private static bool WholeRange(Rect __0, ref IntRange __2, int __3, int __4, int __6)
         {
-            if (Active == null || !Active.Offer(new DrawnMark { Kind = DrawnKind.Range, Rect = __0, Value = DrawnValue.Text(DrawnValue.Text(__2.min), DrawnValue.Text(__2.max)), Min = __3, Max = __4 }))
+            if (Active == null || !Active.Offer(new DrawnMark { Kind = DrawnKind.Range, Rect = __0, Value = DrawnValue.Text(DrawnValue.Text(__2.min), DrawnValue.Text(__2.max)), Min = __3, Max = __4, Gap = __6 }))
             {
                 return true;
             }

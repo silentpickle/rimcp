@@ -15,8 +15,9 @@ namespace RiMCP.Command
         private const long MostMilliseconds = 300;
         private const float FarAway = -100000f;
 
-        // Null when the window holds something agents may not touch.
-        public static DrawnPage Read(Window window, GUI.WindowFunction draw)
+        // Null when the window holds something agents may not touch. asFar is how many pages an earlier
+        // read went through, for one that must find the same controls.
+        public static DrawnPage Read(Window window, GUI.WindowFunction draw, int? asFar = null)
         {
             DrawRecording recording = new DrawRecording();
             Stopwatch spent = Stopwatch.StartNew();
@@ -29,10 +30,21 @@ namespace RiMCP.Command
                 Run(window, draw, recording, EventType.Ignore);
                 page++;
             }
-            while (page < recording.Pages && page < MostPages && spent.ElapsedMilliseconds < MostMilliseconds && !recording.Forbidden);
+            while (!recording.Forbidden && GoesOn(page, recording.Pages, spent.ElapsedMilliseconds, asFar));
             bool partial = page < recording.Pages;
             PutBack(window, draw, recording);
-            return recording.Forbidden ? null : DrawnPageBuilder.Build(recording.Marks.All, partial);
+            if (recording.Forbidden)
+            {
+                return null;
+            }
+            DrawnPage read = DrawnPageBuilder.Build(recording.Marks.All, partial);
+            read.PagesRead = page;
+            return read;
+        }
+
+        internal static bool GoesOn(int read, int pages, long milliseconds, int? asFar)
+        {
+            return read < pages && read < MostPages && (asFar == null ? milliseconds < MostMilliseconds : read < asFar);
         }
 
         // Answers one control as it was read just now. False when the window no longer reached it.

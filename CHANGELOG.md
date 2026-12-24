@@ -143,6 +143,9 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Windows: an answer is refused when its row was swapped for one whose name differs only by a number, such as Muffalo 1 and Muffalo 2; a range keeps the least gap the game's own slider keeps; and a long list is read as far before an answer as it was for the agent, so that a slow frame no longer makes every answer fail.
+- A long `answer_dialog` reply keeps its page, what was answered and the dialogs that opened, instead of dropping them with the rest. Its list of changes is cut to a share of the reply.
+- A window that Unattended play let go of is the player's own again as soon as they touch the game.
 - A refused load of pods, and any other order the game had just refused in a preview, gives the game's reason. The second refusal in one frame came back as "The game refused this load."
 - A caravan formed with `commit_caravan_draft` toward a hostile town no longer leaves with orders to attack it, nor to enter a site or hold peace talks: it only travels there, as the tool says.
 - A call with an argument its tool doesn't have is refused, naming the ones it takes. It used to be dropped in silence, so a misspelled filter gave an unfiltered list. "Missing required argument" now says which.

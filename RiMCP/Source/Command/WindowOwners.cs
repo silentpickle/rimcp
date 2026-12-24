@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using RiMCP.Bridge;
 using UnityEngine;
 using Verse;
 
@@ -45,14 +44,14 @@ namespace RiMCP.Command
         public static bool MayOffer(Window window)
         {
             bool players;
-            return MayOffer(!Players.TryGetValue(window, out players) || players, window.forcePause, UnattendedPlay.LetGo(window), BridgeRuntime.UnattendedPlay);
+            return MayOffer(!Players.TryGetValue(window, out players) || players, window.forcePause, UnattendedPlay.LetGo(window), UnattendedPlay.PlayerAway);
         }
 
         // One the game opened, if it stops the clock. The player's own only once Unattended play has
-        // let go of it, which is after they have been away for a while.
-        internal static bool MayOffer(bool players, bool holdsClock, bool letGo, bool unattended)
+        // let go of it, and only while they stay away: back at the game, they have it to themselves.
+        internal static bool MayOffer(bool players, bool holdsClock, bool letGo, bool playerAway)
         {
-            return players ? unattended && letGo : holdsClock || letGo;
+            return players ? playerAway && letGo : holdsClock || letGo;
         }
     }
 }

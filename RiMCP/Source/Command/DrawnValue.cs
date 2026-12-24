@@ -14,6 +14,8 @@ namespace RiMCP.Command
         public const int MostLetters = 2000;
         private const char Between = '~';
         private const int Ends = 2;
+        // What counts as equal once two decimals were subtracted.
+        private const float Slack = 0.0001f;
 
         // Why this control can't be given this, or null.
         public static string Refusal(DrawnControl control, string set)
@@ -50,14 +52,21 @@ namespace RiMCP.Command
             float number;
             TryNumber(set, out number);
             number = Mathf.Clamp(number, min, max);
+            return Rounded(number, roundTo);
+        }
+
+        private static float Rounded(float number, float roundTo)
+        {
             return roundTo > 0f ? Mathf.RoundToInt(number / roundTo) * roundTo : number;
         }
 
-        public static void Read(string set, ref FloatRange range)
+        public static void Read(string set, ref FloatRange range, float roundTo = 0f)
         {
             string[] ends = set.Split(Between);
             TryNumber(ends[0], out range.min);
             TryNumber(ends[1], out range.max);
+            range.min = Rounded(range.min, roundTo);
+            range.max = Rounded(range.max, roundTo);
         }
 
         public static void Read(string set, ref IntRange range)
@@ -83,7 +92,7 @@ namespace RiMCP.Command
                 case DrawnControl.Slider: return "a number from " + Text(control.Min ?? 0f) + " to " + Text(control.Max ?? 0f);
                 case DrawnControl.Range: return control.Max == null
                     ? "two qualities, lowest first, such as " + Text(nameof(QualityCategory.Normal), nameof(QualityCategory.Legendary))
-                    : "two numbers from " + Text(control.Min ?? 0f) + " to " + Text(control.Max.Value) + ", lowest first, such as " + Text(Text(control.Min ?? 0f), Text(control.Max.Value));
+                    : "two numbers from " + Text(control.Min ?? 0f) + " to " + Text(control.Max.Value) + ", lowest first" + (control.Gap > 0f ? " and at least " + Text(control.Gap) + " apart" : "") + ", such as " + Text(Text(control.Min ?? 0f), Text(control.Max.Value));
                 default: return "text of up to " + MostLetters + " characters";
             }
         }
@@ -114,7 +123,7 @@ namespace RiMCP.Command
             }
             float low;
             float high;
-            return TryNumber(ends[0], out low) && TryNumber(ends[1], out high) && low >= control.Min && high <= control.Max && low <= high;
+            return TryNumber(ends[0], out low) && TryNumber(ends[1], out high) && low >= control.Min && high <= control.Max && low <= high && high - low >= control.Gap - Slack;
         }
 
         private static bool IsQuality(string text, out QualityCategory quality)

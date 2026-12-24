@@ -27,7 +27,12 @@ namespace RiMCP.Command
         public bool? On;
         public float? Min;
         public float? Max;
+        public float Gap;
         public string DisabledReason;
+        // What the line it stands on is called, and whether another control differs from this one by
+        // no more than a number in that name.
+        public string Line;
+        public bool HasTwin;
         // The call that answers it; null for one that takes no answer now.
         public DrawnMark Mark;
 
@@ -88,6 +93,8 @@ namespace RiMCP.Command
         public readonly List<DrawnRow> Rows;
         // Some scrolled-out rows were left unread.
         public readonly bool Partial;
+        // How far down the longest list was read.
+        public int PagesRead;
 
         public DrawnPage(List<DrawnRow> rows, bool partial)
         {
@@ -103,6 +110,14 @@ namespace RiMCP.Command
         public DrawnControl Find(string id)
         {
             return Controls.FirstOrDefault(control => control.Id == id);
+        }
+
+        // Why this control is not the one of that id on an earlier page, or null. Rows such as Muffalo 1
+        // and Muffalo 2 share an id key, so a sorted list can put one in the other's place.
+        public static string Swapped(DrawnControl read, DrawnControl now)
+        {
+            return read == null || read == now || !read.HasTwin && !now.HasTwin || read.Line == now.Line ? null
+                : "'" + now.Text + "' now belongs to '" + now.Line + "', not '" + read.Line + "'. Read the window again with get_dialog.";
         }
 
         // The same controls as another page, whatever their values.
