@@ -54,6 +54,7 @@ namespace RiMCP.Read
         public const string NoCharger = "noRecharger";
         public const string Waiting = "waitingForRecharger";
         public const string Free = "rechargerFree";
+        private const string AboveRange = "aboveGroupChargeRange";
         // RimMCP's mark for low energy, for a mech its group's settings would not send yet.
         public const float LowEnergy = 0.25f;
         // Below this the mech is close to shutting itself down where it stands.
@@ -86,11 +87,11 @@ namespace RiMCP.Read
             new Rule<MechChargeFacts> { Why = "drafted", Applies = mech => mech.Drafted },
             new Rule<MechChargeFacts> { Why = "escortMode", Applies = mech => mech.WorkMode == "Escort" },
             new Rule<MechChargeFacts> { Why = "dormantMode", Applies = mech => mech.WorkMode == "SelfShutdown" },
-            new Rule<MechChargeFacts> { Why = "aboveGroupChargeRange", Applies = mech => mech.Energy >= mech.ChargeBelow }
+            new Rule<MechChargeFacts> { Why = AboveRange, Applies = mech => mech.Energy >= mech.ChargeBelow }
         };
 
         // Chosen by the player, or settled by waiting: listed for the mech, but no danger to the colony.
-        private static readonly HashSet<string> Expected = new HashSet<string> { "drafted", "dormantMode", Waiting, Free };
+        private static readonly HashSet<string> Expected = new HashSet<string> { "drafted", "dormantMode", AboveRange, Waiting, Free };
 
         public static bool IsDanger(string why)
         {
@@ -105,6 +106,13 @@ namespace RiMCP.Read
         public static string MechBlock(MechChargeFacts mech)
         {
             return MechRules.FirstOrDefault(rule => rule.Applies(mech))?.Why;
+        }
+
+        // The mech's orders come first, but a mech above its group's range still needs a recharger that
+        // works once it drops below, so a lasting fault there is named instead.
+        public static string Reason(string mechBlock, string chargerBlock)
+        {
+            return mechBlock == null || (mechBlock == AboveRange && IsDanger(chargerBlock)) ? chargerBlock : mechBlock;
         }
 
         // Low, or low enough that its group sends it to recharge, and not on a recharger.
@@ -149,7 +157,7 @@ namespace RiMCP.Read
             {
                 Pawn = mech,
                 Energy = facts.Energy,
-                Why = MechBlock(facts) ?? FromChargers(blocks),
+                Why = Reason(MechBlock(facts), FromChargers(blocks)),
                 Chargers = blocks.Count == 0 ? null : blocks.GroupBy(block => block ?? "free").ToDictionary(same => same.Key, same => (object)same.Count())
             };
         }

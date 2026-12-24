@@ -98,6 +98,11 @@ internal static partial class Program
         Check(NeedsCharge(MechFacts(LowMechEnergy, "ChargeBelow", 0f)), "a low mech is named though its group would not send it");
         Check(MechReason(MechFacts(LowMechEnergy)) == null, "nothing stops a mech at work from going");
         Check(MechReason(MechFacts(LowMechEnergy, "ChargeBelow", 0f)) == "aboveGroupChargeRange", "its group's range keeps it away");
+        Func<string, string, string> reason = (mech, charger) => (string)Invoke("RiMCP.Read.MechCharging", "Reason", mech, charger);
+        Check(reason(null, "noPower") == "noPower", "with nothing in its orders the recharger is the reason");
+        Check(reason("aboveGroupChargeRange", "rechargerFree") == "aboveGroupChargeRange", "a mech at work above its range is as it should be");
+        Check(reason("aboveGroupChargeRange", "fullOfWastepacks") == "fullOfWastepacks", "a lasting fault is named before the mech drops below its range");
+        Check(reason("escortMode", "fullOfWastepacks") == "escortMode", "other orders come before the recharger");
         Check(MechReason(MechFacts(LowMechEnergy, "WorkMode", "Escort")) == "escortMode", "Escort never sends a mech to recharge");
         Check(MechReason(MechFacts(LowMechEnergy, "WorkMode", "SelfShutdown")) == "dormantMode", "a dormant mech stays put");
         Check(MechReason(MechFacts(LowMechEnergy, "Drafted", true, "WorkMode", "Escort")) == "drafted", "the draft comes first");
