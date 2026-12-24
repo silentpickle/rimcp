@@ -246,7 +246,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how
-  offered rows are worded and grouped, and that the game's private checks it calls exist.
+  offered rows are worded and grouped, the warnings about a lost part, a death and a lasting change, and that
+  the game's private checks it calls exist.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
