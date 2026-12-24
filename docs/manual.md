@@ -563,7 +563,8 @@ read them, since it keeps only 150 social entries. Misses and similar small comb
 in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
 
 `get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
-certainty, abilities, inspiration, a child's growth tier, and life records such as kills.
+certainty, abilities, inspiration, a child's growth tier, and life records such as kills. It also answers for the
+members of the colony's caravans and for anyone being carried; `away` says where they are.
 
 ### Camera and screen
 

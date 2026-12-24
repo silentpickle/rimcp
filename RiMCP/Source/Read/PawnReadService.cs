@@ -72,15 +72,24 @@ namespace RiMCP.Read
 
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
         {
-            Pawn pawn = FindPawn(context.Map, id);
-            if (pawn == null)
-            {
-                return null;
-            }
-
             // One pawn defaults to normal detail. An explicit projection can skip that work.
             ReadDetail detail = context.Request.Get("detail") == null ? ReadDetail.Normal : context.Request.Detail;
-            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, RoleForPawn(context.Map, pawn), detail, context.Request, fields));
+            Pawn pawn = FindPawn(context.Map, id);
+            if (pawn != null)
+            {
+                return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, RoleForPawn(context.Map, pawn), detail, context.Request, fields));
+            }
+            Pawn away = AwayPawns.Find(context.Map, id);
+            return away == null ? null : ReadProjection.Serialize(fields, away, () => SerializeAway(away, detail, context.Request, fields));
+        }
+
+        private static Dictionary<string, object> SerializeAway(Pawn pawn, ReadDetail detail, ReadRequest request, ReadProjection fields)
+        {
+            Dictionary<string, object> dto = (Dictionary<string, object>)SerializePawn(pawn, AwayPawns.Role(pawn), detail, request, fields);
+            // It stands nowhere, so its last cell would mislead.
+            dto["position"] = null;
+            dto["away"] = AwayPawns.Where(pawn);
+            return dto;
         }
 
         // Pawns under fog, such as insects or sleeping mechanoids in an unopened ancient shrine, are
