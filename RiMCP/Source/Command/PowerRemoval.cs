@@ -43,18 +43,17 @@ namespace RiMCP.Command
             PowerGrids before = new PowerGrids(nodes, earlier, map.Size.x, map.cellIndices.NumGridCells);
             PowerGrids after = new PowerGrids(nodes, gone, map.Size.x, map.cellIndices.NumGridCells);
             List<KeyValuePair<int, PowerSupply>> losses = PowerGrids.Losses(nodes, gone, before, after);
-            int pieces = PowerGrids.PiecesLeft(nodes, removed, before, after);
-            bool split = pieces > before.PoweredGrids(removed).Count;
-            return split || losses.Count > 0 ? Row(removed, losses, pieces) : null;
+            int? splitInto = PowerGrids.SplitInto(nodes, removed, before, after);
+            return splitInto.HasValue || losses.Count > 0 ? Row(removed, losses, splitInto) : null;
         }
 
-        private Dictionary<string, object> Row(HashSet<int> removed, List<KeyValuePair<int, PowerSupply>> losses, int pieces)
+        private Dictionary<string, object> Row(HashSet<int> removed, List<KeyValuePair<int, PowerSupply>> losses, int? splitInto)
         {
             return Dto.Obj(
                 Dto.Field("outcome", "cutsPower"),
-                Dto.Field("reason", PowerGrids.Reason(pieces, losses.Select(loss => loss.Value))),
+                Dto.Field("reason", PowerGrids.Reason(splitInto, losses.Select(loss => loss.Value))),
                 Dto.Field("removing", removed.Where(node => nodes[node].Transmits).Take(MaxListed).Select(node => ReadUtil.ThingId(buildings[node])).ToArray()),
-                Dto.Field("grids", pieces),
+                Dto.Field("grids", splitInto),
                 Dto.Field("losesPower", losses.Take(MaxListed).Select(loss => Dto.Obj(
                     Dto.Field("id", ReadUtil.ThingId(buildings[loss.Key])),
                     Dto.Field("label", buildings[loss.Key].def.label),
