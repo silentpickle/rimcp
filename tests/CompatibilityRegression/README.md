@@ -287,6 +287,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   goodwill limits.
 - `CaravanSettleChecks.cs`: which actions take a tile, tile ids, the search for tiles nearby, and
   `settle_caravan`'s refusal without `confirm`.
+- `LaunchChecks.cs`: load lines and counts, launch range, choosing an arrival, reading its kind from the
+  game's option, and what is still to load.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which
   requests change nothing. Moving a mech needs a running game.
 - `SurgeryChecks.cs`: `set_operation`'s arguments, which warnings need `accept`, places in the order, how

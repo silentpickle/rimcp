@@ -331,3 +331,18 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   would look dead at night. Whether a grid has too little is judged on what it makes and uses now.
 - **The deconstruct order is given, then warned about.** It can be cancelled until a colonist does the
   work, and `designate` has no preview.
+
+## Transport pods and shuttles
+
+- **The game's loading window does the work.** Which pods can go together, what may be loaded, the
+  mass and how a load is split between pods are all in that window and its button. A call presses the
+  button, fills in the window's own list, accepts, and takes the window off the screen again before
+  a frame is drawn. The player's own window is never touched: a call is refused while it is open.
+- **Loading and launching are one tool with two actions.** Colonists take hours to load, so they can't
+  be one call, and they share the pods, the target and the refusals.
+- **The arrivals are the game's menu.** Every kind of world object adds its own options, and mods add
+  more, so the options are read from the game and chosen by label, never listed here.
+- **What can't be undone is agreed to by name.** The game launches an attack from a pod without the
+  warning it gives a caravan, and says nothing about people sent as a gift. The kind of arrival is
+  read from the option before it is pressed and checked again when the game makes the launch.
+- **A shuttle that can't fly back is only a warning.** The shuttle can be refueled, so nothing is lost.

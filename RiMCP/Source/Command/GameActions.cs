@@ -144,7 +144,7 @@ namespace RiMCP.Command
             { "Command_SetNeuralSuperchargerAutoUse", null },
             { "Command_BestowerCeremony", null },
             { "Command_Ritual", null },
-            { "Command_LoadToTransporter", "It opens the loading window, which agents cannot use yet." },
+            { "Command_LoadToTransporter", "Load with commit_launch." },
             { "Command_Settle", "Settle with settle_caravan." }
         };
 
@@ -162,7 +162,7 @@ namespace RiMCP.Command
             { "CompSealable", AsksTarget },
             { "CompUsable", AsksTarget },
             { "ShipJob_Wait", WorldTarget },
-            { "CompLaunchable", WorldTarget },
+            { "CompLaunchable", "Launch with commit_launch." },
             { "Caravan", WorldTarget },
             { "Settlement", WorldTarget },
             { "WorldGizmoUtility", WorldTarget },

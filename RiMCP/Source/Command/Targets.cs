@@ -244,7 +244,7 @@ namespace RiMCP.Command
         }
 
         // A refusal the game shows as a message, taken as the reason.
-        private static bool Captured(Func<bool> check, out string message)
+        internal static bool Captured(Func<bool> check, out string message)
         {
             IList<Message> live = LiveMessages == null ? null : LiveMessages.GetValue(null) as IList<Message>;
             int before = live == null ? 0 : live.Count;
