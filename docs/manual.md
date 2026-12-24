@@ -467,12 +467,16 @@ dismisses or restores one.
 4. `commit_caravan_draft` with the same selection, `expectedLoadId`, `expectedRevision` and a
    `requestId`. The result is `packing`; follow `list_caravans` until the caravan forms.
 5. Route with `preview_caravan_route` then `set_caravan_route` (`action: "enter"` with the home
-   object's ID to return; `"attack"` against a hostile settlement; `"peaceTalks"` at a peace talks
+   object's ID to return; `"attack"` against another faction's settlement; `"peaceTalks"` at a peace talks
    site, which settles the talks on arrival and sends a letter with the outcome; `"giveGifts"` to
    wait at a hostile settlement, then [give a gift](#gifts)).
 6. Travel with `advance_time` and caravan stops: `caravanHungry`, `caravanImmobilized`,
    `caravanDepartureBlocked`, `caravanRouteEnded`, `caravanArrived`. Read the home map with
    `get_colony_status(mapId: …)` meanwhile.
+
+Attacking a settlement whose faction is not hostile starts a war when the caravan arrives. The preview
+then has `war`: the faction, `goodwillNow`, `goodwillAfter` (an estimate) and the game's own warning.
+`set_caravan_route` refuses the order until it has `declareWar: true`.
 
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks
 reforming while threats remain.

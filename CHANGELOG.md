@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file.
 - `list_world` gives each faction's `goodwill` toward the colony (left out for the player's own, hidden and temporary factions) and `defeated`, and each world object's `tilesFromHome`: the straight-line distance in tiles to the nearest home map on the same planet layer, left out when there is none.
 - **Gifts.** `preview_trade` and `commit_trade` take `gift: true` to give goods or silver for goodwill, through the game's own gift mode, to a trader pawn, a ship or a visited settlement. `set_caravan_route` and `preview_caravan_route` take `action: "giveGifts"` to wait at a hostile settlement, where a gift can then be given. A gift that would earn no goodwill is refused before the goods go.
 - **Mech control groups.** `list_mech_groups` (Observe) gives each mechanitor's bandwidth, groups, work modes and mechs. `set_mech_group` (Pawn control) sets a group's work mode, moves mechs into it, or both. `list_gizmos` says when it leaves the groups out.
+- **Attack any settlement.** `set_caravan_route` and `preview_caravan_route` take `action: "attack"` at a settlement of a faction that is not hostile. The preview adds `war`: the goodwill now, after and lost, and the game's own warning. The order is refused without `declareWar: true`.
 
 ### Changed
 

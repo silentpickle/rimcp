@@ -96,7 +96,7 @@ something.
 | Administration | [`set_growing_zone`](#set_growing_zone) | Set a growing zone's crop (one the game's crop menu offers) and whether to sow it and cut other plants. |
 | Administration | [`set_area`](#set_area) | Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId). |
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
-| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. |
+| Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, or hold peace talks, on the same surface layer. |
 | Orders | [`designate_animal`](#designate_animal) | Set or clear one animal's hunt, tame, or slaughter designation. |
 | Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles (optionally one defName): forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
@@ -768,7 +768,7 @@ Preview the party, supply counts, carry capacity, and route estimates using the 
 
 *Observe · read-only*
 
-Check an existing caravan's route to a world object. Returns game acceptance and estimated travel ticks from the current tile.
+Check an existing caravan's route to a world object. Returns game acceptance and estimated travel ticks from the current tile. Attacking a faction that is not hostile adds war: the goodwill it costs.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1393,13 +1393,14 @@ Commit the previewed form or reform selection. The home map starts native packin
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order an existing caravan to enter a loaded map, visit a settlement or site, attack or bring gifts to an already-hostile settlement, or hold peace talks, on the same surface layer. Rechecks the route. Pass requestId for safe retries.
+Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, or hold peace talks, on the same surface layer. Attacking a faction that is not hostile means war and needs declareWar. Rechecks the route. Pass requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
 | `targetId` | integer; 0–2147483647 | yes | World object id from list_world. |
 | `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks`, `giveGifts` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true. |
+| `declareWar` | boolean |  | true to attack a settlement whose faction is not hostile, which starts a war. preview_caravan_route gives the goodwill it costs. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 

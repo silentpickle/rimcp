@@ -105,9 +105,9 @@ Inspect the party's food, weight, and home-map state separately.
 For campaign travel, include `caravanRouteEnded` alongside the desired hazard
 stops in `advance_time.stopOn`. A route ending can mean arrival, cancellation,
 or removal from the world map. Read the map and party after the stop. The game
-UI handles formation, reforming after an encounter, and attacks that require
-the game's friendly-faction confirmation. Trade at a visited settlement with
-`preview_trade` and `commit_trade`.
+UI handles formation and reforming after an encounter. Attacking a faction that
+is not hostile starts a war, so `set_caravan_route` needs `declareWar: true` for
+it. Trade at a visited settlement with `preview_trade` and `commit_trade`.
 
 ## Plan and furnish a room
 

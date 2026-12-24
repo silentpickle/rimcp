@@ -213,6 +213,7 @@ internal static partial class Program
         // Revisions address projected rows and reset across loads, selectors and byte limits.
         Test("L4_read_revisions", CheckReadRevisions);
         RegisterInfoCardChecks();
+        RegisterWarDeclarationChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }

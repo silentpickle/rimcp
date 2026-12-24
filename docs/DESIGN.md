@@ -44,3 +44,12 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Attacks and war
+
+- **The game is not asked twice.** The game's own menu warns before an attack on a faction that is
+  not hostile, then runs the same arrival as for an enemy. An agent has no menu, so the preview
+  carries that warning with the goodwill it costs, and the order needs `declareWar`.
+- **The cost is an estimate.** Goodwill changes when the caravan arrives, not when it is sent, so it
+  can move on the way. The figures use the game's own sums (`GoodwillToMakeHostile`,
+  `CalculateAdjustedGoodwillChange`) at the time of the preview.
