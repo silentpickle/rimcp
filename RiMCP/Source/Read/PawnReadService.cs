@@ -386,12 +386,17 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            if (ModsConfig.BiotechActive && pawn.genes != null && pawn.genes.HasActiveGene(GeneDefOf.Deathless))
+            if (IsDeathless(pawn))
             {
                 return null;
             }
             int ticks = HealthUtility.TicksUntilDeathDueToBloodLoss(pawn);
             return ticks < int.MaxValue ? ticks : (int?)null;
+        }
+
+        public static bool IsDeathless(Pawn pawn)
+        {
+            return pawn.genes != null && ModsConfig.BiotechActive && pawn.genes.HasActiveGene(GeneDefOf.Deathless);
         }
 
         public static object SerializeHealth(Pawn pawn, ReadDetail detail)

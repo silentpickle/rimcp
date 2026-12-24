@@ -136,7 +136,7 @@ internal static partial class Program
         Check(percent(1f) == WholePercent && percent(AboveCertain) == WholePercent, "never above 100");
         Check(percent(LikelyChance) == LikelyPercent, "a chance reads as a whole percent");
         Func<SurgeryOutcomeEffectDef, object> death = effect => Invoke("RiMCP.Read.SurgeryDoctors", "DeathIfFailsPercent",
-            new RecipeDef { surgeryOutcomeEffect = effect, deathOnFailedSurgeryChance = LikelyChance });
+            HealthPawn(), new RecipeDef { surgeryOutcomeEffect = effect, deathOnFailedSurgeryChance = LikelyChance });
         Check(death(null) == null, "an operation that can't fail has no chance of death");
         Check((int)death(new SurgeryOutcomeEffectDef()) == LikelyPercent, "one that can fail gives the recipe's");
     }
