@@ -175,6 +175,7 @@ All notable changes to this project are documented in this file.
 - Mood thoughts that the game hides from the Needs tab, such as an addict's `PsychiteWithdrawal` at mood 0 before withdrawal starts, no longer appear in `get_pawn` `thoughts` or among a danger's causes.
 - `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.
 - `use_gizmo` presses a quest shuttle's **Send** and a royal shuttle's **Dismiss** button. They were refused as if they went on to the world map, which only the royal shuttle's **Launch** does.
+- `use_gizmo` **Install** and **Reinstall** place the building the way `rotation` asks, or the way it stood. The game turns its tool to the usual facing as it is taken up, so the blueprint could face another way, over cells that were never checked, while the reply gave the facing asked for. `rotation` in the reply is now the blueprint's own.
 
 ## [2.0.0] - 2026-11-28
 

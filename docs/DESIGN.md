@@ -509,7 +509,9 @@ read at once, where a tool per question would each need its own.
 - **The player's view comes back.** Picking a place shows the world map or another map. All of it happens
   between two frames, and the map, the world view, the open tab and the tool in hand are put back.
 - **Installing is the same question asked another way.** The game hands the player a designator instead of
-  its targeter, so the cell goes to that designator's own check and order.
+  its targeter, so the cell goes to that designator's own check and order. Taking the designator up turns
+  it to the usual facing, so the facing that was checked is set again before the order, and the reply
+  reads the blueprint's own.
 - **A turret that takes no aim loses what was to follow.** Ending the game's targeting runs a last step
   even on Escape. For a rocketswarm launcher that step sends the pawn to fire whenever the launcher has
   a target, and it keeps the one from its last volley. So a refused aim drops that step first.
