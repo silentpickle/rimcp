@@ -179,12 +179,12 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `detail` | string; one of `summary`, `normal`, `full` |  | Defaults to summary; full adds every include section. |
-| `include` | array of string; one of `inspectText`, `needs`, `thoughts`, `health`, `skills`, `work`, `assignments`, `training`, `gear`, `relations`, `log`, `assignmentOptions` |  | Extra sections to add. |
+| `include` | array of string; one of `inspectText`, `needs`, `thoughts`, `health`, `skills`, `work`, `assignments`, `training`, `gear`, `relations`, `bio`, `log`, `assignmentOptions` |  | Extra sections to add. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 | `idsOnly` | boolean |  | Return only ids. |
 | `filter` | string; one of `core`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `colonyAnimal`, `colonyAnimals`, `wildAnimal`, `wildAnimals`, `hostile`, `hostiles`, `animals`, `wildlife`, `threats`, `other`, `others`, `all` |  | Pawn filter to list. Defaults to core. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 12 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 13 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -192,7 +192,7 @@ Pawns by filter. include=["assignments"] adds Assign-tab settings, and include=[
 
 *Observe · read-only*
 
-One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. include log adds the latest 20 entries of the Log tab, social and combat, as it words them; detail=full leaves it out. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change.
+One pawn by ThingID or load id: needs, mood, health, skills, traits, backstory and work it can never do (incapable), and a prisoner's recruitment state. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Two more come only by name, not with full: log, the latest 20 entries of the Log tab, social and combat, as it words them; and bio, with title, royal title, xenotype and active genes, certainty in its ideoligion, abilities, inspiration, a child's growth tier, guilt, and life records such as kills. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change.
 
 Pass one of these argument sets: `id`; or `ids`.
 
@@ -201,11 +201,11 @@ Pass one of these argument sets: `id`; or `ids`.
 | `id` | string |  | Pawn ThingID or load id. |
 | `mapId` | string |  | Defaults to the current map. |
 | `detail` | string; one of `summary`, `normal`, `full` |  | Defaults to summary; full adds every include section. |
-| `include` | array of string; one of `inspectText`, `needs`, `thoughts`, `health`, `skills`, `work`, `assignments`, `training`, `gear`, `relations`, `log` |  | Extra sections to add. |
+| `include` | array of string; one of `inspectText`, `needs`, `thoughts`, `health`, `skills`, `work`, `assignments`, `training`, `gear`, `relations`, `bio`, `log` |  | Extra sections to add. |
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 12 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, `traits`, and 13 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `list_resources`
 

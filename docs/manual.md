@@ -562,6 +562,9 @@ and `more: true` means read again at once. `incomplete: true` means the game dro
 read them, since it keeps only 150 social entries. Misses and similar small combat entries are counted
 in `minorHidden`; `showAll: true` lists them. For one pawn, use `get_pawn` with `include: ["log"]`.
 
+`get_pawn` with `include: ["bio"]` gives who someone is: title, royal title, xenotype and genes,
+certainty, abilities, inspiration, a child's growth tier, and life records such as kills.
+
 ### Camera and screen
 
 `get_screen` reads what the player and any viewers see now. `view` is `map`, `world` or `menu`. On the

@@ -184,6 +184,10 @@ namespace RiMCP.Read
             {
                 dto["thoughts"] = PawnDetails.SerializeMoodThoughts(pawn);
             }
+            if (fields.Includes("bio"))
+            {
+                dto["bio"] = PawnBio.Describe(pawn);
+            }
             if (fields.Includes("log"))
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
@@ -208,12 +212,21 @@ namespace RiMCP.Read
             AddProjectedFields(dto, pawn, fields);
             AddWork(dto, pawn, detail, request);
             AddBelongings(dto, pawn, detail, request);
-            // Only by name: full detail is read for a pawn's state, and the log can double its size.
+            AddStory(dto, pawn, request);
+            return dto;
+        }
+
+        // Only by name: full detail is read for a pawn's state, and these can double its size.
+        private static void AddStory(Dictionary<string, object> dto, Pawn pawn, ReadRequest request)
+        {
+            if (request.Include.Contains("bio"))
+            {
+                dto["bio"] = PawnBio.Describe(pawn);
+            }
             if (request.Include.Contains("log"))
             {
                 dto["log"] = ColonyLogReadService.ForPawn(pawn);
             }
-            return dto;
         }
 
         // A section above summary detail, or asked for by name.
