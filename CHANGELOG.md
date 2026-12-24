@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- The Agent log keeps the entries for changes made while a new game is being set up. It asked the new game for its date, which it has none of before the world exists, and dropped the entry.
 - `preview_ritual` and `start_ritual` for a funeral with nobody to bury answer with "This ritual has no eligible obligation at this target." instead of a `NullReferenceException`.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 
