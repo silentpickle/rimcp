@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
 ### Added
 
 - **Tours.** `play_tour` (Presentation) shows viewers a list of up to 20 shots one after another: each is what `focus_camera` takes (thing, zone, cell or world object, zoom, inspect tab) with a `hold` and an optional `caption`. A pawn or caravan is followed while it is held, and a target gone by its turn is passed over. It stops the moment the player pans, zooms or changes the view. `stop: true` ends it, and a call with no arguments, or `get_screen`'s `tour`, says how it goes.
