@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Verse;
 
 // What the narrator reads and shows: the order of pawns on screen, the player's camera in the reply,
 // and inspect tab names. Reading a real screen needs a running game.
@@ -14,6 +15,7 @@ internal static partial class Program
     private const int MovedSeconds = 3;
     private const int HeldSeconds = 2;
     private const int LogEntryId = 4207;
+    private const int WorldObjectId = 31;
     private const int SocialLogSize = 150;
 
     private static void RegisterOverlordChecks()
@@ -25,6 +27,9 @@ internal static partial class Program
         Test("OV5_log_cursor", CheckLogCursor);
         Test("OV6_log_losses", CheckLogLosses);
         Test("OV7_log_budget", CheckLogBudget);
+        Test("OV8_world_focus", CheckWorldFocusArguments);
+        Test("OV9_zone_middle", CheckZoneMiddle);
+        Test("OV10_slow_pan", CheckSlowPlayerPan);
     }
 
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
@@ -105,5 +110,58 @@ internal static partial class Program
         Check(take(1, 12, rows) == "5", "the limit counts entries");
         Check(take(rows.Length, 1, rows) == "5", "one entry always goes, so a reader is never stuck");
         Check(take(rows.Length, 1, Array.Empty<int>()).Length == 0, "nothing to read is an empty page");
+    }
+
+    private static object WorldFocusBody(string targetId, int? x, int? z, string inspect)
+    {
+        object body = FocusBody(targetId, x, z, null, null, null);
+        body.GetType().GetProperty("WorldObjectId").SetValue(body, WorldObjectId);
+        body.GetType().GetProperty("Inspect").SetValue(body, inspect);
+        return body;
+    }
+
+    private static void CheckWorldFocusArguments()
+    {
+        Check(FocusRefusal(WorldFocusBody(null, null, null, null)) == null, "a world object alone passes");
+        Check(FocusRefusal(WorldFocusBody(null, null, null, "caravanHealth")) == null, "with any tab name");
+        Check(FocusRefusal(WorldFocusBody("Human12", null, null, null)) != null, "with a thing too it is refused");
+        Check(FocusRefusal(WorldFocusBody(null, 1, 1, null)) != null, "with a cell too it is refused");
+        object cell = FocusBody(null, 1, 1, null, null, null);
+        cell.GetType().GetProperty("Inspect").SetValue(cell, "health");
+        Check(FocusRefusal(cell) != null, "a cell has no tab to open");
+    }
+
+    // The middle of an L or a ring is outside it; the cell shown must be one of its own.
+    private static void CheckZoneMiddle()
+    {
+        Func<IntVec3[], IntVec3> middle = cells => (IntVec3)Invoke(CameraType("CameraCommandService"), "MiddleOf", new List<IntVec3>(cells));
+        IntVec3 corner = new IntVec3(0, 0, 0);
+        IntVec3 centre = new IntVec3(1, 0, 0);
+        IntVec3 end = new IntVec3(2, 0, 0);
+        Check(middle(new[] { corner, centre, end }) == centre, "a row is shown by its middle cell");
+        Check(middle(new[] { corner, end }) != centre, "a gap in the middle is not shown");
+        Check(middle(new[] { corner }) == corner, "one cell is its own middle");
+    }
+
+    // At a high frame rate, zoomed in, a player's pan moves less than the tolerance each frame.
+    private static void CheckSlowPlayerPan()
+    {
+        const int Frames = 5;
+        const float FrameSeconds = 0.01f;
+        const float Step = MoveTolerance / 2f;
+        Type watch = CameraType("CameraWatch");
+        Invoke(watch, "Reset");
+        try
+        {
+            for (int i = 0; i < Frames; i++)
+            {
+                Observe(View(MapA, StartX + i * Step, StartZ, StartSize), i * FrameSeconds);
+            }
+            Check(Hold(Frames * FrameSeconds).HasValue, "a slow pan holds the camera for the player");
+        }
+        finally
+        {
+            Invoke(watch, "Reset");
+        }
     }
 }

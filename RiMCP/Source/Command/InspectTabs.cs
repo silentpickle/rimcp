@@ -45,6 +45,21 @@ namespace RiMCP.Command
             return Shown(pane).FirstOrDefault(tab => Matches(asked, tab.labelKey, tab.GetType().Name, Label(tab)));
         }
 
+        // Opens a tab the pane shows, as clicking it does. The game's own opener serves the map's pane only.
+        public static void Show(IInspectPane pane, InspectTabBase tab)
+        {
+            if (!(pane is WorldInspectPane))
+            {
+                InspectPaneUtility.OpenTab(tab.GetType());
+                return;
+            }
+            if (pane.OpenTabType != tab.GetType())
+            {
+                tab.OnOpen();
+                pane.OpenTabType = tab.GetType();
+            }
+        }
+
         public static string Name(InspectTabBase tab)
         {
             return NameOf(tab.labelKey, tab.GetType().Name);

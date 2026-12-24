@@ -67,6 +67,7 @@ All notable changes to this project are documented in this file.
 - The proxy follows the running mod. When the installed build has another tool list than the proxy was built with, the proxy takes the list from the game, sends `notifications/tools/list_changed`, and names the new and removed tools in the next reply and in `get_game_context` (`build.toolListOutdated`) until the client lists again. `/v1/access` and `/v1/tools` carry the list's `fingerprint`.
 
 - **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
+- `focus_camera` `inspect` opens any tab the game shows for the target, found from the target's own tabs: log, training, prisoner and guest on a pawn, bills, storage, contents and so on for buildings, by name or by the label on the tab. When it isn't there, the reply lists the tabs that are (`inspectTabs`) instead of failing. `targetId` also takes a zone, and `worldObjectId` shows a caravan, settlement or site in the world view with its own tabs.
 
 ### Changed
 
@@ -96,6 +97,7 @@ All notable changes to this project are documented in this file.
 - `designate` `harvest` by `rects` takes fruit trees such as cocoa, as the game's harvest tool does, and an order already on one reads `alreadySatisfied`. Each kind's own rule (such as `cut` leaving grown trees to `chopWood`) now holds for `thingIds` as well as `rects`.
 - `designate`: `defName` with `thingIds` limits the order to that def, as it does with `rects`; it was read and then ignored. Things of another def are rejected with the reason.
 - `commit_trade` with a trader pawn that has a quest to give (Odyssey) now brings the quest, as closing the trade window does. Before, the quest was never offered. The reply has `questReceived`.
+- A player's slow pan now holds the camera for them. Zoomed in at a high frame rate each frame moved less than the tolerance, so `focus_camera` could take the camera away in the middle of a pan.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 - Mood thoughts that the game hides from the Needs tab, such as an addict's `PsychiteWithdrawal` at mood 0 before withdrawal starts, no longer appear in `get_pawn` `thoughts` or among a danger's causes.
 - `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.

@@ -771,6 +771,12 @@ fog are left out, as they are for the player.
 game's zoom levels. For a few seconds after the player moves the camera, agent moves wait (`held`,
 with `retryAfterSeconds`). It never changes the colony.
 
+`inspect` selects the target and opens one of its tabs. Tabs go by the game's own names, such as
+`needs`, `log`, `bills` or `storage`, or by the label drawn on them (`bio`). The reply's `inspect` is
+the tab now open; when the one asked for isn't shown, `inspectTabs` lists those that are. Use a zone's
+id as `targetId` to show a stockpile's storage tab, and `worldObjectId` to show a caravan or settlement
+in the world view.
+
 ## Several agents at once
 
 Run one proxy per agent against the same game. Set on each proxy:
