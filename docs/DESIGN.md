@@ -260,7 +260,8 @@ read at once, where a tool per question would each need its own.
   no warning again.
 - **Reach is the game's own answer.** A turret's or sleeper's gun is asked whether it could hit the
   cell (`Verb.CanHitTargetFrom`), so walls, range and minimum range count. Waking uses the radius of
-  the sleeper's own trigger or of a proximity activator.
+  the sleeper's own trigger or of a proximity activator, which notices nobody behind walls and closed
+  doors.
 - **The whole way is checked, at the cost of one path per target.** The path is worked out only when
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
 - **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and

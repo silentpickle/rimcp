@@ -144,7 +144,13 @@ namespace RiMCP.Command
         {
             CompSendSignalOnMotion alarm = thing.GetComp<CompSendSignalOnMotion>();
             return alarm == null || alarm.Sent || (alarm.Props.onlyHumanlike && !pawn.RaceProps.Humanlike) ? null
-                : WakesWithin(thing, alarm.Props.radius, cell => true);
+                : WakesWithin(thing, alarm.Props.radius, cell => Senses(thing, cell));
+        }
+
+        // As the activator looks for pawns: only where one could walk to it with no closed door between.
+        private static bool Senses(Thing alarm, IntVec3 cell)
+        {
+            return alarm.Map.reachability.CanReach(alarm.Position, cell, PathEndMode.OnCell, TraverseParms.For(TraverseMode.NoPassClosedDoors));
         }
 
         private static Watcher WakesWithin(Thing thing, float radius, Func<IntVec3, bool> notices)
