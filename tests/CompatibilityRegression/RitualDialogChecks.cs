@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Serialization;
 using RimWorld;
 using Verse;
 
@@ -44,6 +45,7 @@ internal static partial class Program
         Test("SU2_outcome_shares", CheckOutcomeShares);
         Test("SU3_unwanted_input", CheckUnwantedInput);
         Test("SU3_input_order", CheckInputOrder);
+        Test("SU5_missing_obligation", CheckMissingObligation);
     }
 
     private static object RitualSlots()
@@ -182,5 +184,22 @@ internal static partial class Program
         AnswerPage(dialog, Field<int>(dialog, "Page"), "1", null, input);
         Check(order.SequenceEqual(FillThenChoose), "the inputs are filled in before the option is chosen");
         mod.GetType("RiMCP.Command.Interactions", true).GetMethod("Reset", Static).Invoke(null, null);
+    }
+
+    // A funeral is neither held at any time nor on a date, and its target check reads the obligation.
+    private static void CheckMissingObligation()
+    {
+        Func<bool, RitualObligationTrigger[], bool> without = (anytime, triggers) =>
+        {
+            var ritual = (Precept_Ritual)FormatterServices.GetUninitializedObject(typeof(Precept_Ritual));
+            ritual.isAnytime = anytime;
+            ritual.obligationTriggers = triggers?.ToList();
+            return (bool)Invoke("RiMCP.Command.RitualCommandService", "WorksWithoutObligation", ritual);
+        };
+        var funeral = (RitualObligationTrigger)FormatterServices.GetUninitializedObject(typeof(RitualObligationTrigger_MemberDied));
+        var date = (RitualObligationTrigger)FormatterServices.GetUninitializedObject(typeof(RitualObligationTrigger_Date));
+        Check(!without(false, new[] { funeral }) && !without(false, null), "a funeral needs its obligation");
+        Check(without(true, null), "a ritual held at any time needs none");
+        Check(without(false, new[] { funeral, date }), "a ritual with a date is asked about without one, as the game does");
     }
 }

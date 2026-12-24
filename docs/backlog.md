@@ -7,18 +7,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 
 ## Bugs
 
-### A funeral preview at a target with no obligation throws instead of refusing
-
-- **Where:** `RiMCP/Source/Command/RitualCommandService.cs`, `AddTargetBlockers`: it adds the "no obligation" blocker
-  but still calls `ritual.CanUseTarget(target, null)` and `new Command_Ritual(..., null)`.
-- **What:** `preview_ritual` for a funeral (`Precept_393` / `Precept_394`) at a target with no obligation answers with a
-  `NullReferenceException` rather than a blocked plan. Most likely the funeral's target filter reads the null
-  obligation (not yet traced in the game's code).
-- **Why it matters:** an agent asking whether it can hold a funeral gets a crash, not "nothing to hold one for".
-- **Fix:** skip those two calls when there is no obligation and the ritual is not an anytime one. The replay case
-  `M4_funeral_error` in `tests/Replay/suites/rituals.json` pins today's exception; the fix changes it, in its own `fix:`
-  commit. Small.
-
 ### `designate` has three quirks
 
 - **Where:** `RiMCP/Source/Command/DesignationCommandService.cs`, `Designate` and `DesignationRun`.
