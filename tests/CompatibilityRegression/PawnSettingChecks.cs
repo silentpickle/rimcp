@@ -20,6 +20,36 @@ internal static partial class Program
         Test("PN4_refusal_text", CheckSettingRefusalText);
         Test("PN5_area_notes", CheckAreaNotes);
         Test("PN6_ideoligion_certainty", CheckIdeoligionCertainty);
+        Test("PN7_filter_roles", CheckPawnFilterRoles);
+        Test("PN8_filter_names", CheckPawnFilterNames);
+    }
+
+    private static string RolesMatching(string filter)
+    {
+        string[] roles = { "colonist", "slave", "prisoner", "guest", "colonyAnimal", "wildAnimal", "colonyMech", "ghoul", "hostile", "entity", "other" };
+        return string.Join(",", roles.Where(role => (bool)Invoke("RiMCP.Read.PawnGroups", "Matches", filter, role, null)).ToArray());
+    }
+
+    private static void CheckPawnFilterRoles()
+    {
+        CheckGolden(RolesMatching("core"), "colonist,slave,prisoner", "core");
+        CheckGolden(RolesMatching("colony"), "colonist,slave,prisoner,colonyAnimal,colonyMech,ghoul", "colony");
+        CheckGolden(RolesMatching("mechs"), "colonyMech", "mechs");
+        CheckGolden(RolesMatching("animals"), "colonyAnimal", "animals");
+        CheckGolden(RolesMatching("threats"), "hostile", "threats");
+        CheckGolden(RolesMatching("Guests"), "guest", "a role's plural, in any case");
+        CheckGolden(RolesMatching("all"), "colonist,slave,prisoner,guest,colonyAnimal,wildAnimal,colonyMech,ghoul,hostile,entity,other", "all");
+        CheckGolden(RolesMatching("core "), "", "a name that is no filter");
+    }
+
+    // Every filter the tool offers names a role or a group; babies, children, entities and held look at the pawn itself.
+    private static void CheckPawnFilterNames()
+    {
+        string[] byPawn = { "babies", "children", "entities", "held" };
+        var filters = (string[])mod.GetType("RiMCP.Shared.ReadShape", true).GetField("PawnFilters").GetValue(null);
+        string[] empty = filters.Except(byPawn).Where(filter => RolesMatching(filter).Length == 0).ToArray();
+        Check(empty.Length == 0, "these filters match nothing: " + string.Join(", ", empty));
+        Check(byPawn.All(filters.Contains), "the tool offers the filters that look at the pawn");
     }
 
     private static void CheckIdeoligionCertainty()

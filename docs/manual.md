@@ -335,6 +335,9 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   entries by skill and passion in the shape `set_work_priorities` takes; it changes nothing.
 - **Set priorities:** `set_work_priorities` sets up to 100 entries (pawn, work type, priority 0–4).
   `set_pawn_work_priority` sets one. Manual priorities turn on once roles differ.
+- **Find pawns:** `list_pawns` takes a `filter`: `core` (the default), `colony`, `mechs`, `ghouls`,
+  `entities`, `babies`, `guests`, `held` and more. A pawn inside something, such as a casket or a
+  kidnapper's arms, has `heldBy`; it takes no orders until it is out.
 - **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
   `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
   `prisonerInteraction`. A pawn takes the settings the game shows for it: a guest takes medical care

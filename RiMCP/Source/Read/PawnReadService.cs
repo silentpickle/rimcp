@@ -14,14 +14,6 @@ namespace RiMCP.Read
         // A need below this level is one the pawn is looking to satisfy.
         private const float SeekingLevel = 0.35f;
 
-        private static readonly string[] SupportedFilters =
-        {
-            "core", "colonist", "colonists", "slave", "slaves", "prisoner", "prisoners",
-            "guest", "guests", "colonyAnimal", "colonyAnimals", "wildAnimal", "wildAnimals",
-            "hostile", "hostiles", "animals", "wildlife", "threats", "other", "others", "all"
-        };
-        private static readonly HashSet<string> SupportedFilterLookup = new HashSet<string>(SupportedFilters, StringComparer.OrdinalIgnoreCase);
-
         public static BridgeResponse ListPawns(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.FromMap(request);
@@ -31,12 +23,12 @@ namespace RiMCP.Read
             {
                 filter = "core";
             }
-            if (!SupportedFilterLookup.Contains(filter))
+            if (!ReadShape.PawnFilters.Contains(filter, StringComparer.OrdinalIgnoreCase))
             {
-                return BridgeResponse.Error(HttpStatus.BadRequest, "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", SupportedFilters) + ".");
+                return BridgeResponse.Error(HttpStatus.BadRequest, "Unknown pawn filter '" + filter + "'. Supported filters: " + string.Join(", ", ReadShape.PawnFilters) + ".");
             }
 
-            IEnumerable<PawnRole> source = PawnsForFilter(context.Map, filter);
+            IEnumerable<PawnRole> source = PawnsForFilter(context.Map, filter).Concat(Matching(PawnGroups.Held(context.Map), filter));
             source = source.OrderBy(p => p.Role).ThenBy(p => p.Pawn.LabelShortCap);
             ReadProjection fields = ReadProjection.Parse(context.Request, ReadShape.PawnFields);
             Page<PawnRole> page = new Page<PawnRole>(source, context.Request);
@@ -72,7 +64,7 @@ namespace RiMCP.Read
 
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
         {
-            Pawn pawn = FindPawn(context.Map, id);
+            Pawn pawn = FindPawnOrHeld(context.Map, id);
             if (pawn == null)
             {
                 return null;
@@ -80,7 +72,7 @@ namespace RiMCP.Read
 
             // One pawn defaults to normal detail. An explicit projection can skip that work.
             ReadDetail detail = context.Request.Get("detail") == null ? ReadDetail.Normal : context.Request.Detail;
-            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, RoleForPawn(context.Map, pawn), detail, context.Request, fields));
+            return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
         }
 
         // Pawns under fog, such as insects or sleeping mechanoids in an unopened ancient shrine, are
@@ -99,72 +91,26 @@ namespace RiMCP.Read
             return map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.HasId(id) && Visible(map, p));
         }
 
+        // The filter's pawns that stand on the map: the ones that can act and be acted on.
         public static IEnumerable<PawnRole> PawnsForFilter(Map map, string filter)
         {
-            if (map == null)
-            {
-                yield break;
-            }
-
-            string normalized = (filter ?? "core").ToLowerInvariant();
-            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
-            {
-                if (!Visible(map, pawn))
-                {
-                    continue;
-                }
-                string role = RoleForPawn(map, pawn);
-                string roleKey = role.ToLowerInvariant();
-                if (normalized == "all" ||
-                    normalized == "core" && IsCoreRole(role) ||
-                    normalized == roleKey ||
-                    normalized == roleKey + "s" ||
-                    normalized == "animals" && role == "colonyAnimal" ||
-                    normalized == "wildlife" && role == "wildAnimal" ||
-                    normalized == "threats" && role == "hostile")
-                {
-                    yield return new PawnRole(pawn, role);
-                }
-            }
+            return map == null ? Enumerable.Empty<PawnRole>() : Matching(map.mapPawns.AllPawnsSpawned.Where(pawn => Visible(map, pawn)), filter);
         }
 
-        public static string RoleForPawn(Map map, Pawn pawn)
+        private static IEnumerable<PawnRole> Matching(IEnumerable<Pawn> pawns, string filter)
         {
-            if (pawn == null)
-            {
-                return "unknown";
-            }
-            if (pawn.HostileTo(Faction.OfPlayer))
-            {
-                return "hostile";
-            }
-            // Before free colonists, which include slaves.
-            if (map.mapPawns.SlavesOfColonySpawned.Contains(pawn))
-            {
-                return "slave";
-            }
-            if (map.mapPawns.FreeColonistsSpawned.Contains(pawn))
-            {
-                return "colonist";
-            }
-            if (map.mapPawns.PrisonersOfColonySpawned.Contains(pawn))
-            {
-                return "prisoner";
-            }
-            if (pawn.RaceProps != null && pawn.RaceProps.Animal)
-            {
-                return pawn.Faction == Faction.OfPlayer ? "colonyAnimal" : "wildAnimal";
-            }
-            if (pawn.RaceProps != null && pawn.RaceProps.Humanlike && pawn.Faction != Faction.OfPlayer)
-            {
-                return "guest";
-            }
-            return "other";
+            return pawns.Select(pawn => new PawnRole(pawn, PawnGroups.RoleOf(pawn))).Where(row => PawnGroups.Matches(filter, row.Role, row.Pawn));
         }
 
         public static bool IsCoreRole(string role)
         {
-            return role == "colonist" || role == "slave" || role == "prisoner";
+            return PawnGroups.IsCore(role);
+        }
+
+        // As FindPawn, and also a pawn inside something, such as a casket or a holding platform.
+        public static Pawn FindPawnOrHeld(Map map, string id)
+        {
+            return FindPawn(map, id) ?? (map == null || string.IsNullOrWhiteSpace(id) ? null : PawnGroups.Held(map).FirstOrDefault(pawn => pawn.HasId(id)));
         }
 
         // Fields asked for by name that no detail level puts at the top of the row: the work a
@@ -234,7 +180,12 @@ namespace RiMCP.Read
             dto["downed"] = pawn.Downed;
             dto["dead"] = pawn.Dead;
             dto["drafted"] = pawn.Drafted;
-            dto["position"] = ReadUtil.Cell(pawn.Position);
+            dto["position"] = ReadUtil.Cell(pawn.PositionHeld);
+            Thing holder = PawnGroups.Holder(pawn);
+            if (holder != null)
+            {
+                dto["heldBy"] = SummaryDto.Thing(holder);
+            }
             dto["mentalState"] = pawn.MentalStateDef == null ? null : pawn.MentalStateDef.defName;
         }
 
@@ -596,7 +547,7 @@ namespace RiMCP.Read
             Area area = pawn.playerSettings == null ? null : pawn.playerSettings.AreaRestrictionInPawnCurrentMap;
             return Dto.Obj(
                 Dto.Field("hours", WorkSweep.Schedule(pawn)),
-                Dto.Field("allowedArea", SerializeAllowedArea(area, pawn.Map)));
+                Dto.Field("allowedArea", SerializeAllowedArea(area, pawn.MapHeld)));
         }
 
         public static object SerializeAssignments(Pawn pawn)
@@ -614,7 +565,7 @@ namespace RiMCP.Read
                     Dto.Field("label", MedicalCareUtility.GetLabel(settings.medCare)))),
                 Dto.Field("selfTend", settings == null ? (object)null : settings.selfTend),
                 Dto.Field("hostilityResponse", settings == null || !settings.UsesConfigurableHostilityResponse ? null : settings.hostilityResponse.ToString()),
-                Dto.Field("allowedArea", settings == null ? null : SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, pawn.Map)),
+                Dto.Field("allowedArea", settings == null ? null : SerializeAllowedArea(settings.AreaRestrictionInPawnCurrentMap, pawn.MapHeld)),
                 Dto.Field("carryMedicine", SerializeCarryMedicine(pawn)),
                 Dto.Field("prisonerInteraction", pawn.guest == null ? null : ReadUtil.Def(pawn.guest.ExclusiveInteractionMode)));
         }
