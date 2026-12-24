@@ -44,3 +44,12 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## Presentation
+
+- **The narrator reads what a player could see.** Reads for the stream use the game's own lists and
+  words, and leave out what is under fog or invisible to the player.
+- **The screen is its own read.** `get_game_context` is read by every agent at the start and has to stay
+  small. What is on screen changes by the second and matters to one or two readers.
+- **Tab names come from the tabs.** An inspect tab is named by its own label key, or by the label drawn
+  on it, so a tab the game or a mod adds later works without a change here.

@@ -127,7 +127,8 @@ namespace RiMCP.Bridge
             { "commit-trade", TradeService.Commit },
             { "preview-fight", FightPlanService.PreviewFight },
             { "mech-groups", MechGroupService.List },
-            { "set-mech-group", MechGroupService.Set }
+            { "set-mech-group", MechGroupService.Set },
+            { "screen", ScreenReadService.GetScreen }
         };
 
         // While RimWorld loads, saves, or changes games, the game may be half built, so only these
