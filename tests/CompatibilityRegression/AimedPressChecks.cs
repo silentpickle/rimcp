@@ -22,6 +22,16 @@ internal static partial class Program
     private const int NoLayer = -1;
     private const string TooWeak = "Too weak to hack";
 
+    // An order that was taken came back as refused with no reason, so it would have been given twice.
+    private static void CheckOrderTaken()
+    {
+        Func<string, bool, string> explained = (refusal, aimed) => (string)Invoke("RiMCP.Command.AimedPress", "Explained", refusal, aimed, (Func<string>)(() => " Give one."));
+        Check(explained(null, true) == null, "a target the game took is no refusal");
+        Check(explained(null, false) == null, "nor is a step that needed none");
+        Check(explained("It asks.", false) == "It asks. Give one.", "without a target the refusal says how to give one");
+        Check(explained("Too far.", true) == "Too far.", "with one it is the game's own");
+    }
+
     private static void RegisterAimedPressChecks()
     {
         Test("AP1_aim_shapes", CheckAimShapes);
@@ -37,6 +47,7 @@ internal static partial class Program
         Test("AP11_install_facing", CheckInstallFacing);
         Test("AP12_waiting_orders", CheckWaitingOrders);
         Test("AP13_awake_hostiles", CheckAwakeHostiles);
+        Test("AP14_order_taken", CheckOrderTaken);
     }
 
     private static object AimBody(params object[] fieldsAndValues)

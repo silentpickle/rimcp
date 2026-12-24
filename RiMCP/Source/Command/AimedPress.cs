@@ -57,8 +57,14 @@ namespace RiMCP.Command
             Map map = Find.CurrentMap;
             LocalTargetInfo aim = aims.Next(map);
             Step step = MapAims.Give(Find.Targeter, aim, map);
-            step.Refusal += step.Refusal == null || aim.IsValid ? null : aims.HowTo();
+            step.Refusal = Explained(step.Refusal, aim.IsValid, aims.HowTo);
             return step;
+        }
+
+        // A refusal for want of a target says how to give one. No refusal stays none.
+        internal static string Explained(string refusal, bool aimed, Func<string> howTo)
+        {
+            return refusal == null || aimed ? refusal : refusal + howTo();
         }
 
         internal static Dictionary<string, object> Outcome(List<Step> steps)
