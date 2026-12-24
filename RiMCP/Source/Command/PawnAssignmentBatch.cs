@@ -41,7 +41,7 @@ namespace RiMCP.Command
         // Why the call as a whole is refused, or null.
         internal static string BatchRefusal(string[] pawnIds, string filter, string kind, string interactionMode)
         {
-            bool named = pawnIds != null && pawnIds.Length > 0;
+            bool named = NamesPawns(pawnIds);
             if (named == !string.IsNullOrWhiteSpace(filter))
             {
                 return "Give either pawnIds or filter.";
@@ -58,9 +58,15 @@ namespace RiMCP.Command
             return oneAtATime ? interactionMode + " can't be taken back once done, so set it one prisoner at a time with set_pawn_assignment." : null;
         }
 
+        // An empty list names nobody, so the filter decides.
+        internal static bool NamesPawns(string[] pawnIds)
+        {
+            return pawnIds != null && pawnIds.Length > 0;
+        }
+
         private static CommandResult ApplyToAll(CommandContext context, string kind, SetPawnAssignmentsBody body)
         {
-            string[] ids = body.PawnIds ?? PawnReadService.EveryoneIn(context.Map, body.Filter).Select(row => ReadUtil.ThingId(row.Pawn)).ToArray();
+            string[] ids = NamesPawns(body.PawnIds) ? body.PawnIds : PawnReadService.EveryoneIn(context.Map, body.Filter).Select(row => ReadUtil.ThingId(row.Pawn)).ToArray();
             List<PawnOutcome> outcomes = ids.Distinct().Select(id => ApplyToOne(context, id, kind, body)).ToList();
             return new CommandResult(outcomes.Any(outcome => outcome.Changed), BatchReply(kind, outcomes));
         }
