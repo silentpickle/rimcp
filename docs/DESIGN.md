@@ -75,6 +75,29 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   game, and puts in the best allowed medicine. The same bill answers whether a doctor may do it, so booked
   and offered rows agree.
 
+## Royal favor traders
+
+- **The seller names who gets the favor.** Favor belongs to one person, buys their titles and can't be
+  moved, so `commit_trade` asks for `negotiatorId` instead of picking the best trader. In an open
+  trade window the game has already chosen.
+- **A sale worth less than 1 favor is refused.** The game rounds favor down and takes the goods
+  anyway, as it does with a small gift.
+- **They buy only.** The game gives such a trader no price in favor for its own goods, so rows leave
+  out `buyPrice` and a positive count is refused.
+
+## Caravan cargo
+
+- **Dropping needs `destroy: true`.** The game leaves nothing on the ground: what a caravan drops is
+  gone. The player confirms that in a window, so the tool refuses first, naming the goods and the
+  load that would be left.
+- **The game's own button does it.** The Items tab's count slider is opened and answered in one step,
+  so whatever the game or a mod does with abandoned goods, such as wastepacks polluting the tile,
+  still happens.
+- **Rows are the Items tab's rows.** Goods that differ in quality, material or wear are separate, so
+  a def that fits several is refused and an id is asked for.
+- **No tool moves goods between carriers or forbids them.** The game shares cargo out by itself and
+  has no such order for a caravan.
+
 ## Mech control groups
 
 - **Their own tools.** The game draws a control group as a gizmo that isn't a `Command`, with no

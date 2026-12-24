@@ -316,9 +316,7 @@ namespace RiMCP.Read
                     Dto.Field("downed", pawn.Downed))).ToArray()));
             if (inventory)
             {
-                dto["inventory"] = CaravanInventoryUtility.AllInventoryItems(caravan).GroupBy(thing => thing.def.defName)
-                    .OrderBy(group => group.Key, StringComparer.Ordinal).Select(group => Dto.Obj(
-                        Dto.Field("def", group.Key), Dto.Field("count", group.Sum(thing => thing.stackCount)))).ToArray();
+                dto["inventory"] = CaravanCargo.Describe(caravan);
             }
             return dto;
         }

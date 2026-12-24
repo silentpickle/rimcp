@@ -57,6 +57,7 @@ namespace RiMCP.Command
                 Dto.Field("faction", Trader.Faction?.Name),
                 Dto.Field("caravanId", Caravan?.ID),
                 Dto.Field("windowOpen", InWindow ? (bool?)true : null),
+                Dto.Field("pays", TradeFavor.PaidBy(Trader) ? TradeFavor.Currency : null),
                 Dto.Field("blockedBy", TradePartners.Blocked(this)));
         }
     }
@@ -162,10 +163,6 @@ namespace RiMCP.Command
             if (!partner.Trader.CanTradeNow)
             {
                 return partner.Trader.TraderName + " is not trading now.";
-            }
-            if (partner.Trader.TradeCurrency != TradeCurrency.Silver)
-            {
-                return partner.Trader.TraderName + " trades for royal favor, which agents cannot trade yet.";
             }
             if (partner.InWindow)
             {

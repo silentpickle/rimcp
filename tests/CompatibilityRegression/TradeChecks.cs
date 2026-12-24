@@ -56,7 +56,7 @@ internal static partial class Program
     }
 
     // The same goods in the session that this TradeDeals method opens: With or WithGift.
-    private static T WithFakeSession<T>(string opener, Func<TradeDeal, T> use)
+    private static T WithFakeSession<T>(string opener, Func<TradeDeal, T> use, TradeCurrency currency = TradeCurrency.Silver)
     {
         FieldInfo silverField = typeof(ThingDefOf).GetField("Silver");
         object oldSilver = silverField.GetValue(null);
@@ -67,7 +67,7 @@ internal static partial class Program
         FieldInfo labelField = CommandType("TradeDeals").GetField("LabelOf", Static);
         object oldLabel = labelField.GetValue(null);
         labelField.SetValue(null, (Func<Tradeable, string>)(each => each.ThingDef.label));
-        var trader = new RegressionTrader(new RegressionStock(silver, steel));
+        var trader = new RegressionTrader(new RegressionStock(silver, steel)) { TradeCurrency = currency };
         trader.Stock.Add(TradeThing(silver, TraderSilver, SilverIdNumber));
         trader.Stock.Add(TradeThing(steel, TraderSteel, SteelIdNumber));
         trader.Stock.Add(TradeThing(jade, TraderJade, JadeIdNumber));
@@ -239,7 +239,7 @@ internal sealed class RegressionTrader : ITrader
     public bool CanTradeNow => true;
     public float TradePriceImprovementOffsetForPlayer => 0f;
     public Faction Faction => null;
-    public TradeCurrency TradeCurrency => TradeCurrency.Silver;
+    public TradeCurrency TradeCurrency { get; set; } = TradeCurrency.Silver;
     public IEnumerable<Thing> ColonyThingsWillingToBuy(Pawn playerNegotiator) => Enumerable.Empty<Thing>();
     public void GiveSoldThingToTrader(Thing toGive, int countToGive, Pawn playerNegotiator) { }
     public void GiveSoldThingToPlayer(Thing toGive, int countToGive, Pawn playerNegotiator) { }

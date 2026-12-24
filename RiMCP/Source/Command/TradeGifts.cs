@@ -47,6 +47,10 @@ namespace RiMCP.Command
             {
                 return refused;
             }
+            if (TradeFavor.PaidBy(partner.Trader))
+            {
+                return partner.Trader.TraderName + " takes tribute for royal favor, not gifts. Trade without gift.";
+            }
             if (ToHostile(partner))
             {
                 return TradePartners.Refusal(CaravanArrivalAction_OfferGifts.CanOfferGiftsTo(partner.Caravan, (Settlement)partner.Trader), "The settlement does not take gifts now.");

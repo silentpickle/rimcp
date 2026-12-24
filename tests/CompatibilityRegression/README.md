@@ -250,6 +250,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   refused plans and the expansion limit, partitions and line openings.
 - `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
   duration and the map edge.
+- `CaravanCargoChecks.cs`: `drop_caravan_cargo`'s arguments, the row each line names, and the warning that
+  dropped goods are destroyed.
 - `CaravanArrivalChecks.cs`: which arrival each caravan action makes at a target, peace talks included, the
   refusals, and what counts as a destination.
 - `ConstructionChecks.cs`: cooler sides, power reach and powered kinds, blocked builders and
@@ -278,6 +280,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit
   refusals.
+- `TradeFavorChecks.cs`: traders that pay royal favor: rows, lines, rounding, and who gets the favor.
 - `TradeWindowChecks.cs`: an open trade window's session, trader and refusals, a session left behind by
   the game, and which windows an agent can close.
 - `WorldDistanceChecks.cs`: the nearest home's distance, and none without a home.
