@@ -64,14 +64,14 @@ namespace RiMCP.Read
             return Math.Max(0, lastUsed + cooldown - now);
         }
 
-        private static object ThroneRoom(Pawn pawn)
+        private static Dictionary<string, object> ThroneRoom(Pawn pawn)
         {
             RoyalTitle title = pawn.royalty.HighestTitleWithThroneRoomRequirements();
             return title == null ? null : Demands(title, pawn, title.def.throneRoomRequirements,
                 pawn.ownership?.AssignedThrone != null, pawn.royalty.GetUnmetThroneroomRequirements());
         }
 
-        private static object Bedroom(Pawn pawn)
+        private static Dictionary<string, object> Bedroom(Pawn pawn)
         {
             RoyalTitle title = pawn.royalty.HighestTitleWithBedroomRequirements();
             return title == null ? null : Demands(title, pawn, title.def.GetBedroomRequirements(pawn),

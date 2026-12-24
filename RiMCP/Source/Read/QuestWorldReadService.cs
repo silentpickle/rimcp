@@ -236,7 +236,7 @@ namespace RiMCP.Read
             return name.StartsWith("Reward_") ? name.Substring("Reward_".Length) : name;
         }
 
-        private static object SerializeFaction(Faction faction, bool ties)
+        private static Dictionary<string, object> SerializeFaction(Faction faction, bool ties)
         {
             Dictionary<string, object> dto = SummaryDto.FactionStatus(faction);
             if (ties)

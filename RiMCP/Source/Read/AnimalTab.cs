@@ -12,7 +12,7 @@ namespace RiMCP.Read
         private const int Digits = 2;
 
         // Null for anything but an animal.
-        public static object Describe(Pawn pawn)
+        public static Dictionary<string, object> Describe(Pawn pawn)
         {
             if (!pawn.IsAnimal)
             {

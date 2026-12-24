@@ -68,7 +68,7 @@ namespace RiMCP.Read
                     Dto.Field("curves", group.recorders.Select(recorder => Curve(recorder, from)).ToArray()))).ToArray();
         }
 
-        private static object Curve(HistoryAutoRecorder recorder, float from)
+        private static Dictionary<string, object> Curve(HistoryAutoRecorder recorder, float from)
         {
             float daysApart = recorder.def.recordTicksFrequency / (float)GenDate.TicksPerDay;
             return Dto.Obj(
@@ -83,7 +83,7 @@ namespace RiMCP.Read
             int count = records.Count - first;
             if (count <= 0)
             {
-                return new double[0][];
+                return Array.Empty<double[]>();
             }
             int shown = Math.Min(count, HistoryShape.MaxPoints);
             return Enumerable.Range(0, shown)
