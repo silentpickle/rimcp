@@ -133,16 +133,18 @@ internal static partial class Program
         CultureInfo before = CultureInfo.CurrentCulture;
         CultureInfo odd = (CultureInfo)CultureInfo.InvariantCulture.Clone();
         odd.NumberFormat.NegativeSign = "~";
+        object read;
         CultureInfo.CurrentCulture = odd;
         try
         {
             Check(EncodeCursor(cursor) == plain, "a cursor is written the same in every culture");
-            Check(DescribeCursor(DecodeCursor(plain)).Contains("|-1|"), "a cursor is read the same in every culture");
+            read = DecodeCursor(plain);
         }
         finally
         {
             CultureInfo.CurrentCulture = before;
         }
+        Check(DescribeCursor(read) == DescribeCursor(cursor), "a cursor is read the same in every culture");
     }
 
     private static void CheckCursorRefusals()
