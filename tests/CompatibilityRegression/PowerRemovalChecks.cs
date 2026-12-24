@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Serialization;
+using RimWorld;
+using Verse;
 
 // The power check behind designate's cutsPower warning, on small drawn maps of one-cell buildings, rows split by /:
 // G generator, B battery, U a user standing on the line, L a lamp wired to the nearest conduit,
@@ -12,6 +15,8 @@ internal static partial class Program
     private const float DrawnMakes = 1000f;
     private const float DrawnUses = 400f;
     private const int LampReach = 6;
+    private const int GridRow = 3;
+    private const int LampColumn = 5;
 
     private static readonly int[] LowerLine = { 4 };
     private static readonly int[] FirstConduit = { 1 };
@@ -25,6 +30,7 @@ internal static partial class Program
         Test("PW5_wire_reach", CheckWireReach);
         Test("PW6_earlier_orders", CheckEarlierOrders);
         Test("PW7_warning_text", CheckPowerReason);
+        Test("PW8_game_grid", CheckGameGrid);
     }
 
     // The drawing's buildings in reading order; a lamp starts with no parent, so it finds the nearest conduit.
@@ -131,5 +137,67 @@ internal static partial class Program
         CheckGolden((string)Invoke(PowerGridsType, "Reason", 2, losses),
             "Taking this down splits the power grid into 2, leaves 2 buildings with no power, leaves 1 building with too little power. Lay a conduit around it first, or cancel the order.",
             "the power warning");
+    }
+
+    // A building with one power comp, off the thing grid, since the check reads only the power nets.
+    private static CompPower GridBuilding(Type comp, float watts, bool transmits, int column)
+    {
+        ThingDef def = PlaceDef("Grid" + column, "grid building " + column, typeof(Building));
+        def.building = new BuildingProperties();
+        def.comps = new List<CompProperties> { PowerProps(comp, watts, transmits) };
+        Building building = (Building)FormatterServices.GetUninitializedObject(typeof(Building));
+        building.def = def;
+        building.thingIDNumber = column;
+        typeof(Thing).GetField("positionInt", PlaceInstance).SetValue(building, new IntVec3(column, 0, GridRow));
+        typeof(Thing).GetField("rotationInt", PlaceInstance).SetValue(building, Rot4.North);
+        building.InitializeComps();
+        CompPower power = building.GetComp<CompPower>();
+        if (power is CompPowerTrader trader)
+        {
+            trader.PowerOutput = -watts;
+        }
+        return power;
+    }
+
+    // The game's own net: a generator, a second generator in the line, a conduit, and a lamp wired to the conduit.
+    private static void CheckGameGrid()
+    {
+        Map map = PlaceMap();
+        CompPower source = GridBuilding(typeof(CompPowerPlant), -DrawnMakes, true, 1);
+        CompPower middle = GridBuilding(typeof(CompPowerPlant), -DrawnMakes, true, 2);
+        CompPower conduit = GridBuilding(typeof(CompPowerTransmitter), 0f, true, GridRow);
+        CompPower lamp = GridBuilding(typeof(CompPowerTrader), DrawnUses, false, LampColumn);
+        lamp.connectParent = conduit;
+        conduit.connectChildren = new List<CompPower> { lamp };
+        // Built bare: the constructor needs every def loaded.
+        map.designationManager = (DesignationManager)FormatterServices.GetUninitializedObject(typeof(DesignationManager));
+        typeof(DesignationManager).GetField("thingDesignations", PlaceInstance).SetValue(map.designationManager, new Dictionary<Thing, List<Designation>>());
+        map.powerNetManager = new PowerNetManager(map);
+        map.powerNetManager.AllNetsListForReading.Add(new PowerNet(new[] { source, middle, conduit }));
+        CheckGolden(GridWarning(map, middle),
+            "{\"outcome\":\"cutsPower\",\"reason\":\"Taking this down splits the power grid into 2, leaves 1 building with no power. Lay a conduit around it first, or cancel the order.\","
+            + "\"removing\":[\"Grid22\"],\"grids\":2,\"losesPower\":[{\"id\":\"Grid55\",\"label\":\"grid building 5\",\"position\":{\"x\":5,\"y\":0,\"z\":3},\"supply\":\"none\"}]}",
+            "removing the generator in the line");
+        CheckGolden(GridWarning(map, lamp), "none", "removing the lamp");
+    }
+
+    // The warning for taking this building down as JSON, or "none".
+    private static string GridWarning(Map map, CompPower removed)
+    {
+        DesignationDef deconstruct = DesignationDefOf.Deconstruct;
+        DesignationDef uninstall = DesignationDefOf.Uninstall;
+        DesignationDefOf.Deconstruct = new DesignationDef { defName = "Deconstruct", targetType = TargetType.Thing };
+        DesignationDefOf.Uninstall = new DesignationDef { defName = "Uninstall", targetType = TargetType.Thing };
+        try
+        {
+            object removal = Activator.CreateInstance(mod.GetType("RiMCP.Command.PowerRemoval", true), map);
+            object row = removal.GetType().GetMethod("Warning").Invoke(removal, new object[] { new List<Thing> { removed.parent } });
+            return row == null ? "none" : Json.Serialize(row);
+        }
+        finally
+        {
+            DesignationDefOf.Deconstruct = deconstruct;
+            DesignationDefOf.Uninstall = uninstall;
+        }
     }
 }
