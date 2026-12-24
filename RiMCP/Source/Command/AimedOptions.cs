@@ -43,6 +43,17 @@ namespace RiMCP.Command
             return AlwaysAsk.Contains(provider) || (origin != null && AlwaysAsk.Contains(origin));
         }
 
+        // What the game's own button for this says it will do, for an option that acts through a
+        // thing's interaction, such as sending a nociosphere. The right-click option leaves it out.
+        public static string Caution(Thing clicked, string origin)
+        {
+            Building_HoldingPlatform platform = clicked as Building_HoldingPlatform;
+            ThingWithComps owner = platform != null && platform.HeldPawn != null ? platform.HeldPawn : clicked as ThingWithComps;
+            CompInteractable acts = owner == null ? null : owner.AllComps.OfType<CompInteractable>().FirstOrDefault(comp => comp.GetType().Name == origin);
+            string description = acts == null ? null : acts.Props.activateDescString;
+            return string.IsNullOrEmpty(description) ? null : description.Formatted(owner.Named("THING")).Resolve().StripTags();
+        }
+
         // Runs an action and returns the messages the game showed for it. The game does not repeat a
         // message that is still on screen, so those showing are set aside while it runs.
         public static List<Said> Hear(Action run)
@@ -84,7 +95,7 @@ namespace RiMCP.Command
 
         // Why a game option that asked for a target did nothing, or null when it went ahead. took is
         // whether the pawn got a job or the game opened a question.
-        public static string Refusal(Dictionary<string, object> targeting, bool aimed, bool took)
+        public static string Refusal(Dictionary<string, object> targeting, bool aimed, bool took, string caution)
         {
             if (targeting == null)
             {
@@ -92,7 +103,7 @@ namespace RiMCP.Command
             }
             if ((targeting["targeting"] as string) != Given)
             {
-                return targeting["reason"] + (aimed ? "" : HowToAim);
+                return targeting["reason"] + (aimed ? "" : HowToAim + (caution == null ? "" : " " + caution));
             }
             return took ? null : NothingTaken;
         }

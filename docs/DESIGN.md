@@ -167,7 +167,7 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **The whole way is checked, at the cost of one path per target.** The path is worked out only when
   a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
 - **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
-  are in `list_threats`, and walking out of reach.
+  are in `list_threats`, walking out of reach, and the hostile the order itself targets.
 ## Hostile sites
 
 - **A site is what stands close together.** The game keeps no list of a mechanoid cluster's parts
@@ -288,6 +288,9 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   are set aside while the target is given and put back after.
 - **A game option with no aim is an error, a mod's is a reply.** The game's options do nothing before
   they ask, so nothing has changed. A mod's may have, so its reply says that targeting was cancelled.
+- **`caution` repeats the game's own warning.** A few of these options do something serious with no
+  confirmation. The game explains it on the thing's button, which an agent reading the menu does not
+  see, so the menu and the refusal without an aim give that text.
 - **`asksTarget` is a hint, not a gate.** Some types give one option that asks and one that doesn't
   (an outfit stand), so an unmarked option can still ask.
 - **Lost power is found by working out the grids again without the buildings.** The game's own grid

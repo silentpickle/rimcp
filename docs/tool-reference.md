@@ -45,7 +45,7 @@ something.
 | Observe | [`preview_ritual`](#preview_ritual) | Preview a player ideoligion ritual at a visible thing or cell. |
 | Observe | [`list_quests`](#list_quests) | Quests as the Quests tab lists them, hidden ones left out; tab picks available, active, or historical (with dismissed ones). |
 | Observe | [`answer_dialog`](#answer_dialog) | Answer a dialog an agent's call opened (interactionId) by page and option id, as clicking it does, under the same rules as the call that opened it; cancel: true closes it as Escape does, where allowed. |
-| Observe | [`list_pawn_actions`](#list_pawn_actions) | The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, and unsupported with why, such as trading, which opens a window agents cannot use. |
+| Observe | [`list_pawn_actions`](#list_pawn_actions) | The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. |
 | Observe | [`list_gizmos`](#list_gizmos) | The buttons a building or pawn (thingId) shows when selected: id, label, kind (toggle with on, action, or target with what it takes), disabledReason, origin, unsupported with why, and the tool that presses it. |
 | Observe | [`list_operations`](#list_operations) | Surgery and drugs given by a doctor, as the Health tab's Operations list. |
 | Observe | [`get_screen`](#get_screen) | What is on the player's screen now: view (map, world or menu); the map's center, room, zoom and visible rectangle, with the pawns, fires and human corpses in it; or the world objects in view; what is selected, its inspectTabs and the one open (inspectTab); the main tab and windows open; and how long ago the player moved the camera. |
@@ -570,7 +570,7 @@ Answer a dialog an agent's call opened (interactionId) by page and option id, as
 
 *Observe · read-only*
 
-The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
+The right-click menu a player pawn gets on a thing (targetId) or a cell (x and z), as the game builds it: each option's id, text, disabled, origin (the mod, for mod content), asksTarget when choosing it needs an aim, caution with what it will do when the game says, and unsupported with why, such as trading, which opens a window agents cannot use. A thing gives its own options and its cell's; a cell gives everything there. Uses the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

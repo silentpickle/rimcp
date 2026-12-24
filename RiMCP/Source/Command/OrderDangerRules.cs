@@ -23,7 +23,7 @@ namespace RiMCP.Command
             public float Reach;
             public bool Asleep;
             public bool Wakes;
-            // Within reach where the order ends, rather than only on the way there.
+            // Within reach where the pawn stops for the order, rather than only on the way there.
             public bool AtEnd;
         }
 
@@ -56,7 +56,7 @@ namespace RiMCP.Command
 
         private static string Opening(bool wakes, bool atEnd)
         {
-            string where = atEnd ? "This order ends" : "The way there passes";
+            string where = atEnd ? "This order stops" : "The way there passes";
             return where + (wakes ? " close enough to wake sleeping hostiles" : " within reach of hostiles");
         }
 

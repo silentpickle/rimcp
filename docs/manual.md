@@ -471,7 +471,8 @@ outer wall during a heat wave or cold snap.
   choosing it without an aim is refused with what it takes. The game checks the target and its reason
   is the refusal. To dress a patient in bed: `list_pawn_actions` for the doctor on the apparel, then
   choose **Force target to wear** with the patient's id as `aimId`. Sending a nociosphere or firing a
-  rocketswarm launcher works the same way, and the game asks nothing further before it happens.
+  rocketswarm launcher works the same way, and the game asks nothing further before it happens, so
+  read the option's `caution` first: a nociosphere hunts everyone near the cell, allies included.
 - `list_gizmos` lists the buttons a selected building or pawn shows. `use_gizmo` presses one: an
   action (repeat up to 20 times with `times`), a toggle, or a targeted ability.
 - `set_building_toggle` sets one building's toggle by its `gizmo` and `revision` from `list_gizmos`;
