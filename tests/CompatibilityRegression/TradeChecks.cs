@@ -179,16 +179,6 @@ internal static partial class Program
             thrown = true;
         }
         Check(thrown && !TradeSession.Active, "the failure reaches the caller and the session closes");
-        TradeSession.trader = new RegressionTrader(new RegressionStock());
-        try
-        {
-            ExpectCommandError(Conflict, () => WithFakeDeal(deal => true));
-            Check(TradeSession.Active, "a session the player opened is left alone");
-        }
-        finally
-        {
-            TradeSession.Close();
-        }
     }
 
     private static object NegotiatorOption(string id, string problem, float improvement)

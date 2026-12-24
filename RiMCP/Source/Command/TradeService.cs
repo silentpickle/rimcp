@@ -10,8 +10,9 @@ using Verse;
 
 namespace RiMCP.Command
 {
-    // preview_trade and commit_trade: trade with a ship in orbit, a trader pawn, or a settlement a
-    // caravan visits, through the game's own trade deal; or, with gift, give goods to them. The
+    // preview_trade and commit_trade: trade with a ship in orbit, a trader pawn, a settlement a caravan
+    // visits, or whoever an open trade window is with, through the game's own trade deal; or, with gift,
+    // give goods to them. The
     // negotiator does not walk to the console or trader; they must be able to, as the game's menus require.
     internal static class TradeService
     {
@@ -137,8 +138,22 @@ namespace RiMCP.Command
             result["trader"] = partner.Describe();
             result["negotiator"] = negotiator.Describe(!string.IsNullOrWhiteSpace(body.NegotiatorId));
             result["delivery"] = partner.Delivery;
+            if (partner.InWindow)
+            {
+                CloseWindow(result);
+            }
             AgentLog.Done((body.Gift ? "Gave a gift to " : "Traded with ") + partner.Trader.TraderName, negotiator.Pawn);
             return new CommandResult(true, result);
+        }
+
+        private static void CloseWindow(Dictionary<string, object> result)
+        {
+            object[] holding = TradeWindow.Finish();
+            result["windowClosed"] = true;
+            if (holding != null)
+            {
+                result["blockingDetails"] = holding;
+            }
         }
 
         private static Dictionary<string, object> Execute(TradeDeal deal, TradeLine[] lines)

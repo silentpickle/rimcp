@@ -93,11 +93,43 @@ namespace RiMCP.Command
             {
                 return Slider(slider);
             }
-            if (NamingDialog.Supports(window))
+            return GameWindow(window);
+        }
+
+        private static DialogAdapter GameWindow(Window window)
+        {
+            RimWorld.Dialog_Trade trade = window as RimWorld.Dialog_Trade;
+            if (trade != null)
             {
-                return NamingDialog.For((RimWorld.Dialog_GiveName)window);
+                return TradeWindow.For(trade);
             }
-            return null;
+            return NamingDialog.Supports(window) ? NamingDialog.For((RimWorld.Dialog_GiveName)window) : null;
+        }
+
+        // A window that stops the clock, which an agent's call opened and no adapter can fill in: it
+        // can at least be closed, as Escape would. Why: docs/DESIGN.md#trade-windows
+        public static DialogAdapter Closable(Window window)
+        {
+            if (!window.forcePause || !window.closeOnCancel)
+            {
+                return null;
+            }
+            string name = window.GetType().Name;
+            return new DialogAdapter
+            {
+                Kind = "window",
+                Window = window,
+                IsOpen = () => Find.WindowStack.IsOpen(window),
+                PageKey = () => window,
+                Title = () => Clean(window.optionalTitle),
+                Question = () => "Agents cannot fill in this window (" + name + "). Close it, or leave it to the player.",
+                Options = () => new List<DialogOption> { new DialogOption("close", 0, "Close", null) },
+                NotReady = option => null,
+                CanCancel = () => true,
+                Choose = option => window.Close(),
+                Cancel = () => window.Close(),
+                Covered = () => Covers(window)
+            };
         }
 
         private static DialogAdapter Slider(Dialog_Slider slider)

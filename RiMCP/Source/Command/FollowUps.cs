@@ -30,7 +30,7 @@ namespace RiMCP.Command
             List<string> left = new List<string>();
             foreach (Window window in opened.Where(each => Find.WindowStack.IsOpen(each) && !Interactions.Owns(each)))
             {
-                DialogAdapter dialog = DialogAdapter.For(window);
+                DialogAdapter dialog = DialogAdapter.For(window) ?? DialogAdapter.Closable(window);
                 if (dialog == null)
                 {
                     left.Add(window.GetType().Name);
