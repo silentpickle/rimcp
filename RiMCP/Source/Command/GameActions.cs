@@ -36,8 +36,6 @@ namespace RiMCP.Command
         private static readonly Assembly Game = typeof(Pawn).Assembly;
 
         private const string AsksTarget = "It asks for a target, which RimMCP cannot check first yet.";
-        private const string IdeologyRitualWindow = "It opens the ritual window. For Ideology rituals, use get_ideoligion with view rituals, then preview_ritual and start_ritual.";
-        private const string RitualWindow = "It opens the ritual window, which agents cannot use yet.";
 
         // Every provider in the game, so one added in an update is noticed. The generic ones (a
         // thing's, a zone's, or a lord's own options, and work givers) are judged by Origins.
@@ -89,7 +87,7 @@ namespace RiMCP.Command
             { "FloatMenuOptionProvider_RescuePawn", null },
             { "FloatMenuOptionProvider_ReturnSlaveToBed", null },
             { "FloatMenuOptionProvider_Romance", null },
-            { "FloatMenuOptionProvider_StartRitual", IdeologyRitualWindow },
+            { "FloatMenuOptionProvider_StartRitual", null },
             { "FloatMenuOptionProvider_Strip", null },
             { "FloatMenuOptionProvider_Trade", TradeWindow },
             { "FloatMenuOptionProvider_TransferEntity", null },
@@ -110,9 +108,7 @@ namespace RiMCP.Command
             { "CompPilotConsole", thing => "Piloting opens the gravship's controls when the pawn reaches the console; agents cannot pilot yet." },
             { "Building_VoidMonolith", thing => Find.Anomaly != null && Find.Anomaly.Level > 0 ? "Activating the monolith asks for confirmation when the pawn reaches it; agents cannot answer that yet." : null },
             { "Building_CryptosleepCasket", thing => thing != null && thing.def.building != null && !thing.def.building.isPlayerEjectable && thing.Map != null && thing.Map.mapPawns.FreeColonistsSpawnedOrInPlayerEjectablePodsCount <= 1
-                ? "The game asks for confirmation when the last colonist reaches this casket; agents cannot answer that yet." : null },
-            { "CompPsylinkable", thing => RitualWindow },
-            { "LordToil_BestowingCeremony_Wait", thing => RitualWindow }
+                ? "The game asks for confirmation when the last colonist reaches this casket; agents cannot answer that yet." : null }
         };
 
         private const string CommsConsole = "The comms console opens its conversation when the pawn reaches it. Trade with a ship in orbit with preview_trade and commit_trade instead.";
@@ -146,8 +142,8 @@ namespace RiMCP.Command
             { "Command_SetTargetFuelLevel", null },
             { "Command_SetBedOwnerType", null },
             { "Command_SetNeuralSuperchargerAutoUse", null },
-            { "Command_BestowerCeremony", RitualWindow },
-            { "Command_Ritual", IdeologyRitualWindow },
+            { "Command_BestowerCeremony", null },
+            { "Command_Ritual", null },
             { "Command_LoadToTransporter", "It opens the loading window, which agents cannot use yet." },
             { "Command_Settle", "Settle with settle_caravan." }
         };
@@ -156,7 +152,6 @@ namespace RiMCP.Command
         // callbacks into the helpers they call, and ability parts into the windows they open.
         private static readonly Dictionary<string, string> ButtonOrigins = new Dictionary<string, string>
         {
-            { "CompAbilityEffect_StartRitual", RitualWindow },
             { "Building_GravEngine", AsksTarget },
             { "Building_OutfitStand", AsksTarget },
             { "Building_VoidMonolith", AsksTarget },

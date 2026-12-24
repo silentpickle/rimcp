@@ -97,6 +97,18 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   a def that fits several is refused and an id is asked for.
 - **No tool moves goods between carriers or forbids them.** The game shares cargo out by itself and
   has no such order for a caravan.
+## Ritual window
+
+- **The window is the preview.** Every ritual that asks for a cast opens the same game window
+  (`Dialog_BeginLordJob`), whichever expansion it is from. `answer_dialog` shows that window's roles,
+  blockers and quality and changes its cast, so a ritual the game or a mod adds later needs no code
+  here. A list of rituals would always miss one.
+- **The cast changes on its own answer.** `begin` takes no cast. A ritual can kill its target or spend
+  a cooldown, so the page with the final cast and its blockers is always read before it starts.
+- **`start_ritual` stays for ideoligion rituals.** It works on any map without a button and is the only
+  way to pick the role a role change gives, which the window does in a menu drawn by its own code.
+- **The bestower's button is checked apart.** The game decides whether it can be pressed while it draws
+  it, which never happens for an agent (`DrawnButtons`).
 
 ## Mech control groups
 

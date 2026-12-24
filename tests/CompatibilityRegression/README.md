@@ -130,10 +130,10 @@ The checks in `Program.cs`, `AdvanceWatcherChecks.cs`, `MapProjectionChecks.cs`,
 - Options and buttons counted as the game's own only when their code is: a game provider
   running a mod's code, a button with a mod's callback, and a button whose own press handling
   is a mod's are mod content; trading and designator buttons are refused.
-- The audit tables naming launching, royal permits, comms calls run in the faction or ship called,
-  and bestowing ceremonies, and a mod's verb inside a stock button counted as mod content.
-- Composed game buttons and options refused by the code they run: ability parts that open the
-  ritual window (a subclass by its base type), an action button running a sealable's code, one
+- The audit tables naming launching, royal permits, and comms calls run in the faction or ship called,
+  and a mod's verb inside a stock button counted as mod content.
+- Ability parts that open the ritual window can be pressed, since `answer_dialog` answers it.
+- Composed game buttons and options refused by the code they run: an action button running a sealable's code, one
   running a bed's owner code (by its base type's entry), and a thing's option running a
   faction's code (a comms call); an ordinary game button is not refused. A `Command_Ability`
   cannot be made outside the game, since its static fields load textures, so its ability is
@@ -278,6 +278,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   offered rows are worded and grouped, and that the game's private checks it calls exist.
 - `OverlordChecks.cs`: what the narrator reads: the order of pawns on screen, the player's camera, and
   inspect tab names. Reading a real screen needs a running game.
+- `RitualDialogChecks.cs`: what a ritual window's cast is refused for, the window's members the mod reads,
+  and the inputs a dialog's answer may give. Filling a cast and beginning a ritual need a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.
 - `TradeChecks.cs` and `TradeCommitChecks.cs`: tradeable rows, the trade session,
   negotiator choice, trade lines and their refusals, colony and trader silver, and commit

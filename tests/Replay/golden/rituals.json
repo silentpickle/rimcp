@@ -312,7 +312,7 @@
   "reply": {
    "data": {
     "blockers": [
-     "This ritual uses a different start flow."
+     "This ritual starts from its own button: press it with use_gizmo and answer the ritual window with answer_dialog."
     ],
     "label": "trial",
     "ready": false,
