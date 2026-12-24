@@ -78,8 +78,14 @@ internal sealed class MemberScan(Assembly mod, string game, string oldManaged)
     private static Type Satisfying(Type parameter)
     {
         if (parameter.GenericParameterAttributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint)) return typeof(DayOfWeek);
-        return parameter.GetGenericParameterConstraints().FirstOrDefault(each => each.IsClass) ?? typeof(object);
+        Type[] limits = parameter.GetGenericParameterConstraints();
+        if (limits.Length == 0) return typeof(object);
+        return limits.FirstOrDefault(limit => limit.IsClass) ?? Implementing(limits);
     }
+
+    /// <summary>A class of the game that has every interface asked for.</summary>
+    private static Type Implementing(Type[] interfaces) => interfaces[0].Assembly.GetTypes()
+        .First(type => type.IsClass && interfaces.All(each => each.IsAssignableFrom(type)));
 
     private static Type[] Filled(Type type) => [.. Enumerable.Repeat(type, MaxTypeParameters)];
 
