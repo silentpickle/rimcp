@@ -175,6 +175,8 @@ namespace RiMCP.Command
         {
             IncidentParms parms = Parms(IncidentDefOf.TraderCaravanArrival, map);
             parms.traderKind = OptionalTraderKind(body.TraderKind, false);
+            // A kind only one faction sends, such as the Empire's tribute collector, comes from that faction.
+            parms.faction = parms.traderKind?.faction == null ? null : Find.FactionManager.FirstFactionOfDef(parms.traderKind.faction);
             return Execute(IncidentDefOf.TraderCaravanArrival, parms);
         }
 
