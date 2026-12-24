@@ -1445,7 +1445,7 @@ Order an existing caravan to enter a loaded map, visit a settlement or site, att
 | `targetId` | integer; 0–2147483647 |  | World object id from list_world. For every action but travel and settle. |
 | `tile` | string |  | With action travel or settle: a tile id, as list_world and list_caravans give it. |
 | `action` | string; one of `enter`, `visit`, `visitSite`, `attack`, `peaceTalks`, `giveGifts`, `travel` | yes | What the caravan should do on arrival. peaceTalks starts the talks at a peace talks site: the game settles them at once by the caravan's best negotiator, and a disaster is an ambush. giveGifts goes to a hostile settlement and waits there; then give with commit_trade and gift true. travel only goes to tile. To found a colony, travel there, then use settle_caravan. |
-| `declareWar` | boolean |  | true to attack a settlement whose faction is not hostile, which starts a war. preview_caravan_route gives the goodwill it costs. |
+| `declareWar` | boolean |  | true to attack a settlement whose faction is not hostile, or enter a site where that counts as an attack: it starts a war. preview_caravan_route gives the goodwill it costs. |
 | `requestId` | string; up to 100 characters |  | Optional id for safe retries: a repeat returns the first result without acting again. The last 64 calls given a requestId in the loaded game are remembered. |
 | `expectedLoadId` | string | yes | loadId from an earlier response; refused if another save was loaded since. |
 

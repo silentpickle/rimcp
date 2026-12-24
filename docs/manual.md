@@ -562,7 +562,8 @@ dismisses or restores one.
 
 Attacking a settlement whose faction is not hostile starts a war when the caravan arrives. The preview
 then has `war`: the faction, `goodwillNow`, `goodwillAfter` (an estimate) and the game's own warning.
-`set_caravan_route` refuses the order until it has `declareWar: true`.
+`set_caravan_route` refuses the order until it has `declareWar: true`. The same goes for `visitSite` at
+a site where the game counts entering as an attack on its faction, though the game itself doesn't ask.
 
 To found another colony:
 

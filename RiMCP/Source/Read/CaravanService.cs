@@ -19,7 +19,7 @@ namespace RiMCP.Read
             {
                 { "enter", target => target is MapParent parent ? new CaravanArrivalAction_Enter(parent) : null },
                 { "visit", target => target is Settlement settlement ? new CaravanArrivalAction_VisitSettlement(settlement) : null },
-                { "visitSite", target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
+                { VisitSite, target => target is Site site ? new CaravanArrivalAction_VisitSite(site) : null },
                 { Attack, target => WarDeclaration.CanTarget(target) ? new CaravanArrivalAction_AttackSettlement((Settlement)target) : null },
                 { "peaceTalks", target => target is PeaceTalks talks ? new CaravanArrivalAction_VisitPeaceTalks(talks) : null },
                 { GiveGifts, target => IsHostileSettlement(target) ? new CaravanArrivalAction_OfferGifts((Settlement)target) : null },
@@ -29,6 +29,7 @@ namespace RiMCP.Read
         // own arrival opens the gift window. Why: docs/DESIGN.md#gifts
         private const string GiveGifts = "giveGifts";
         private const string Attack = "attack";
+        private const string VisitSite = "visitSite";
 
         // Why a target does not take an action, where "not supported" would not say enough.
         private static readonly Dictionary<string, string> Unsupported = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -135,7 +136,8 @@ namespace RiMCP.Read
         // Says what an attack on a faction at peace costs, and returns it; null when there is no war to declare.
         private static Dictionary<string, object> AddWar(Dictionary<string, object> result, WorldObject target, string action)
         {
-            Dictionary<string, object> war = action == Attack && WarDeclaration.CanTarget(target) ? WarDeclaration.Describe(target) : null;
+            bool attacks = action == Attack && WarDeclaration.CanTarget(target) || action == VisitSite && WarDeclaration.EnteringIsAttack(target);
+            Dictionary<string, object> war = attacks ? WarDeclaration.Describe(target) : null;
             if (war != null)
             {
                 result["war"] = war;

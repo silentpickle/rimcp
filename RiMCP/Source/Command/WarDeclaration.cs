@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RiMCP.Read;
 using RiMCP.Util;
 using RimWorld;
@@ -17,7 +18,18 @@ namespace RiMCP.Command
         // Another faction's settlement, which is what the game lets a caravan or pods attack.
         public static bool CanTarget(WorldObject target)
         {
-            return target is Settlement && target.Faction != null && target.Faction != Faction.OfPlayer;
+            return target is Settlement && Foreign(target);
+        }
+
+        // A site the game counts entering as an attack on its faction, which it does without asking.
+        public static bool EnteringIsAttack(WorldObject target)
+        {
+            return target is Site site && Foreign(site) && site.parts.Any(part => part.def.considerEnteringAsAttack);
+        }
+
+        private static bool Foreign(WorldObject target)
+        {
+            return target.Faction != null && target.Faction != Faction.OfPlayer;
         }
 
         // What an attack costs, or null when the faction is already hostile.

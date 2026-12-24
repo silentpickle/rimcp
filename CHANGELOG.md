@@ -75,6 +75,7 @@ All notable changes to this project are documented in this file.
 - The `lowFood` danger's `count` is the nutrition still needed to reach the game's Low food threshold, and its label gives the stored amount and the threshold. It used to be the stored amount, so an empty store read major with count 0. The `medicineDays` danger says that it counts loose medicine as well as stored.
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 - Mood thoughts that the game hides from the Needs tab, such as an addict's `PsychiteWithdrawal` at mood 0 before withdrawal starts, no longer appear in `get_pawn` `thoughts` or among a danger's causes.
+- `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.
 
 ## [2.0.0] - 2026-11-28
 
