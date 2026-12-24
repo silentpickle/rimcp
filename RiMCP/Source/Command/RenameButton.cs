@@ -13,7 +13,7 @@ namespace RiMCP.Command
             Pawn pawn = thing as Pawn;
             if (pawn != null)
             {
-                return pawn.Faction == Faction.OfPlayer && (pawn.RaceProps.Animal || pawn.IsColonyMech) ? pawn.NamePawnDialog() : null;
+                return pawn.Faction == Faction.OfPlayer && (pawn.RaceProps.Animal || pawn.IsColonyMech) ? OfAnimal(pawn) : null;
             }
             IStorageGroupMember storage = thing as IStorageGroupMember;
             if (storage != null && storage.ShowRenameButton)
@@ -21,6 +21,13 @@ namespace RiMCP.Command
                 return OfStorage(thing, storage);
             }
             return thing.Spawned && thing.Faction == Faction.OfPlayer ? OfBuilding(thing) : null;
+        }
+
+        // The window measures the picture of the animal or mech, which one never yet on the screen has not got.
+        private static Dialog_NamePawn OfAnimal(Pawn pawn)
+        {
+            pawn.Drawer.renderer.EnsureGraphicsInitialized();
+            return pawn.NamePawnDialog();
         }
 
         private static Window OfStorage(Thing thing, IStorageGroupMember storage)
