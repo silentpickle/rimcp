@@ -19,6 +19,7 @@ namespace RiMCP.Command
         public const string Favor = "favor";
         public const string Need = "need";
         public const string Hediff = "hediff";
+        public const string Title = "title";
         public const int MaxCount = 1000;
         public const int MaxAge = 100;
         private const float Percent = 100f;
@@ -26,7 +27,7 @@ namespace RiMCP.Command
         // Which kinds take each argument, and which of them can't do without it.
         private static readonly Argument[] Arguments =
         {
-            new Argument("def", body => body.Def != null, new[] { Thing, Pawn, Quest, Need, Hediff }, new[] { Thing, Pawn, Quest, Need, Hediff }),
+            new Argument("def", body => body.Def != null, new[] { Thing, Pawn, Quest, Need, Hediff, Title }, new[] { Thing, Pawn, Quest, Need, Hediff, Title }),
             new Argument("stuff", body => body.Stuff != null, new[] { Thing }),
             new Argument("count", body => body.Count.HasValue, new[] { Thing, Quest, Favor, Need, Hediff }, new[] { Favor, Need }),
             new Argument("age", body => body.Age.HasValue, new[] { Pawn })
@@ -123,13 +124,25 @@ namespace RiMCP.Command
         // Honor with the Empire; enough of it brings a bestower.
         public static Dictionary<string, object> GiveFavor(Map map, TestIncidentService.IncidentBody body)
         {
-            Pawn pawn = TestFixtures.RequirePawn(map, body.PawnId);
-            if (Faction.OfEmpire == null || pawn.royalty == null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "Nobody here can give this pawn royal favor.");
-            }
+            Pawn pawn = RequireCourtier(map, body);
             pawn.royalty.GainFavor(Faction.OfEmpire, body.Count.Value);
             return TestFixtures.PawnResult(pawn, true, null);
+        }
+
+        // The title with what comes with it, such as permit points, and without the ceremony.
+        public static Dictionary<string, object> GiveTitle(Map map, TestIncidentService.IncidentBody body)
+        {
+            Pawn pawn = RequireCourtier(map, body);
+            pawn.royalty.SetTitle(Faction.OfEmpire, TestFixtures.Named<RoyalTitleDef>(body.Def), true);
+            return TestFixtures.PawnResult(pawn, true, null);
+        }
+
+        private static Pawn RequireCourtier(Map map, TestIncidentService.IncidentBody body)
+        {
+            Pawn pawn = TestFixtures.RequirePawn(map, body.PawnId);
+            return Faction.OfEmpire == null || pawn.royalty == null
+                ? throw new CommandException(HttpStatus.Conflict, "Nobody here can give this pawn a title or royal favor.")
+                : pawn;
         }
 
         public static Dictionary<string, object> SetNeed(Map map, TestIncidentService.IncidentBody body)

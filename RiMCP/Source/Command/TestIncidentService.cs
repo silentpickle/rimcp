@@ -31,8 +31,8 @@ namespace RiMCP.Command
         public const int FireCellTries = 50;
 
         public static readonly string[] Kinds = { OrbitalTrader, TraderCaravan, Raid, KidnapRaid, Fire, SolarFlare, WandererJoin, Incident, MentalBreak, Wound,
-            TestSpawns.Thing, TestSpawns.Pawn, TestSpawns.Quest, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need, TestSpawns.Hediff };
-        private static readonly string[] PawnKinds = { MentalBreak, Wound, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need, TestSpawns.Hediff };
+            TestSpawns.Thing, TestSpawns.Pawn, TestSpawns.Quest, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need, TestSpawns.Hediff, TestSpawns.Title };
+        private static readonly string[] PawnKinds = { MentalBreak, Wound, TestSpawns.Birthday, TestSpawns.Favor, TestSpawns.Need, TestSpawns.Hediff, TestSpawns.Title };
         private static readonly string[] CellKinds = { Fire, TestSpawns.Thing, TestSpawns.Pawn };
 
         private static readonly Dictionary<string, Func<Map, IncidentBody, Dictionary<string, object>>> Firers =
@@ -54,7 +54,8 @@ namespace RiMCP.Command
                 { TestSpawns.Birthday, TestSpawns.HaveBirthday },
                 { TestSpawns.Favor, TestSpawns.GiveFavor },
                 { TestSpawns.Need, TestSpawns.SetNeed },
-                { TestSpawns.Hediff, TestSpawns.GiveHediff }
+                { TestSpawns.Hediff, TestSpawns.GiveHediff },
+                { TestSpawns.Title, TestSpawns.GiveTitle }
             };
 
         public static BridgeResponse Spawn(BridgeRequest request, RouteMatch route)
