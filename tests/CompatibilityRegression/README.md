@@ -29,7 +29,8 @@ RimWorldManagedPath=/path/to/1.6/references scripts/game-harness.sh [other check
 `../GameRuntimeHost` loads the same `CompatibilityRegression.exe` and `RiMCP.dll` on
 .NET, finds the game's assemblies where Steam installed them, and sends the old
 `UnityEngine.*` names to their 1.7 replacement by the game's own redirect table. It never
-starts the game and writes nothing to its folder; set `RimWorldGamePath` when it is
+starts the game and writes nothing to its folder, and it runs with an empty `HOME`, so a
+check can't reach the player's options or saves. Set `RimWorldGamePath` when the game is
 somewhere else. The Unity-only `U` checks pass here. The reference package is enough to
 build against, so no 1.6 installation is needed.
 
