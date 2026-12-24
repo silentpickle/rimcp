@@ -37,6 +37,7 @@ All notable changes to this project are documented in this file.
 
 - `list_threats`, `get_colony_status` and `get_pawn` with `thoughts` no longer fail with a `NullReferenceException` when the game cannot label a mood thought, such as an addiction's invisible first stage. The thought is named by its def.
 - `set_caravan_route` with `action: "visitSite"` no longer starts a war without a word: at a site where the game counts entering as an attack on a faction that is not hostile, it needs `declareWar: true`, and the preview gives the cost as `war`.
+- `use_gizmo` presses a quest shuttle's **Send** and a royal shuttle's **Dismiss** button. They were refused as if they went on to the world map, which only the royal shuttle's **Launch** does.
 
 ## [2.0.0] - 2026-11-28
 

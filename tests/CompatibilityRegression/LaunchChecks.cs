@@ -28,6 +28,7 @@ internal static partial class Program
         Test("PO4_arrival_choice", CheckArrivalChoice);
         Test("PO5_arrival_type", CheckArrivalType);
         Test("PO6_unloaded_pods", CheckUnloadedPods);
+        Test("PO7_shuttle_buttons", CheckShuttleButtons);
     }
 
     private static string[] Ids(params string[] ids)
@@ -124,5 +125,14 @@ internal static partial class Program
         string refusal = (string)Invoke(FlightType, "Unloaded", left, false);
         Check(refusal.Contains("Meal x4") && refusal.Contains("leaveBehind true"), "otherwise the refusal names what is left: " + refusal);
         Check((string)Invoke(LaunchType, "State", false, 0) == "empty" && (string)Invoke(LaunchType, "State", true, 1) == "loading" && (string)Invoke(LaunchType, "State", true, 0) == "loaded", "the three states");
+    }
+
+    // The names are the compiler's for the lambdas in the game's ShipJob_Wait.
+    private static void CheckShuttleButtons()
+    {
+        Func<string, string, string> reason = (type, method) => (string)Invoke("RiMCP.Command.GameActions", "ShuttleReason", type, method);
+        Check(reason("ShipJob_Wait", "<LaunchAction>b__13_0") != null, "a royal shuttle's launch picks a world target");
+        Check(reason("ShipJob_Wait", "<GetJobGizmos>b__12_1") == null, "sending or dismissing a shuttle does not");
+        Check(reason("CompShuttle", "<LaunchAction>b__13_0") == null && reason("ShipJob_Wait", null) == null, "other buttons are not judged here");
     }
 }
