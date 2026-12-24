@@ -30,7 +30,7 @@ namespace RiMCP.Command
         public PlanStages(Map map, List<StageBuilding> buildings)
         {
             this.map = map;
-            bool[] open = map.AllCells.Select(cell => !cell.Fogged(map) && cell.Walkable(map) && cell.GetDoor(map) == null).ToArray();
+            bool[] open = map.AllCells.Select(cell => !cell.Fogged(map) && cell.WalkableByNormal(map) && cell.GetDoor(map) == null).ToArray();
             foreach (Thing thing in PlanEvaluation.Pending(map))
             {
                 Close(open, thing.def.entityDefToBuild as ThingDef, thing.OccupiedRect());
