@@ -1564,7 +1564,7 @@ Access group `pawnControl`. Draft pawns and give them direct orders: equip, wear
 
 *Pawn control · changes the game, destructive*
 
-Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. A mod's option that asks for a target takes aimId, or aimX and aimZ, checked against the mod's own rules; without one its targeting is cancelled. dialogs has any question that follows, for answer_dialog.
+Choose an option from list_pawn_actions (its revision and option, with the same target) as clicking it does; refused if the menu changed since. A mod's option that asks for a target takes aimId, or aimX and aimZ, checked against the mod's own rules; without one its targeting is cancelled. dialogs has any question that follows, for answer_dialog. warnings is as for order_pawn.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1652,7 +1652,7 @@ Draft or undraft one player-controlled pawn by ThingID or load id.
 
 *Pawn control · changes the game, destructive*
 
-Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
+Give up to 20 order_pawn orders in one call, in order, each with order_pawn's checks and result. A refused entry does not stop the rest: refusals names the refused pawns and the game's reason, one row per reason, with orders giving their places in the list. warnings names the orders that go within reach of hostile turrets or sleepers. An item claimed by an earlier equip or wear entry is refused for later ones, so two pawns are never sent for the same item.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1671,7 +1671,7 @@ Give up to 20 order_pawn orders in one call, in order, each with order_pawn's ch
 
 *Pawn control · changes the game, retry-safe, destructive*
 
-Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. Acts on the map shown in game.
+Order one player pawn with the game's right-click checks: equip or wear (targetId of an item), move to x and z (to a standable cell nearby, given as destination), attack (targetId; falls back to the game's melee option inside minimum firing range), rescue a downed pawn, or tend a pawn. move, attack, and tend need a drafted pawn. The order replaces the current job; equip and wear can queue behind it instead, like shift-click. Returns jobIssued, alreadySatisfied, rejected with the game's reason, or awaitingInput when the game asks to confirm, with the question in dialogs for answer_dialog. warnings says when the order ends or passes within reach of a hostile turret or sleeping hostile, or close enough to wake one, with distances and ranges; the order is still given. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

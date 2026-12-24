@@ -56,3 +56,17 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
 - **It runs on plain .NET, not the game's own runtime.** That runtime skips access checks and tolerates
   changed signatures. Passing on the stricter one is the safer answer.
 - **Expected failures are named.** A count would let a new failure hide behind one that was fixed.
+## Order warnings
+
+- **The order is given, then warned about.** The game gives such an order without a word, and an
+  agent may mean it. The warning comes in the same reply, so the order can be replaced at once.
+- **The warned job is found by comparing job ids before and after.** One rule covers every order,
+  menu option and mod option, whatever job it turns into. A repeated order adds no job, so it gives
+  no warning again.
+- **Reach is the game's own answer.** A turret's or sleeper's gun is asked whether it could hit the
+  cell (`Verb.CanHitTargetFrom`), so walls, range and minimum range count. Waking uses the radius of
+  the sleeper's own trigger or of a proximity activator.
+- **The whole way is checked, at the cost of one path per target.** The path is worked out only when
+  a turret or sleeper is on the map. It is the shortest path now; the pawn may take another.
+- **Left out:** mortars, which reach the whole map from anywhere, awake hostile pawns, which move and
+  are in `list_threats`, and walking out of reach.

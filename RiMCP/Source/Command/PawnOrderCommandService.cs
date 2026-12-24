@@ -173,6 +173,7 @@ namespace RiMCP.Command
             string outcome;
             string reason = null;
             List<Window> opened = new List<Window>();
+            HashSet<int> jobsBefore = OrderDangers.JobIds(pawn);
             if (order.IsDone(pawn, target) || HasJob(pawn, order, target, queue))
             {
                 outcome = "alreadySatisfied";
@@ -210,6 +211,7 @@ namespace RiMCP.Command
                 Dto.Field("currentJob", PawnReadService.SerializeCurrentJob(pawn)),
                 Dto.Field("queuedJobs", PawnReadService.SerializeQueuedJobs(pawn)));
             AddSubdueWarning(data, order, pawn, target);
+            OrderDangers.AddWarnings(data, pawn, jobsBefore);
             if (outcome == "awaitingInput")
             {
                 FollowUps.Report(data, "order_pawn", "Order " + ordered, opened, selected: pawn);
