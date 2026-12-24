@@ -416,6 +416,39 @@ read at once, where a tool per question would each need its own.
   counter, so a single number marks what was read in both. The cursor covers only entries that fit the
   reply, so a small `maxBytes` makes more pages and never loses one.
 
+## Tours
+
+- **The mod plays the list, not the agent.** A narrator that sends one `focus_camera` for each shot pays a
+  model turn per cut, and its timing drifts with the network. `play_tour` takes the whole list and keeps
+  time in the game's own frame loop.
+- **Each shot is a `focus_camera` call.** The tour adds a hold and a caption to the same fields and runs the
+  same code, so a target, zoom or inspect tab that works in one works in the other. What moves is held by
+  `follow_camera`'s own follower.
+- **The player's hands end it at once.** Other camera moves are noticed from the camera's position, which a
+  pan hides until it lands. A tour pans often, so it also watches the camera keys, the wheel and the drag
+  button. It never starts again by itself.
+- **A missing target is passed over, not an error.** Every target is checked before the camera moves, so a
+  wrong id is refused. One that dies or leaves during the tour is listed in `skipped`.
+
+## Planning marks
+
+- **Plans go with zones.** A plan is a named patch of cells like a zone, so `list_zones`, `get_zone` and
+  `set_zone` take it instead of three more tools. Its id is the game's own load id, which no zone shares.
+- **Not the game's plan tool.** That tool works on the player's selection, and paints over other plans.
+  The mod adds and removes the cells itself, leaves the selection alone, and refuses a cell in another plan:
+  most plans are the player's notes. It never merges two plans that touch.
+- **Left out of the default list.** Plans order nothing, so `list_zones` gives them only with
+  `include: ["plans"]`.
+
+## What the screen shows
+
+- **Each tab's own rule decides.** A read gives what the game would draw, by the same test: a graph only
+  developers see, a condition hidden by another, a building research still locks and the contents of an
+  unopened casket are all left out.
+- **Sections, asked for by name.** These reads are for one question now and then, so they are `include`
+  sections of the tool an agent already uses. `get_history` is its own tool because a status reply is
+  already near its byte budget.
+
 ## A proxy older than the mod
 
 - **The mod's list wins.** A chat keeps its proxy process for days, across installs. Everything the

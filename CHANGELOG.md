@@ -6,6 +6,19 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- **Tours.** `play_tour` (Presentation) shows viewers a list of up to 20 shots one after another: each is what `focus_camera` takes (thing, zone, cell or world object, zoom, inspect tab) with a `hold` and an optional `caption`. A pawn or caravan is followed while it is held, and a target gone by its turn is passed over. It stops the moment the player pans, zooms or changes the view. `stop: true` ends it, and a call with no arguments, or `get_screen`'s `tour`, says how it goes.
+- `get_history` (Observe) reads the History tab: colony wealth by items, buildings, and colonists and animals; counts of threats, raids, damage and deaths; and with `include`, the graphs and the events marked along them.
+- **Planning marks.** `list_zones` with `include: ["plans"]` and `get_zone` read them, and `set_zone` draws (`kind: "plan"`), extends, erases, renames and deletes them. A cell in another plan is refused.
+- `get_map_view` layers `light`, `beauty`, `pathCost`, `snow`, `gas`, `pollution`, `filth` and `plan`, so one cell read gives what the game shows for the cell under the mouse.
+- `get_environment` with `include: ["roomStats"]`: how the game rates each room, and whose bedroom it is.
+- `get_info` with `include: ["art"]`: an artwork's title, author and what it depicts, or a book's title and text.
+- `get_pawn` for someone dead takes the corpse's id too, and `include` `health`, `skills`, `gear`, `relations`, `bio` and `log` for what the corpse's tabs show.
+- `get_pawn` and `list_pawns` with `include: ["animal"]`: an animal's row in the Animals or Wildlife tab.
+- `get_pawn` `bio` has `royalty`: honor, next title, permits, heir, and the throne room and bedroom demands with those not met.
+- `list_world` with `include: ["factionTies"]`: each faction's leader, relation, natural goodwill and enemies.
+- `get_anomaly` with `include: ["studyNotes"]`: the text of each Study notes tab.
+- `get_screen` with `include: ["readouts"]`: date, hour, season, weather, temperature, conditions, raid countdown and alerts, as shown at the edge of the map.
+- `search_defs` with `architect`: what a category of the Architect menu offers to build now, with costs. `get_def` gives a buildable's `build` cost and category.
 - **Unattended play** (Safety tab, off by default): a window that has stopped the clock for a minute with nobody at the mouse or keyboard lets go of it, whatever the window is and whichever mod it came from. The window stays open for the player, a run goes on through it, and `get_advance` lists it in `waitingWindows`.
 - `advance_time` stop condition `choiceLetter`: a new letter with options that waits for an answer (a joiner, refugee or ransom offer). **On by default**, because such a letter waits for the player and often expires. A plain letter with only Close and Jump to location does not count. A choice letter that is also a threat stops as `threatLetter`; `stopOn: ["letter"]` also matches it. Letter events (`letter`, `threatLetter`, `choiceLetter`) now carry `letterId`, the id `answer_letter` takes, and the digest's `advance` gives `stoppedBy` (kind, detail, letterId), so the firing stop is visible even after newer events.
 - `preview_rescue` reports `bleedOut` for the patient: `ticksToBleedOut` and `hoursToBleedOut` (the same estimate `get_pawn` gives; left out, with `bleeding: false`, when not bleeding), `rescueWalkTicks` and `rescueWalkHours` for the rescuer's path to the patient and on to the bed, `rescueBeatsBleedOut`, and `marginTicks`. `rescueBeatsBleedOut` is left out when there is no bleeding or no path. Tending time is not included.
@@ -109,6 +122,8 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `get_map_view` marked creatures the player can't see, such as a hidden sightstealer, on the grid and in the `pawn` layer.
+- `get_building` listed what is inside a casket nobody has opened, such as an ancient one. It now gives `contents.unknown`, as the game does.
 - Loading another game is no longer taken for the player moving the camera, which held `focus_camera` back for 5 seconds after each load.
 - `set_pawn_assignment` checks each setting by the game tab that shows it, not the whole pawn. A colonist in a mental break, a prisoner, a guest, an animal and a pawn away in a caravan each take what the game lets the player set: an allowed area or schedule for the first, medical care and a food policy for a guest. A refusal gives the reason and names what can be set for that pawn. `allowedArea` replies with `respectedNow` and, when the pawn ignores the area for now, a `note` saying why. `set_pawn_work_priority` and `set_work_priorities` also accept a colonist in a mental break.
 - `preview_trade` and `commit_trade` no longer refuse every trader after someone has traded by hand in the game's window. The game leaves its trade session active when the window closes; the tools now look for the window itself.
@@ -122,8 +137,6 @@ All notable changes to this project are documented in this file.
 - `designate`: `defName` with `thingIds` limits the order to that def, as it does with `rects`; it was read and then ignored. Things of another def are rejected with the reason.
 - `commit_trade` with a trader pawn that has a quest to give (Odyssey) now brings the quest, as closing the trade window does. Before, the quest was never offered. The reply has `questReceived`.
 - Pawn reads no longer give away creatures the player can't see because they are invisible, such as a stalking revenant. Only fog was checked.
-- `get_map_view` marked creatures the player can't see, such as a hidden sightstealer, on the grid and in the `pawn` layer.
-- `get_building` listed what is inside a casket nobody has opened, such as an ancient one. It now gives `contents.unknown`, as the game does.
 - A player's slow pan now holds the camera for them. Zoomed in at a high frame rate each frame moved less than the tolerance, so `focus_camera` could take the camera away in the middle of a pan.
 - The Agent log keeps the entries for changes made while a new game is being set up. It asked the new game for its date, which it has none of before the world exists, and dropped the entry.
 - `preview_ritual` and `start_ritual` for a funeral with nobody to bury answer with "This ritual has no eligible obligation at this target." instead of a `NullReferenceException`.
