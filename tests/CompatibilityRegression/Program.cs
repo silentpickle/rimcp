@@ -108,6 +108,7 @@ internal static partial class Program
         RegisterCameraChecks();
         RegisterRouterJsonChecks();
         RegisterAdvanceChoiceChecks();
+        RegisterAdvanceFireChecks();
         RegisterRescueRaceChecks();
         RegisterSaveSettingsChecks();
         RegisterErrorClarityChecks();

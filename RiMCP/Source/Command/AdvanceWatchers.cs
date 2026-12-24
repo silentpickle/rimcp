@@ -9,9 +9,11 @@ namespace RiMCP.Command
     // several rows use it. Rows still record events that are not stopping conditions for this run.
     internal static class AdvanceWatchers
     {
+        public const string HomeFire = "homeFire";
+
         private delegate void Compare(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events);
 
-        private enum SourceOrder { Threat, Food, PawnsAndCaravans, Letters }
+        private enum SourceOrder { Threat, Fires, Food, PawnsAndCaravans, Letters }
 
         private sealed class Source
         {
@@ -46,6 +48,7 @@ namespace RiMCP.Command
         }
 
         private static readonly Source Threats = new Source(SourceOrder.Threat, AdvanceRunner.CaptureThreats);
+        private static readonly Source Fires = new Source(SourceOrder.Fires, AdvanceFires.Capture);
         private static readonly Source Food = new Source(SourceOrder.Food, AdvanceRunner.CaptureFood);
         private static readonly Source Pawns = new Source(SourceOrder.PawnsAndCaravans, AdvanceRunner.CapturePawnsAndCaravans);
         private static readonly Source Letters = new Source(SourceOrder.Letters, AdvanceRunner.CaptureLetters);
@@ -59,6 +62,7 @@ namespace RiMCP.Command
             Pawn("breakRisk", "an extreme mental break risk", (before, now) => !now.Dead && Reached(now.BreakRisk, before.BreakRisk, DangerLevel.Extreme), now => "extreme break risk"),
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
+            new Watcher(HomeFire, "a fire in the home area", Fires, AdvanceFires.Detect),
             Appeared("lowFood", "low food", Food, observation => observation.LowFood),
             Letter("threatLetter", "a threat letter", letter => letter.Threat, defaultStop: true, stopAlias: "letter"),
             // A choice letter waits for the player; a threat that is also a choice stops as threatLetter.

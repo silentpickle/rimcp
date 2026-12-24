@@ -44,3 +44,10 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   adds the group's mechs to that caravan. A mech moved in afterwards would be left behind.
 - **The refusals are the game's.** A mechanitor who is downed, imprisoned, in a mental state or off
   the map can't change groups in the game (`CanControlMechs`), so the tool refuses with that reason.
+
+## What stops a run
+
+- **A stop is a change, never a state.** `advance_time` compares two frames, so a danger that was
+  there when the run began doesn't end it. That is what lets an agent carry on through a fight.
+- **A blaze is one event.** Fires within a spark's reach of each other are one blaze, and a fire near
+  an earlier one is that blaze spreading. One stop per burning cell would end every run at once.

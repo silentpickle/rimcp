@@ -61,6 +61,8 @@ namespace RiMCP.Command
         public readonly Dictionary<int, string> ImmobilizedCaravans = new Dictionary<int, string>();
         public readonly Dictionary<int, string> PausedFormations = new Dictionary<int, string>();
         public readonly Dictionary<int, string> MovingCaravans = new Dictionary<int, string>();
+        // Every visible fire on a map where one burns in the home area.
+        public readonly List<FireSight> Fires = new List<FireSight>();
     }
 
     internal sealed class AdvanceEvent
