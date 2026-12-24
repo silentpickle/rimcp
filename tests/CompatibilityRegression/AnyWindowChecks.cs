@@ -53,6 +53,7 @@ internal static partial class Program
         Test("AW20_same_depth", CheckSameDepth);
         Test("AW21_player_back", CheckPlayerBack);
         Test("AW22_changes_budget", CheckChangesBudget);
+        Test("AW23_window_access", CheckWindowAccess);
     }
 
     private static Type WindowType(string name)
@@ -325,11 +326,27 @@ internal static partial class Program
 
     private static void CheckTabAccess()
     {
-        Func<object, string> closed = access => (string)Invoke(WindowCommands + "OpenWindowService", "Closed", access);
+        Func<object, string> closed = access => (string)Invoke(WindowCommands + "WindowAccess", "Closed", access);
         Check(closed(AccessWith(PlayGroups)) == null, "main tabs open when every tool for running the colony is on");
         Check(closed(AccessWith(PlayGroups.Where(group => group != "decisions").ToArray())) != null, "and not with a group off");
         string refused = closed(AccessWith(PlayGroups, "respond_to_quest"));
         Check(refused != null && refused.Contains("respond_to_quest"), "nor with one tool off, which the refusal names: " + refused);
+    }
+
+    // Turning a tool off also shuts the windows that do its work, whichever press led to them.
+    private static void CheckWindowAccess()
+    {
+        MethodInfo refusal = WindowType("WindowAccess").GetMethods(Static).Single(each => each.Name == "Refusal" && each.GetParameters().Length == 4);
+        Func<object, bool, bool, string, string> refuse = (access, reachesAll, unasked, window) => (string)refusal.Invoke(null, new[] { access, reachesAll, unasked, window });
+        object all = AccessWith(PlayGroups);
+        object noLaunch = AccessWith(PlayGroups, "commit_launch");
+        object noQuests = AccessWith(PlayGroups, "respond_to_quest");
+        Check(refuse(all, true, true, "Dialog_Any") == null && refuse(all, false, true, "Dialog_LoadTransporters") == null, "nothing is shut while every tool is on");
+        Check(refuse(noLaunch, false, false, "Dialog_LoadTransporters").Contains("commit_launch"), "the loading window needs the tool that loads");
+        Check(refuse(noQuests, false, false, "Dialog_LoadTransporters") == null, "and no other");
+        Check(refuse(noQuests, true, false, "MainTabWindow_Quests").Contains("respond_to_quest"), "a main tab needs them all, whatever opened it");
+        Check(refuse(noQuests, false, true, "Dialog_Any") != null && refuse(noQuests, false, true, "Dialog_FormCaravan") == null, "so does a window nobody asked for, unless its tool is known");
+        Check(refuse(noQuests, false, false, "Dialog_Any") == null, "one that a tool opened stays that tool's");
     }
 
     private static void CheckShutTabs()

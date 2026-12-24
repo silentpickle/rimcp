@@ -107,7 +107,7 @@ namespace RiMCP.Command
         private void GiveNow(Window window, GUI.WindowFunction draw)
         {
             Interactions.Require(interaction, page);
-            DrawnPage now = WindowPasses.Read(window, draw);
+            DrawnPage now = WindowPasses.Read(window, draw, read.PagesRead);
             View.Took(now);
             Interactions.Observe(interaction);
             if (now == null)
@@ -119,6 +119,12 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.Conflict, "The window changed since page " + page + " was read; it is now on page " + interaction.Page + ". Read it again with get_dialog.");
             }
             DrawnControl control = Check(now);
+            string swapped = DrawnPage.Swapped(read.Find(id), control);
+            if (swapped != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, swapped);
+            }
+            Data["line"] = control.HasTwin ? control.Line : null;
             if (control.Kind == DrawnControl.Tick && control.Value == set)
             {
                 Data["alreadySatisfied"] = true;
@@ -132,6 +138,7 @@ namespace RiMCP.Command
                 {
                     throw new CommandException(HttpStatus.Conflict, "The window did not draw '" + control.Text + "' again, so nothing was pressed. Read it again with get_dialog.");
                 }
+                PressAgain(window, draw, control);
             });
             string[] said = Shown().Except(before).Select(message => Clean(message.text)).ToArray();
             if (said.Length > 0)
@@ -139,6 +146,20 @@ namespace RiMCP.Command
                 Data["messages"] = said;
             }
             LookAgain(now);
+        }
+
+        // A press clears a box that is partly ticked, whatever was asked; a second one ticks it.
+        private void PressAgain(Window window, GUI.WindowFunction draw, DrawnControl control)
+        {
+            if (control.Kind != DrawnControl.Tick || control.Value != DrawnControl.TickPart || set != DrawnControl.TickOn || !window.IsOpen)
+            {
+                return;
+            }
+            DrawnControl cleared = WindowPasses.Read(window, draw, read.PagesRead)?.Find(id);
+            if (cleared?.Mark != null && cleared.Value == DrawnControl.TickOff)
+            {
+                WindowPasses.Answer(window, draw, cleared.Mark, set);
+            }
         }
 
         private void LookAgain(DrawnPage before)
@@ -165,7 +186,12 @@ namespace RiMCP.Command
                 return;
             }
             object changes = DrawnChanges.Of(before, after);
-            Data[changes == null ? "unchanged" : "changes"] = changes ?? true;
+            Data[changes == null ? "unchanged" : "changes"] = changes ?? "Pressed; nothing the window writes reads differently.";
+            string now = after.Find(id)?.Value;
+            if (before.Find(id).Kind == DrawnControl.Tick && now != null && now != set)
+            {
+                Data["notTaken"] = "The box now reads '" + now + "', not '" + set + "'.";
+            }
         }
 
         // Pressed, but the window had no turn to show what came of it.

@@ -363,6 +363,8 @@ namespace RiMCP.Command
         public string Subject;
         public ActionOrigin Origin;
         public Thing Selected;
+        // Leads to nearly every other window, so that it takes every tool to be on.
+        public bool ReachesAll;
         public object Game;
         public DialogAdapter Dialog;
         public int Page;
@@ -394,7 +396,7 @@ namespace RiMCP.Command
 
         public static Interaction Start(string tool, string subject, DialogAdapter dialog, Thing selected = null, ActionOrigin origin = null)
         {
-            Interaction interaction = new Interaction { Id = "dialog-" + (++lastId), Tool = tool, Subject = subject, Origin = origin, Game = Current.Game, Dialog = dialog, Selected = selected };
+            Interaction interaction = new Interaction { ReachesAll = WindowAccess.ReachesAll(tool, dialog.Window, null), Id = "dialog-" + (++lastId), Tool = tool, Subject = subject, Origin = origin, Game = Current.Game, Dialog = dialog, Selected = selected };
             NewPage(interaction);
             kept.Add(interaction);
             while (kept.Count > MaxKept)

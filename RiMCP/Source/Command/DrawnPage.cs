@@ -16,6 +16,7 @@ namespace RiMCP.Command
 
         public const string TickOn = "on";
         public const string TickOff = "off";
+        public const string TickPart = "partial";
 
         public string Id;
         public string Kind;

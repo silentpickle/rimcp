@@ -294,7 +294,11 @@ read at once, where a tool per question would each need its own.
   reforming an ideoligion hang on a button in a tab, so `open_window` opens tabs and needs no list of
   windows. A tab reaches what most tools do, so it needs every tool for running the colony to be on.
   Otherwise it would be a way around a tool that was turned off. The information card and inspect tabs
-  follow the same rule.
+  follow the same rule, and so does a tab that another tool's press led to, and whatever opens from it
+  (`WindowAccess`). A window that is one tool's work, such as the one that loads pods, needs that tool.
+- **An id says which control, and its line says whose.** Ids leave numbers out, so that a count that changes
+  does not end a page. Rows such as Muffalo 1 and Muffalo 2 then share an id key and are told apart by
+  order, so an answer to one of them also needs the same name on its line as when it was read.
 - **An inspect tab is read as the window the game draws it in.** The game has over 40 kinds of tab and mods add
   more, each with buttons no tool has, so they are read like any window. The game makes that window
   anew whenever it starts to draw a tab, so it is looked up (`WindowHandle`) and not kept. Tips, alerts

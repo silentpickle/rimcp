@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RiMCP.Bridge;
 using RiMCP.Read;
 using Verse;
 
@@ -33,13 +34,13 @@ namespace RiMCP.Command
             List<string> closed = new List<string>();
             foreach (Window window in opened.Where(each => Find.WindowStack.IsOpen(each) && !Interactions.Owns(each)))
             {
-                DialogAdapter dialog = CloseBarred(window) ? null : DialogAdapter.ForOpened(window);
+                DialogAdapter dialog = CloseBarred(window) || Shut(tool, window, continuing) ? null : DialogAdapter.ForOpened(window);
                 if (dialog == null)
                 {
                     (window.IsOpen ? left : closed).Add(window.GetType().Name);
                     continue;
                 }
-                dialogs.Add(Start(tool, subject, dialog, selected ?? continuing?.Selected, origin ?? continuing?.Origin));
+                dialogs.Add(Start(tool, subject, dialog, selected ?? continuing?.Selected, origin ?? continuing?.Origin, continuing));
                 held |= dialog.HoldsClock;
             }
             if (dialogs.Count > 0)
@@ -67,9 +68,16 @@ namespace RiMCP.Command
             data["dialogs"] = new[] { Start(tool, subject, dialog, selected, origin) };
         }
 
-        private static object Start(string tool, string subject, DialogAdapter dialog, Thing selected, ActionOrigin origin)
+        // A window that would do what a switched-off tool does stays with the player.
+        private static bool Shut(string tool, Window window, Interaction from)
+        {
+            return WindowAccess.Refusal(BridgeRuntime.Access, WindowAccess.ReachesAll(tool, window, from), false, window.GetType().Name) != null;
+        }
+
+        private static object Start(string tool, string subject, DialogAdapter dialog, Thing selected, ActionOrigin origin, Interaction from = null)
         {
             Interaction interaction = Interactions.Start(tool, subject, dialog, selected, origin);
+            interaction.ReachesAll |= from != null && from.ReachesAll;
             AgentLog.WaitFor(interaction.Id);
             return Interactions.Describe(interaction);
         }

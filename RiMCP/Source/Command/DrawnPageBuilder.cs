@@ -24,7 +24,7 @@ namespace RiMCP.Command
         {
             { "CheckOn", DrawnControl.TickOn },
             { "CheckOff", DrawnControl.TickOff },
-            { "CheckPartial", "partial" }
+            { "CheckPartial", DrawnControl.TickPart }
         };
 
         private readonly List<DrawnMark> marks;

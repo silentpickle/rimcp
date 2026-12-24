@@ -38,7 +38,7 @@ namespace RiMCP.Command
         {
             Page = page;
             Options = page == null ? new List<DialogOption>()
-                : page.Controls.Select((control, index) => new DialogOption(control.Id, index, control.Text, control.DisabledReason)).ToList();
+                : page.Controls.Select((control, index) => new DialogOption(control.Id, index, control.HasTwin ? control.Text + " (" + control.Line + ")" : control.Text, control.DisabledReason)).ToList();
             unread = page == null ? WindowDialog.HoldsSettings : null;
             lookedAt = Time.realtimeSinceStartup;
         }

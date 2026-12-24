@@ -145,6 +145,10 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Windows no longer get around a tool that is switched off: a main tab needs every tool for running the colony whichever button led to it, and so does all that opens from it; the pod loading, caravan and trade windows need the tool that does their work.
+- Setting a partly ticked box, such as a category in a filter, to `on` ticks it. One press cleared it, and the reply said `on`. A box that ends up reading otherwise is named in `notTaken`.
+- `get_dialog` pages and searches the buttons that stand alone when a window has many, as the styling station does, instead of dropping them all from a reply of the default size.
+- `open_window` no longer takes the player off the world view.
 - Windows: an answer is refused when its row was swapped for one whose name differs only by a number, such as Muffalo 1 and Muffalo 2; a range keeps the least gap the game's own slider keeps; and a long list is read as far before an answer as it was for the agent, so that a slow frame no longer makes every answer fail.
 - A long `answer_dialog` reply keeps its page, what was answered and the dialogs that opened, instead of dropping them with the rest. Its list of changes is cut to a share of the reply.
 - A window that Unattended play let go of is the player's own again as soon as they touch the game.

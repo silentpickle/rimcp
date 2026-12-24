@@ -515,7 +515,7 @@ outer wall during a heat wave or cold snap.
   time, and `search` narrows it.
 - **Answering.** Give `page`, the control's id as `option`, and its `text`, exactly, as `label`. Add `set`
   for anything that is not a button. The press happens at once, as a click would, so check the label of
-  a button that deletes. The reply has the new `page` and `changes`, `unchanged: true`, or `closed: true`.
+  a button that deletes. The reply has the new `page` and `changes`, `unchanged`, or `closed: true`; `notTaken` says when a box does not read as it was set.
   A window that changed since it was read is refused and must be read again.
 - **Opening one.** Many open from a button or an order: loading pods or a portal, assembling a xenogerm, a
   color (`use_gizmo`), the styling station (`choose_pawn_action`; the window comes when the pawn gets

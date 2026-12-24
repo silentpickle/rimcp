@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
 using Verse;
@@ -35,7 +36,8 @@ namespace RiMCP.Command
 
         private static bool Offered(Window window)
         {
-            return WindowOwners.MayOffer(window) && WindowDialog.Readable(window);
+            return WindowOwners.MayOffer(window) && WindowDialog.Readable(window) &&
+                WindowAccess.Refusal(BridgeRuntime.Access, window is MainTabWindow, true, window.GetType().Name) == null;
         }
 
         // Hands each blocking window answer_dialog can drive to it, once; the rest need the player.

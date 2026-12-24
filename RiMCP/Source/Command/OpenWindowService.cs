@@ -27,8 +27,8 @@ namespace RiMCP.Command
             { "Menu", "It holds saves, options and quitting, which are the player's; save_game and load_game have tools." }
         };
 
-        // A main tab reaches what tools of all these groups do.
-        private static readonly string[] Groups = { ToolGroups.Administration, ToolGroups.Orders, ToolGroups.PawnControl, ToolGroups.Decisions };
+        // Of a reply, the most that buttons standing alone may take before they are paged with the rest.
+        private const int OptionShare = 2;
 
         public static BridgeResponse Open(BridgeRequest request, RouteMatch route)
         {
@@ -59,7 +59,7 @@ namespace RiMCP.Command
             {
                 return OpenRecharge(context, body);
             }
-            Refuse(Closed(BridgeRuntime.Access));
+            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             Refuse(DebugSettings.godMode ? "God mode is on, and tabs and information cards then have development buttons that look like the game's own. Try again once the player turns it off." : null);
             return body.Card == true ? OpenCard(context, body.ThingId) : InspectTabOpener.Open(InspectTarget(body), body.Inspect);
         }
@@ -83,9 +83,13 @@ namespace RiMCP.Command
                 return ReadEnvelope.Ok(context, data);
             }
             string search = context.Request.Get("search");
-            Page<object> page = new Page<object>(WindowView.FieldRows(shown.Rows.Where(row => Mentions(row, search))), context.Request);
+            List<DrawnRow> rows = shown.Rows.Where(row => Mentions(row, search)).ToList();
+            object[] options = WindowView.OptionRows(rows).ToArray();
+            int left = ReadReplyBudget.MaxBytes(context.Request) / OptionShare;
+            bool crowded = WindowView.Fit(options, ref left).Length < options.Length;
+            Page<object> page = new Page<object>(crowded ? rows.Select(row => row.ToDto()) : WindowView.FieldRows(rows), context.Request);
             data[DialogField] = page.Items.ToArray();
-            data["options"] = WindowView.OptionRows(shown.Rows).ToArray();
+            data["options"] = crowded ? Array.Empty<object>() : options;
             data.Remove("omitted");
             data.Remove("hint");
             return ReadEnvelope.Ok(context, data, page.Truncated, page.NextCursor, DialogField);
@@ -94,21 +98,15 @@ namespace RiMCP.Command
         // Why an answer to this dialog is held back now, or null.
         public static string Withheld(Interaction interaction)
         {
-            if (interaction.Tool == Tool)
+            string off = WindowAccess.Refusal(BridgeRuntime.Access, interaction);
+            if (off != null)
             {
-                return Closed(BridgeRuntime.Access);
+                return off;
             }
             bool nobodys = interaction.Tool == BlockingWindows.Tool && interaction.Dialog.View != null;
             return nobodys && !WindowOwners.MayOffer(interaction.Dialog.Window)
                 ? "The player opened this window, so it is theirs to answer unless Unattended play is on and they are away."
                 : null;
-        }
-
-        // What is off that a main tab would give all the same, or null.
-        internal static string Closed(AccessState access)
-        {
-            ToolSpec off = ToolManifest.McpTools.FirstOrDefault(spec => Groups.Contains(spec.Group) && !access.AllowsTool(spec));
-            return off == null ? null : "A main tab can do what " + off.Name + " does, which is off in RimMCP settings, so agents cannot use main tabs.";
         }
 
         private static bool Mentions(DrawnRow row, string search)
@@ -128,8 +126,9 @@ namespace RiMCP.Command
             AgentLog.About("Open the " + label + " tab");
             ActionOrigin origin = GameActions.Of(new[] { tab.tabWindowClass });
             Press.Check(origin);
-            Refuse(Closed(BridgeRuntime.Access));
+            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             InspectTabOpener.RequireNoDialog();
+            Refuse(tab.closesWorldView && InspectTabs.WorldShown() ? "The world view is on the player's screen, and this tab would close it. Show the colony first with focus_camera." : null);
             MainButtonDef open = Find.MainTabsRoot.OpenTab;
             if (open != null && open != MainButtonDefOf.Inspect)
             {
@@ -153,7 +152,7 @@ namespace RiMCP.Command
             Pawn mechanitor = CommandUtil.ResolvePlayerControlledPawn(context, body.MechanitorId);
             AgentLog.About("Open recharge settings", mechanitor);
             MechanitorControlGroup group = MechGroupService.GroupFor(mechanitor, body.Group);
-            Refuse(Closed(BridgeRuntime.Access));
+            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             return Report("Opened recharge settings", "Recharge settings", new ActionOrigin(), mechanitor, () => Find.WindowStack.Add(new Dialog_RechargeSettings(group)));
         }
 
