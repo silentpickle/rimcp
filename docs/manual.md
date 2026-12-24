@@ -481,7 +481,13 @@ An overweight caravan (`massUsed` over `massCapacity`) can't move, and a lighter
 
 `order_caravan` gives a caravan its other orders: `pause` and `resume`, `stop`, `merge` with
 `caravanIds` on the same tile, and `split` with the `pawnIds` who leave and the cargo they take in
-`lines`. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
+`lines`. `press` presses one of the buttons the caravan shows where it is now, by its label
+(`button`): `list_caravans` with `include: ["buttons"]` lists them, with what each costs in its
+`description`. This is how to **hand over goods a settlement asked for** (a trade request quest) once
+the caravan has visited it, make camp, or call royal aid to the caravan. A question that follows, such
+as the one before goods are handed over, waits for `answer_dialog`.
+
+`list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility` (higher draws more
 ambushes), and what it `forages` a day.
 
 After an encounter, preview and commit a draft on the encounter map to reform. The game blocks

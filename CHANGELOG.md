@@ -30,6 +30,7 @@ All notable changes to this project are documented in this file.
 - **Royal favor traders.** `preview_trade` and `commit_trade` cover traders that pay royal favor (honor), such as the Empire's tribute collector. The favor goes to the negotiator, so `commit_trade` needs `negotiatorId`, and goods worth less than 1 favor are refused.
 
 - **Caravan orders.** `order_caravan` (Orders) pauses, resumes, stops, merges and splits caravans on the world map. `list_caravans` gives each caravan's `travel`: `tilesPerDay`, `visibility`, `forages` and `foragedPerDay`.
+- **Caravan buttons.** `list_caravans` with `include: ["buttons"]` lists the buttons a caravan shows where it is, and `order_caravan` with `action: "press"` presses one by its label. This covers handing over the goods of a trade request quest, making camp, calling royal aid to a caravan, and mods' buttons.
 
 ### Changed
 

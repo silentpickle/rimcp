@@ -227,7 +227,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   refused plans and the expansion limit, partitions and line openings.
 - `CameraChecks.cs`: zoom levels and edges, the player's camera hold, focus arguments, pan
   duration and the map edge.
-- `CaravanOrderChecks.cs`: which arguments each `order_caravan` action takes, and who must stay in a split.
+- `CaravanOrderChecks.cs`: which arguments each `order_caravan` action takes, who must stay in a split, and
+  which caravan buttons are pressed.
 - `CaravanCargoChecks.cs`: `drop_caravan_cargo`'s arguments, the row each line names, and the warning that
   dropped goods are destroyed.
 - `CaravanArrivalChecks.cs`: which arrival each caravan action makes at a target, peace talks included, the

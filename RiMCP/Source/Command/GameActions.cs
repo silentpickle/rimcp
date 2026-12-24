@@ -174,7 +174,7 @@ namespace RiMCP.Command
         private const string WorldTarget = "It goes on to the world map, which agents cannot use yet.";
         private const string DevelopmentButton = "A development-mode tool, not part of play.";
 
-        private static bool DevelopmentOnly(string label)
+        internal static bool DevelopmentOnly(string label)
         {
             return label != null && label.StartsWith("DEV:", StringComparison.OrdinalIgnoreCase);
         }

@@ -85,6 +85,10 @@ Why RimMCP is shaped the way it is. One section per decision, kept as the design
   they are selected for the call and the player's own selection is put back. Its question before one
   of two shuttles is destroyed then still comes, for `answer_dialog`.
 - **Splitting fills in the game's split window without showing it**, as caravan drafts do.
+- **`press` covers the rest by one rule.** The place a caravan stands at, royal permits and mods add
+  buttons of their own, so they are read from the game and pressed by label rather than each getting
+  a tool. Handing over goods a settlement asked for is one. A button that has its own tool, such as
+  trading or attacking a settlement, is refused and names that tool.
 
 ## Mech control groups
 

@@ -43,7 +43,7 @@ namespace RiMCP.Read
                 .Where(caravan => caravan.IsPlayerControlled).OrderBy(caravan => caravan.ID);
             Page<Caravan> page = new Page<Caravan>(caravans, context.Request);
             return ReadEnvelope.Ok(context, Dto.Obj(Dto.Field("caravans",
-                page.Items.Select(caravan => Serialize(caravan, context.Request.Wants("inventory"))).ToArray()),
+                page.Items.Select(caravan => Serialize(caravan, context.Request)).ToArray()),
                 Dto.Field("forming", Formations().Take(20).Select(lord =>
                 {
                     var job = (LordJob_FormAndSendCaravan)lord.LordJob;
@@ -239,7 +239,7 @@ namespace RiMCP.Read
                 Dto.Field("immobilizedByMass", caravan.ImmobilizedByMass));
         }
 
-        private static object Serialize(Caravan caravan, bool inventory)
+        private static object Serialize(Caravan caravan, ReadRequest request)
         {
             var food = caravan.DaysWorthOfFood;
             var pather = caravan.pather;
@@ -271,7 +271,11 @@ namespace RiMCP.Read
                     Dto.Field("id", ReadUtil.ThingId(pawn)),
                     Dto.Field("name", ReadUtil.PawnName(pawn)),
                     Dto.Field("downed", pawn.Downed))).ToArray()));
-            if (inventory)
+            if (request.Wants("buttons"))
+            {
+                dto["buttons"] = CaravanButtons.Describe(caravan);
+            }
+            if (request.Wants("inventory"))
             {
                 dto["inventory"] = CaravanCargo.Describe(caravan);
             }

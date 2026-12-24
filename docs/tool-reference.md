@@ -729,11 +729,11 @@ List factions and world objects. Each faction gives its goodwill toward the colo
 
 *Observe · read-only*
 
-Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first.
+Player caravans on the world map with members, current route, movement blockers, food estimate, and mass used and capacity in kg (over capacity it cannot move), and travel: tilesPerDay, visibility (higher draws more ambushes) and food foraged per day. include=["inventory"] adds each kind of cargo with id, count and mass, heaviest first; "buttons" the buttons it shows where it is now, such as handing over goods a settlement asked for, making camp, or calling royal aid.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `include` | array of string; one of `inventory` |  | Extra sections to add. |
+| `include` | array of string; one of `inventory`, `buttons` |  | Extra sections to add. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 
@@ -1556,12 +1556,13 @@ Drop cargo from a caravan on the world map to lighten it. The game DESTROYS what
 
 *Orders · changes the game, destructive*
 
-Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. If the game asks first, as when merging would destroy a second shuttle, dialogs has the question for answer_dialog. Use requestId for safe retries.
+Give a caravan on the world map one of its other orders. pause rests it where it is and resume goes on; stop ends its route. merge joins caravanIds, on the same tile, into one caravan. split sends pawnIds off as a new caravan with the cargo in lines; each side needs a standing colonist. press presses one of its buttons, such as handing over goods a settlement asked for. If the game asks first, as it does then, dialogs has the question for answer_dialog. Use requestId for safe retries.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `id` | integer; 0–2147483647 | yes | Caravan id from list_caravans. |
-| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split` | yes | The order. |
+| `action` | string; one of `pause`, `resume`, `stop`, `merge`, `split`, `press` | yes | The order. |
+| `button` | string |  | For press: the button's label, from list_caravans. |
 | `caravanIds` | array of integer; 0–2147483647; 1–100 items |  |  |
 | `pawnIds` | array of string; 1–100 items |  |  |
 | `lines` | array of object; 1–50 items |  |  |

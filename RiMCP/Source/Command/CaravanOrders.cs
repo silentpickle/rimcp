@@ -17,7 +17,7 @@ namespace RiMCP.Command
     // Why: docs/DESIGN.md#caravan-orders
     internal static class CaravanOrders
     {
-        private const string Tool = "order_caravan";
+        internal const string Tool = "order_caravan";
         private const int MaxListed = 100;
         private const int TravelDigits = 2;
 
@@ -28,7 +28,8 @@ namespace RiMCP.Command
                 { "resume", (caravan, body) => SetPaused(caravan, false) },
                 { "stop", (caravan, body) => Stop(caravan) },
                 { "merge", Merge },
-                { "split", CaravanSplit.Run }
+                { "split", CaravanSplit.Run },
+                { "press", CaravanButtons.Press }
             };
 
         public static BridgeResponse Order(BridgeRequest request, RouteMatch route)
@@ -40,7 +41,7 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, invalid);
             }
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            RequestKey key = RequestKey.For(Tool, requestId, null, route["id"], body.Action,
+            RequestKey key = RequestKey.For(Tool, requestId, null, route["id"], body.Action, body.Button,
                 string.Join(",", (body.CaravanIds ?? Array.Empty<int>()).Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray()),
                 string.Join(",", body.PawnIds ?? Array.Empty<string>()),
                 Json.Serialize((body.Lines ?? Array.Empty<TradeLine>()).Select(line => Dto.Obj(Dto.Field("thing", line?.Thing), Dto.Field("count", line?.Count))).ToArray()));
@@ -65,6 +66,10 @@ namespace RiMCP.Command
             if ((body.Action == "split") != Named(body.PawnIds))
             {
                 return "split takes pawnIds, 1 to " + MaxListed + " members who leave, and nothing else does.";
+            }
+            if ((body.Action == "press") != !string.IsNullOrWhiteSpace(body.Button))
+            {
+                return "press takes button, a label from list_caravans with include buttons, and nothing else does.";
             }
             if (body.Lines == null)
             {
@@ -131,14 +136,14 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "caravanIds names the caravans that join this one, not itself.");
             }
-            Caravan far = others.FirstOrDefault(other => !WithSelected(new[] { caravan, other }, () => CaravanMergeUtility.CanMergeAnySelectedCaravans));
+            Caravan far = others.FirstOrDefault(other => !CaravanSelection.With(new[] { caravan, other }, () => CaravanMergeUtility.CanMergeAnySelectedCaravans));
             if (far != null)
             {
                 throw new CommandException(HttpStatus.Conflict, far.LabelCap + " is too far away. Caravans merge on the same tile.");
             }
             Pawn member = caravan.PawnsListForReading[0];
             List<Window> before = FollowUps.Snapshot();
-            WithSelected(others.Concat(new[] { caravan }), () => { CaravanMergeUtility.TryMergeSelectedCaravans(); return true; });
+            CaravanSelection.With(others.Concat(new[] { caravan }), () => { CaravanMergeUtility.TryMergeSelectedCaravans(); return true; });
             Caravan merged = member.GetCaravan();
             // Merging two shuttles asks first, since one of them is destroyed.
             bool done = others.All(other => other.Destroyed || other == merged);
@@ -154,33 +159,11 @@ namespace RiMCP.Command
             return new CommandResult(true, data);
         }
 
-        // Runs use with exactly these caravans selected, then puts the player's selection back.
-        private static T WithSelected<T>(IEnumerable<Caravan> caravans, Func<T> use)
-        {
-            WorldSelector selector = Find.WorldSelector;
-            List<WorldObject> selected = selector.SelectedObjects.ToList();
-            PlanetTile tile = selector.SelectedTile;
-            try
-            {
-                selector.ClearSelection();
-                caravans.ToList().ForEach(caravan => selector.Select(caravan, false));
-                return use();
-            }
-            finally
-            {
-                selector.ClearSelection();
-                selected.Where(each => !each.Destroyed).ToList().ForEach(each => selector.Select(each, false));
-                if (tile.Valid)
-                {
-                    selector.SelectedTile = tile;
-                }
-            }
-        }
-
         [DataContract]
         internal sealed class OrderBody
         {
             [DataMember(Name = "action")] public string Action { get; set; }
+            [DataMember(Name = "button")] public string Button { get; set; }
             [DataMember(Name = "caravanIds")] public int[] CaravanIds { get; set; }
             [DataMember(Name = "pawnIds")] public string[] PawnIds { get; set; }
             [DataMember(Name = "lines")] public TradeLine[] Lines { get; set; }
