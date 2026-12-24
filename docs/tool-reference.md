@@ -312,7 +312,7 @@ Pass one of these argument sets: `x`, `z`; or `area`.
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
 | `def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
-| `stuff` | string |  | Material defName for buildings made from one, such as WoodLog or Steel. Defaults to the game's choice. |
+| `stuff` | string |  | Material defName for buildings made from one, such as WoodLog or Steel. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `rotation` | string; one of `north`, `east`, `south`, `west` |  | Facing. Defaults to the building's usual facing. |
 | `effects` | boolean |  | Capture supported stock effects at one explored cell. |
 | `x` | integer; 0–1000 |  | Position x, or the west edge of the positions to check. |
@@ -1513,7 +1513,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `mapId` | string |  | Defaults to the current map. |
 | `placements` | array of object; 1–50 items | yes | Buildings to place, in order. |
 | `placements[].def` | string | yes | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. |
-| `placements[].stuff` | string |  | Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. |
+| `placements[].stuff` | string |  | Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
 | `placements[].x` | integer; 0–1000 | yes | Position x. |
 | `placements[].z` | integer; 0–1000 | yes | Position z. |
 | `placements[].shape` | string; one of `line`, `perimeter` |  | Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3. |
