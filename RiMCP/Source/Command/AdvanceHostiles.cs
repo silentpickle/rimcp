@@ -76,6 +76,20 @@ namespace RiMCP.Command
                 pawn => pawn.Left ? "left the map" : "fleeing", now.Tick, events);
         }
 
+        // The threat of the last frame, kept while a hostile is in the air: the game counts no threat
+        // until it lands. Why: docs/DESIGN.md#what-stops-a-run
+        internal static string InFlight(string earlier, Func<bool> anyInFlight)
+        {
+            return earlier != null && anyInFlight() ? earlier : null;
+        }
+
+        internal static bool AnyInFlight()
+        {
+            return Find.Maps.SelectMany(map => map.listerThings.ThingsInGroup(ThingRequestGroup.ThingHolder)).OfType<PawnFlyer>()
+                .Select(flyer => flyer.FlyingPawn)
+                .Any(pawn => pawn != null && !pawn.Dead && !pawn.Downed && pawn.HostileTo(Faction.OfPlayer));
+        }
+
         // The last active threat on every map is gone: dead, down, fled or calmed.
         public static void Cleared(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events)
         {

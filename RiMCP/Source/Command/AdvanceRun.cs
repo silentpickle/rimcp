@@ -515,6 +515,7 @@ namespace RiMCP.Command
                 observation.Threat = ThreatLabel(threat.Thing);
                 return;
             }
+            observation.Threat = AdvanceHostiles.InFlight(lastCapture?.Threat, AdvanceHostiles.AnyInFlight);
         }
 
         internal static void CaptureFood(AdvanceObservation observation)

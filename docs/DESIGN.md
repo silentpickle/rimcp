@@ -329,6 +329,8 @@ read at once, where a tool per question would each need its own.
   don't say it.
 - **Waking counts as an attack starting.** A mech cluster that wakes defends its ground first, which the
   game doesn't call high danger, and `hostiles` is silent while another fight goes on.
+- **A hostile in the air still counts.** The game takes a leaping or thrown pawn off the map until it
+  lands, so a fleshbeast that splits would read as the last threat gone.
 
 ## Bills and what buildings hold
 

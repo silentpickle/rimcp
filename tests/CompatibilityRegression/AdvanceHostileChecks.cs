@@ -21,6 +21,7 @@ internal static partial class Program
         Test("HO3_shared_event", CheckHostileSharedEvent);
         Test("HO4_event_room", CheckHostileEventRoom);
         Test("HO5_hostiles_cleared", CheckHostilesCleared);
+        Test("HO5_hostiles_airborne", CheckHostilesAirborne);
         Test("HO6_dead_note", CheckDeadPawnNote);
         Test("HO7_digest_events", CheckDigestLeavesOutHostiles);
     }
@@ -108,6 +109,15 @@ internal static partial class Program
         Check(Events(run).Length == BackgroundLimit && Field<int>(run, "DroppedEvents") == 1, "hostile events fill only their share of the list");
         Step(run, Observation(game, HostileLater, TimeSpeed.Superfast, letters: new[] { Letter(FirstRaider, "Trader", false) }));
         Check(Events(run).Last() == "letter", "the colony's own events still have room");
+    }
+
+    private static void CheckHostilesAirborne()
+    {
+        Func<string, bool, string> threat = (earlier, flying) =>
+            (string)Invoke("RiMCP.Command.AdvanceHostiles", "InFlight", earlier, (Func<bool>)(() => flying));
+        Check(threat("Bulbfreak", true) == "Bulbfreak", "a threat stands while a hostile is in the air");
+        Check(threat("Bulbfreak", false) == null, "and is gone when none is");
+        Check(threat(null, true) == null, "a hostile in the air starts no threat before it lands");
     }
 
     private static void CheckHostilesCleared()
