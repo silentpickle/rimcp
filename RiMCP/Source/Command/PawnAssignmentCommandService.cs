@@ -52,34 +52,30 @@ namespace RiMCP.Command
 
             Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.Schedule);
             Attempt(pawn, "schedule");
-            object previousSchedule = PawnReadService.SerializeSchedule(pawn);
+            object previousSchedule = WorkSweep.Schedule(pawn);
             ScheduleAssignment[] assignments = ParseScheduleAssignments(body.Assignments);
-            List<object> changedHours = new List<object>();
+            int changedHours = 0;
             foreach (ScheduleAssignment assignment in assignments)
             {
                 for (int hour = assignment.StartHour; hour < assignment.EndHour; hour++)
                 {
-                    TimeAssignmentDef previous = pawn.timetable.GetAssignment(hour);
-                    if (previous == assignment.Assignment)
+                    if (pawn.timetable.GetAssignment(hour) == assignment.Assignment)
                     {
                         continue;
                     }
 
-                    changedHours.Add(Dto.Obj(
-                        Dto.Field("hour", hour),
-                        Dto.Field("previousAssignment", previous == null ? null : previous.defName),
-                        Dto.Field("assignment", assignment.Assignment.defName)));
+                    changedHours++;
                     pawn.timetable.SetAssignment(hour, assignment.Assignment);
                 }
             }
 
-            Report(pawn, "schedule", changedHours.Count + (changedHours.Count == 1 ? " hour changed" : " hours changed"), changedHours.Count > 0);
-            return CommandEnvelope.Ok(context, changedHours.Count > 0, Dto.Obj(
+            Report(pawn, "schedule", changedHours + (changedHours == 1 ? " hour changed" : " hours changed"), changedHours > 0);
+            return CommandEnvelope.Ok(context, changedHours > 0, Dto.Obj(
                 Dto.Field("assignmentKind", "schedule"),
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousSchedule", previousSchedule),
-                Dto.Field("schedule", PawnReadService.SerializeSchedule(pawn)),
-                Dto.Field("changedHours", changedHours.ToArray())));
+                Dto.Field("schedule", WorkSweep.Schedule(pawn)),
+                Dto.Field("changedHours", changedHours)));
         }
 
         private static BridgeResponse SetPolicy(CommandContext context, string pawnId, SetPawnAssignmentBody body)

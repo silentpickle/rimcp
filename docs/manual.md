@@ -341,6 +341,7 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   and a food policy, a colonist in a mental break takes everything. A refusal names what can be set.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
+  A schedule reads as blocks of hours: `from` 22 `to` 6 crosses midnight, and 0 to 0 is the whole day.
 - **Areas:** `set_area` paints the Home area or an allowed area, or creates, renames or deletes one.
   Restrict every pawn you want kept safe, downed ones included, and keep food they will eat inside.
 - **Stalled work:** ask why before changing priorities. `get_construction` gives each site a verdict

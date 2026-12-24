@@ -27,6 +27,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- A schedule is sent as blocks of hours everywhere (`{"assignment": "Sleep", "from": 22, "to": 6}`), as `list_work` with `sweep` already did, instead of 24 rows: in `get_pawn`, `list_pawns`, `list_work` and the reply of `set_pawn_assignment`. That reply's `changedHours` is now a count, which takes it from about 2.5 KB to a few hundred bytes.
 - `focus_camera` with `inspect: none` and no `targetId` or cell closes the inspect pane without moving the camera, even while the player's camera hold is on, so a narrator can close a pane whose pawn died or left the map, or one the player is panning around.
 - `get_environment` no longer silently drops a room opened to the outdoors. Every room has `openToOutdoors` and `roofed`; the outdoors is listed where colony beds stand (with `beds` and `roofedCells`, and no id), and `summary.roomsOpenToOutdoors` counts it.
 - `get_construction`: a site with `blockedBy` no longer shows a contradictory `builders: 0`. It gives `constructors` (colonists with Construction on) and a `buildersNote` saying no one can start until the blocker is cleared.

@@ -117,7 +117,8 @@ namespace RiMCP.Read
             return pawn.workSettings != null && pawn.workSettings.EverWork;
         }
 
-        private static object[] Schedule(Pawn pawn)
+        // The pawn's day as blocks of hours, for every reply that shows a schedule.
+        public static object[] Schedule(Pawn pawn)
         {
             if (pawn.timetable == null)
             {
