@@ -160,7 +160,7 @@ internal static partial class Program
         "retry of the holding operation -> 409 {\"error\":\"requestId 'held-1' was already used for a different load_game call (operation <op>).\"}",
         "preview while held -> 400 {\"error\":\"Missing required field 'placements'.\"}",
         "read while held -> 200 {\"schemaVersion\":\"1\",\"tick\":0,\"truncated\":false,\"data\":{\"projects\":[{\"defName\":\"RegressionAlpha\",\"label\":\"RegressionAlpha\",\"techLevel\":\"Undefined\",\"baseCost\":100},{\"defName\":\"RegressionBeta\",\"label\":\"RegressionBeta\",\"techLevel\":\"Undefined\",\"baseCost\":100},{\"defName\":\"RegressionGamma\",\"label\":\"RegressionGamma\",\"techLevel\":\"Undefined\",\"baseCost\":100}]}}",
-        "answering a confirmation while held -> 409 {\"error\":\"In visible setup the player answers the game's questions on screen. Unattended setup is a RimMCP setting.\"}",
+        "answering a confirmation while held -> 409 {\"error\":\"The player answers this question on screen. With Unattended game setup on, a RimMCP setting, agents answer.\"}",
         "cancel while held -> 200 {\"schemaVersion\":\"1\",\"programState\":\"Entry\",\"changed\":true,\"data\":{\"operationId\":\"<op>\",\"tool\":\"load_game\",\"state\":\"running\",\"done\":false,\"step\":\"holding\",\"requestId\":\"held-1\",\"elapsedSeconds\":<s>,\"cancel\":\"The operation stops at its next step.\"}}",
         "retry naming an earlier load -> 409 {\"error\":\"requestId 'held-1' was already used for a different load_game call (operation <op>).\"}",
         "new request naming an earlier load -> 409 {\"error\":\"This command expected load an-earlier-load, but the loaded game is none. Another save was loaded; read the colony again before acting.\"}",

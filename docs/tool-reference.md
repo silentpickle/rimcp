@@ -142,7 +142,7 @@ something.
 | Game setup | [`edit_setup_ideoligion`](#edit_setup_ideoligion) | Edit the custom ideoligion with the screen's rules. |
 | Game setup | [`set_starting_pawns`](#set_starting_pawns) | Arrange, reroll, and rename starting colonists (an operation; see get_operation), in order: order (as dragging does; the first startingCount start), preferences (age and xenotype with Biotech, rerolling the slot), rerolls (Randomize until a colonist meets its criteria or maxAttempts runs out), then names. |
 | Game setup | [`start_game`](#start_game) | Start the colony from the last setup screen (an operation; see get_operation); the result has the new loadId. |
-| Game setup | [`answer_confirmation`](#answer_confirmation) | Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction. |
+| Game setup | [`answer_confirmation`](#answer_confirmation) | Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction or loading a save made with other mods. |
 | Presentation | [`focus_camera`](#focus_camera) | Move the game's camera to a thing (targetId: a pawn, building or item) or a cell (x and z), to show viewers what is happening. |
 | Presentation | [`follow_camera`](#follow_camera) | Keep the game's camera on a thing as it moves (targetIds: one pawn, or a group on one map, shown whole), or on a caravan in the world view (worldObjectId). |
 | Presentation | [`set_caption`](#set_caption) | Show viewers your current plan as a subtitle over the game, under your name, until seconds pass or you send another; clear=true takes it away. |
@@ -2125,7 +2125,7 @@ Save the colony under a name (an operation; see get_operation). It succeeds only
 
 *Game setup · changes the game, destructive*
 
-Load a save (an operation; see get_operation). With a colony loaded, give saveFirst (a save name) or discardUnsaved: true; saving first pauses and holds the game until it is replaced, and a failed save stops the load. If the save's version or mods differ, the game asks the player and the operation waits (awaitingConfirmation). Not while a commitment-mode game is loaded. A requestId retry returns the original operation.
+Load a save (an operation; see get_operation). With a colony loaded, give saveFirst (a save name) or discardUnsaved: true; saving first pauses and holds the game until it is replaced, and a failed save stops the load. If the save's version or mods differ, the game asks first and the operation waits (awaitingConfirmation), for the player or, with unattended setup, answer_confirmation: accept loads it anyway. Not while a commitment-mode game is loaded. A requestId retry returns the original operation.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -2342,7 +2342,7 @@ Start the colony from the last setup screen (an operation; see get_operation); t
 
 *Game setup · changes the game*
 
-Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction. Only with unattended setup on; otherwise the player answers in game. Refused once the question is stale.
+Answer the game's question during an operation, by confirmationId from get_operation, such as settling near a faction or loading a save made with other mods. Only with unattended setup on; otherwise the player answers in game. Refused once the question is stale.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- With **Unattended game setup** on, agents answer the game's question about a save made with other mods or on another version, with `answer_confirmation`. Until now `load_game` waited for the player.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added
@@ -148,7 +152,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
-- On a Mac, the game asks not to be slowed by App Nap while another window covers it, the likely reason for a clock that crawls then. Not yet tried with the window covered.
+- On a Mac, the game asks not to be slowed by App Nap while another window covers it, the likely reason for a clock that crawls then. A minute with the window covered ran at full speed, though it also did before this.
 - Windows: the rows at the end of a long filter list have their names, and a box on a row goes by the row's name instead of the description in its tooltip.
 - Windows no longer get around a tool that is switched off: a main tab needs every tool for running the colony whichever button led to it, and so does all that opens from it; the pod loading, caravan and trade windows need the tool that does their work.
 - Setting a partly ticked box, such as a category in a filter, to `on` ticks it. One press cleared it, and the reply said `on`. A box that ends up reading otherwise is named in `notTaken`.

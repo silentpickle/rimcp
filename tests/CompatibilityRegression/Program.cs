@@ -250,6 +250,7 @@ internal static partial class Program
         RegisterLaunchChecks();
         RegisterCommsCallChecks();
         RegisterHiddenEventChecks();
+        RegisterGameQuestionChecks();
         RegisterVisibleChecks();
         RegisterFamilyChecks();
         RegisterPlayerSightChecks();

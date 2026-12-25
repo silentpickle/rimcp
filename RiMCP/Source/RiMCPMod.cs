@@ -487,9 +487,9 @@ namespace RiMCP
         {
             Listing_Standard listing = new Listing_Standard();
             listing.Begin(rect);
-            listing.CheckboxLabeled("Unattended game setup", ref Settings.UnattendedSetup, "Lets agents answer the game's questions while setting up a new game, and start the colony without asking you.");
+            listing.CheckboxLabeled("Unattended game setup", ref Settings.UnattendedSetup, "Lets agents answer the game's questions while setting up a new game or loading a save, and start the colony without asking you.");
             GUI.color = Color.gray;
-            listing.Label("Off: you approve the start of a new colony and answer the game's questions on screen.");
+            listing.Label("Off: you approve the start of a new colony, and answer the game's questions about it or about a save on screen.");
             GUI.color = Color.white;
             listing.Gap();
             listing.CheckboxLabeled("Unattended play", ref Settings.UnattendedPlay, "A window that has stopped the clock for a minute with nobody at the mouse or keyboard no longer stops it. It stays open for you to answer, and the colony plays on. To stop the game while you are away, pause it.");

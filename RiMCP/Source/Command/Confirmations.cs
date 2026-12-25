@@ -11,7 +11,7 @@ namespace RiMCP.Command
     // An operation waiting while the game asks something, with the dialogs it opened. The operation
     // owns them: if it stops, or the question goes stale (the setup or the file changed), the
     // dialogs close, so an old question can no longer load a save or move a setup on. Where agents
-    // may answer (unattended setup), answer_confirmation presses the button a click would, and is
+    // may answer (Unattended game setup), answer_confirmation presses the button a click would, and is
     // refused once the question is stale. Main thread only.
     internal static class Confirmations
     {
@@ -19,12 +19,12 @@ namespace RiMCP.Command
 
         // kind and message describe the question; stale returns why it no longer applies, or null;
         // hold runs every frame while waiting, such as keeping the game paused.
-        public static IEnumerable<string> Await(Operation operation, List<Window> asking, string kind, string message, bool agentMayAnswer, Func<bool> proceeded, Func<string> stale, Action hold = null, params Dto.JsonField[] details)
+        public static IEnumerable<string> Await(Operation operation, List<Window> asking, string kind, string message, Func<bool> proceeded, Func<string> stale, Action hold = null, params Dto.JsonField[] details)
         {
             string id = "confirm-" + (++asked);
             Dialog_MessageBox box = asking.OfType<Dialog_MessageBox>().FirstOrDefault();
             Dialog_ModMismatch mods = asking.OfType<Dialog_ModMismatch>().FirstOrDefault();
-            bool answerable = agentMayAnswer && BridgeRuntime.UnattendedSetup && (box != null || mods != null);
+            bool answerable = BridgeRuntime.UnattendedSetup && (box != null || mods != null);
             Dictionary<string, object> confirmation = Dto.Obj(
                 Dto.Field("confirmationId", id),
                 Dto.Field("kind", kind),

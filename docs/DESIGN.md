@@ -136,6 +136,15 @@ read at once, where a tool per question would each need its own.
   so after one trade by hand `TradeSession.Active` stays true for good.
 - **Windows the player opened are not offered for closing**, except the trade window and one that
   Unattended play has let go of: they are the player's to finish.
+## Questions about a save
+
+- **One setting covers a new game and a save.** The game asks before it loads a save made with other mods or on
+  another version, and nothing else happens until someone answers. The colony is played with nobody there, so
+  **Unattended game setup** lets agents answer that too, through the same `answer_confirmation`. With it off the
+  question stays the player's.
+- **A yes changes nothing on disk.** The file is only read. What the missing mods added is left out of the loaded
+  game, so save under a new name afterwards.
+
 ## Operations
 
 - **Their own tools, not `set_bill`.** A booked operation is a bill on a pawn, but it has a body part, a
@@ -617,8 +626,9 @@ read at once, where a tool per question would each need its own.
   or two, so nothing changes for a player who is looking. Forcing the engine to draw a covered window instead would
   wait on macOS for a picture nobody sees.
 - **The mod tells macOS that the game is at work.** Covered, the clock once made 9 ticks in 85 seconds. App Nap, which
-  slows an app nobody can see, is the likely reason, though nobody has proved it. The engine does nothing against it,
-  so `AppNap` begins the system's own activity for it (`NSProcessInfo.beginActivity`) and holds it until the game
+  slows an app nobody can see, may be the reason. Covering the window for a minute didn't bring the crawl back, with
+  this guard or without it, so it is a precaution and not a proven cure. The engine does nothing against App Nap, so
+  `AppNap` begins the system's own activity for it (`NSProcessInfo.beginActivity`) and holds it until the game
   quits. The kind it asks for still lets the Mac go to sleep by itself.
 
 ## Presentation

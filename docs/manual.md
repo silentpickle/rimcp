@@ -64,8 +64,8 @@ The settings' other tabs:
 
 - **Activity** chooses which agent changes show in game (off, decisions and notes, or every change),
   turns the agent cursor off, and counts calls per tool.
-- **Safety** holds **Unattended game setup** (off by default; lets agents answer setup questions and
-  start a colony without asking you), **Unattended play** (off by default; a window that has stopped
+- **Safety** holds **Unattended game setup** (off by default; lets agents answer the game's
+  questions about a new game or a save, and start a colony without asking you), **Unattended play** (off by default; a window that has stopped
   the clock for a minute with nobody at the mouse or keyboard no longer stops it, and stays open for
   you to answer), **Mods' menu options and buttons** (on by default; lets
   agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance),
@@ -921,7 +921,8 @@ a trader with no faction to please.
   save. Use a new name each time unless you mean `overwrite`. A save name (`name` or `saveFirst`)
   is at most 40 characters, the game's own limit, without `\ / : * ? " < > |`.
 - `load_game` and `leave_game` need `saveFirst` (a save name) or `discardUnsaved: true` when a colony
-  is loaded. A version or mod mismatch waits for the player (`awaitingConfirmation`).
+  is loaded. If the save's version or mods differ, the operation waits (`awaitingConfirmation`)
+  for the player, or for `answer_confirmation` with **Unattended game setup** on.
 - Commitment-mode games save to their own slot, as in game.
 
 ### New games

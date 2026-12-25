@@ -183,8 +183,8 @@ namespace RiMCP.Command
             return def;
         }
 
-        // Answers a pending confirmation in unattended runs. In visible runs the player answers it in
-        // game. The answer is bound to that confirmation and the setup revision it was asked at.
+        // Answers a pending confirmation when Unattended game setup is on. Otherwise the player answers it
+        // in game. The answer is bound to that confirmation, and goes stale with what it was asked about.
         public static BridgeResponse AnswerConfirmation(BridgeRequest request, RouteMatch route)
         {
             AnswerBody body = CommandUtil.ReadBody<AnswerBody>(request);
@@ -196,7 +196,7 @@ namespace RiMCP.Command
             }
             if (!BridgeRuntime.UnattendedSetup)
             {
-                throw new CommandException(HttpStatus.Conflict, "In visible setup the player answers the game's questions on screen. Unattended setup is a RimMCP setting.");
+                throw new CommandException(HttpStatus.Conflict, "The player answers this question on screen. With Unattended game setup on, a RimMCP setting, agents answer.");
             }
             if (operation.Done || operation.ConfirmationId == null || operation.ConfirmationId != body.ConfirmationId)
             {
@@ -228,7 +228,7 @@ namespace RiMCP.Command
         // to the setup's current revision (Confirmations); in unattended runs an agent may answer it.
         private static IEnumerable<string> AwaitQuestion(Operation operation, List<Window> asking, string kind, Func<bool> proceeded)
         {
-            return Confirmations.Await(operation, asking, kind, null, true, proceeded, Confirmations.SetupUnchanged(SetupController.Revision));
+            return Confirmations.Await(operation, asking, kind, null, proceeded, Confirmations.SetupUnchanged(SetupController.Revision));
         }
 
         // The setup as get_setup reports it: the screen, revision, choices so far, and the options for
