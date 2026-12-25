@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A death letter no longer counts as waiting for an answer: its **Read more** only shows the body's log. It was listed under `letters: "waiting"` and stopped `advance_time` as a `choiceLetter`.
 - `list_threats` keeps every danger when `maxBytes` is small. The least severe give up their examples first; before, the whole `dangers` list was dropped.
 - `get_map_view` shows a burning cell as `!`. It used to look like an item.
 - `play_tour` says why it refuses a shot that only closes a tab: it closes the tabs it opens by itself.

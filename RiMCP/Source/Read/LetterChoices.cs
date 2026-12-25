@@ -28,7 +28,7 @@ namespace RiMCP.Read
     internal static class LetterChoices
     {
         private static readonly FieldInfo OptionText = typeof(DiaOption).GetField("text", BindingFlags.Instance | BindingFlags.NonPublic);
-        private static readonly string[] ViewOnlyKeys = { "JumpToLocation", "ViewRelatedQuest", "ViewQuest", "ViewEntityCodex", "ViewGenes" };
+        private static readonly string[] ViewOnlyKeys = { "JumpToLocation", "ReadMore", "ViewRelatedQuest", "ViewQuest", "ViewEntityCodex", "ViewGenes" };
 
         public static string Text(DiaOption option)
         {
