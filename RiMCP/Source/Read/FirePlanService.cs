@@ -4,6 +4,7 @@ using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
 using Verse;
+using Verse.AI.Group;
 
 namespace RiMCP.Read
 {
@@ -160,6 +161,7 @@ namespace RiMCP.Read
             new Reason { Code = "downed", Holds = (pawn, fires) => pawn.Downed },
             new Reason { Code = "mentalBreak", Holds = (pawn, fires) => pawn.InMentalState },
             new Reason { Code = "drafted", Holds = (pawn, fires) => pawn.Drafted },
+            new Reason { Code = "inCeremony", Holds = (pawn, fires) => HeldByCeremony(pawn) },
             new Reason { Code = "firefightingOff", Holds = (pawn, fires) => !ColonyDangers.WorkActive(pawn, WorkTypeDefOf.Firefighter) },
             new Reason { Code = "bedRest", Holds = (pawn, fires) => ColonyDangers.IsPatient(pawn) },
             new Reason { Code = "allowedArea", Holds = KeptAway }
@@ -178,6 +180,13 @@ namespace RiMCP.Read
                 return "fighting";
             }
             return pawn.Awake() ? null : "asleep";
+        }
+
+        // A ritual keeps its people until it ends: they neither fight fires nor take orders.
+        private static bool HeldByCeremony(Pawn pawn)
+        {
+            Lord lord = pawn.GetLord();
+            return lord != null && !lord.AllowsDrafting(pawn).Accepted;
         }
 
         // Someone kept to the home area goes wherever it is widened to, so that is no reason.

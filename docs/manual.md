@@ -517,8 +517,8 @@ outer wall during a heat wave or cold snap.
 - When something burns, `preview_fire` plans the answer. Colonists fight only fires in the home area,
   so a wildfire at the wall burns on until that ground is taken in: `homeArea.add` has the patches for
   `set_area` (`areaId: "home"`). `burningRooms` names who to get out first, and `firefighters.notReady`
-  says why someone stays away (`drafted`, `firefightingOff`, `bedRest`, `allowedArea`, `downed`,
-  `mentalBreak`). `include: ["firebreak"]` lists the plants to `cut` in front of the walls, crops left out.
+  says why someone stays away (`drafted`, `inCeremony`, `firefightingOff`, `bedRest`, `allowedArea`,
+  `downed`, `mentalBreak`). `include: ["firebreak"]` lists the plants to `cut` in front of the walls, crops left out.
 - A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
   that blocks the line, and a `shot` row like `preview_fight`'s.
 
