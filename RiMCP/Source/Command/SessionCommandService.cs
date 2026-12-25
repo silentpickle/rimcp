@@ -370,6 +370,7 @@ namespace RiMCP.Command
             }
             try
             {
+                CloseTabs();
                 List<Window> open = Find.WindowStack.Windows.ToList();
                 GameDataSaveLoader.CheckVersionAndLoadGame(name);
                 if (!LongEventHandler.AnyEventNowOrWaiting)
@@ -430,6 +431,7 @@ namespace RiMCP.Command
             AdvanceRunner.Revoke("leave_game (" + operation.Id + ") is leaving the game.");
             operation.InNativeStep = true;
             operation.ReplacingGame = true;
+            CloseTabs();
             GenScene.GoToMainMenu();
             foreach (string step in AwaitTransition(operation, "leaving", () => Current.ProgramState == ProgramState.Entry && Current.Game == null))
             {
@@ -489,6 +491,15 @@ namespace RiMCP.Command
                 ? "The save was made with a different mod list (" + header.ModIds.Count + " mods; " + runningIds.Count + " are running)."
                 : "The save was made with another game version (" + (header.GameVersion ?? "unknown") + "; this is " + VersionControl.CurrentVersionStringWithRev + ").");
             return modsDiffer ? "modMismatch" : "versionMismatch";
+        }
+
+        // Why: docs/DESIGN.md#loading-with-a-tab-open
+        private static void CloseTabs()
+        {
+            if (ColonyLoaded())
+            {
+                CameraInspect.Close();
+            }
         }
 
         internal static bool ColonyLoaded()

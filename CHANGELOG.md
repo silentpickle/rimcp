@@ -10,7 +10,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
-- Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over.
+- Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over, and `load_game` and `leave_game` close an open tab first, because the game reads freed memory when it draws one during a load.
 
 ## [2.1.0] - 2026-12-24
 

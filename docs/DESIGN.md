@@ -145,6 +145,13 @@ read at once, where a tool per question would each need its own.
 - **A yes changes nothing on disk.** The file is only read. What the missing mods added is left out of the loaded
   game, so save under a new name afterwards.
 
+## Loading with a tab open
+
+- **An open tab is closed before a save loads or the game is left.** The game frees the old map on another thread
+  while it still draws the tab. The Social tab then asks for a path across that map and reads freed memory: once in
+  ten loads with the tab open. The narrator opens tabs all day, so on a stream this would come up.
+- **RimMCP's own look at open dialogs and tours waits for the load too,** for the same reason.
+
 ## Operations
 
 - **Their own tools, not `set_bill`.** A booked operation is a bill on a pawn, but it has a body part, a
