@@ -157,23 +157,24 @@ internal static partial class Program
         Check(string.Join(",", blazes.Select(cells => cells.Length)) == "2,1,1", "fires listed in mixed order still fall into three blazes");
     }
 
-    private static object BlazeOf(int fires, int homeFires, float? distance)
+    private static object BlazeOf(int fires, int homeFires, int distance)
     {
-        object nearest = distance == null ? null : NewRead("NearestBuilding", "Distance", distance.Value);
         List<IntVec3> cells = Enumerable.Range(0, fires).Select(x => new IntVec3(x, 0, 0)).ToList();
-        return NewRead("Blaze", "Cells", cells, "HomeFires", homeFires, "Nearest", nearest);
+        return NewRead("Blaze", "Cells", cells, "HomeFires", homeFires, "Distance", distance);
     }
 
     private static void CheckBlazeOrder()
     {
-        object nowhere = BlazeOf(FarCell, 0, null);
-        object far = BlazeOf(FarCell, 0, SiteLongRange);
-        object near = BlazeOf(1, 0, SiteShortRange);
-        object nearBigger = BlazeOf(2, 0, SiteShortRange);
-        object home = BlazeOf(1, 1, SiteLongRange);
-        Array blazes = Array.CreateInstance(ReadType("Blaze"), new[] { nowhere, far, near, nearBigger, home }.Length);
-        new[] { nowhere, far, near, nearBigger, home }.CopyTo((object[])blazes, 0);
+        object far = BlazeOf(FarCell, 0, FarCell);
+        object near = BlazeOf(1, 0, 1);
+        object nearBigger = BlazeOf(2, 0, 1);
+        object home = BlazeOf(1, 1, FarCell);
+        object inside = BlazeOf(1, 0, FarCell);
+        SetFields(inside, "Stage", Enum.Parse(ReadType("FireStage"), "Inside"));
+        object[] mixed = { far, near, nearBigger, home, inside };
+        Array blazes = Array.CreateInstance(ReadType("Blaze"), mixed.Length);
+        mixed.CopyTo((object[])blazes, 0);
         object[] sorted = ((IEnumerable)Invoke("RiMCP.Read.FireBlazes", "WorstFirst", new object[] { blazes })).Cast<object>().ToArray();
-        Check(sorted.SequenceEqual(new[] { home, nearBigger, near, far, nowhere }), "home fires first, then the closest, then the biggest");
+        Check(sorted.SequenceEqual(new[] { inside, home, nearBigger, near, far }), "inside first, then home fires, then the closest, then the biggest");
     }
 }

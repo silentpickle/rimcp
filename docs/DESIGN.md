@@ -461,6 +461,8 @@ read at once, where a tool per question would each need its own.
   there when the run began doesn't end it. That is what lets an agent carry on through a fight.
 - **A blaze is one event.** Fires within a spark's reach of each other are one blaze, and a fire near
   an earlier one is that blaze spreading. One stop per burning cell would end every run at once.
+- **A closing fire stops a run at each stage.** Near, in the home area and inside call for different
+  answers, so one blaze can stop a run three times.
 - **An attack is what the game calls one.** Its group stages already say which are high danger
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
@@ -533,8 +535,26 @@ read at once, where a tool per question would each need its own.
 - **Fires are read as blazes.** One wildfire is hundreds of cells, and a cell list cut at a limit
   hid where the rest burned. What an agent decides is where to send people, so each blaze gives its
   size, bounds and the closest thing the colony could lose.
-- **Fires in the home area rank first.** Colonists fight only those, and the game's alert counts
-  only those. Among the rest, the closest to a colony building comes first, then the biggest.
+- **The worst stage ranks first** ([fire stages](#fire-stages)), then the most fires in the home area,
+  then the closest to a colony building, then the biggest.
+
+## Fire stages
+
+- **A fire is judged by what it can reach, not by the home area.** The game's alert counts home fires
+  only, which is where colonists fight and not where the danger starts. A wildfire of 800 cells five
+  cells from the bedrooms read as one or two fires. The stage comes from the distance to the nearest
+  colony building: 10 cells is ground people can hold, and 35 leaves time to cut a firebreak.
+- **Inside is its own stage.** A fire in a room heats it and traps whoever lies there, so people come
+  before the fire.
+- **Growth is a danger of its own.** A count says little, so the danger gives the count of a few hours
+  ago too. Growth raises a near fire by one level and brings a far one to notice.
+- **`preview_fire` offers patches, not a rectangle.** One rectangle round a long front would send people
+  far into the burning ground between its ends. Each patch covers the fires in a square of 16 cells,
+  with two cells to spare. The agent adds them, because the home area is the player's.
+- **A firebreak leaves crops standing.** Only wild plants are offered. Cutting a field to save it is a
+  decision for whoever plays.
+- **Distances are kept for an hour.** Two sweeps over the map give every cell its distance at once, and a
+  run asks about every fire on every frame.
 
 ## Options that ask for a target
 

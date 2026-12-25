@@ -11,7 +11,9 @@ namespace RiMCP.Command
     {
         public const string Kidnapping = "kidnapping";
         public const string Assault = "assault";
+        public const string FireInside = "fireInside";
         public const string HomeFire = "homeFire";
+        public const string FireNear = "fireNear";
         public const string HostileDied = "hostileDied";
         public const string HostileDown = "hostileDown";
         public const string HostileFled = "hostileFled";
@@ -72,7 +74,9 @@ namespace RiMCP.Command
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
             new Watcher(Assault, "an attack starting", Groups, AdvanceGroups.Detect),
-            new Watcher(HomeFire, "a fire in the home area", Fires, AdvanceFires.Detect),
+            new Watcher(FireInside, "a fire inside the base", Fires, AdvanceFires.DetectInside),
+            new Watcher(HomeFire, "a fire in the home area", Fires, AdvanceFires.DetectHome),
+            new Watcher(FireNear, "a wildfire close to the base", Fires, AdvanceFires.DetectNear),
             Appeared("lowFood", "low food", Food, observation => observation.LowFood),
             Letter("threatLetter", "a threat letter", letter => letter.Threat, defaultStop: true, stopAlias: "letter"),
             // A choice letter waits for the player; a threat that is also a choice stops as threatLetter.

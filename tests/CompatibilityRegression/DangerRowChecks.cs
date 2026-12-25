@@ -36,7 +36,6 @@ internal static partial class Program
         + "{\"category\":\"resources\",\"code\":\"hungryPawns\",\"severity\":\"major\",\"label\":\"Core pawns are urgently hungry or starving.\",\"count\":2,\"nextRead\":\"list_pawns?filter=core&include=needs\"},"
         + "{\"category\":\"threat\",\"code\":\"hostilesPresent\",\"severity\":\"major\",\"label\":\"Hostile pawns are on the map.\",\"count\":2,\"nextRead\":\"list_threats\"},"
         + "{\"category\":\"threat\",\"code\":\"animalThreats\",\"severity\":\"major\",\"label\":\"Manhunters, or predators hunting the colony\\u0027s people or animals.\",\"count\":2,\"nextRead\":\"list_threats\"},"
-        + "{\"category\":\"fire\",\"code\":\"fires\",\"severity\":\"major\",\"label\":\"Fires are burning in the home area.\",\"count\":4,\"nextRead\":\"list_threats\"},"
         + "{\"category\":\"resources\",\"code\":\"lowFood\",\"severity\":\"major\",\"label\":\"Stored human-edible nutrition is 0.4, below the game\\u0027s Low food threshold of 12 (4 per colonist): count is the nutrition still needed.\",\"count\":12,\"nextRead\":\"list_resources\"},"
         + "{\"category\":\"work\",\"code\":\"uncoveredWork\",\"severity\":\"major\",\"label\":\"Vital work is needed and nobody can do it now: turn it on for someone up and free.\",\"count\":2,\"nextRead\":\"list_work?sweep=true\",\"examples\":[{\"workType\":\"Doctor\",\"needed\":2,\"need\":\"people or animals need tending\"},{\"workType\":\"Growing\",\"needed\":1,\"need\":\"ripe crops in growing zones\"}]},"
         + "{\"category\":\"temperature\",\"code\":\"unsafeTemperature\",\"severity\":\"minor\",\"label\":\"Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.\",\"count\":3,\"nextRead\":\"get_environment\"},"
@@ -96,7 +95,7 @@ internal static partial class Program
     {
         object food = NewRead("FoodSummary", "RotsWithinDay", PinRotsWithinDay, "EatenPerDay", PinEatenPerDay);
         SetFields(food, "Stored", NewRead("FoodSample"));
-        object threats = NewRead("ThreatReadService+ThreatCounts", "Hostiles", PinHostiles, "Manhunters", PinManhunters, "Predators", PinPredators, "Fires", PinFires);
+        object threats = NewRead("ThreatReadService+ThreatCounts", "Hostiles", PinHostiles, "Manhunters", PinManhunters, "Predators", PinPredators);
         object snapshot = NewRead("DangerSnapshot", "Downed", PinDowned, "UrgentlyHungry", PinHungry, "Exposed", PinExposed, "LowFood", true, "StoredNutrition", PinStoredNutrition, "WantedNutrition", PinWantedNutrition, "Food", food, "Threats", threats);
         IList work = (IList)snapshot.GetType().GetField("Work").GetValue(snapshot);
         work.Add(WorkGap("Doctor", PinDoctorNeeded, "people or animals need tending", "Major"));

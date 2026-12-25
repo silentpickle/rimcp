@@ -4,12 +4,21 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- `preview_fire` (Observe) plans the answer to a fire: its `stage` (`inside`, `atBase`, `near` or `far`), how fast the fires grow, the rooms on fire with the people in them, the patches to add to the home area so colonists fight what burns at the base, who can fight it and what keeps the others from it, and with `include: ["firebreak"]`, the plants to cut in front of the walls.
+- `advance_time` stops `fireNear` (a wildfire within 35 cells of a colony building) and `fireInside` (in a room or wall). **On by default**, once each per blaze, beside `homeFire`.
+
 ### Changed
 
+- The `fires` danger covers a fire inside the base (extreme), at it or in the home area (major), near it (minor, major while it grows) and one growing far away (minor), with its worst blazes and the `change` over the last hours. Until now only fires in the home area counted.
+- `get_environment` blazes have a `stage`, and the 8 worst are listed instead of 20, so a wildfire no longer pushes `hazards` out of a default reply.
 - With **Unattended game setup** on, agents answer the game's question about a save made with other mods or on another version, with `answer_confirmation`. Until now `load_game` waited for the player.
 
 ### Fixed
 
+- `get_map_view` shows a burning cell as `!`. It used to look like an item.
+- `play_tour` says why it refuses a shot that only closes a tab: it closes the tabs it opens by itself.
 - Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over, and `load_game` and `leave_game` close an open tab first, because the game reads freed memory when it draws one during a load.
 
 ## [2.1.0] - 2026-12-24

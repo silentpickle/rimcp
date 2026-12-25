@@ -280,8 +280,10 @@ loaded game.
     or animals), `injured` (a new injury, or bleeding starts), `mentalBreak`, `breakRisk` and
     `temperature`;
   - threats: `hostiles`, `assault` (a hostile group starts to attack: raiders done staging or
-    besieging, a mech cluster waking, or a second group arriving during a fight), and `homeFire`
-    (once for each new blaze in the home area; one that spreads doesn't stop the run again);
+    besieging, a mech cluster waking, or a second group arriving during a fight), and fires as they
+    close in: `fireNear` (within 35 cells of a colony building), `homeFire` (in the home area) and
+    `fireInside` (in a room or wall). Each comes once for a blaze; one that spreads doesn't stop the
+    run again;
   - `lowFood`, `threatLetter` and `choiceLetter` (a letter with options that waits for an answer: a
     joiner, refugee or ransom offer; its event carries `letterId` for `answer_letter`).
 
@@ -506,6 +508,11 @@ outer wall during a heat wave or cold snap.
   `noWeapon`, `incapable`). The chance counts cover, light, weather and blind smoke from every cell,
   and `smoke: true` marks a line that smoke crosses. A colonist with no ranged weapon has `melee`:
   the chance that a blow lands on each target after its dodge, wherever they meet.
+- When something burns, `preview_fire` plans the answer. Colonists fight only fires in the home area,
+  so a wildfire at the wall burns on until that ground is taken in: `homeArea.add` has the patches for
+  `set_area` (`areaId: "home"`). `burningRooms` names who to get out first, and `firefighters.notReady`
+  says why someone stays away (`drafted`, `firefightingOff`, `bedRest`, `allowedArea`, `downed`,
+  `mentalBreak`). `include: ["firebreak"]` lists the plants to `cut` in front of the walls, crops left out.
 - A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
   that blocks the line, and a `shot` row like `preview_fight`'s.
 

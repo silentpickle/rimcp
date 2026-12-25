@@ -21,6 +21,7 @@ namespace RiMCP.Read
         {
             { '@', "colonist past Z" },
             { 'h', "hostile" },
+            { '!', "fire" },
             { 'a', "animal" },
             { 'p', "other pawn, such as a prisoner, visitor, or mechanoid" },
             { '^', "natural rock" },
@@ -252,10 +253,14 @@ namespace RiMCP.Read
             return ReadUtil.PawnName(colonist) + " (" + ReadUtil.ThingId(colonist) + ")" + (string.IsNullOrWhiteSpace(state) ? "" : ": " + state.StripTags());
         }
 
-        // A cell shows, in order: its edifice, a blueprint or frame, a tree, its first item or building, its zone, and
+        // A cell shows, in order: a fire (on a view with items), its edifice, a blueprint or frame, a tree, its first item or building, its zone, and
         // last its ground.
         internal static char CellSymbol(IntVec3 cell, Map map, float farmable, bool showItems = true)
         {
+            if (showItems && cell.ContainsStaticFire(map))
+            {
+                return '!';
+            }
             Building edifice = cell.GetEdifice(map);
             if (edifice != null)
             {

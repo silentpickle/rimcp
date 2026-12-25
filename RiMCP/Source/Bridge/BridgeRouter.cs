@@ -134,6 +134,7 @@ namespace RiMCP.Bridge
             { "dialog", OpenWindowService.GetDialog },
             { "open-window", OpenWindowService.Open },
             { "preview-fight", FightPlanService.PreviewFight },
+            { "preview-fire", FirePlanService.PreviewFire },
             { "operations", SurgeryReadService.List },
             { "set-operation", SurgeryCommandService.Set },
             { "mech-groups", MechGroupService.List },

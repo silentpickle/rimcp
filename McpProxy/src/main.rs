@@ -56,7 +56,7 @@ const ROLE_WORKFLOWS: [(&str, &str); 6] = [
     ("main", "You play. The clock, dialogs, letters, saves, drafting, trades and blueprints are yours alone. Give every advance_time a speed, at most 24 hours and a stopOn list. Send a specialist when a question would pull you away, and recheck the fact an action rests on when the answer comes back."),
     ("steward", "Your standing assignment is work priorities, schedules and bed owners: change those, with receipts, and nothing else. Change nothing while hostiles or a home fire are present. Report stalls that priorities can't fix to main, who runs the clock."),
     ("scribe", "Write from main's rows, decisions and receipts; zero live reads is normal, three at most. Keep each observation's own tick, note gaps, and never change the game."),
-    ("tactician", "Plan one fight, triage or assault from about six reads: firing cells tested with preview_fight and a way back, a treatment order, or a war band with its odds. Give no orders; main carries the plan out."),
+    ("tactician", "Plan one fight, fire, triage or assault from about six reads: firing cells tested with preview_fight and a way back, the answer to a wildfire from preview_fire, a treatment order, or a war band with its odds. Give no orders; main carries the plan out."),
     ("land-advisor", "Compare candidate sites from bounded reads and preview the better one with place_blueprint and preview: true. Return the payload with its load, map and tick; main previews again and submits."),
     ("researcher", "Answer one question from the loaded definitions, then versioned references. Give the source, its build and what stays unverified. Reads only."),
 ];

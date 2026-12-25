@@ -3,7 +3,7 @@ using System.Collections;
 using System.Linq;
 using Verse;
 
-// advance_time's homeFire stop: once for each blaze that reaches the home area.
+// advance_time's fire stops: once for each blaze that comes near, reaches the home area, or gets inside.
 internal static partial class Program
 {
     private const string HomeFireKind = "homeFire";
@@ -16,6 +16,10 @@ internal static partial class Program
     private const int SpreadFire = 2;
     private const int BarnFire = 3;
     private const int OtherMap = 7;
+    private static readonly string[] NearStop = { "fireNear" };
+    private static readonly string[] HomeStop = { HomeFireKind };
+    private static readonly string[] InsideStop = { "fireInside" };
+    private static readonly string[] EveryStop = { "fireInside", HomeFireKind, "fireNear" };
     private static readonly object[] NoFires = Array.Empty<object>();
 
     private static void RegisterAdvanceFireChecks()
@@ -25,6 +29,7 @@ internal static partial class Program
         Test("FI3_second_blaze", CheckSecondBlazeStops);
         Test("FI4_outside_home", CheckFireOutsideHome);
         Test("FI5_moving_fire", CheckMovingFire);
+        Test("FI6_closing_in", CheckClosingIn);
     }
 
     private static object FireAt(int id, int x, bool home = true, int map = 0)
@@ -93,5 +98,29 @@ internal static partial class Program
     {
         Check(NewBlazes(new[] { FireAt(KitchenFire, KitchenX) }, new[] { FireAt(KitchenFire, BarnX) }) == 0,
             "a fire on a running pawn is the same fire wherever it goes");
+    }
+
+    private static string[] StopsFor(object[] before, object[] now)
+    {
+        object game = new object();
+        object run = AdvanceRun(game, Fires(game, FireStart, before));
+        Step(run, Fires(game, FireFrame, now));
+        return Events(run);
+    }
+
+    // One wildfire stops a run as it comes near, reaches home and gets in, and at no step in between.
+    private static void CheckClosingIn()
+    {
+        object near = FireAt(KitchenFire, KitchenX, home: false);
+        SetFields(near, "Near", true);
+        object home = FireAt(SpreadFire, KitchenX + 1);
+        SetFields(home, "Near", true);
+        object inside = FireAt(BarnFire, KitchenX + 2);
+        SetFields(inside, "Near", true, "Inside", true);
+        Check(StopsFor(NoFires, new[] { near }).SequenceEqual(NearStop), "a wildfire coming near is a stop");
+        Check(StopsFor(new[] { near }, new[] { near }).Length == 0, "and only once");
+        Check(StopsFor(new[] { near }, new[] { near, home }).SequenceEqual(HomeStop), "reaching the home area is the next");
+        Check(StopsFor(new[] { near, home }, new[] { near, home, inside }).SequenceEqual(InsideStop), "getting inside is the last");
+        Check(StopsFor(NoFires, new[] { inside }).SequenceEqual(EveryStop), "a fire that starts inside names the worst first");
     }
 }

@@ -137,9 +137,13 @@ namespace RiMCP.Command
 
         private static void ValidateShot(ShotBody shot)
         {
-            if (shot == null || CameraCommandService.IsCloseOnly(shot))
+            if (shot == null)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Give one of targetId, x and z, or worldObjectId.");
+            }
+            if (CameraCommandService.IsCloseOnly(shot))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "A tour closes the tabs it opens by itself, so leave out a shot that only closes one.");
             }
             CameraCommandService.Validate(shot);
             if (shot.Hold.HasValue && (shot.Hold.Value < TourShape.MinHold || shot.Hold.Value > TourShape.MaxHold))
