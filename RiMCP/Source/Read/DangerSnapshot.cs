@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Read
@@ -241,6 +242,20 @@ namespace RiMCP.Read
         public static List<Dictionary<string, object>> Sorted(IEnumerable<Dictionary<string, object>> rows)
         {
             return rows.OrderByDescending(row => Rank((string)row["severity"])).ToList();
+        }
+
+        // The rows within a budget: the least severe give up their examples first, and nextRead still
+        // leads to them. Every danger stays named.
+        public static List<Dictionary<string, object>> Within(List<Dictionary<string, object>> rows, int maxBytes)
+        {
+            for (int last = rows.Count - 1; last >= 0 && !ReadReplyBudget.Fits(Json.Serialize(rows), maxBytes); last--)
+            {
+                if (rows[last].Remove("examples"))
+                {
+                    rows[last]["examplesOmitted"] = true;
+                }
+            }
+            return rows;
         }
 
         private static int Rank(string severity)

@@ -28,6 +28,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `list_threats` keeps every danger when `maxBytes` is small. The least severe give up their examples first; before, the whole `dangers` list was dropped.
 - `get_map_view` shows a burning cell as `!`. It used to look like an item.
 - `play_tour` says why it refuses a shot that only closes a tab: it closes the tabs it opens by itself.
 - Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over, and `load_game` and `leave_game` close an open tab first, because the game reads freed memory when it draws one during a load.

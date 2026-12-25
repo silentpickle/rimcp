@@ -8,6 +8,9 @@ namespace RiMCP.Read
 {
     internal static class ThreatReadService
     {
+        // What the rest of a list_threats reply needs with no threat listed.
+        private const int OtherBytes = 700;
+
         public static BridgeResponse ListThreats(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.FromMap(request);
@@ -18,7 +21,7 @@ namespace RiMCP.Read
             Page<object> page = new Page<object>(Threats(context.Map, dangers.Threats.Sites), context.Request);
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("summary", dangers.Threats.ToDto()),
-                Dto.Field("dangers", dangers.Rows()),
+                Dto.Field("dangers", DangerSnapshot.Within(dangers.Rows(), ReadReplyBudget.MaxBytes(context.Request) - OtherBytes)),
                 Dto.Field("threats", page.Items.Select(threat => Serialize(context.Map, threat, context.Request.Detail)).ToArray())),
                 page.Truncated, page.NextCursor, "threats");
         }

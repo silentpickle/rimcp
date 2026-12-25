@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Verse;
 
 // What a player sees at a glance: which way a threat moves, whether an illness is being beaten, who is
@@ -18,6 +19,7 @@ internal static partial class Program
     private const int NearCells = 30;
     private const int DigestLimit = 2048;
     private const int LongSection = 700;
+    private static readonly string[] ThreeDangers = { "first", "second", "third" };
 
     private static void RegisterGlanceChecks()
     {
@@ -29,6 +31,7 @@ internal static partial class Program
         Test("G6_hostiles_near", CheckHostilesNear);
         Test("G7_mental_break", CheckMentalBreakRow);
         Test("G8_risks_kept", CheckRisksKept);
+        Test("G9_examples_shed", CheckExamplesShed);
     }
 
     private static string Trend(int then, int now)
@@ -178,5 +181,25 @@ internal static partial class Program
         var priorities = (string[])ReadType("DigestReadService").GetField("PriorityFields", Static).GetValue(null);
         string body = BudgetedReply(new Dictionary<string, object> { { "data", fields } }, DigestLimit, detailSection: "recentLetters", priorityFields: priorities);
         Check(body.Contains("\"risks\":") && !body.Contains("\"movers\":"), "the dangers stay, though they are the biggest section, and another one goes: " + body);
+    }
+
+    private static List<Dictionary<string, object>> LongRows()
+    {
+        return ThreeDangers.Select(code => new Dictionary<string, object> { { "code", code }, { "examples", new string('x', LongSection) } }).ToList();
+    }
+
+    private static string[] WithExamples(int maxBytes)
+    {
+        var rows = (List<Dictionary<string, object>>)Invoke("RiMCP.Read.DangerSnapshot", "Within", LongRows(), maxBytes);
+        Check(rows.Count == LongRows().Count && rows.All(row => row.ContainsKey("examples") != row.ContainsKey("examplesOmitted")), "every danger stays, and says when its examples went");
+        return rows.Where(row => row.ContainsKey("examples")).Select(row => (string)row["code"]).ToArray();
+    }
+
+    private static void CheckExamplesShed()
+    {
+        int whole = Encoding.UTF8.GetByteCount(Json.Serialize(LongRows()));
+        Check(WithExamples(whole).Length == LongRows().Count, "a list that just fits keeps everything");
+        Check(string.Join(",", WithExamples(whole - 1)) == "first,second", "one byte less, and the least severe gives up its examples");
+        Check(WithExamples(1).Length == 0, "with no room at all the rows are still there");
     }
 }
