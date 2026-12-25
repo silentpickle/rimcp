@@ -50,7 +50,7 @@ namespace RiMCP.Read
         }
     }
 
-    // One row for each kind of fuel that is running short, with the emptiest buildings first.
+    // One row for each kind of fuel that is running short, with what goes out first named first.
     internal sealed class FuelProbe : DangerProbe
     {
         internal sealed class Burner
@@ -61,6 +61,12 @@ namespace RiMCP.Read
             // Zero for a building that burns fuel only while someone works at it.
             public float BurnedPerDay;
             public bool Empty;
+
+            // Null while it burns nothing unless someone works at it.
+            public float? DaysLeft
+            {
+                get { return Empty ? 0f : BurnedPerDay > 0f ? Fuel / BurnedPerDay : (float?)null; }
+            }
         }
 
         internal sealed class Group
@@ -160,8 +166,8 @@ namespace RiMCP.Read
             {
                 return;
             }
-            IEnumerable<object> lowest = group.Burners.OrderBy(burner => burner.Fuel).Take(MaxExamples).Select(Example);
-            rows.Add(DangerSnapshot.Row("resources", "fuelShort", level, Label(group, empty, toFill, days), group.Burners.Count, "list_buildings?detail=normal", lowest));
+            IEnumerable<object> soonest = group.Burners.OrderBy(burner => burner.DaysLeft ?? float.MaxValue).ThenBy(burner => burner.Fuel).Take(MaxExamples).Select(Example);
+            rows.Add(DangerSnapshot.Row("resources", "fuelShort", level, Label(group, empty, toFill, days), group.Burners.Count, "list_buildings?detail=normal", soonest));
         }
 
         private static string Label(Group group, int empty, int toFill, float? days)
@@ -177,6 +183,7 @@ namespace RiMCP.Read
                 Dto.Field("id", ReadUtil.ThingId(burner.Building)),
                 Dto.Field("def", burner.Building.def?.defName),
                 Dto.Field("fuel", Math.Round(burner.Fuel, 1)),
+                Dto.Field("daysLeft", burner.DaysLeft == null ? null : (object)Math.Round(burner.DaysLeft.Value, 1)),
                 Dto.Field("position", burner.Building.Spawned ? ReadUtil.Cell(burner.Building.Position) : null));
         }
     }

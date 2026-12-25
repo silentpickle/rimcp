@@ -362,7 +362,7 @@ namespace RiMCP.Read
                 return;
             }
             rows.Add(Row("threat", "hostileSites", dangerous.Max(site => site.Level),
-                "Hostile turrets, hives or a mechanoid cluster stand on the map: keep out of turret range. A dormant site wakes when attacked or approached, or when its countdown ends.",
+                "Hostile turrets, hives, insect cocoons or a mechanoid cluster stand on the map: keep out of turret range. A dormant site wakes when attacked or approached, or when its countdown ends.",
                 dangerous.Count, "list_threats?detail=full", dangerous.Take(MaxExamples).Select(site => site.Brief(map))));
         }
 

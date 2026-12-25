@@ -193,7 +193,10 @@ internal static partial class Program
         Check(row.Contains("\"code\":\"fuelShort\",\"severity\":\"major\"") && row.Contains("\"count\":2"), "the fuel row: " + row);
         Check(row.Contains("need " + (FuelToFill + FuelToFill) + " to be full and the map has 0 allowed. 1 of them"), "the label counts: " + row);
         Check(row.Contains("goes out in about 1 days"), "the label says how long: " + row);
-        Check(row.IndexOf("FueledStove", StringComparison.Ordinal) < row.IndexOf("WoodFiredGenerator", StringComparison.Ordinal), "the emptiest is named first: " + row);
+        Check(row.IndexOf("FueledStove", StringComparison.Ordinal) < row.IndexOf("WoodFiredGenerator", StringComparison.Ordinal), "the empty one is named first: " + row);
+        AddBurner(group, "Building", PinBuilding("TorchLamp", PinFires), "Fuel", GeneratorBurn - 1f, "BurnedPerDay", 1f);
+        row = BedRow(probe);
+        Check(row.IndexOf("WoodFiredGenerator", StringComparison.Ordinal) < row.IndexOf("TorchLamp", StringComparison.Ordinal), "a generator with a day left comes before a lamp with less fuel and more days: " + row);
         SetFields(group, "Stock", FuelToFill + FuelToFill);
         Check(BedRow(probe) == "[]", "enough wood to fill both makes no row: " + BedRow(probe));
     }
