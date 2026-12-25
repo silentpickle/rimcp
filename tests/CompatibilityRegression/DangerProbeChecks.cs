@@ -18,6 +18,7 @@ internal static partial class Program
     private const int FuelToFill = 50;
     private const float LowFuelDays = 3f;
     private const float GeneratorBurn = 22f;
+    private const float TwoDays = 2f;
     private const int SkillFloor = 6;
     private const int SkillCeiling = 20;
     private const int LowSkill = 3;
@@ -32,6 +33,7 @@ internal static partial class Program
         Test("R1_medicine_days", CheckMedicineDays);
         Test("R9_prison_food", CheckPrisonFood);
         Test("R11_fuel_level", CheckFuelLevel);
+        Test("R11_fuel_days", CheckFuelDays);
         Test("R11_fuel_row", CheckFuelRow);
         Test("R2_unarmed_fighter", CheckUnarmedFighter);
         Test("R3_repeat_subdue", CheckRepeatSubdue);
@@ -159,6 +161,19 @@ internal static partial class Program
         Check(Decide("FuelSupply", "Level", 0, FuelToFill, 0, null) == "None", "a stove with fuel in it does not run down by itself");
     }
 
+    private static float? DaysToFirstOut(float stock, float[] fuel, float[] burned)
+    {
+        return (float?)Invoke("RiMCP.Read.FuelSupply", "DaysToFirstOut", stock, fuel, burned);
+    }
+
+    private static void CheckFuelDays()
+    {
+        Check(DaysToFirstOut(GeneratorBurn, new[] { GeneratorBurn }, new[] { GeneratorBurn }) == TwoDays, "a day in it and a day in stock");
+        Check(DaysToFirstOut(0f, new[] { GeneratorBurn, GeneratorBurn }, new[] { GeneratorBurn, 1f }) == 1f, "a full lamp does not keep the generator going");
+        Check(DaysToFirstOut(GeneratorBurn + GeneratorBurn, new[] { 0f, GeneratorBurn }, new[] { GeneratorBurn, GeneratorBurn }) == 1f + Half, "two share the stock once both need it");
+        Check(DaysToFirstOut(GeneratorBurn, new[] { GeneratorBurn }, new[] { 0f }) == null, "nothing that burns all day has no days");
+    }
+
     private static void AddBurner(object group, params object[] fields)
     {
         ((System.Collections.IList)group.GetType().GetField("Burners").GetValue(group)).Add(NewRead("FuelProbe+Burner", fields));
@@ -175,7 +190,7 @@ internal static partial class Program
         string row = BedRow(probe);
         Check(row.Contains("\"code\":\"fuelShort\",\"severity\":\"major\"") && row.Contains("\"count\":2"), "the fuel row: " + row);
         Check(row.Contains("need " + (FuelToFill + FuelToFill) + " to be full and the map has 0 allowed. 1 of them"), "the label counts: " + row);
-        Check(row.Contains("lasts about 1 days"), "the label says how long: " + row);
+        Check(row.Contains("goes out in about 1 days"), "the label says how long: " + row);
         Check(row.IndexOf("FueledStove", StringComparison.Ordinal) < row.IndexOf("WoodFiredGenerator", StringComparison.Ordinal), "the emptiest is named first: " + row);
         SetFields(group, "Stock", FuelToFill + FuelToFill);
         Check(BedRow(probe) == "[]", "enough wood to fill both makes no row: " + BedRow(probe));

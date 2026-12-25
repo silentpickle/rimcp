@@ -11,7 +11,7 @@ namespace RiMCP.Read
     // icon over it, and says nothing about the stock behind it.
     internal static class FuelSupply
     {
-        // Steady burners with fewer days of fuel than this, counting the stock, make a row.
+        // Fewer days than this until the first steady burner goes out make a row.
         public const float LowDays = 3f;
 
         // Nothing while the stock could fill everything. Major with something empty and none left to put in it.
@@ -28,9 +28,25 @@ namespace RiMCP.Read
             return empty > 0 || days < LowDays ? DangerLevel.Minor : DangerLevel.None;
         }
 
-        public static float? Days(float fuel, float burnedPerDay)
+        // Days until the first steady burner goes out, the stock shared out as they need it: fuel already in one
+        // is no use to another, so a full lamp doesn't hide a generator that is nearly out. Null with none.
+        public static float? DaysToFirstOut(float stock, IList<float> fuel, IList<float> burnedPerDay)
         {
-            return burnedPerDay > 0f ? fuel / burnedPerDay : (float?)null;
+            List<int> soonest = Enumerable.Range(0, fuel.Count).Where(i => burnedPerDay[i] > 0f).OrderBy(i => fuel[i] / burnedPerDay[i]).ToList();
+            float? days = null;
+            float held = stock;
+            float rate = 0f;
+            foreach (int i in soonest)
+            {
+                if (days <= fuel[i] / burnedPerDay[i])
+                {
+                    return days;
+                }
+                held += fuel[i];
+                rate += burnedPerDay[i];
+                days = held / rate;
+            }
+            return days;
         }
     }
 
@@ -138,8 +154,7 @@ namespace RiMCP.Read
         {
             int empty = group.Burners.Count(burner => burner.Empty);
             int toFill = group.Burners.Sum(burner => burner.ToFill);
-            float burning = group.Burners.Where(burner => burner.BurnedPerDay > 0f).Sum(burner => burner.Fuel);
-            float? days = FuelSupply.Days(burning + group.Stock * group.PerItem, group.Burners.Sum(burner => burner.BurnedPerDay));
+            float? days = FuelSupply.DaysToFirstOut(group.Stock * group.PerItem, group.Burners.Select(burner => burner.Fuel).ToList(), group.Burners.Select(burner => burner.BurnedPerDay).ToList());
             DangerLevel level = FuelSupply.Level(group.Stock, toFill, empty, days);
             if (level == DangerLevel.None)
             {
@@ -151,7 +166,7 @@ namespace RiMCP.Read
 
         private static string Label(Group group, int empty, int toFill, float? days)
         {
-            string steady = days == null ? "" : " What burns all day lasts about " + Math.Round(days.Value, 1) + " days, the stock included.";
+            string steady = days == null ? "" : " The first that burns all day goes out in about " + Math.Round(days.Value, 1) + " days, the stock included.";
             return "The buildings that burn " + group.Fuel + " need " + toFill + " to be full and the map has " + group.Stock
                 + " allowed. " + empty + " of them stand empty and do nothing." + steady + " Get more, or switch off what can wait.";
         }
