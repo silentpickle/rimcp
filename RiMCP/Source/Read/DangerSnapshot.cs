@@ -63,6 +63,7 @@ namespace RiMCP.Read
             () => new IllnessProbe(),
             () => new MentalStateProbe(),
             () => new CutOffProbe(),
+            () => new SleepTemperatureProbe(),
             () => new MedicineProbe(),
             () => new PrisonFoodProbe(),
             () => new UnarmedProbe(),

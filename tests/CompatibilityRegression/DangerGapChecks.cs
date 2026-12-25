@@ -10,6 +10,10 @@ internal static partial class Program
     private const int HalfDayTicks = 30000;
     private const float LowMechEnergy = 0.1f;
     private const float MechShutdownEdge = 0.15f;
+    // A human's comfortable temperatures, unclothed.
+    private static readonly FloatRange ComfortableSleep = new FloatRange(16f, 26f);
+    private const float HotBedroom = 42f;
+    private const float HotCorridor = 55.4f;
 
     private static void RegisterDangerGapChecks()
     {
@@ -19,6 +23,8 @@ internal static partial class Program
         Test("DG4_mech_reason", CheckMechReason);
         Test("DG5_charge_row", CheckChargeRow);
         Test("DG6_research_row", CheckResearchRow);
+        Test("DG7_bed_comfort", CheckBedComfort);
+        Test("DG8_bed_row", CheckBedRow);
     }
 
     private static void CheckBleedLevel()
@@ -43,6 +49,40 @@ internal static partial class Program
     {
         Check(RowSummary(ProbeRows("ResearchProbe", "NoProject", true).Single()) == "noResearchProject|minor|1", "no project chosen makes a row");
         Check(ProbeRows("ResearchProbe").Count == 0, "a project chosen, or nothing to study, makes none");
+    }
+
+    private static float OutsideComfort(float temperature)
+    {
+        return (float)Invoke("RiMCP.Read.SleepComfort", "Outside", temperature, ComfortableSleep);
+    }
+
+    private static void CheckBedComfort()
+    {
+        Check(OutsideComfort(ComfortableSleep.min) == 0f && OutsideComfort(ComfortableSleep.max) == 0f, "both edges of the range are comfortable");
+        Check(OutsideComfort(ComfortableSleep.max + 1f) == 1f, "a degree over is a degree outside");
+        Check(OutsideComfort(ComfortableSleep.min - 1f) == 1f, "a degree under is a degree outside");
+    }
+
+    private static void CheckBedRow()
+    {
+        object probe = NewRead("SleepTemperatureProbe");
+        AddPrivate(probe, "Found", "BadBed", "Sleeper", PinPawn("Warm", PinPawnNumber), "Temperature", ComfortableSleep.max + 1f, "Comfortable", ComfortableSleep);
+        AddPrivate(probe, "Found", "BadBed", "Sleeper", PinPawn("Baked", PinSecondPawnNumber), "Temperature", HotBedroom, "Comfortable", ComfortableSleep);
+        string row = BedRow(probe);
+        Check(row.Contains("\"code\":\"uncomfortableBeds\",\"severity\":\"minor\"") && row.Contains("\"count\":2"), "the bed row: " + row);
+        Check(row.IndexOf("Baked", StringComparison.Ordinal) < row.IndexOf("Warm", StringComparison.Ordinal), "the worst bed is named first: " + row);
+        Check(row.Contains("\"bedTemperatureC\":42,\"comfortableC\":{\"min\":16,\"max\":26}"), "the bed and what suits its owner: " + row);
+        Check(!row.Contains("indoorCoolers\":["), "no cooler to blame, none named: " + row);
+        AddPrivate(probe, "Coolers", "IndoorCooler", "Cooler", PinBuilding("Cooler", PinPawnNumber), "ExhaustTemperature", HotCorridor);
+        Check(BedRow(probe).Contains("\"exhaustTemperatureC\":55"), "the cooler heating the room is named: " + BedRow(probe));
+        Check(ProbeRows("SleepTemperatureProbe").Count == 0, "comfortable beds make no row");
+    }
+
+    private static string BedRow(object probe)
+    {
+        var rows = new List<Dictionary<string, object>>();
+        probe.GetType().GetMethod("AddRows").Invoke(probe, new object[] { rows });
+        return Json.Serialize(rows);
     }
 
     private static string ChargerReason(params object[] changed)

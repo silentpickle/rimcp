@@ -575,6 +575,10 @@ read at once, where a tool per question would each need its own.
   building, and the same 35 and 10 cells, so "near" means one thing.
 - **Trends are watched, not guessed.** A sample every quarter hour, kept for two or three hours, says
   what a single read can't. After a load there is no trend until time has passed.
+- **A bed's temperature is judged by who sleeps in it.** The rooms and their temperatures were all in
+  `get_environment`, but a number says nothing until someone compares it with a body. A player sees the red
+  overlay. Clothes don't count, because the game doesn't count them for sleep either. A cooler venting
+  indoors is named only beside a bed that is too hot: in winter it can be the point.
 - **An illness is a race.** Severity and immunity as numbers don't say who wins. The game's own daily
   rates do, for as long as tending and rest stay as they are.
 - **The game's alerts are passed on as they read.** RimMCP can't name every danger, above all a mod's.
