@@ -21,6 +21,8 @@ namespace RiMCP.Read
         public int? TicksLeft;
         // How far a turret shoots; null for anything else.
         public float? Range;
+        // Whether an awake turret can hit a cell now; null for anything else.
+        public System.Func<IntVec3, bool> Covers;
         // Attacks by itself, unlike a climate adjuster or an activator.
         public bool Attacks;
     }
@@ -81,8 +83,19 @@ namespace RiMCP.Read
                 Dto.Field("things", Things.Count),
                 Dto.Field("turrets", Nonzero(Things.Count(thing => thing.Range != null))),
                 Dto.Field("turretRange", Things.Max(thing => thing.Range)),
+                Dto.Field("inReach", InReach(map)),
                 Dto.Field("position", ReadUtil.Cell(cells[0])),
                 Dto.Field("nearestColonyBuilding", CellGroups.NearestColonyBuilding(map, cells)?.ToDto()));
+        }
+
+        // The colony's people a turret here can hit where they stand, or null when there is none.
+        private object[] InReach(Map map)
+        {
+            List<HostileThing> guns = Things.Where(thing => thing.Covers != null).ToList();
+            object[] people = guns.Count == 0 ? System.Array.Empty<object>() : map.mapPawns.FreeColonistsSpawned
+                .Where(pawn => guns.Any(gun => gun.Covers(pawn.Position)))
+                .Select(pawn => DangerSnapshot.PawnExample(pawn, Dto.Field("position", ReadUtil.Cell(pawn.Position)))).ToArray();
+            return people.Length == 0 ? null : people;
         }
 
         private static object Describe(HostileThing thing)
@@ -210,6 +223,8 @@ namespace RiMCP.Read
         private static HostileThing Describe(Thing thing)
         {
             int? ticksLeft = TicksLeft(thing);
+            HostileState state = ticksLeft != null ? HostileState.Countdown : StateNow(thing);
+            Verb gun = (thing as Building_Turret)?.AttackVerb;
             return new HostileThing
             {
                 Id = ReadUtil.ThingId(thing),
@@ -217,9 +232,10 @@ namespace RiMCP.Read
                 Label = ReadUtil.DefLabel(thing.def),
                 Faction = thing.Faction?.Name,
                 Cell = thing.Position,
-                State = ticksLeft != null ? HostileState.Countdown : StateNow(thing),
+                State = state,
                 TicksLeft = ticksLeft,
-                Range = (thing as Building_Turret)?.AttackVerb?.EffectiveRange,
+                Range = gun?.EffectiveRange,
+                Covers = gun == null || state != HostileState.Active || gun.ProjectileFliesOverhead() ? null : (System.Func<IntVec3, bool>)(cell => gun.CanHitTargetFrom(thing.Position, cell)),
                 Attacks = thing is IAttackTarget
             };
         }

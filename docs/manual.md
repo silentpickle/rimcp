@@ -215,6 +215,11 @@ animals, and the colony's counts of threats, raids, damage and deaths. `include:
 tab's graphs as a few `[day, value]` points for each curve, and `"milestones"` the events marked along
 them; `days` limits both to the last so many days.
 
+`list_threats` `dangers` says what a player would see at a glance: how near each hostile group is and
+whether it is closing in, who is down and where, whether an illness is being beaten, who is walled off
+from the others, and who stands in a turret's reach. The digest adds the game's own alerts under
+`onScreen`.
+
 `list_threats` `threats` has a row for each waking hostile pawn, manhunter, hunting predator and fire in
 the home area, and one `hostileSite` row for each mechanoid cluster, turret nest or hive, asleep or
 awake. Read a site's `state`, `ticksLeft` and `turretRange` before sending anyone past it.
@@ -280,8 +285,8 @@ loaded game.
     or animals), `injured` (a new injury, or bleeding starts), `mentalBreak`, `breakRisk` and
     `temperature`;
   - threats: `hostiles`, `assault` (a hostile group starts to attack: raiders done staging or
-    besieging, a mech cluster waking, or a second group arriving during a fight), and fires as they
-    close in: `fireNear` (within 35 cells of a colony building), `homeFire` (in the home area) and
+    besieging, a mech cluster waking, or a second group arriving during a fight), `hostilesNear` (a group
+    already on the map comes within 35 cells of a colony building), and fires as they close in: `fireNear` (within 35 cells of a colony building), `homeFire` (within 10, or in the home area) and
     `fireInside` (in a room or wall). Each comes once for a blaze; one that spreads doesn't stop the
     run again;
   - `lowFood`, `threatLetter` and `choiceLetter` (a letter with options that waits for an answer: a

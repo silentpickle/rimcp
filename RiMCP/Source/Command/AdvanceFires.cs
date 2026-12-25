@@ -13,12 +13,12 @@ namespace RiMCP.Command
         public int Map;
         public IntVec3 Cell;
         public bool Near;
-        public bool Home;
+        public bool AtBase;
         public bool Inside;
     }
 
     // Groups fires into blazes, so a run stops once for each and not for each burning cell. One blaze
-    // can stop it three times: when it comes near, in the home area, and inside the base.
+    // can stop it three times: when it comes near, at the base, and inside it.
     // Why: docs/DESIGN.md#what-stops-a-run
     internal static class AdvanceFires
     {
@@ -42,7 +42,7 @@ namespace RiMCP.Command
                 Map = map.uniqueID,
                 Cell = fire.Position,
                 Near = stage != FireStage.Far,
-                Home = ThreatReadService.InHomeArea(map, fire.Position),
+                AtBase = stage >= FireStage.AtBase,
                 Inside = stage == FireStage.Inside
             };
         }
@@ -54,7 +54,7 @@ namespace RiMCP.Command
 
         public static void DetectHome(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events)
         {
-            Detect(before, now, events, AdvanceWatchers.HomeFire, "fire in the home area", fire => fire.Home);
+            Detect(before, now, events, AdvanceWatchers.HomeFire, "fire at the base", fire => fire.AtBase);
         }
 
         public static void DetectNear(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events)

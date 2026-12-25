@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using RimWorld;
 using Verse;
 
 namespace RiMCP.Read
@@ -41,6 +42,11 @@ namespace RiMCP.Read
         public float WantedNutrition;
         public FoodSummary Food;
         public ThreatReadService.ThreatCounts Threats;
+        // Threats up and about, the closest to the base first.
+        public List<ThreatParty> Approach = new List<ThreatParty>();
+        private readonly List<Pawn> down = new List<Pawn>();
+        private readonly List<Pawn> hungry = new List<Pawn>();
+        private readonly List<Pawn> exposed = new List<Pawn>();
         public List<WorkGap> Work = new List<WorkGap>();
         private readonly List<AtRisk> breakRisk = new List<AtRisk>();
         private readonly List<Harmed> harmed = new List<Harmed>();
@@ -53,6 +59,9 @@ namespace RiMCP.Read
         private static readonly System.Func<DangerProbe>[] ProbeKinds =
         {
             () => new FireProbe(),
+            () => new IllnessProbe(),
+            () => new MentalStateProbe(),
+            () => new CutOffProbe(),
             () => new MedicineProbe(),
             () => new PrisonFoodProbe(),
             () => new UnarmedProbe(),
@@ -80,6 +89,7 @@ namespace RiMCP.Read
                 return snapshot;
             }
             snapshot.Threats = ThreatReadService.CountThreats(map);
+            snapshot.Approach = ThreatApproach.Of(map);
             snapshot.StoredNutrition = food != null ? food.Stored.Total : FoodSample.Take(map).Total;
             snapshot.WantedNutrition = ColonyDangers.WantedNutrition(map);
             snapshot.LowFood = ColonyDangers.LowFood(map, snapshot.StoredNutrition);
@@ -100,8 +110,8 @@ namespace RiMCP.Read
 
         private void AddPawn(Pawn pawn)
         {
-            Downed += ColonyDangers.Downed(pawn) ? 1 : 0;
-            UrgentlyHungry += ColonyDangers.UrgentlyHungry(pawn) ? 1 : 0;
+            Downed += Note(down, pawn, ColonyDangers.Downed(pawn));
+            UrgentlyHungry += Note(hungry, pawn, ColonyDangers.UrgentlyHungry(pawn));
             if (ColonyDangers.Bleeding(pawn))
             {
                 bleeders.Add(new Bleeder { Pawn = pawn, Downed = ColonyDangers.Downed(pawn), TicksLeft = PawnReadService.TicksToBleedOut(pawn) });
@@ -116,7 +126,23 @@ namespace RiMCP.Read
             {
                 harmed.Add(new Harmed { Pawn = pawn, Harm = harm });
             }
-            Exposed += ColonyDangers.OutsideSafeTemperature(pawn) ? 1 : 0;
+            Exposed += Note(exposed, pawn, ColonyDangers.OutsideSafeTemperature(pawn));
+        }
+
+        private static int Note(List<Pawn> list, Pawn pawn, bool applies)
+        {
+            if (!applies)
+            {
+                return 0;
+            }
+            list.Add(pawn);
+            return 1;
+        }
+
+        // The threat nearest the base in brief, or null when none is up and about.
+        public object Closest()
+        {
+            return Approach.Count == 0 ? null : Approach[0].Brief();
         }
 
         public int BreakRiskAt(DangerLevel level)
@@ -224,7 +250,9 @@ namespace RiMCP.Read
 
         private void AddDownedRow(List<Dictionary<string, object>> rows)
         {
-            Add(rows, Downed, "medical", "downedCorePawns", DangerLevel.Major, "Downed core pawns need attention.", "list_pawns?filter=core&include=health");
+            Add(rows, Downed, "medical", "downedCorePawns", DangerLevel.Major, "Downed core pawns need attention.", "list_pawns?filter=core&include=health",
+                down.OrderBy(pawn => pawn.InBed()).Take(MaxExamples).Select(pawn => PawnExample(pawn,
+                    Dto.Field("inBed", pawn.InBed()), Dto.Field("cellsFromBase", FromBase(pawn)))));
         }
 
         private void AddBleedingRow(List<Dictionary<string, object>> rows)
@@ -269,12 +297,17 @@ namespace RiMCP.Read
 
         private void AddExposedRow(List<Dictionary<string, object>> rows)
         {
-            Add(rows, Exposed, "temperature", "unsafeTemperature", DangerLevel.Minor, "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.", "get_environment");
+            Add(rows, Exposed, "temperature", "unsafeTemperature", DangerLevel.Minor, "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.", "get_environment",
+                exposed.Take(MaxExamples).Select(pawn => PawnExample(pawn, Dto.Field("temperatureC", (int)System.Math.Round(pawn.AmbientTemperature)))));
         }
 
         private void AddHungryRow(List<Dictionary<string, object>> rows)
         {
-            Add(rows, UrgentlyHungry, "resources", "hungryPawns", DangerLevel.Major, "Core pawns are urgently hungry or starving.", "list_pawns?filter=core&include=needs");
+            Add(rows, UrgentlyHungry, "resources", "hungryPawns", DangerLevel.Major, "Core pawns are urgently hungry or starving.", "list_pawns?filter=core&include=needs",
+                hungry.OrderBy(pawn => pawn.needs.food.CurLevelPercentage).Take(MaxExamples).Select(pawn => PawnExample(pawn,
+                    Dto.Field("foodPercent", (int)System.Math.Round(FirePlan.Percent * pawn.needs.food.CurLevelPercentage)),
+                    Dto.Field("starving", pawn.needs.food.Starving ? (object)true : null),
+                    Dto.Field("downed", pawn.Downed ? (object)true : null))));
         }
 
         private void AddThreatRows(List<Dictionary<string, object>> rows)
@@ -283,8 +316,25 @@ namespace RiMCP.Read
             {
                 return;
             }
-            Add(rows, Threats.Hostiles, "threat", "hostilesPresent", DangerLevel.Major, "Hostile pawns are on the map.", "list_threats");
-            Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", DangerLevel.Major, "Manhunters, or predators hunting the colony's people or animals.", "list_threats");
+            Add(rows, Threats.Hostiles, "threat", "hostilesPresent", Nearness(false), "Hostile pawns are on the map.", "list_threats", Parties(false));
+            Add(rows, Threats.Manhunters + Threats.Predators, "threat", "animalThreats", Nearness(true), "Manhunters, or predators hunting the colony's people or animals.", "list_threats", Parties(true));
+        }
+
+        private DangerLevel Nearness(bool animals)
+        {
+            return Approach.Any(party => party.Animals == animals && party.Inside) ? DangerLevel.Extreme : DangerLevel.Major;
+        }
+
+        private IEnumerable<object> Parties(bool animals)
+        {
+            return Approach.Where(party => party.Animals == animals).Take(MaxExamples).Select(party => party.ToDto());
+        }
+
+        // Cells to a colony building, for someone away from all of them; null at the base.
+        private static int? FromBase(Pawn pawn)
+        {
+            int cells = pawn.Spawned ? BaseDistance.At(pawn.Map, pawn.Position) : 0;
+            return cells > FireStages.AtBaseCells ? cells : (int?)null;
         }
 
         private void AddHostileSiteRow(List<Dictionary<string, object>> rows)
@@ -331,11 +381,12 @@ namespace RiMCP.Read
                     Dto.Field("workType", gap.WorkType), Dto.Field("needed", gap.Needed), Dto.Field("need", gap.Need)))));
         }
 
-        private static void Add(List<Dictionary<string, object>> rows, int count, string category, string code, DangerLevel level, string label, string nextRead)
+        private static void Add(List<Dictionary<string, object>> rows, int count, string category, string code, DangerLevel level, string label, string nextRead, IEnumerable<object> examples)
         {
             if (count > 0)
             {
-                rows.Add(Row(category, code, level, label, count, nextRead, null));
+                object[] named = examples.ToArray();
+                rows.Add(Row(category, code, level, label, count, nextRead, named.Length == 0 ? null : named));
             }
         }
 

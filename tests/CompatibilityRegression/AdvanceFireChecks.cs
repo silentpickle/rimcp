@@ -34,7 +34,7 @@ internal static partial class Program
 
     private static object FireAt(int id, int x, bool home = true, int map = 0)
     {
-        return New("FireSight", "Id", id, "Map", map, "Cell", new IntVec3(x, 0, 0), "Home", home);
+        return New("FireSight", "Id", id, "Map", map, "Cell", new IntVec3(x, 0, 0), "AtBase", home);
     }
 
     private static object Fires(object game, int tick, params object[] fires)
@@ -64,7 +64,7 @@ internal static partial class Program
         object run = AdvanceRun(game, Fires(game, FireStart));
         Step(run, Fires(game, FireFrame, FireAt(KitchenFire, KitchenX), FireAt(SpreadFire, KitchenX + 1)));
         Check(Field<string>(run, "EndReason") == HomeFireKind && Events(run).Length == 1, "one blaze of two cells is one stop, on by default");
-        Check(Field<string>(Field<object>(run, "StoppedBy"), "Detail") == "fire in the home area at " + KitchenX + ",0 on map 0 (2 burning cells)", "the stop names the cell");
+        Check(Field<string>(Field<object>(run, "StoppedBy"), "Detail") == "fire at the base at " + KitchenX + ",0 on map 0 (2 burning cells)", "the stop names the cell");
     }
 
     private static void CheckSpreadStaysQuiet()

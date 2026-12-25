@@ -11,6 +11,7 @@ namespace RiMCP.Command
     {
         public const string Kidnapping = "kidnapping";
         public const string Assault = "assault";
+        public const string HostilesNear = "hostilesNear";
         public const string FireInside = "fireInside";
         public const string HomeFire = "homeFire";
         public const string FireNear = "fireNear";
@@ -21,7 +22,7 @@ namespace RiMCP.Command
 
         private delegate void Compare(AdvanceObservation before, AdvanceObservation now, List<AdvanceEvent> events);
 
-        private enum SourceOrder { Threat, Kidnaps, Groups, Fires, Food, PawnsAndCaravans, Letters }
+        private enum SourceOrder { Threat, Kidnaps, Groups, Near, Fires, Food, PawnsAndCaravans, Letters }
 
         private sealed class Source
         {
@@ -58,6 +59,7 @@ namespace RiMCP.Command
         private static readonly Source Threats = new Source(SourceOrder.Threat, AdvanceRunner.CaptureThreats);
         private static readonly Source Kidnaps = new Source(SourceOrder.Kidnaps, AdvanceKidnaps.Capture);
         private static readonly Source Groups = new Source(SourceOrder.Groups, AdvanceGroups.Capture);
+        private static readonly Source Near = new Source(SourceOrder.Near, AdvanceApproach.Capture);
         private static readonly Source Fires = new Source(SourceOrder.Fires, AdvanceFires.Capture);
         private static readonly Source Food = new Source(SourceOrder.Food, AdvanceRunner.CaptureFood);
         private static readonly Source Pawns = new Source(SourceOrder.PawnsAndCaravans, AdvanceRunner.CapturePawnsAndCaravans);
@@ -74,8 +76,9 @@ namespace RiMCP.Command
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
             new Watcher(Assault, "an attack starting", Groups, AdvanceGroups.Detect),
+            new Watcher(HostilesNear, "hostiles close to the base", Near, AdvanceApproach.Detect),
             new Watcher(FireInside, "a fire inside the base", Fires, AdvanceFires.DetectInside),
-            new Watcher(HomeFire, "a fire in the home area", Fires, AdvanceFires.DetectHome),
+            new Watcher(HomeFire, "a fire at the base", Fires, AdvanceFires.DetectHome),
             new Watcher(FireNear, "a wildfire close to the base", Fires, AdvanceFires.DetectNear),
             Appeared("lowFood", "low food", Food, observation => observation.LowFood),
             Letter("threatLetter", "a threat letter", letter => letter.Threat, defaultStop: true, stopAlias: "letter"),

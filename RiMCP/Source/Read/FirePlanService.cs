@@ -89,7 +89,7 @@ namespace RiMCP.Read
                 .OrderBy(entry => entry.Cells)
                 .ToList();
             return Dto.Obj(
-                Dto.Field("ready", rows.Where(entry => entry.Why == null).Select(entry => DangerSnapshot.PawnExample(entry.Pawn, Dto.Field("cellsAway", entry.Cells))).ToArray()),
+                Dto.Field("ready", rows.Where(entry => entry.Why == null).Select(entry => DangerSnapshot.PawnExample(entry.Pawn, Dto.Field("cellsAway", entry.Cells), Dto.Field("now", Firefighting.Now(entry.Pawn)))).ToArray()),
                 Dto.Field("notReady", rows.Where(entry => entry.Why != null).Select(entry => DangerSnapshot.PawnExample(entry.Pawn,
                     Dto.Field("why", entry.Why), Dto.Field("healthPercent", (int)Math.Round(FirePlan.Percent * entry.Pawn.health.summaryHealth.SummaryHealthPercent)),
                     Dto.Field("cellsAway", entry.Cells))).ToArray()));
@@ -104,23 +104,41 @@ namespace RiMCP.Read
         private static Dictionary<string, object> FirebreakPlants(Map map, List<Blaze> blazes)
         {
             List<IntVec3> near = blazes.Where(blaze => blaze.Stage != FireStage.Far).SelectMany(blaze => blaze.Cells).ToList();
-            List<string> plants = near.Count == 0 ? new List<string>() : map.listerThings.ThingsInGroup(ThingRequestGroup.Plant).OfType<Plant>()
+            List<Plant> plants = near.Count == 0 ? new List<Plant>() : map.listerThings.ThingsInGroup(ThingRequestGroup.Plant).OfType<Plant>()
                 .Where(plant => InStrip(map, plant))
-                .Select(plant => new { Id = ReadUtil.ThingId(plant), Cells = near.Min(fire => FirePlan.Steps(fire, plant.Position)) })
+                .Select(plant => new { Plant = plant, Cells = near.Min(fire => FirePlan.Steps(fire, plant.Position)) })
                 .Where(entry => entry.Cells > 0 && entry.Cells <= FireStages.NearCells)
                 .OrderBy(entry => entry.Cells)
-                .Select(entry => entry.Id)
+                .Select(entry => entry.Plant)
                 .ToList();
             return Dto.Obj(
                 Dto.Field("plants", plants.Count),
-                Dto.Field("cut", plants.Take(MaxPlants).ToArray()));
+                Dto.Field("cut", Ids(plants.Where(plant => !IsGrownTree(plant)))),
+                Dto.Field("chopWood", Ids(plants.Where(IsGrownTree))));
+        }
+
+        private static string[] Ids(IEnumerable<Plant> plants)
+        {
+            return plants.Take(MaxPlants).Select(plant => ReadUtil.ThingId(plant)).ToArray();
+        }
+
+        // Grown trees take a different order from other plants.
+        private static bool IsGrownTree(Plant plant)
+        {
+            return plant.def.plant.IsTree && plant.HarvestableNow;
+        }
+
+        // Healroot, berries and the like, which are worth picking.
+        private static bool IsWildHarvest(Plant plant)
+        {
+            return !plant.def.plant.IsTree && plant.def.plant.harvestedThingDef != null;
         }
 
         // Crops are left standing: cutting a field to save it is a decision, not a precaution.
         private static bool InStrip(Map map, Plant plant)
         {
             int distance = BaseDistance.At(map, plant.Position);
-            return distance > 0 && distance <= FirePlan.StripCells && !plant.sown && !plant.Position.Fogged(map)
+            return distance > 0 && distance <= FirePlan.StripCells && !plant.sown && !IsWildHarvest(plant) && !plant.Position.Fogged(map)
                 && !(map.zoneManager.ZoneAt(plant.Position) is Zone_Growing);
         }
     }
@@ -150,6 +168,16 @@ namespace RiMCP.Read
         public static string WhyNot(Pawn pawn, List<IntVec3> fires)
         {
             return Reasons.FirstOrDefault(reason => reason.Holds(pawn, fires))?.Code;
+        }
+
+        // What tells apart those at it, or on their way, from those who sleep through it.
+        public static string Now(Pawn pawn)
+        {
+            if (pawn.CurJobDef == JobDefOf.BeatFire)
+            {
+                return "fighting";
+            }
+            return pawn.Awake() ? null : "asleep";
         }
 
         // Someone kept to the home area goes wherever it is widened to, so that is no reason.

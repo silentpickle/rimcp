@@ -29,7 +29,7 @@ namespace RiMCP.Read
         }
 
         // Those the readout shows: a condition can hide another, and some show nothing.
-        private static string[] Conditions(Map map)
+        internal static string[] Conditions(Map map)
         {
             List<GameCondition> conditions = new List<GameCondition>();
             map.gameConditionManager.GetAllGameConditionsAffectingMap(map, conditions);

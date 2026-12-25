@@ -13,6 +13,7 @@ namespace RiMCP.Read
     internal static class DigestReadService
     {
         private const int DigestBytes = 2048;
+        private const int MaxAlerts = 5;
         private const int MaxStopWindows = 3;
         private const int MaxRecentEvents = 3;
         // Lowest to highest retention priority, after ordinary digest fields.
@@ -54,7 +55,9 @@ namespace RiMCP.Read
                     Dto.Field("temperature", dangers.TemperatureSummary()),
                     Dto.Field("uncoveredWork", dangers.WorkGapNames()),
                     Dto.Field("more", dangers.ProbeSummary()),
-                    Dto.Field("threats", dangers.Threats.ToDto()))),
+                    Dto.Field("threats", dangers.Threats.ToDto()),
+                    Dto.Field("closest", dangers.Closest()))),
+                Dto.Field("onScreen", OnScreen(map)),
                 Dto.Field("food", food == null ? null : Dto.Obj(
                     Dto.Field("low", dangers.LowFood),
                     Dto.Field("stored", Math.Round(food.Stored.Total, 1)),
@@ -70,6 +73,16 @@ namespace RiMCP.Read
                     Dto.Field("label", Bounded(letter.Label.ToString())),
                     Dto.Field("def", letter.def?.defName))).ToArray()),
                 Dto.Field("advance", DescribeAdvance(run)));
+        }
+
+        // The game's own urgent alerts and its conditions, a mod's included, as the player reads them.
+        private static Dictionary<string, object> OnScreen(Map map)
+        {
+            string[] alerts = EventReadService.UrgentAlertLabels().Take(MaxAlerts).Select(Bounded).ToArray();
+            string[] conditions = map == null ? Array.Empty<string>() : ScreenReadouts.Conditions(map).Select(Bounded).ToArray();
+            return alerts.Length + conditions.Length == 0 ? null : Dto.Obj(
+                Dto.Field("alerts", alerts.Length == 0 ? null : alerts),
+                Dto.Field("conditions", conditions.Length == 0 ? null : conditions));
         }
 
         private static object DescribeAdvance(AdvanceRun run)

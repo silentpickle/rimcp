@@ -463,6 +463,8 @@ read at once, where a tool per question would each need its own.
   an earlier one is that blaze spreading. One stop per burning cell would end every run at once.
 - **A closing fire stops a run at each stage.** Near, in the home area and inside call for different
   answers, so one blaze can stop a run three times.
+- **Hostiles already on the map stop a run when they come close.** Their arrival is one stop and says
+  nothing about the walk in, so a raider once went from 160 cells away to 11 inside one run.
 - **An attack is what the game calls one.** Its group stages already say which are high danger
   (`ForceHighStoryDanger`), and mods' stages say it too. Staging and sieges are the two that say so
   while still gathering, so they are left out; a short list adds the entity and hive attacks that
@@ -555,6 +557,23 @@ read at once, where a tool per question would each need its own.
   decision for whoever plays.
 - **Distances are kept for an hour.** Two sweeps over the map give every cell its distance at once, and a
   run asks about every fire on every frame.
+
+## What a player sees at a glance
+
+- **RimMCP says what a player would notice, and not what to do about it.** Someone watching the map sees
+  that raiders are walking in, that a friend lies outside in the snow and that the game shows a red
+  alert. A count hides all of that. So a danger names who, where, how near and which way it moves. The
+  labels state facts, because the answer depends on the colony and belongs to whoever plays.
+- **Nearness and trend come from one place.** Fires and hostiles use the same distance to a colony
+  building, and the same 35 and 10 cells, so "near" means one thing.
+- **Trends are watched, not guessed.** A sample every quarter hour, kept for two or three hours, says
+  what a single read can't. After a load there is no trend until time has passed.
+- **An illness is a race.** Severity and immunity as numbers don't say who wins. The game's own daily
+  rates do, for as long as tending and rest stay as they are.
+- **The game's alerts are passed on as they read.** RimMCP can't name every danger, above all a mod's.
+  The digest repeats what stands at the edge of the screen, the high and critical ones only.
+- **Cut off means no way even through doors.** A forbidden door or an allowed area can be changed by an
+  order; a wall can't. The biggest group that can meet counts as the colony.
 
 ## Options that ask for a target
 

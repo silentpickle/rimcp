@@ -132,6 +132,12 @@ namespace RiMCP.Read
             return Alerts(false).Select(alert => (string)alert["label"]).ToArray();
         }
 
+        // Those the game ranks high or critical.
+        internal static string[] UrgentAlertLabels()
+        {
+            return Alerts(false).Where(alert => (string)alert["priority"] != AlertPriority.Medium.ToString()).Select(alert => (string)alert["label"]).ToArray();
+        }
+
         private static List<Dictionary<string, object>> Alerts(bool full)
         {
             var alerts = new List<Dictionary<string, object>>();

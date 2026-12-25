@@ -57,7 +57,7 @@ namespace RiMCP.Read
         }
 
         // In a room, or in one of the colony's walls or doors.
-        private static bool Indoors(Map map, IntVec3 cell)
+        internal static bool Indoors(Map map, IntVec3 cell)
         {
             Building edifice = cell.GetEdifice(map);
             if (edifice != null && edifice.Faction == Faction.OfPlayer && edifice.def.Fillage == FillCategory.Full)
@@ -169,10 +169,10 @@ namespace RiMCP.Read
 
         private static readonly Dictionary<FireStage, string> Labels = new Dictionary<FireStage, string>
         {
-            { FireStage.Inside, "Fire is inside the base: get people out of the burning rooms, then send everyone able to put it out." },
-            { FireStage.AtBase, "Fire is at the base: colonists fight only what burns in the home area, so take it in and send everyone able." },
-            { FireStage.Near, "A wildfire is close to the base: ready a firebreak and the firefighters before it arrives." },
-            { FireStage.Far, "Fires far from the base are growing: watch which way they spread." }
+            { FireStage.Inside, "Fire is inside the base." },
+            { FireStage.AtBase, "Fire is at the base. Colonists fight only what burns in the home area." },
+            { FireStage.Near, "A wildfire is close to the base." },
+            { FireStage.Far, "Fires far from the base are growing." }
         };
 
         public List<Blaze> Blazes = new List<Blaze>();

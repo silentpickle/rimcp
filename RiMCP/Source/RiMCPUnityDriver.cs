@@ -41,6 +41,7 @@ namespace RiMCP
             SetupController.Update();
             FoodHistory.Update();
             FireHistory.Update();
+            ThreatHistory.Update();
             OldGames.Update();
             UI.AgentActivity.Update();
             // Before requests, so a camera move asked this frame sees the player's latest move.

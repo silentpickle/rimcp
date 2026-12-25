@@ -69,7 +69,9 @@ namespace RiMCP.Command
         public readonly Dictionary<int, HostileSight> Hostiles = new Dictionary<int, HostileSight>();
         // Hostile groups in sight, by the id of the game's lord.
         public readonly Dictionary<int, GroupSight> Groups = new Dictionary<int, GroupSight>();
-        // Every visible fire on a map where one burns in the home area.
+        // Threats up and about close to a base.
+        public readonly List<NearSight> Near = new List<NearSight>();
+        // Every visible fire near a base, or closer.
         public readonly List<FireSight> Fires = new List<FireSight>();
     }
 
