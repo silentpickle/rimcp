@@ -1,7 +1,7 @@
 {
  "description": "The runner's own check that a change is seen by the cases continuing from it and gone for the next case: a stockpile made, listed, and absent after the reload.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

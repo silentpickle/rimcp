@@ -69,10 +69,6 @@
       {
        "class": "RimWorld.CompStudiable",
        "mod": "RimWorld"
-      },
-      {
-       "class": "Hospitality.CompGuest",
-       "mod": "Hospitality"
       }
      ],
      "inspectTabs": [
@@ -109,6 +105,18 @@
        "mod": "RimWorld"
       },
       {
+       "class": "RimWorld.ITab_Pawn_Feeding",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_Genes",
+       "mod": "RimWorld"
+      },
+      {
+       "class": "RimWorld.ITab_GenesPregnancy",
+       "mod": "RimWorld"
+      },
+      {
        "class": "RimWorld.ITab_Entity",
        "mod": "RimWorld"
       },
@@ -123,10 +131,6 @@
       {
        "class": "RimWorld.ITab_Pawn_Log",
        "mod": "RimWorld"
-      },
-      {
-       "class": "Hospitality.ITab_Pawn_Guest",
-       "mod": "Hospitality"
       }
      ],
      "thingClass": {
@@ -149,6 +153,12 @@
       "value": "$610"
      },
      {
+      "category": "BasicsImportant",
+      "defName": "RoyalFavorValue",
+      "label": "Honor value",
+      "value": "3"
+     },
+     {
       "category": "Basics",
       "defName": "Flammability",
       "label": "Flammability",
@@ -164,6 +174,11 @@
       "category": "BasicsPawn",
       "label": "Race",
       "value": "Human"
+     },
+     {
+      "category": "BasicsPawn",
+      "label": "Life stage",
+      "value": "Adult"
      },
      {
       "category": "BasicsPawn",
@@ -212,6 +227,17 @@
       "value": "1.0"
      },
      {
+      "category": "PawnPsyfocus",
+      "label": "Meditation focus types",
+      "value": "Artistic"
+     },
+     {
+      "category": "PawnPsyfocus",
+      "defName": "MeditationFocusGain",
+      "label": "Meditation psyfocus gain",
+      "value": "50% / day"
+     },
+     {
       "category": "PawnResistances",
       "defName": "ComfyTemperatureMin",
       "label": "Min comfortable temperature",
@@ -245,6 +271,12 @@
       "category": "PawnHealth",
       "label": "Life expectancy",
       "value": "80"
+     },
+     {
+      "category": "PawnHealth",
+      "defName": "Fertility",
+      "label": "Fertility",
+      "value": "0%"
      },
      {
       "category": "PawnHealth",
@@ -357,24 +389,6 @@
       "defName": "TrainAnimalChance",
       "label": "Train animal chance",
       "value": "70.00%"
-     },
-     {
-      "category": "PawnSocial",
-      "defName": "ForcedRecruitRelationshipDamage",
-      "label": "Forced recruit relationship damage",
-      "value": "25"
-     },
-     {
-      "category": "PawnSocial",
-      "defName": "RecruitEffectivity",
-      "label": "Recruit effectiveness factor",
-      "value": "1"
-     },
-     {
-      "category": "PawnSocial",
-      "defName": "RecruitRelationshipDamage",
-      "label": "Recruit relationship damage",
-      "value": "25"
      },
      {
       "category": "PawnSocial",
@@ -813,6 +827,12 @@
      },
      {
       "category": "Basics",
+      "explanation": "The highest royal title whose food requirements are satisfied by this.",
+      "label": "Max satisfied title",
+      "value": "Acolyte"
+     },
+     {
+      "category": "Basics",
       "defName": "Flammability",
       "explanation": "How easily an object catches fire and how quickly a fire will grow as it burns.\n\nBase value: 100%\n\nFinal value: 100%",
       "label": "Flammability",
@@ -847,7 +867,7 @@
      {
       "category": "BasicsNonPawn",
       "defName": "DeteriorationRate",
-      "explanation": "The rate at which this item deteriorates when left outside, in average hit points per day.\n\nDeterioration rate is also affected by things like weather, roofs, toxic fallout, or being left in shallow water.\n\nBase value: 10.00 / day\n\nFinal value: 0.00 / day",
+      "explanation": "The rate at which this item deteriorates when left outside, in average hit points per day.\n\nDeterioration rate is also affected by things like weather, roofs, toxic fallout, pollution or being left in shallow water.\n\nBase value: 10.00 / day\n\nFinal value: 0.00 / day",
       "label": "Deterioration rate",
       "value": "0.00 / day"
      }
@@ -951,9 +971,10 @@
       "value": "Heavy"
      },
      {
-      "category": "Building",
-      "label": "Paintable",
-      "value": "Yes"
+      "category": "Meditation",
+      "defName": "MeditationFocusStrength",
+      "label": "Meditation psyfocus bonus",
+      "value": "22% / day"
      }
     ]
    },
@@ -1226,6 +1247,12 @@
       "value": "Heavy"
      },
      {
+      "category": "Meditation",
+      "defName": "MeditationFocusStrength",
+      "label": "Meditation psyfocus bonus",
+      "value": "22% / day"
+     },
+     {
       "category": "Building",
       "label": "Paintable",
       "value": "Yes"
@@ -1301,6 +1328,13 @@
       "explanation": "This can only be placed on terrain of these types.",
       "label": "Terrain requirement",
       "value": "Light"
+     },
+     {
+      "category": "Meditation",
+      "defName": "MeditationFocusStrength",
+      "explanation": "The amount of extra psyfocus someone gains by focusing on this object during meditation, in addition to their own base rate of meditation psyfocus gain.\n\nFor some objects, this number can change depending on the surroundings and the person doing the meditating.\n\nBase value: 22% / day\n\nFinal value: 22% / day",
+      "label": "Meditation psyfocus bonus",
+      "value": "22% / day"
      },
      {
       "category": "Building",

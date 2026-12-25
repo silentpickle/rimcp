@@ -1,7 +1,7 @@
 {
  "description": "get_info (InfoCardReadService.GetInfo), which changes nothing, so no case mutates: cards for a built thing with its buttons and inspect text, a colonist, a meal with stat explanations, a ThingDef with and without a material, a research project with a prerequisite, a recipe whose prerequisite is its single researchPrerequisite, an ability (its own stats producer) and a hediff (no stat request); the query filter on a stat defName, on a label and with no match; paging; kind lookups; and the refusals: neither or both of thingId and defName, kind or stuff with thingId, a thing that is not on the map, an unknown def, an unknown kind, and materials that are unknown, not for a ThingDef, or not allowed. The offline harness (X4_argument_refusals, X4_material_refusals) pins the same refusals without a game. Only tick is volatile: everything else is read from the paused save.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

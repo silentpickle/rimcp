@@ -1,7 +1,7 @@
 {
  "description": "find_things (ThingReadService.FindThings) beyond selectors.json's W1A_thing_* cases: the filter section and its refusals, each filter alone (def, category, excludeCategory, query on label and on defName, forbidden and inStorage both ways), ids only, fields with and without storage, full detail and inspectText, no match, rectangle and zone areas, a later page, and distance sorting with ties and a radius edge (items exactly 1 and 2 cells away). Reads only; maxBytes 32768 so no row is cut. Relies on the save's items near the stove at 112,115, the rice by the field around 116,101, and stockpiles zone:0:0 (Landing supplies), zone:0:2 (Indoor medicine) and zone:0:3 (Cold food).",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

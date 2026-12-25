@@ -1,7 +1,7 @@
 {
  "description": "assign_owner, which runs OwnerCommandService.Assign: an unknown building, a building without owners (the table), a prisoner sleeping spot that takes no owners from the Assign button, an unknown pawn, a pawn already owning the spot, the prisoner refused as not a free colonist, assigning a colonist with no bed, moving a colonist from her spot to a bed (movedFromBed), replacing the owner of a full spot (unassigned), unassigning the owner and refusing to unassign a pawn who owns nothing there. In the save SleepingSpot37722 belongs to Human634 and SleepingSpot37723 to Human643; Human625 owns no bed, and Bed68131 is free. Cases that continue read the state the change before left. The bed-size, slave-bed, ideoligion and caravan-owner branches have no subject in the save. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

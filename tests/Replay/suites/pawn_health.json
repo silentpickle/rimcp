@@ -1,7 +1,7 @@
 {
  "description": "The health section of get_pawn and list_pawns (PawnReadService.SerializeHealth) on the save's pawns: missing parts with a tended stump and its quality, scars on parts, stage labels, a chronic condition whose immunity cannot rise, an animal with no hediffs, a pet, a prisoner, temperature for spawned pawns, and capacities on a full read but not a normal one. Read-only; only tick is volatile. The save has no pawn that is bleeding, needs a tend, has a tend timer running, has an infection, lies in a bed, or is dead or downed: tests/CompatibilityRegression/HealthPinChecks.cs pins what it can of those offline.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

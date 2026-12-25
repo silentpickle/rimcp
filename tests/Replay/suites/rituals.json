@@ -1,7 +1,7 @@
 {
- "description": "preview_ritual and start_ritual, which share RitualCommandService.Prepare: ritual and target refusals, each target blocker, the role change refusals, cast overrides and spectators, the full cast at a ritual spot, and a started role change. The save has no ritual spot, so M4_spot_placed builds one (a spot needs no work, so the build tool makes it at once) and the cases after it continue from that; RitualSpot94169 is the id the save's next thing id (86096) gives it, and M4_spot_listed records the real one. M4_funeral_blocked is a funeral with no obligation, which once answered with a NullReferenceException. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "description": "preview_ritual and start_ritual, which share RitualCommandService.Prepare: ritual and target refusals, each target blocker, the role change refusals, cast overrides and spectators, the full cast at a ritual spot, and a started role change. The save has no ritual spot, so M4_spot_placed builds one (a spot needs no work, so the build tool makes it at once) and the cases after it continue from that; RitualSpot102242 is the id the save's next thing id (86096) gives it, and M4_spot_listed records the real one. M4_funeral_blocked is a funeral with no obligation, which once answered with a NullReferenceException. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],
@@ -197,7 +197,7 @@
    "arguments": {
     "ritualId": "Precept_403",
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -208,7 +208,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_403",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "none",
     "maxBytes": 32768
@@ -220,7 +220,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_403",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643"
    },
    "continues": true
@@ -230,7 +230,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_403",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_999999"
    },
@@ -241,7 +241,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_403",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human68376",
     "roleId": "Precept_404"
    },
@@ -252,7 +252,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_403",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human999999",
     "roleId": "Precept_404"
    },
@@ -268,7 +268,7 @@
      "Human634"
     ],
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -283,7 +283,7 @@
      "Cat8733"
     ],
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -298,7 +298,7 @@
      "Human68376"
     ],
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -313,7 +313,7 @@
      "Alpaca37611"
     ],
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -327,7 +327,7 @@
     "rolePawns": [
      "role_changer"
     ],
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -341,7 +341,7 @@
     "rolePawns": [
      "role_changer=Human625"
     ],
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -355,7 +355,7 @@
     "rolePawns": [
      "nobody=Human625"
     ],
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404"
    },
@@ -366,7 +366,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_402",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "maxBytes": 32768
    },
    "continues": true
@@ -376,7 +376,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_402",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "rolePawns": [
      "executioner=Human625",
      "prisoner=Human68376"
@@ -390,7 +390,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_402",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "rolePawns": [
      "executioner=Human625",
      "prisoner=Human625"
@@ -403,7 +403,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_402",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643"
    },
    "continues": true
@@ -413,7 +413,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_397",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "maxBytes": 32768
    },
    "continues": true
@@ -423,7 +423,7 @@
    "tool": "preview_ritual",
    "arguments": {
     "ritualId": "Precept_395",
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "maxBytes": 32768
    },
    "continues": true
@@ -434,7 +434,7 @@
    "arguments": {
     "ritualId": "Precept_403",
     "maxBytes": 32768,
-    "targetId": "RitualSpot94169",
+    "targetId": "RitualSpot102242",
     "pawnId": "Human643",
     "roleId": "Precept_404",
     "requestId": "$fresh"

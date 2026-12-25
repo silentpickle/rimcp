@@ -445,7 +445,7 @@
     "rejectedCount": 1,
     "results": [
      {
-      "id": "Limestone90239",
+      "id": "Limestone98312",
       "outcome": "rejected",
       "reason": "No such thing on this map."
      }
@@ -476,7 +476,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86240",
+      "id": "ChunkGranite94313",
       "outcome": "rejected",
       "reason": "Left out: defName limits this order to Steel."
      },
@@ -640,7 +640,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86239",
+      "id": "ChunkGranite94312",
       "outcome": "applied"
      },
      {
@@ -673,7 +673,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86239",
+      "id": "ChunkGranite94312",
       "outcome": "applied"
      },
      {
@@ -681,7 +681,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86240",
+      "id": "ChunkGranite94313",
       "outcome": "applied"
      },
      {
@@ -689,7 +689,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86258",
+      "id": "ChunkGranite94331",
       "outcome": "applied"
      },
      {
@@ -697,7 +697,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86259",
+      "id": "ChunkGranite94332",
       "outcome": "applied"
      },
      {
@@ -705,7 +705,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86275",
+      "id": "ChunkGranite94348",
       "outcome": "applied"
      },
      {
@@ -713,7 +713,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86276",
+      "id": "ChunkGranite94349",
       "outcome": "applied"
      }
     ]
@@ -832,7 +832,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90239",
+      "id": "Limestone98312",
       "outcome": "applied"
      },
      {
@@ -840,7 +840,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Thing_Limestone90240",
+      "id": "Thing_Limestone98313",
       "outcome": "applied"
      },
      {
@@ -848,7 +848,7 @@
        "defName": "MineableComponentsIndustrial",
        "label": "Compacted machinery"
       },
-      "id": "MineableComponentsIndustrial90243",
+      "id": "MineableComponentsIndustrial98316",
       "outcome": "applied"
      }
     ]
@@ -872,7 +872,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90239",
+      "id": "Limestone98312",
       "outcome": "applied"
      },
      {
@@ -880,7 +880,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90240",
+      "id": "Limestone98313",
       "outcome": "applied"
      },
      {
@@ -888,7 +888,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90241",
+      "id": "Limestone98314",
       "outcome": "applied"
      },
      {
@@ -896,7 +896,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90242",
+      "id": "Limestone98315",
       "outcome": "applied"
      },
      {
@@ -904,7 +904,7 @@
        "defName": "MineableComponentsIndustrial",
        "label": "Compacted machinery"
       },
-      "id": "MineableComponentsIndustrial90243",
+      "id": "MineableComponentsIndustrial98316",
       "outcome": "applied"
      },
      {
@@ -912,7 +912,7 @@
        "defName": "MineableComponentsIndustrial",
        "label": "Compacted machinery"
       },
-      "id": "MineableComponentsIndustrial90244",
+      "id": "MineableComponentsIndustrial98317",
       "outcome": "applied"
      },
      {
@@ -920,7 +920,7 @@
        "defName": "Limestone",
        "label": "Limestone"
       },
-      "id": "Limestone90245",
+      "id": "Limestone98318",
       "outcome": "applied"
      }
     ]
@@ -1071,7 +1071,7 @@
        "defName": "ChunkGranite",
        "label": "Granite chunk"
       },
-      "id": "ChunkGranite86240",
+      "id": "ChunkGranite94313",
       "outcome": "rejected",
       "reason": "This item cannot be forbidden."
      }

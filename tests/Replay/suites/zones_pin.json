@@ -1,7 +1,7 @@
 {
  "description": "set_zone (ZoneCommandService.SetZone) and set_storage entries (ApplyEntry), pinned before they are split: zones created, grown, shrunk, split, emptied, renamed and deleted; cells refused for every reason the map offers (another zone, a wall or building, not touching, the map edge, outside the map, unexplored, too poor to farm); the refusals that reach the bridge (the proxy's schema refuses unknown kinds and malformed rectangles first, so the harness pins those); a retry and a reused requestId; and storage entries of each kind and outcome. Each changing case starts from the save. Only tick is volatile, as in the other suites: zone ids and default names come from the save, so they repeat after each load. Splitting a zone is not pinned: which piece the game keeps follows its once-per-load shuffle of the zone's cells, so it differs between loads.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

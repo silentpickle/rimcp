@@ -513,7 +513,7 @@
  "W1C_unknown_layer": {
   "isError": true,
   "reply": {
-   "error": "Unknown layer 'SelectorMissingLayer'. Supported layers: roof, designations, terrain, fertility, passable, zone, area, room, temperature, building, blueprint, item, plant, pawn."
+   "error": "Unknown layer 'SelectorMissingLayer'. Supported layers: roof, designations, terrain, fertility, passable, zone, area, room, temperature, building, blueprint, item, plant, pawn, light, beauty, pathCost, snow, gas, pollution, filth, plan."
   }
  },
  "W1C_width_limit": {

@@ -1,7 +1,7 @@
 {
  "description": "order_pawn and order_pawns (PawnOrderCommandService.Give and Issue): each order kind's refusals and outcomes. Undrafted refusals (move, attack), a disabled option with the game's label (a pacifist's equip, and a drafted pacifist's attack with the shot explanation), no option for the target (rescue of a standing pawn, attack on an item), alreadySatisfied (own pants, tending an unhurt pawn), equip and wear given at once and queued (the forbidden rifle unforbidden first), moves to the pawn's own cell and to a nearby cell, a melee attack on an alpaca, and a batch with a claimed item, a disabled option and an undrafted move. Each drafted case first drafts its pawn (mutates) and continues from it; refusals after a draft change nothing, so the next continues. Garrison (Human643) is unarmed at 117,118; Unay (Human634) is incapable of violence; Miriam (Human625) is unhurt. Not reachable in this save: a pawn the menu refuses (downed or deathresting), a ranged pawn inside its minimum range, the persona weapon and mechanitor questions (awaitingInput and the queued refusal), and a job the pawn does not take. Only tick is volatile: the replies hold no other field that changes between identical calls of the paused save.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

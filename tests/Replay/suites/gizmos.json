@@ -1,7 +1,7 @@
 {
  "description": "use_gizmo through GizmoService.Use and RepeatGizmo. Refusals: unknown thing, stale revision, unknown button, the table's disabled leader speech with its reason, an unsupported Build copy, times 0 and 21 (the limit is 20), a door's Allow (a building setting), Draft without on, and every reason a repeat is refused (a toggle, the bed's owner-type button, which is not a Command_Action, and on, targetId, x, z, destinationX or destinationZ given). Uses: Draft on a pawn, then its drafted buttons and Melee attack at a cell, at an unknown thing and at an alpaca; Draft off when already off; Hospitality's For guests mod toggle without and with on (it swaps the bed for a guest bed); the owner-type menu; the cooler's +2F with no times, with times 1, and with a target it ignores; Reconnect; +2F twice; -2F twenty times (the limit); and a pawn's Select carried item once and twice. Revisions change on every load, so cases give \"$revision\" and \"$gizmo:LABEL\" and the runner reads them from list_gizmos just before the call. The save has no action button whose repeat stops part way (one that changes its label, disappears, opens a window or throws), so RepeatGizmo's stopped branches are not reached here. Only tick is volatile: the game is paused, so every other field repeats between identical reads. A dialog's interactionId and page count up over the whole game session, loads included, so they are volatile.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "interactionId",
   "page",

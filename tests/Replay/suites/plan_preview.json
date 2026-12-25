@@ -1,7 +1,7 @@
 {
  "description": "place_blueprint previews (BuildingPlan.Preview), which change nothing, so no case mutates: ready placements and material costs, verdicts and effects on and off, satisfied by built walls, a blueprint or an earlier entry, another wall material, the game's refusals (occupied, research, outside the map, unexplored), overlaps, door approaches at the two-approach edge, effects and pens at the four-item edge, roof columns and coverage, and cooler and power warnings. Only tick is volatile: everything else is read from the paused save.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

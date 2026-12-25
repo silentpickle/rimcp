@@ -1,7 +1,7 @@
 {
  "description": "get_map_view grids: default, combined and repeated layers, fog and map edges, one cell, limits and an unknown layer.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

@@ -1,7 +1,7 @@
 {
  "description": "set_area (ZoneCommandService.SetArea) and set_storage (SetStorage), pinned before they are split: the Home area painted and erased, with cells already so and cells outside the map; an allowed area painted, renamed, erased, named by its numeric id, and deleted with a retry; allowed areas created with a label, a retry and a reused requestId, and without one until the game's limit of ten refuses the next; every refusal that reaches the bridge (the roof and snow areas, unknown areas and maps, taken labels, delete and areaId misuse); and storage priority, allow and disallow everything, entries after them, and set_storage's refusals. The save has no storage building, so a building's storage is pinned offline (X6_storage_changes), as are refusals the proxy's schema stops first. Each changing case starts from the save. Volatile: tick, as in the other suites, and color: an allowed area the game creates gets a random color, which list_zones shows. Area and zone ids and default names come from the save, so they repeat after each load.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick",
   "color"

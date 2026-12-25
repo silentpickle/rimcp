@@ -1,7 +1,7 @@
 {
  "description": "designate (DesignationCommandService.Designate): every kind by thingIds and by rects, with applied, alreadySatisfied and rejected outcomes, the per-group 'No such' reasons, duplicate and blank ids, load ids, fog, a two-cell building counted once, the defName filter by rects and by thingIds, cells outside the map, the 300-target cap on rects (notProcessed) and on thingIds (300 accepted, 301 refused), and each refusal. Every case that can apply a designation is marked mutates. Only tick is volatile: the reply has no other field that changes between identical calls of the paused save.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],
@@ -753,7 +753,7 @@
    "arguments": {
     "kind": "deconstruct",
     "thingIds": [
-     "Limestone90239"
+     "Limestone98312"
     ]
    }
   },
@@ -793,7 +793,7 @@
    "arguments": {
     "kind": "forbid",
     "thingIds": [
-     "ChunkGranite86240",
+     "ChunkGranite94313",
      "Steel8764",
      "Corpse_Donkey55854"
     ],
@@ -808,7 +808,7 @@
     "kind": "unforbid",
     "thingIds": [
      "Steel8764",
-     "ChunkGranite86240"
+     "ChunkGranite94313"
     ]
    },
    "mutates": true
@@ -819,7 +819,7 @@
    "arguments": {
     "kind": "haul",
     "thingIds": [
-     "ChunkGranite86239",
+     "ChunkGranite94312",
      "Apparel_Pants635"
     ]
    },
@@ -870,10 +870,10 @@
    "arguments": {
     "kind": "mine",
     "thingIds": [
-     "Limestone90239",
-     "Thing_Limestone90240",
-     "MineableComponentsIndustrial90243",
-     "Limestone90239"
+     "Limestone98312",
+     "Thing_Limestone98313",
+     "MineableComponentsIndustrial98316",
+     "Limestone98312"
     ]
    },
    "mutates": true

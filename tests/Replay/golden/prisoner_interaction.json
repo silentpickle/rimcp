@@ -37,7 +37,8 @@
     "previousInteractionMode": {
      "defName": "MaintainOnly",
      "label": "Maintain only"
-    }
+    },
+    "warning": "None of your wardens is capable of violence. The execution won't be performed."
    },
    "mapId": "0",
    "schemaVersion": "1"

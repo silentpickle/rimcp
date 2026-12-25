@@ -183,6 +183,35 @@
    "changed": true,
    "data": {
     "given": 1,
+    "refusals": [
+     {
+      "orders": [
+       1
+      ],
+      "pawns": [
+       "Miriam Randolph"
+      ],
+      "reason": "Item Gun_BoltActionRifle8727 is already claimed by orders[0] in this call."
+     },
+     {
+      "orders": [
+       2
+      ],
+      "pawns": [
+       "Venus 'Unay' David"
+      ],
+      "reason": "Cannot equip plasteel knife (normal 90%): Unay is incapable of violence"
+     },
+     {
+      "orders": [
+       3
+      ],
+      "pawns": [
+       "Miriam Randolph"
+      ],
+      "reason": "Only a drafted pawn can be ordered to move; draft Miriam with set_pawn_drafted first."
+     }
+    ],
     "refused": 3,
     "results": [
      {

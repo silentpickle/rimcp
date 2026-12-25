@@ -1,7 +1,7 @@
 {
  "description": "The whole pawn row of get_pawn and list_pawns (PawnReadService.SerializePawn) on the save's pawns: colonists, the prisoner, the pet cat (the only colony animal) and wild animals, at each detail level, and each include on its own at summary so every section's condition is driven both ways. Also: get_pawn with no detail (a normal row while the request itself stays at summary, so includes still decide), thoughts at normal detail (mood at full, needs at normal), work with and without assignments (the schedule is sent once), training on a pet and on a wild animal, projected fields reaching the incapable and thought fields that no detail level adds, a pawn with a queued job and pawns without, a batch read, and list reads that build the same row for each pawn. Read-only; only tick is volatile, as the game stays paused. The save has no drafted, downed, dead or mentally broken pawn, no slave and no tame animal that is not a pet, so those values are pinned only as false or absent. SerializePawn reads ModsConfig for the ideoligion summary, so it cannot run in the offline harness.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

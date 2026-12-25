@@ -1,7 +1,7 @@
 {
  "description": "Bill settings (ProductionCommandService.ResolveBillSettings) through set_bill and add_bill_to_workshop: suspended, the ingredient radius at 3, under 100 and at 100 (stored as unlimited), the skill range alone, reversed and whole, each store mode and stockpile refusal (zone without mode, unknown mode, zone with a mode that takes none, missing zone, growing zone, a stockpile that does not take meals) and a stockpile that does, each repeat mode, counts with the unpause threshold moved by a new target, the unpause edge, the order of refusals, and every field at once. Each case changes or may change the game, so each is marked mutating and starts from the save. Relies on the save's only workshop, the fueled stove FueledStove46441, with its one bill Bill_CookMealSimple_0 (target 12, unpause at 7, best stockpile), and stockpiles zone:0:2 (Indoor medicine) and zone:0:3 (Cold food); zone:0:1 is a growing zone. The tool schema refuses out-of-range numbers before the bridge, so those limits are pinned offline by the X5 harness checks.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

@@ -42,7 +42,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -98,7 +98,7 @@
     "ritualId": "Precept_395",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -140,7 +140,7 @@
     "ritualId": "Precept_402",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -161,7 +161,7 @@
     "ritualId": "Precept_402",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -182,7 +182,7 @@
     "ritualId": "Precept_402",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -225,7 +225,7 @@
     "ritualId": "Precept_402",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -393,7 +393,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -444,7 +444,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -495,7 +495,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -516,7 +516,7 @@
     "ritualId": "Precept_403",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -569,7 +569,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -616,6 +616,20 @@
      },
      {
       "anytime": true,
+      "def": "AnimaTreeLinking",
+      "id": "Precept_406",
+      "label": "anima tree linking",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
+      "def": "ChildBirth",
+      "id": "Precept_407",
+      "label": "child birth",
+      "roleChange": false
+     },
+     {
+      "anytime": true,
       "def": "Execution",
       "id": "Precept_402",
       "label": "public execution",
@@ -634,6 +648,13 @@
       "id": "Precept_403",
       "label": "role change",
       "roleChange": true
+     },
+     {
+      "anytime": false,
+      "def": "ThroneSpeech",
+      "id": "Precept_405",
+      "label": "throne speech",
+      "roleChange": false
      },
      {
       "anytime": true,
@@ -703,7 +724,7 @@
     "ritualId": "Precept_397",
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -745,7 +766,7 @@
        "z": 122
       },
       "def": "RitualSpot",
-      "id": "RitualSpot94169"
+      "id": "RitualSpot102242"
      }
     ]
    },
@@ -765,7 +786,7 @@
     "results": [
      {
       "def": "RitualSpot",
-      "id": "RitualSpot94169",
+      "id": "RitualSpot102242",
       "occupies": {
        "height": 1,
        "width": 1,
@@ -849,7 +870,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },
@@ -946,7 +967,7 @@
     "spectators": [],
     "status": "blocked",
     "target": {
-     "id": "RitualSpot94169",
+     "id": "RitualSpot102242",
      "label": "Ritual spot"
     }
    },

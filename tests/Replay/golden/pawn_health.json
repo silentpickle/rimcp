@@ -13,7 +13,7 @@
        "defName": "SmokeleafAddiction",
        "label": "Smokeleaf dependence (withdrawal 15%)",
        "needsTend": false,
-       "severity": 0.852664948
+       "severity": 0.85266495
       },
       {
        "defName": "Heatstroke",
@@ -25,7 +25,7 @@
        "defName": "SmokeleafTolerance",
        "label": "Smokeleaf tolerance (small)",
        "needsTend": false,
-       "severity": 0.241855517
+       "severity": 0.24185552
       }
      ],
      "pain": 0,
@@ -344,7 +344,7 @@
        "label": "Artery blockage (minor)",
        "needsTend": false,
        "part": "Heart",
-       "severity": 0.300273359
+       "severity": 0.30027336
       }
      ],
      "pain": 0,
@@ -374,7 +374,7 @@
          "defName": "SmokeleafAddiction",
          "label": "Smokeleaf dependence (withdrawal 15%)",
          "needsTend": false,
-         "severity": 0.852664948
+         "severity": 0.85266495
         },
         {
          "defName": "Heatstroke",
@@ -386,7 +386,7 @@
          "defName": "SmokeleafTolerance",
          "label": "Smokeleaf tolerance (small)",
          "needsTend": false,
-         "severity": 0.241855517
+         "severity": 0.24185552
         }
        ],
        "pain": 0,
@@ -513,7 +513,7 @@
          "defName": "Heatstroke",
          "label": "Heatstroke (minor)",
          "needsTend": false,
-         "severity": 0.347655475
+         "severity": 0.34765548
         }
        ],
        "pain": 0,
@@ -532,7 +532,7 @@
          "defName": "Heatstroke",
          "label": "Heatstroke (initial)",
          "needsTend": false,
-         "severity": 0.0169047154
+         "severity": 0.016904715
         }
        ],
        "pain": 0,
@@ -675,7 +675,7 @@
          "label": "Artery blockage (minor)",
          "needsTend": false,
          "part": "Heart",
-         "severity": 0.300273359
+         "severity": 0.30027336
         }
        ],
        "pain": 0,
@@ -805,7 +805,7 @@
        "defName": "Heatstroke",
        "label": "Heatstroke (initial)",
        "needsTend": false,
-       "severity": 0.0169047154
+       "severity": 0.016904715
       }
      ],
      "pain": 0,

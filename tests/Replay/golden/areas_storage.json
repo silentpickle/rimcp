@@ -88,6 +88,15 @@
        "assignable": false
       },
       "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
       "id": "area:0:3",
       "kind": "area",
       "label": "Snow clear"
@@ -186,12 +195,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -199,7 +203,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -226,7 +235,7 @@
     },
     "area": {
      "cellCount": 10,
-     "id": "area:0:5",
+     "id": "area:0:6",
      "label": "Pin yard"
     },
     "created": true
@@ -371,7 +380,7 @@
        "assignable": true
       },
       "cellCount": 10,
-      "id": "area:0:5",
+      "id": "area:0:6",
       "kind": "area",
       "label": "Pin yard",
       "representativeCell": {
@@ -379,6 +388,15 @@
        "y": 0,
        "z": 110
       }
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
      },
      {
       "area": {
@@ -485,12 +503,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -498,7 +511,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -518,7 +536,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:5",
+     "id": "area:0:6",
      "label": "Area 2"
     },
     "created": true
@@ -541,7 +559,7 @@
     },
     "area": {
      "cellCount": 10,
-     "id": "area:0:5",
+     "id": "area:0:6",
      "label": "Pin yard"
     },
     "created": true
@@ -659,6 +677,15 @@
        "assignable": false
       },
       "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
       "id": "area:0:3",
       "kind": "area",
       "label": "Snow clear"
@@ -759,12 +786,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -772,7 +794,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -928,6 +955,15 @@
        "assignable": false
       },
       "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
       "id": "area:0:3",
       "kind": "area",
       "label": "Snow clear"
@@ -1059,7 +1095,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:11",
+     "id": "area:0:12",
      "label": "Area 8"
     },
     "created": true
@@ -1075,7 +1111,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:8",
+     "id": "area:0:9",
      "label": "Area 5"
     },
     "created": true
@@ -1091,7 +1127,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:7",
+     "id": "area:0:8",
      "label": "Area 4"
     },
     "created": true
@@ -1119,7 +1155,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:13",
+      "id": "area:0:14",
       "kind": "area",
       "label": "Area 10"
      },
@@ -1128,7 +1164,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:5",
+      "id": "area:0:6",
       "kind": "area",
       "label": "Area 2"
      },
@@ -1137,7 +1173,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:6",
+      "id": "area:0:7",
       "kind": "area",
       "label": "Area 3"
      },
@@ -1146,7 +1182,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:7",
+      "id": "area:0:8",
       "kind": "area",
       "label": "Area 4"
      },
@@ -1155,7 +1191,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:8",
+      "id": "area:0:9",
       "kind": "area",
       "label": "Area 5"
      },
@@ -1164,7 +1200,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:9",
+      "id": "area:0:10",
       "kind": "area",
       "label": "Area 6"
      },
@@ -1173,7 +1209,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:10",
+      "id": "area:0:11",
       "kind": "area",
       "label": "Area 7"
      },
@@ -1182,7 +1218,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:11",
+      "id": "area:0:12",
       "kind": "area",
       "label": "Area 8"
      },
@@ -1191,7 +1227,7 @@
        "assignable": true
       },
       "cellCount": 0,
-      "id": "area:0:12",
+      "id": "area:0:13",
       "kind": "area",
       "label": "Area 9"
      },
@@ -1231,6 +1267,15 @@
       "id": "area:0:2",
       "kind": "area",
       "label": "No roof"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
      },
      {
       "area": {
@@ -1337,12 +1382,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -1350,7 +1390,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -1370,7 +1415,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:12",
+     "id": "area:0:13",
      "label": "Area 9"
     },
     "created": true
@@ -1392,7 +1437,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:10",
+     "id": "area:0:11",
      "label": "Area 7"
     },
     "created": true
@@ -1408,7 +1453,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:9",
+     "id": "area:0:10",
      "label": "Area 6"
     },
     "created": true
@@ -1424,7 +1469,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:13",
+     "id": "area:0:14",
      "label": "Area 10"
     },
     "created": true
@@ -1440,7 +1485,7 @@
    "data": {
     "area": {
      "cellCount": 0,
-     "id": "area:0:6",
+     "id": "area:0:7",
      "label": "Area 3"
     },
     "created": true
@@ -1653,6 +1698,15 @@
        "assignable": false
       },
       "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
       "id": "area:0:3",
       "kind": "area",
       "label": "Snow clear"
@@ -1753,12 +1807,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -1766,7 +1815,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -1821,12 +1875,7 @@
    "data": {
     "accepts": {
      "all": [
-      "Foods",
-      "ResourcesRaw",
-      "Items",
-      "Weapons",
-      "Apparel",
-      "Buildings"
+      "ResourcesRaw"
      ],
      "none": [
       "Chunks",
@@ -1834,7 +1883,12 @@
       "Corpses"
      ],
      "some": [
-      "Manufactured"
+      "Foods",
+      "Manufactured",
+      "Items",
+      "Weapons",
+      "Apparel",
+      "Buildings"
      ]
     },
     "entries": [],
@@ -1947,6 +2001,15 @@
        "assignable": false
       },
       "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false
+      },
+      "cellCount": 0,
       "id": "area:0:3",
       "kind": "area",
       "label": "Snow clear"
@@ -2047,12 +2110,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -2060,7 +2118,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"

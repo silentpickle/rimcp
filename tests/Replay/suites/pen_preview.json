@@ -1,7 +1,7 @@
 {
  "description": "place_blueprint previews with pen markers, which reach PlanEvaluation.PreviewPen and change nothing, so no case mutates. A 5x5 fence pen at 60,100 with its marker at 62,102: closed (enclosed, forage given), with a gap at 62,100 (leaks to the cell limit), and the gap filled by a planned door, fence gate or wall (each closes it), an animal flap (roamers pass, so it leaks) or a power conduit (planned but not blocking, so it leaks); the marker alone on open ground; a marker at 11,197 that reaches the map edge; both pens in one request. Room 107..113 x 104..110 is closed by built walls, its built door at 110,104 and a cooler frame at 113,107 (a frame blocks as the cooler it will be); it is roofed, so its forage is 0. Planned fence lines close a pen against the built west wall of room 100..106 x 112..117. A 6x6 fence pen at 113,98 encloses growing zone cells. The cell limit (3600) edge: fence lines around x 38..97 by z 90..149 (60x60 = 3600 cells, all walkable and explored per get_map_view, every fence cell placeable per check_placement) stop at the cell limit; one more planned fence at 67,120 leaves 3599 and the pen is enclosed. The unexplored boundary is not reachable on this save: every fogged cell lies behind natural rock. Only tick is volatile: the game is paused, so every other field repeats between identical reads.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

@@ -103,6 +103,21 @@
        "color": {
         "a": 1,
         "b": 0.1,
+        "g": 0.8,
+        "r": 0.1
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
         "g": 0.1,
         "r": 0.8
        }
@@ -208,12 +223,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -221,7 +231,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -315,6 +330,21 @@
        "color": {
         "a": 1,
         "b": 0.1,
+        "g": 0.8,
+        "r": 0.1
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
         "g": 0.1,
         "r": 0.8
        }
@@ -420,12 +450,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -433,7 +458,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -527,6 +557,21 @@
        "color": {
         "a": 1,
         "b": 0.1,
+        "g": 0.8,
+        "r": 0.1
+       }
+      },
+      "cellCount": 0,
+      "id": "area:0:5",
+      "kind": "area",
+      "label": "Pollution clear"
+     },
+     {
+      "area": {
+       "assignable": false,
+       "color": {
+        "a": 1,
+        "b": 0.1,
         "g": 0.1,
         "r": 0.8
        }
@@ -632,12 +677,7 @@
       "stockpile": {
        "accepts": {
         "all": [
-         "Foods",
-         "ResourcesRaw",
-         "Items",
-         "Weapons",
-         "Apparel",
-         "Buildings"
+         "ResourcesRaw"
         ],
         "none": [
          "Chunks",
@@ -645,7 +685,12 @@
          "Corpses"
         ],
         "some": [
-         "Manufactured"
+         "Foods",
+         "Manufactured",
+         "Items",
+         "Weapons",
+         "Apparel",
+         "Buildings"
         ]
        },
        "priority": "Normal"
@@ -667,7 +712,6 @@
          "Foods",
          "Manufactured",
          "ResourcesRaw",
-         "Items",
          "Weapons",
          "Apparel",
          "Buildings"
@@ -676,6 +720,9 @@
          "Chunks",
          "Plants",
          "Corpses"
+        ],
+        "some": [
+         "Items"
         ]
        },
        "priority": "Normal"

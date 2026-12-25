@@ -2,13 +2,20 @@
  "Z1_colony_status": {
   "isError": false,
   "reply": {
+   "budget": {
+    "hint": "Continue with nextCursor if present. To recover omitted fields or a row that did not fit, retry from the same cursor with a larger maxBytes, less detail, or a narrower query.",
+    "maxBytes": 4096,
+    "omittedFields": [
+     "recentEvents"
+    ]
+   },
    "data": {
     "currentResearch": {
      "baseCost": 600,
      "defName": "SolarPanels",
      "finished": false,
      "label": "Solar panel",
-     "progress": 247.691147,
+     "progress": 247.69115,
      "tab": "Main",
      "techLevel": "Industrial"
     },
@@ -16,7 +23,7 @@
      "fires": 0,
      "freezingRooms": 0,
      "hotRooms": 2,
-     "outdoorTemperatureC": 52.7704239,
+     "outdoorTemperatureC": 52.770157,
      "roomsOpenToOutdoors": 1,
      "weather": "Clear"
     },
@@ -41,6 +48,16 @@
       "day": 0,
       "threeDays": 0
      },
+     "standingCrops": [
+      {
+       "allGrownInDays": 3.9,
+       "crop": "Plant_Rice",
+       "firstGrownInDays": 2.1,
+       "nutritionWhenGrown": 16.8,
+       "plants": 56,
+       "ripe": 0
+      }
+     ],
      "storedNutrition": {
       "meals": 14.4,
       "raw": 0,
@@ -66,7 +83,7 @@
      "examples": []
     },
     "mood": {
-     "average": 0.362199962,
+     "average": 0.36219996,
      "breakRisk": {
       "major": 1,
       "minor": 1
@@ -80,7 +97,7 @@
         "Awful barracks -7"
        ],
        "id": "Human643",
-       "mood": 0.185599908,
+       "mood": 0.18559991,
        "name": "Satsuki Garrison"
       },
       {
@@ -91,7 +108,7 @@
         "Awful barracks -4"
        ],
        "id": "Human68376",
-       "mood": 0.302000046,
+       "mood": 0.30200005,
        "name": "Rrobustgala Peza"
       }
      ]
@@ -110,38 +127,6 @@
      "poweredOff": 0,
      "storedEnergy": 0
     },
-    "recentEvents": [
-     {
-      "defName": "ThreatSmall",
-      "kind": "letter",
-      "label": "Mad rat",
-      "text": "A local rat has gone mad. It will attack everyone it sees."
-     },
-     {
-      "defName": "PositiveEvent",
-      "kind": "letter",
-      "label": "Psychic soothe: Female",
-      "text": "Every female colonist smiles with contentment!\n\nSome distant engine of happiness is stirring. It is projecting a psychic drone onto this site through an orbital amplifier, tuned to only affect females. For a few days, some people's mood will be quite a bit better."
-     },
-     {
-      "defName": "ThreatBig",
-      "kind": "letter",
-      "label": "Raid: The Smoky Party",
-      "text": "A group of pirates have arrived from nearby.\n\nThey are attacking immediately."
-     },
-     {
-      "defName": "NeutralEvent",
-      "kind": "letter",
-      "label": "Wild woman wanders in",
-      "text": "A person living among wild animals has wandered into the area. She's called <color=#D09B61FF>Rrobustgala</color>.\n\nYou can attempt to tame her."
-     },
-     {
-      "defName": "ThreatSmall",
-      "kind": "letter",
-      "label": "Heat wave",
-      "text": "An unusual heat wave has begun.\n\nHeat waves can induce deadly heatstroke. Stay cool by building either a passive or electric cooler, or by getting deep underground where the rocks are naturally cool."
-     }
-    ],
     "resources": {
      "foodTypes": 9,
      "meals": 25,
@@ -152,6 +137,7 @@
     "threats": {
      "fires": 0,
      "firesMapWide": 0,
+     "hostileSites": 0,
      "hostiles": 0,
      "manhunters": 0,
      "predators": 0,
@@ -163,7 +149,7 @@
      "paused": true,
      "quadrum": "Aprimay",
      "season": "Spring",
-     "ticksGame": 628833,
+     "ticksGame": 628834,
      "timeSpeed": "Paused"
     },
     "topRisks": [
@@ -211,7 +197,7 @@
    },
    "mapId": "0",
    "schemaVersion": "1",
-   "truncated": false
+   "truncated": true
   }
  },
  "Z1_environment_read": {
@@ -225,7 +211,7 @@
       "label": "Heat wave",
       "permanent": false,
       "scope": "map",
-      "ticksLeft": 89331
+      "ticksLeft": 89330
      }
     ],
     "hazards": [
@@ -284,7 +270,7 @@
      "fires": 0,
      "freezingRooms": 0,
      "hotRooms": 2,
-     "outdoorTemperatureC": 52.7704239,
+     "outdoorTemperatureC": 52.770157,
      "roomsOpenToOutdoors": 1,
      "weather": "Clear"
     },
@@ -293,14 +279,14 @@
       "defName": "Clear",
       "label": "Clear"
      },
-     "outdoorTemperatureC": 52.7704239,
+     "outdoorTemperatureC": 52.770157,
      "season": {
       "dayOfSeason": 11,
       "hourOfDay": 17,
       "paused": true,
       "quadrum": "Aprimay",
       "season": "Spring",
-      "ticksGame": 628833,
+      "ticksGame": 628834,
       "timeSpeed": "Paused"
      }
     }
@@ -410,6 +396,7 @@
     "summary": {
      "fires": 0,
      "firesMapWide": 0,
+     "hostileSites": 0,
      "hostiles": 0,
      "manhunters": 0,
      "predators": 0,
@@ -497,6 +484,7 @@
      "threats": {
       "fires": 0,
       "firesMapWide": 0,
+      "hostileSites": 0,
       "hostiles": 0,
       "manhunters": 0,
       "predators": 0,
@@ -552,11 +540,9 @@
        "Cleaning": 4,
        "Construction": 1,
        "Doctor": 2,
-       "FinishingOff": 3,
        "Firefighter": 1,
        "Growing": 1,
        "Hauling": 3,
-       "HaulingUrgent": 3,
        "Hunting": 2,
        "Patient": 1,
        "PatientBedRest": 1,
@@ -598,12 +584,10 @@
        "Cleaning": 4,
        "Construction": 1,
        "Crafting": 3,
-       "FinishingOff": 3,
        "Firefighter": 1,
        "Growing": 2,
        "Handling": 1,
        "Hauling": 3,
-       "HaulingUrgent": 3,
        "Mining": 4,
        "Patient": 1,
        "PatientBedRest": 1,
@@ -625,12 +609,10 @@
        "BasicWorker": 3,
        "Cleaning": 3,
        "Construction": 3,
-       "FinishingOff": 3,
        "Firefighter": 3,
        "Growing": 3,
        "Handling": 3,
        "Hauling": 3,
-       "HaulingUrgent": 3,
        "Patient": 3,
        "PatientBedRest": 3,
        "PlantCutting": 3,
@@ -672,12 +654,11 @@
        "Construction": 1,
        "Cooking": 1,
        "Crafting": 3,
-       "Diplomat": 3,
+       "DarkStudy": 3,
        "Doctor": 1,
        "Firefighter": 1,
        "Growing": 2,
        "Hauling": 3,
-       "HaulingUrgent": 3,
        "Patient": 1,
        "PatientBedRest": 1,
        "PlantCutting": 3,

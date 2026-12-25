@@ -1,7 +1,7 @@
 {
  "description": "place_blueprint's Place loop on the live map, which the offline M8 checks cannot reach: blueprints placed with a given and a default material, a rotated bed, a spot built at once, several kinds, a door this plan leaves without approaches, a missing research, the edge cell next to one off the map, fog, water and an occupied cell, buildings already there, a compact line and a perimeter room, and a cooler with a blocked exhaust. Cells 130-137 x 128-135 are open soil in this save. Every case is marked mutating so the save is loaded after it, even the all-refused ones, so a wrong placement cannot leak into the next case. Only tick is volatile: thing ids come from the save's id counter, so they repeat after each load.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],

@@ -24,7 +24,20 @@
       "hostilityResponse",
       "allowedArea",
       "carryMedicine",
-      "prisonerInteraction"
+      "clearForcedApparel",
+      "prisonerInteraction",
+      "slaveInteraction",
+      "master",
+      "followDrafted",
+      "followFieldwork",
+      "animalDig",
+      "animalForage",
+      "autoSlaughter",
+      "banish",
+      "containment",
+      "extractBioferrite",
+      "babyFeeder",
+      "babyFood"
      ],
      "hostilityResponse": [
       "Ignore",
@@ -273,6 +286,38 @@
        "label": "Study"
       }
      ],
+     "prisonerSwitches": [
+      {
+       "defName": "Bloodfeed",
+       "label": "Bloodfeed"
+      },
+      {
+       "defName": "HemogenFarm",
+       "label": "Hemogen farm"
+      }
+     ],
+     "slaveInteractionModes": [
+      {
+       "defName": "NoInteraction",
+       "label": "No interaction"
+      },
+      {
+       "defName": "Suppress",
+       "label": "Suppress"
+      },
+      {
+       "defName": "Imprison",
+       "label": "Imprison"
+      },
+      {
+       "defName": "Emancipate",
+       "label": "Emancipate"
+      },
+      {
+       "defName": "Execute",
+       "label": "Execute"
+      }
+     ],
      "timeAssignments": [
       {
        "defName": "Anything",
@@ -281,6 +326,10 @@
       {
        "defName": "Joy",
        "label": "Recreation"
+      },
+      {
+       "defName": "Meditate",
+       "label": "Meditate"
       },
       {
        "defName": "Sleep",
@@ -296,7 +345,17 @@
     "pawns": [
      {
       "ageBiologicalYears": 5,
+      "animal": {
+       "lifeStage": "Adult",
+       "takesMaster": false
+      },
       "assignments": {
+       "animal": {
+        "animalDig": true,
+        "animalForage": true,
+        "followDrafted": false,
+        "followFieldwork": false
+       },
        "medicalCare": {
         "label": "herbal medicine or worse",
         "value": "HerbalOrWorse"
@@ -402,7 +461,7 @@
          "defName": "Heatstroke",
          "label": "Heatstroke (initial)",
          "needsTend": false,
-         "severity": 0.0169047154
+         "severity": 0.016904715
         }
        ],
        "pain": 0,
@@ -564,6 +623,7 @@
         "summaryHealthPercent": 1
        },
        "ideoligion": {
+        "certainty": 0.724,
         "id": "Ideo_8",
         "name": "Astropolitan",
         "numericId": 8
@@ -578,20 +638,20 @@
        "label": "Rrobustgala",
        "mood": {
         "instantLevel": 0.42,
-        "level": 0.302000046
+        "level": 0.30200005
        },
        "name": "Rrobustgala Peza",
        "needs": [
         {
          "defName": "Beauty",
          "label": "Beauty",
-         "level": 0.476000041,
+         "level": 0.47600004,
          "seeking": false
         },
         {
          "defName": "Comfort",
          "label": "Comfort",
-         "level": 0.473599881,
+         "level": 0.47359988,
          "seeking": false
         },
         {
@@ -609,13 +669,13 @@
         {
          "defName": "Mood",
          "label": "Mood",
-         "level": 0.302000046,
+         "level": 0.30200005,
          "seeking": true
         },
         {
          "defName": "Outdoors",
          "label": "Outdoors",
-         "level": 0.996639967,
+         "level": 0.99663997,
          "seeking": false
         },
         {
@@ -765,7 +825,7 @@
           "defName": "Heatstroke",
           "label": "Heatstroke (initial)",
           "needsTend": false,
-          "severity": 0.0169047154
+          "severity": 0.016904715
          }
         ],
         "pain": 0,
@@ -843,13 +903,13 @@
         {
          "defName": "Food",
          "label": "Food",
-         "level": 0.941549361,
+         "level": 0.94154936,
          "seeking": false
         },
         {
          "defName": "Rest",
          "label": "Sleep",
-         "level": 0.553498745,
+         "level": 0.55349874,
          "seeking": false
         }
        ],
@@ -1003,6 +1063,7 @@
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.837,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -1035,13 +1096,13 @@
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.416877657,
+      "level": 0.41687766,
       "seeking": false
      },
      {
       "defName": "Comfort",
       "label": "Comfort",
-      "level": 0.239999965,
+      "level": 0.23999996,
       "seeking": true
      },
      {
@@ -1053,7 +1114,7 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.331998646,
+      "level": 0.33199865,
       "seeking": true
      },
      {
@@ -1240,100 +1301,24 @@
      "schedule": {
       "hours": [
        {
-        "assignment": "Sleep",
-        "hour": 0
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 1
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 2
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 3
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 4
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 5
-       },
-       {
         "assignment": "Work",
-        "hour": 6
-       },
-       {
-        "assignment": "Work",
-        "hour": 7
-       },
-       {
-        "assignment": "Work",
-        "hour": 8
-       },
-       {
-        "assignment": "Work",
-        "hour": 9
-       },
-       {
-        "assignment": "Work",
-        "hour": 10
-       },
-       {
-        "assignment": "Work",
-        "hour": 11
-       },
-       {
-        "assignment": "Work",
-        "hour": 12
-       },
-       {
-        "assignment": "Work",
-        "hour": 13
-       },
-       {
-        "assignment": "Work",
-        "hour": 14
-       },
-       {
-        "assignment": "Work",
-        "hour": 15
-       },
-       {
-        "assignment": "Work",
-        "hour": 16
-       },
-       {
-        "assignment": "Work",
-        "hour": 17
-       },
-       {
-        "assignment": "Work",
-        "hour": 18
+        "from": 6,
+        "to": 19
        },
        {
         "assignment": "Joy",
-        "hour": 19
-       },
-       {
-        "assignment": "Joy",
-        "hour": 20
+        "from": 19,
+        "to": 21
        },
        {
         "assignment": "Anything",
-        "hour": 21
+        "from": 21,
+        "to": 22
        },
        {
         "assignment": "Sleep",
-        "hour": 22
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 23
+        "from": 22,
+        "to": 6
        }
       ]
      },
@@ -1564,6 +1549,7 @@
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.837,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -1654,13 +1640,13 @@
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.416877657,
+      "level": 0.41687766,
       "seeking": false
      },
      {
       "defName": "Comfort",
       "label": "Comfort",
-      "level": 0.239999965,
+      "level": 0.23999996,
       "seeking": true
      },
      {
@@ -1672,7 +1658,7 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.331998646,
+      "level": 0.33199865,
       "seeking": true
      },
      {
@@ -1717,7 +1703,8 @@
       "name": "Venus 'Unay' David",
       "ofThisPawn": 89,
       "opinion": 50,
-      "pawnId": "Human634"
+      "pawnId": "Human634",
+      "relation": "Mother"
      },
      {
       "name": "Satsuki Garrison",
@@ -1744,9 +1731,15 @@
     "relations": [
      {
       "defName": "Parent",
-      "label": "Father",
+      "label": "Mother",
       "otherPawn": "Venus 'Unay' David",
       "otherPawnId": "Human634"
+     },
+     {
+      "defName": "Grandparent",
+      "label": "Grandmother",
+      "otherPawn": "Natasha 'Sasha' Perricelli",
+      "otherPawnId": "Human640"
      }
     ],
     "role": "colonist",
@@ -1953,27 +1946,11 @@
      },
      {
       "active": false,
-      "defName": "Diplomat",
-      "disabled": false,
-      "label": "Diplomat",
-      "naturalPriority": 1050,
-      "priority": 0
-     },
-     {
-      "active": false,
       "defName": "Warden",
       "disabled": false,
       "label": "Warden",
       "naturalPriority": 1100,
       "priority": 0
-     },
-     {
-      "active": true,
-      "defName": "FinishingOff",
-      "disabled": false,
-      "label": "FinishingOff",
-      "naturalPriority": 1140,
-      "priority": 3
      },
      {
       "active": true,
@@ -1984,12 +1961,12 @@
       "priority": 3
      },
      {
-      "active": true,
-      "defName": "HaulingUrgent",
+      "active": false,
+      "defName": "Childcare",
       "disabled": false,
-      "label": "HaulingUrgent",
-      "naturalPriority": 1180,
-      "priority": 3
+      "label": "Childcare",
+      "naturalPriority": 1175,
+      "priority": 0
      },
      {
       "active": true,
@@ -2066,13 +2043,14 @@
        "defName": "Heatstroke",
        "label": "Heatstroke (minor)",
        "needsTend": false,
-       "severity": 0.347655475
+       "severity": 0.34765548
       }
      ],
      "pain": 0,
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.601,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -2081,7 +2059,6 @@
      "id": "Human634"
     },
     "incapable": [
-     "FinishingOff",
      "Hunting"
     ],
     "incapableTags": [
@@ -2107,7 +2084,7 @@
      {
       "defName": "Comfort",
       "label": "Comfort",
-      "level": 0.0720000044,
+      "level": 0.072000004,
       "seeking": true
      },
      {
@@ -2119,13 +2096,13 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.267998517,
+      "level": 0.26799852,
       "seeking": true
      },
      {
       "defName": "Joy",
       "label": "Recreation",
-      "level": 0.705997944,
+      "level": 0.70599794,
       "seeking": false
      },
      {
@@ -2143,7 +2120,7 @@
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.434515834,
+      "level": 0.43451583,
       "seeking": false
      },
      {
@@ -2272,6 +2249,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -2336,7 +2314,7 @@
          "defName": "SmokeleafAddiction",
          "label": "Smokeleaf dependence (withdrawal 15%)",
          "needsTend": false,
-         "severity": 0.852664948
+         "severity": 0.85266495
         },
         {
          "defName": "Heatstroke",
@@ -2348,13 +2326,14 @@
          "defName": "SmokeleafTolerance",
          "label": "Smokeleaf tolerance (small)",
          "needsTend": false,
-         "severity": 0.241855517
+         "severity": 0.24185552
         }
        ],
        "pain": 0,
        "summaryHealthPercent": 1
       },
       "ideoligion": {
+       "certainty": 0.652,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -2374,15 +2353,15 @@
       },
       "label": "Garrison",
       "mood": {
-       "instantLevel": 0.179999992,
-       "level": 0.185599908
+       "instantLevel": 0.17999999,
+       "level": 0.18559991
       },
       "name": "Satsuki Garrison",
       "needs": [
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.424978256,
+        "level": 0.42497826,
         "seeking": false
        },
        {
@@ -2406,7 +2385,7 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.719999433,
+        "level": 0.71999943,
         "seeking": false
        },
        {
@@ -2418,7 +2397,7 @@
        {
         "defName": "Mood",
         "label": "Mood",
-        "level": 0.185599908,
+        "level": 0.18559991,
         "seeking": true
        },
        {
@@ -2430,7 +2409,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.369836569,
+        "level": 0.36983657,
         "seeking": false
        },
        {
@@ -2660,6 +2639,7 @@
        "summaryHealthPercent": 1
       },
       "ideoligion": {
+       "certainty": 0.837,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -2692,13 +2672,13 @@
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.416877657,
+        "level": 0.41687766,
         "seeking": false
        },
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.239999965,
+        "level": 0.23999996,
         "seeking": true
        },
        {
@@ -2710,7 +2690,7 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.331998646,
+        "level": 0.33199865,
         "seeking": true
        },
        {
@@ -2874,13 +2854,14 @@
          "defName": "Heatstroke",
          "label": "Heatstroke (minor)",
          "needsTend": false,
-         "severity": 0.347655475
+         "severity": 0.34765548
         }
        ],
        "pain": 0,
        "summaryHealthPercent": 1
       },
       "ideoligion": {
+       "certainty": 0.601,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -2889,7 +2870,6 @@
        "id": "Human634"
       },
       "incapable": [
-       "FinishingOff",
        "Hunting"
       ],
       "incapableTags": [
@@ -2915,7 +2895,7 @@
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.0720000044,
+        "level": 0.072000004,
         "seeking": true
        },
        {
@@ -2927,13 +2907,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.267998517,
+        "level": 0.26799852,
         "seeking": true
        },
        {
         "defName": "Joy",
         "label": "Recreation",
-        "level": 0.705997944,
+        "level": 0.70599794,
         "seeking": false
        },
        {
@@ -2951,7 +2931,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.434515834,
+        "level": 0.43451583,
         "seeking": false
        },
        {
@@ -3088,6 +3068,7 @@
        "summaryHealthPercent": 1
       },
       "ideoligion": {
+       "certainty": 0.724,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -3102,20 +3083,20 @@
       "label": "Rrobustgala",
       "mood": {
        "instantLevel": 0.42,
-       "level": 0.302000046
+       "level": 0.30200005
       },
       "name": "Rrobustgala Peza",
       "needs": [
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.476000041,
+        "level": 0.47600004,
         "seeking": false
        },
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.473599881,
+        "level": 0.47359988,
         "seeking": false
        },
        {
@@ -3133,13 +3114,13 @@
        {
         "defName": "Mood",
         "label": "Mood",
-        "level": 0.302000046,
+        "level": 0.30200005,
         "seeking": true
        },
        {
         "defName": "Outdoors",
         "label": "Outdoors",
-        "level": 0.996639967,
+        "level": 0.99663997,
         "seeking": false
        },
        {
@@ -3315,100 +3296,24 @@
      "schedule": {
       "hours": [
        {
-        "assignment": "Sleep",
-        "hour": 0
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 1
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 2
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 3
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 4
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 5
-       },
-       {
         "assignment": "Work",
-        "hour": 6
-       },
-       {
-        "assignment": "Work",
-        "hour": 7
-       },
-       {
-        "assignment": "Work",
-        "hour": 8
-       },
-       {
-        "assignment": "Work",
-        "hour": 9
-       },
-       {
-        "assignment": "Work",
-        "hour": 10
-       },
-       {
-        "assignment": "Work",
-        "hour": 11
-       },
-       {
-        "assignment": "Work",
-        "hour": 12
-       },
-       {
-        "assignment": "Work",
-        "hour": 13
-       },
-       {
-        "assignment": "Work",
-        "hour": 14
-       },
-       {
-        "assignment": "Work",
-        "hour": 15
-       },
-       {
-        "assignment": "Work",
-        "hour": 16
-       },
-       {
-        "assignment": "Work",
-        "hour": 17
-       },
-       {
-        "assignment": "Work",
-        "hour": 18
+        "from": 6,
+        "to": 19
        },
        {
         "assignment": "Joy",
-        "hour": 19
-       },
-       {
-        "assignment": "Joy",
-        "hour": 20
+        "from": 19,
+        "to": 21
        },
        {
         "assignment": "Anything",
-        "hour": 21
+        "from": 21,
+        "to": 22
        },
        {
         "assignment": "Sleep",
-        "hour": 22
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 23
+        "from": 22,
+        "to": 6
        }
       ]
      },
@@ -3432,6 +3337,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3521,6 +3427,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.837,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3602,7 +3509,7 @@
        "defName": "SmokeleafAddiction",
        "label": "Smokeleaf dependence (withdrawal 15%)",
        "needsTend": false,
-       "severity": 0.852664948
+       "severity": 0.85266495
       },
       {
        "defName": "Heatstroke",
@@ -3614,13 +3521,14 @@
        "defName": "SmokeleafTolerance",
        "label": "Smokeleaf tolerance (small)",
        "needsTend": false,
-       "severity": 0.241855517
+       "severity": 0.24185552
       }
      ],
      "pain": 0,
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3669,6 +3577,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3718,6 +3627,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3731,15 +3641,15 @@
     },
     "label": "Garrison",
     "mood": {
-     "instantLevel": 0.179999992,
-     "level": 0.185599908
+     "instantLevel": 0.17999999,
+     "level": 0.18559991
     },
     "name": "Satsuki Garrison",
     "needs": [
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.424978256,
+      "level": 0.42497826,
       "seeking": false
      },
      {
@@ -3763,7 +3673,7 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.719999433,
+      "level": 0.71999943,
       "seeking": false
      },
      {
@@ -3775,7 +3685,7 @@
      {
       "defName": "Mood",
       "label": "Mood",
-      "level": 0.185599908,
+      "level": 0.18559991,
       "seeking": true
      },
      {
@@ -3787,7 +3697,7 @@
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.369836569,
+      "level": 0.36983657,
       "seeking": false
      },
      {
@@ -3832,6 +3742,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.837,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -3856,7 +3767,8 @@
       "name": "Venus 'Unay' David",
       "ofThisPawn": 89,
       "opinion": 50,
-      "pawnId": "Human634"
+      "pawnId": "Human634",
+      "relation": "Mother"
      },
      {
       "name": "Satsuki Garrison",
@@ -3883,9 +3795,15 @@
     "relations": [
      {
       "defName": "Parent",
-      "label": "Father",
+      "label": "Mother",
       "otherPawn": "Venus 'Unay' David",
       "otherPawnId": "Human634"
+     },
+     {
+      "defName": "Grandparent",
+      "label": "Grandmother",
+      "otherPawn": "Natasha 'Sasha' Perricelli",
+      "otherPawnId": "Human640"
      }
     ],
     "role": "colonist"
@@ -3922,6 +3840,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -4060,6 +3979,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -4073,8 +3993,8 @@
     },
     "label": "Garrison",
     "mood": {
-     "instantLevel": 0.179999992,
-     "level": 0.185599908,
+     "instantLevel": 0.17999999,
+     "level": 0.18559991,
      "thoughts": [
       {
        "defName": "SmokeleafWithdrawal",
@@ -4133,7 +4053,7 @@
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.424978256,
+      "level": 0.42497826,
       "seeking": false
      },
      {
@@ -4157,7 +4077,7 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.719999433,
+      "level": 0.71999943,
       "seeking": false
      },
      {
@@ -4169,7 +4089,7 @@
      {
       "defName": "Mood",
       "label": "Mood",
-      "level": 0.185599908,
+      "level": 0.18559991,
       "seeking": true
      },
      {
@@ -4181,7 +4101,7 @@
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.369836569,
+      "level": 0.36983657,
       "seeking": false
      },
      {
@@ -4315,6 +4235,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -4337,100 +4258,24 @@
     "schedule": {
      "hours": [
       {
-       "assignment": "Sleep",
-       "hour": 0
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 1
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 2
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 3
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 4
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 5
-      },
-      {
        "assignment": "Work",
-       "hour": 6
-      },
-      {
-       "assignment": "Work",
-       "hour": 7
-      },
-      {
-       "assignment": "Work",
-       "hour": 8
-      },
-      {
-       "assignment": "Work",
-       "hour": 9
-      },
-      {
-       "assignment": "Work",
-       "hour": 10
-      },
-      {
-       "assignment": "Work",
-       "hour": 11
-      },
-      {
-       "assignment": "Work",
-       "hour": 12
-      },
-      {
-       "assignment": "Work",
-       "hour": 13
-      },
-      {
-       "assignment": "Work",
-       "hour": 14
-      },
-      {
-       "assignment": "Work",
-       "hour": 15
-      },
-      {
-       "assignment": "Work",
-       "hour": 16
-      },
-      {
-       "assignment": "Work",
-       "hour": 17
-      },
-      {
-       "assignment": "Work",
-       "hour": 18
+       "from": 6,
+       "to": 19
       },
       {
        "assignment": "Joy",
-       "hour": 19
-      },
-      {
-       "assignment": "Joy",
-       "hour": 20
+       "from": 19,
+       "to": 21
       },
       {
        "assignment": "Anything",
-       "hour": 21
+       "from": 21,
+       "to": 22
       },
       {
        "assignment": "Sleep",
-       "hour": 22
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 23
+       "from": 22,
+       "to": 6
       }
      ]
     },
@@ -4557,27 +4402,11 @@
      },
      {
       "active": false,
-      "defName": "Diplomat",
-      "disabled": false,
-      "label": "Diplomat",
-      "naturalPriority": 1050,
-      "priority": 0
-     },
-     {
-      "active": false,
       "defName": "Warden",
       "disabled": false,
       "label": "Warden",
       "naturalPriority": 1100,
       "priority": 0
-     },
-     {
-      "active": true,
-      "defName": "FinishingOff",
-      "disabled": false,
-      "label": "FinishingOff",
-      "naturalPriority": 1140,
-      "priority": 3
      },
      {
       "active": true,
@@ -4588,12 +4417,12 @@
       "priority": 3
      },
      {
-      "active": true,
-      "defName": "HaulingUrgent",
+      "active": false,
+      "defName": "Childcare",
       "disabled": false,
-      "label": "HaulingUrgent",
-      "naturalPriority": 1180,
-      "priority": 3
+      "label": "Childcare",
+      "naturalPriority": 1175,
+      "priority": 0
      },
      {
       "active": true,
@@ -4660,6 +4489,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.652,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -4674,8 +4504,8 @@
       },
       "label": "Garrison",
       "mood": {
-       "instantLevel": 0.179999992,
-       "level": 0.185599908,
+       "instantLevel": 0.17999999,
+       "level": 0.18559991,
        "thoughts": [
         {
          "defName": "SmokeleafWithdrawal",
@@ -4734,7 +4564,7 @@
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.424978256,
+        "level": 0.42497826,
         "seeking": false
        },
        {
@@ -4758,7 +4588,7 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.719999433,
+        "level": 0.71999943,
         "seeking": false
        },
        {
@@ -4770,7 +4600,7 @@
        {
         "defName": "Mood",
         "label": "Mood",
-        "level": 0.185599908,
+        "level": 0.18559991,
         "seeking": true
        },
        {
@@ -4782,7 +4612,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.369836569,
+        "level": 0.36983657,
         "seeking": false
        },
        {
@@ -4819,6 +4649,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.837,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -4884,13 +4715,13 @@
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.416877657,
+        "level": 0.41687766,
         "seeking": false
        },
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.239999965,
+        "level": 0.23999996,
         "seeking": true
        },
        {
@@ -4902,7 +4733,7 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.331998646,
+        "level": 0.33199865,
         "seeking": true
        },
        {
@@ -4973,6 +4804,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.601,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -5058,7 +4890,7 @@
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.0720000044,
+        "level": 0.072000004,
         "seeking": true
        },
        {
@@ -5070,13 +4902,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.267998517,
+        "level": 0.26799852,
         "seeking": true
        },
        {
         "defName": "Joy",
         "label": "Recreation",
-        "level": 0.705997944,
+        "level": 0.70599794,
         "seeking": false
        },
        {
@@ -5094,7 +4926,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.434515834,
+        "level": 0.43451583,
         "seeking": false
        },
        {
@@ -5223,6 +5055,7 @@
       "drafted": false,
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.724,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -5238,7 +5071,7 @@
       "label": "Rrobustgala",
       "mood": {
        "instantLevel": 0.42,
-       "level": 0.302000046,
+       "level": 0.30200005,
        "thoughts": [
         {
          "defName": "Pain",
@@ -5272,13 +5105,13 @@
        {
         "defName": "Beauty",
         "label": "Beauty",
-        "level": 0.476000041,
+        "level": 0.47600004,
         "seeking": false
        },
        {
         "defName": "Comfort",
         "label": "Comfort",
-        "level": 0.473599881,
+        "level": 0.47359988,
         "seeking": false
        },
        {
@@ -5296,13 +5129,13 @@
        {
         "defName": "Mood",
         "label": "Mood",
-        "level": 0.302000046,
+        "level": 0.30200005,
         "seeking": true
        },
        {
         "defName": "Outdoors",
         "label": "Outdoors",
-        "level": 0.996639967,
+        "level": 0.99663997,
         "seeking": false
        },
        {
@@ -5361,13 +5194,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.941549361,
+        "level": 0.94154936,
         "seeking": false
        },
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -5413,7 +5246,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.560623765,
+        "level": 0.56062376,
         "seeking": false
        }
       ],
@@ -5459,7 +5292,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -5505,7 +5338,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.558248758,
+        "level": 0.55824876,
         "seeking": false
        }
       ],
@@ -5551,7 +5384,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.558248758,
+        "level": 0.55824876,
         "seeking": false
        }
       ],
@@ -5591,13 +5424,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.685979247,
+        "level": 0.68597925,
         "seeking": false
        },
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -5643,7 +5476,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -5735,7 +5568,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.551123738,
+        "level": 0.55112374,
         "seeking": false
        }
       ],
@@ -5781,7 +5614,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.728687644,
+        "level": 0.72868764,
         "seeking": false
        }
       ],
@@ -5920,7 +5753,6 @@
      {
       "id": "Human634",
       "incapable": [
-       "FinishingOff",
        "Hunting"
       ],
       "role": "colonist",
@@ -6101,6 +5933,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.652,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -6141,6 +5974,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.837,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -6191,6 +6025,7 @@
       },
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.601,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -6262,6 +6097,7 @@
       "drafted": false,
       "gender": "Female",
       "ideoligion": {
+       "certainty": 0.724,
        "id": "Ideo_8",
        "name": "Astropolitan",
        "numericId": 8
@@ -6642,7 +6478,7 @@
        "defName": "SmokeleafAddiction",
        "label": "Smokeleaf dependence (withdrawal 15%)",
        "needsTend": false,
-       "severity": 0.852664948
+       "severity": 0.85266495
       },
       {
        "defName": "Heatstroke",
@@ -6654,13 +6490,14 @@
        "defName": "SmokeleafTolerance",
        "label": "Smokeleaf tolerance (small)",
        "needsTend": false,
-       "severity": 0.241855517
+       "severity": 0.24185552
       }
      ],
      "pain": 0,
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -6680,8 +6517,8 @@
     },
     "label": "Garrison",
     "mood": {
-     "instantLevel": 0.179999992,
-     "level": 0.185599908,
+     "instantLevel": 0.17999999,
+     "level": 0.18559991,
      "thoughts": [
       {
        "defName": "SmokeleafWithdrawal",
@@ -6740,7 +6577,7 @@
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.424978256,
+      "level": 0.42497826,
       "seeking": false
      },
      {
@@ -6764,7 +6601,7 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.719999433,
+      "level": 0.71999943,
       "seeking": false
      },
      {
@@ -6776,7 +6613,7 @@
      {
       "defName": "Mood",
       "label": "Mood",
-      "level": 0.185599908,
+      "level": 0.18559991,
       "seeking": true
      },
      {
@@ -6788,7 +6625,7 @@
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.369836569,
+      "level": 0.36983657,
       "seeking": false
      },
      {
@@ -6930,13 +6767,14 @@
        "defName": "Heatstroke",
        "label": "Heatstroke (minor)",
        "needsTend": false,
-       "severity": 0.347655475
+       "severity": 0.34765548
       }
      ],
      "pain": 0,
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.601,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -6945,7 +6783,6 @@
      "id": "Human634"
     },
     "incapable": [
-     "FinishingOff",
      "Hunting"
     ],
     "incapableTags": [
@@ -6971,7 +6808,7 @@
      {
       "defName": "Comfort",
       "label": "Comfort",
-      "level": 0.0720000044,
+      "level": 0.072000004,
       "seeking": true
      },
      {
@@ -6983,13 +6820,13 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.267998517,
+      "level": 0.26799852,
       "seeking": true
      },
      {
       "defName": "Joy",
       "label": "Recreation",
-      "level": 0.705997944,
+      "level": 0.70599794,
       "seeking": false
      },
      {
@@ -7007,7 +6844,7 @@
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.434515834,
+      "level": 0.43451583,
       "seeking": false
      },
      {
@@ -7026,100 +6863,24 @@
     "schedule": {
      "hours": [
       {
-       "assignment": "Sleep",
-       "hour": 0
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 1
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 2
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 3
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 4
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 5
-      },
-      {
        "assignment": "Work",
-       "hour": 6
-      },
-      {
-       "assignment": "Work",
-       "hour": 7
-      },
-      {
-       "assignment": "Work",
-       "hour": 8
-      },
-      {
-       "assignment": "Work",
-       "hour": 9
-      },
-      {
-       "assignment": "Work",
-       "hour": 10
-      },
-      {
-       "assignment": "Work",
-       "hour": 11
-      },
-      {
-       "assignment": "Work",
-       "hour": 12
-      },
-      {
-       "assignment": "Work",
-       "hour": 13
-      },
-      {
-       "assignment": "Work",
-       "hour": 14
-      },
-      {
-       "assignment": "Work",
-       "hour": 15
-      },
-      {
-       "assignment": "Work",
-       "hour": 16
-      },
-      {
-       "assignment": "Work",
-       "hour": 17
-      },
-      {
-       "assignment": "Work",
-       "hour": 18
+       "from": 6,
+       "to": 19
       },
       {
        "assignment": "Joy",
-       "hour": 19
-      },
-      {
-       "assignment": "Joy",
-       "hour": 20
+       "from": 19,
+       "to": 21
       },
       {
        "assignment": "Anything",
-       "hour": 21
+       "from": 21,
+       "to": 22
       },
       {
        "assignment": "Sleep",
-       "hour": 22
-      },
-      {
-       "assignment": "Sleep",
-       "hour": 23
+       "from": 22,
+       "to": 6
       }
      ]
     },
@@ -7217,12 +6978,12 @@
       "priority": 3
      },
      {
-      "active": false,
+      "active": true,
       "defName": "DarkStudy",
       "disabled": false,
       "label": "DarkStudy",
       "naturalPriority": 150,
-      "priority": 0
+      "priority": 3
      },
      {
       "active": true,
@@ -7330,27 +7091,11 @@
      },
      {
       "active": true,
-      "defName": "Diplomat",
-      "disabled": false,
-      "label": "Diplomat",
-      "naturalPriority": 1050,
-      "priority": 3
-     },
-     {
-      "active": true,
       "defName": "Warden",
       "disabled": false,
       "label": "Warden",
       "naturalPriority": 1100,
       "priority": 3
-     },
-     {
-      "active": false,
-      "defName": "FinishingOff",
-      "disabled": true,
-      "label": "FinishingOff",
-      "naturalPriority": 1140,
-      "priority": 0
      },
      {
       "active": true,
@@ -7361,12 +7106,12 @@
       "priority": 3
      },
      {
-      "active": true,
-      "defName": "HaulingUrgent",
+      "active": false,
+      "defName": "Childcare",
       "disabled": false,
-      "label": "HaulingUrgent",
-      "naturalPriority": 1180,
-      "priority": 3
+      "label": "Childcare",
+      "naturalPriority": 1175,
+      "priority": 0
      },
      {
       "active": true,
@@ -7412,7 +7157,17 @@
   "reply": {
    "data": {
     "ageBiologicalYears": 5,
+    "animal": {
+     "lifeStage": "Adult",
+     "takesMaster": false
+    },
     "assignments": {
+     "animal": {
+      "animalDig": true,
+      "animalForage": true,
+      "followDrafted": false,
+      "followFieldwork": false
+     },
      "medicalCare": {
       "label": "herbal medicine or worse",
       "value": "HerbalOrWorse"
@@ -7518,7 +7273,7 @@
        "defName": "Heatstroke",
        "label": "Heatstroke (initial)",
        "needsTend": false,
-       "severity": 0.0169047154
+       "severity": 0.016904715
       }
      ],
      "pain": 0,
@@ -7808,6 +7563,7 @@
      "summaryHealthPercent": 1
     },
     "ideoligion": {
+     "certainty": 0.724,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -7824,7 +7580,7 @@
     "label": "Rrobustgala",
     "mood": {
      "instantLevel": 0.42,
-     "level": 0.302000046,
+     "level": 0.30200005,
      "thoughts": [
       {
        "defName": "Pain",
@@ -7858,13 +7614,13 @@
      {
       "defName": "Beauty",
       "label": "Beauty",
-      "level": 0.476000041,
+      "level": 0.47600004,
       "seeking": false
      },
      {
       "defName": "Comfort",
       "label": "Comfort",
-      "level": 0.473599881,
+      "level": 0.47359988,
       "seeking": false
      },
      {
@@ -7882,13 +7638,13 @@
      {
       "defName": "Mood",
       "label": "Mood",
-      "level": 0.302000046,
+      "level": 0.30200005,
       "seeking": true
      },
      {
       "defName": "Outdoors",
       "label": "Outdoors",
-      "level": 0.996639967,
+      "level": 0.99663997,
       "seeking": false
      },
      {
@@ -8148,27 +7904,11 @@
       "priority": 3
      },
      {
-      "active": false,
-      "defName": "Diplomat",
-      "disabled": false,
-      "label": "Diplomat",
-      "naturalPriority": 1050,
-      "priority": 0
-     },
-     {
       "active": true,
       "defName": "Warden",
       "disabled": false,
       "label": "Warden",
       "naturalPriority": 1100,
-      "priority": 3
-     },
-     {
-      "active": true,
-      "defName": "FinishingOff",
-      "disabled": false,
-      "label": "FinishingOff",
-      "naturalPriority": 1140,
       "priority": 3
      },
      {
@@ -8180,12 +7920,12 @@
       "priority": 3
      },
      {
-      "active": true,
-      "defName": "HaulingUrgent",
+      "active": false,
+      "defName": "Childcare",
       "disabled": false,
-      "label": "HaulingUrgent",
-      "naturalPriority": 1180,
-      "priority": 3
+      "label": "Childcare",
+      "naturalPriority": 1175,
+      "priority": 0
      },
      {
       "active": true,
@@ -8245,6 +7985,7 @@
     "drafted": false,
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.724,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -8376,6 +8117,13 @@
   "reply": {
    "data": {
     "ageBiologicalYears": 13,
+    "animal": {
+     "lifeStage": "Adult",
+     "minHandlingSkill": 0,
+     "predator": false,
+     "revengeChanceWhenHurt": 0,
+     "revengeChanceWhenTamingFails": 0
+    },
     "assignments": {
      "policies": {}
     },
@@ -8487,13 +8235,13 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.685979247,
+      "level": 0.68597925,
       "seeking": false
      },
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.553498745,
+      "level": 0.55349874,
       "seeking": false
      }
     ],
@@ -8578,13 +8326,13 @@
      {
       "defName": "Food",
       "label": "Food",
-      "level": 0.941549361,
+      "level": 0.94154936,
       "seeking": false
      },
      {
       "defName": "Rest",
       "label": "Sleep",
-      "level": 0.553498745,
+      "level": 0.55349874,
       "seeking": false
      }
     ],
@@ -8723,13 +8471,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.941549361,
+        "level": 0.94154936,
         "seeking": false
        },
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -8785,7 +8533,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.560623765,
+        "level": 0.56062376,
         "seeking": false
        }
       ],
@@ -8850,7 +8598,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -8906,7 +8654,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.558248758,
+        "level": 0.55824876,
         "seeking": false
        }
       ],
@@ -8962,7 +8710,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.558248758,
+        "level": 0.55824876,
         "seeking": false
        }
       ],
@@ -9012,13 +8760,13 @@
        {
         "defName": "Food",
         "label": "Food",
-        "level": 0.685979247,
+        "level": 0.68597925,
         "seeking": false
        },
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -9083,7 +8831,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.553498745,
+        "level": 0.55349874,
         "seeking": false
        }
       ],
@@ -9124,7 +8872,7 @@
          "label": "Artery blockage (minor)",
          "needsTend": false,
          "part": "Heart",
-         "severity": 0.300273359
+         "severity": 0.30027336
         }
        ],
        "pain": 0,
@@ -9205,7 +8953,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.551123738,
+        "level": 0.55112374,
         "seeking": false
        }
       ],
@@ -9261,7 +9009,7 @@
        {
         "defName": "Rest",
         "label": "Sleep",
-        "level": 0.728687644,
+        "level": 0.72868764,
         "seeking": false
        }
       ],
@@ -9332,100 +9080,24 @@
      "schedule": {
       "hours": [
        {
-        "assignment": "Sleep",
-        "hour": 0
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 1
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 2
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 3
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 4
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 5
-       },
-       {
         "assignment": "Work",
-        "hour": 6
-       },
-       {
-        "assignment": "Work",
-        "hour": 7
-       },
-       {
-        "assignment": "Work",
-        "hour": 8
-       },
-       {
-        "assignment": "Work",
-        "hour": 9
-       },
-       {
-        "assignment": "Work",
-        "hour": 10
-       },
-       {
-        "assignment": "Work",
-        "hour": 11
-       },
-       {
-        "assignment": "Work",
-        "hour": 12
-       },
-       {
-        "assignment": "Work",
-        "hour": 13
-       },
-       {
-        "assignment": "Work",
-        "hour": 14
-       },
-       {
-        "assignment": "Work",
-        "hour": 15
-       },
-       {
-        "assignment": "Work",
-        "hour": 16
-       },
-       {
-        "assignment": "Work",
-        "hour": 17
-       },
-       {
-        "assignment": "Work",
-        "hour": 18
+        "from": 6,
+        "to": 19
        },
        {
         "assignment": "Joy",
-        "hour": 19
-       },
-       {
-        "assignment": "Joy",
-        "hour": 20
+        "from": 19,
+        "to": 21
        },
        {
         "assignment": "Anything",
-        "hour": 21
+        "from": 21,
+        "to": 22
        },
        {
         "assignment": "Sleep",
-        "hour": 22
-       },
-       {
-        "assignment": "Sleep",
-        "hour": 23
+        "from": 22,
+        "to": 6
        }
       ]
      },
@@ -9449,6 +9121,7 @@
     },
     "gender": "Female",
     "ideoligion": {
+     "certainty": 0.652,
      "id": "Ideo_8",
      "name": "Astropolitan",
      "numericId": 8
@@ -9591,27 +9264,11 @@
      },
      {
       "active": false,
-      "defName": "Diplomat",
-      "disabled": false,
-      "label": "Diplomat",
-      "naturalPriority": 1050,
-      "priority": 0
-     },
-     {
-      "active": false,
       "defName": "Warden",
       "disabled": false,
       "label": "Warden",
       "naturalPriority": 1100,
       "priority": 0
-     },
-     {
-      "active": true,
-      "defName": "FinishingOff",
-      "disabled": false,
-      "label": "FinishingOff",
-      "naturalPriority": 1140,
-      "priority": 3
      },
      {
       "active": true,
@@ -9622,12 +9279,12 @@
       "priority": 3
      },
      {
-      "active": true,
-      "defName": "HaulingUrgent",
+      "active": false,
+      "defName": "Childcare",
       "disabled": false,
-      "label": "HaulingUrgent",
-      "naturalPriority": 1180,
-      "priority": 3
+      "label": "Childcare",
+      "naturalPriority": 1175,
+      "priority": 0
      },
      {
       "active": true,

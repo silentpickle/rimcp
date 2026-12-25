@@ -1,7 +1,7 @@
 {
  "description": "The five derived map layers (DerivedMapLayers.Snapshot) as get_map_view shows them on the paused 250x250 save. Whole-map counts pin every explored cell of each layer. Two-cell strips across each buildSite margin pin its 10-cell edges: columns 9-10 and 239-240, rows 9-10 and 239-240, where only column or row 10 and 239 may hold build sites and the soil counts show the strip is explored. Grids cover the colony (walls, doors, the nine blueprint cells refused as build sites, and the colonists the reach layer starts from), the south-west corner (gravel at fertility 0.7, exactly the farmable minimum, counted as soil, and fog), the north-east corner (shallow water, no chokepoints), a fog border south of the colony, and the silver vein. Cell reads pin the values: patch sizes for soilPatch and buildSite, ore defNames, and the reach and chokepoint flags beside the blueprints, the silver and the gravel. derivedTick is the paused tick. tick is volatile as in the other suites.",
- "save": "Replay - Tedshobrad 628831",
- "tick": 628833,
+ "save": "Replay 1.7 - Tedshobrad 628831",
+ "tick": 628834,
  "volatile": [
   "tick"
  ],
