@@ -9,14 +9,14 @@ All notable changes to this project are documented in this file.
 - `preview_fire` (Observe) plans the answer to a fire: its `stage` (`inside`, `atBase`, `near` or `far`), how fast the fires grow, the rooms on fire with the people in them, the patches to add to the home area so colonists fight what burns at the base, who can fight it and what keeps the others from it, and with `include: ["firebreak"]`, the plants to cut in front of the walls. It reports; what to do is up to whoever plays.
 - `advance_time` stops `fireNear` (a wildfire within 35 cells of a colony building) and `fireInside` (in a room or wall). **On by default**, once each per blaze, beside `homeFire`.
 
-- **What a player sees at a glance**, in `list_threats` `dangers` and `get_colony_status`:
+- **What a player sees at a glance**, in `list_threats` `dangers` (`get_colony_status` has the same rows without the names):
   - `hostilesPresent` and `animalThreats` name each group with its `cellsFromBase`, `stage` and `trend` (`closing`, `holding` or `leaving`), and are extreme once one is in a colony room.
   - `illness`: whether immunity or death comes first at today's pace, in days, for each ill person.
   - `inMentalBreak`: who is in a mental break now, and whether it is a violent one.
   - `cutOff`: colonists walled off from the others.
   - `downedCorePawns`, `hungryPawns` and `unsafeTemperature` name the people, with whether they lie in a bed and how far from the base, their food, or the temperature where they stand.
   - A `hostileSite` has `inReach`: the colonists its awake turrets can hit where they stand.
-- `get_turn_digest` has `onScreen`, the game's own urgent alerts and conditions as the player reads them, and `risks.closest`, the threat nearest the base.
+- `get_turn_digest` has `onScreen`, the game's own urgent alerts and conditions as the player reads them, and `risks.closest`, the threat nearest the base. When the digest is too long, `risks` is now among the last sections to go.
 - `advance_time` stop `hostilesNear`: hostiles, manhunters or hunting predators already on the map come within 35 cells of a colony building. **On by default**, once for each group.
 
 ### Changed

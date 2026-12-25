@@ -17,7 +17,7 @@ namespace RiMCP.Read
         private const int MaxStopWindows = 3;
         private const int MaxRecentEvents = 3;
         // Lowest to highest retention priority, after ordinary digest fields.
-        internal static readonly string[] PriorityFields = { "advance", "blockingDetails", "blockedBy", "paused" };
+        internal static readonly string[] PriorityFields = { "risks", "advance", "blockingDetails", "blockedBy", "paused" };
 
         public static BridgeResponse GetTurnDigest(BridgeRequest request, RouteMatch route)
         {

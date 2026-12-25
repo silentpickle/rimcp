@@ -65,9 +65,14 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            float worse = hediff.comps.OfType<HediffComp_SeverityModifierBase>().Sum(comp => comp.SeverityChangePerDay());
+            // The game starts counting immunity on its next tick.
             ImmunityRecord record = pawn.health.immunity.GetImmunityRecord(hediff.def);
-            float immune = record == null ? 0f : record.ImmunityChangePerTick(pawn, true, hediff) * GenDate.TicksPerDay;
+            if (record == null)
+            {
+                return null;
+            }
+            float worse = hediff.comps.OfType<HediffComp_SeverityModifierBase>().Sum(comp => comp.SeverityChangePerDay());
+            float immune = record.ImmunityChangePerTick(pawn, true, hediff) * GenDate.TicksPerDay;
             return new Case
             {
                 Pawn = pawn,

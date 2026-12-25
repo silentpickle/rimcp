@@ -16,6 +16,8 @@ internal static partial class Program
     private const int NearPawn = 501;
     private const int NearFriend = 502;
     private const int NearCells = 30;
+    private const int DigestLimit = 2048;
+    private const int LongSection = 700;
 
     private static void RegisterGlanceChecks()
     {
@@ -26,6 +28,7 @@ internal static partial class Program
         Test("G5_threat_rows", CheckThreatRows);
         Test("G6_hostiles_near", CheckHostilesNear);
         Test("G7_mental_break", CheckMentalBreakRow);
+        Test("G8_risks_kept", CheckRisksKept);
     }
 
     private static string Trend(int then, int now)
@@ -162,5 +165,18 @@ internal static partial class Program
         found.Add(NewRead("MentalStateProbe+Broken", "Pawn", PinPawn("Bo", NearFriend), "State", "Berserk", "Violent", true));
         Dictionary<string, object> row = ProbeRows("MentalStateProbe", "Found", found)[0];
         Check(RowSummary(row) == "inMentalBreak|major|2" && Json.Serialize(((object[])row["examples"])[0]).Contains("Bo"), "someone violent is major and named first");
+    }
+
+    // An over-long digest gives up what it can say elsewhere before it gives up the dangers.
+    private static void CheckRisksKept()
+    {
+        var fields = new Dictionary<string, object>
+        {
+            { "risks", new string('r', LongSection) }, { "movers", new string('m', LongSection - 1) },
+            { "food", new string('f', LongSection - 1) }, { "recentLetters", new string('l', LongSection) }
+        };
+        var priorities = (string[])ReadType("DigestReadService").GetField("PriorityFields", Static).GetValue(null);
+        string body = BudgetedReply(new Dictionary<string, object> { { "data", fields } }, DigestLimit, detailSection: "recentLetters", priorityFields: priorities);
+        Check(body.Contains("\"risks\":") && !body.Contains("\"movers\":"), "the dangers stay, though they are the biggest section, and another one goes: " + body);
     }
 }
