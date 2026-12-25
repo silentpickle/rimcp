@@ -12,7 +12,7 @@ namespace RiMCP.GameRuntimeHost;
 /// <summary>Finds what the mod asks of the game by token or by name that the installed game no longer has.</summary>
 internal sealed class MemberScan(Assembly mod, string game, string oldManaged)
 {
-    private const int MaxTypeParameters = 4;
+    private const int MaxTypeParameters = 8;
     private const BindingFlags Declared = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public
         | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 

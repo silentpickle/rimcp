@@ -1407,6 +1407,7 @@ namespace RiMCP.Shared
                         F("thingId", Str("Instead of def: a packed building from find_things to install, or a standing building from list_buildings to move. Takes only x, z and rotation, and replaces an earlier order for it.")),
                         F("def", Str("Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId.")),
                         F("stuff", Str("Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. Ignored, with a note, for a building made of no material.")),
+                        F("ideoligion", Str("For a building the colony's ideoligions have as their own (an altar, ideogram or shrine): whose it is, by the ideoligion's name or id or the building's own name, as in variants of search_defs with architect. Defaults to the main ideoligion's. Only its own building counts for its believers.")),
                         F("x", Int("Position x.", 0, 1000)),
                         F("z", Int("Position z.", 0, 1000)),
                         F("shape", EnumString("Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3.", "line", "perimeter")),

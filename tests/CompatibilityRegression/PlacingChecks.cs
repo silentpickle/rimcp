@@ -47,10 +47,11 @@ internal static partial class Program
 
     private static void CheckMoveFields()
     {
-        Func<string, string, string, string> extra = (def, stuff, shape) => (string)Invoke(MoveRulesType, "ExtraField", def, stuff, shape);
+        Func<string, string, string, string> extra = (def, stuff, shape) => (string)Invoke(MoveRulesType, "ExtraField", def, stuff, shape, null);
         Check(extra(null, " ", null) == null, "thingId alone is enough");
         Check(extra("Bed", "Steel", "line").Contains("leave out def"), "def comes first");
         Check(extra(null, "Steel", null).Contains("leave out stuff") && extra(null, null, "line").Contains("leave out shape"), "each field is named");
+        Check(((string)Invoke(MoveRulesType, "ExtraField", null, null, null, "Dominion")).Contains("leave out ideoligion"), "a standing building keeps its ideoligion");
         Func<string, string> repeated = ids => (string)Invoke(MoveRulesType, "Repeated", (object)ids.Split('|').Select(id => id.Length == 0 ? null : id));
         Check(repeated("Bed1|||Bed2") == null, "placements without a thingId repeat nothing");
         Check(repeated("Bed1|Bed2| Bed1") == "Bed1", "the same building twice is caught");

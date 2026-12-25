@@ -956,7 +956,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 - `search_defs` and `get_def` read loaded definitions, mods' included. `get_info` reads info-card
   stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
 - `search_defs` with `architect: "Furniture"` lists what that category of the Architect menu offers to
-  build now, each with its fixed `cost`, and `material` for how much of a material of choice.
+  build now, each with its fixed `cost`, and `material` for how much of a material of choice. `variants`
+  names the versions the colony's ideoligions have as their own; `place_blueprint` takes one by `ideoligion`.
 - `export_reference` writes the building catalog, the research tree with what each project unlocks,
   setup lists, trait degrees, work types and xenotypes as JSON under the game's save-data folder.
 - `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar

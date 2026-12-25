@@ -514,6 +514,13 @@ read at once, where a tool per question would each need its own.
 - **It warns and does not refuse.** Sealing something in can be the point, and a door may come in the
   next call.
 
+## Buildings of a faith
+
+- **The menu has one button for each ideoligion's own building.** Its believers want that one, by name, and
+  a plain one of the same def does nothing for them. So a placement is one of theirs whenever there is one.
+- **The main ideoligion's is the default, and the reply says whose it is.** Most colonies have one, and an
+  agent answering a minority's alert names that ideoligion.
+
 ## Moving buildings
 
 - **A move is a placement, not a tool of its own.** `place_blueprint` takes a `thingId` where it takes a

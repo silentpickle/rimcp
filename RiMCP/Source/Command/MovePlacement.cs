@@ -182,9 +182,9 @@ namespace RiMCP.Command
         }
 
         // Fields that describe a new building mean nothing for one that exists.
-        public static string ExtraField(string def, string stuff, string shape)
+        public static string ExtraField(string def, string stuff, string shape, string ideoligion = null)
         {
-            string extra = !string.IsNullOrWhiteSpace(def) ? "def" : !string.IsNullOrWhiteSpace(stuff) ? "stuff" : shape != null ? "shape" : null;
+            string extra = !string.IsNullOrWhiteSpace(def) ? "def" : !string.IsNullOrWhiteSpace(stuff) ? "stuff" : shape != null ? "shape" : ideoligion != null ? "ideoligion" : null;
             return extra == null ? null : "leave out " + extra + ": thingId already says which building to move.";
         }
 

@@ -1812,6 +1812,7 @@ Preview or place up to 50 entries (individual buildings, straight lines or recta
 | `placements[].thingId` | string |  | Instead of def: a packed building from find_things to install, or a standing building from list_buildings to move. Takes only x, z and rotation, and replaces an earlier order for it. |
 | `placements[].def` | string |  | Building defName, such as Campfire, FueledStove, ButcherSpot, or Wall. Required without thingId. |
 | `placements[].stuff` | string |  | Material defName for buildings made from one, such as WoodLog, Steel, or BlocksGranite. Defaults to the game's choice. Ignored, with a note, for a building made of no material. |
+| `placements[].ideoligion` | string |  | For a building the colony's ideoligions have as their own (an altar, ideogram or shrine): whose it is, by the ideoligion's name or id or the building's own name, as in variants of search_defs with architect. Defaults to the main ideoligion's. Only its own building counts for its believers. |
 | `placements[].x` | integer; 0–1000 | yes | Position x. |
 | `placements[].z` | integer; 0–1000 | yes | Position z. |
 | `placements[].shape` | string; one of `line`, `perimeter` |  | Omit for one building. A line has one dimension equal to 1. A perimeter needs both dimensions at least 3. |

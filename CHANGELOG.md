@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- A building an ideoligion has as its own, such as an altar or a named ideogram, is placed as that one. RimMCP placed the plain version, which never counted for the believers, so their "desired" alert could not be answered. `place_blueprint` takes `ideoligion` to say whose; `search_defs` with `architect` lists the `variants`.
 - `commit_trade` takes a packed building, such as a sculpture, by the id `preview_trade` gives. When several of one kind were on sale, none could be bought.
 - A death letter no longer counts as waiting for an answer: its **Read more** only shows the body's log. It was listed under `letters: "waiting"` and stopped `advance_time` as a `choiceLetter`.
 - `list_threats` keeps every danger when `maxBytes` is small. The least severe give up their examples first; before, the whole `dangers` list was dropped.

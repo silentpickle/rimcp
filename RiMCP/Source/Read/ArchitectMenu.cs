@@ -51,6 +51,11 @@ namespace RiMCP.Read
             Dictionary<string, object> row = Needs(def);
             row["defName"] = def.defName;
             row["label"] = ReadUtil.DefLabel(def);
+            object[] variants = Command.FaithBuildings.Rows(def);
+            if (variants != null)
+            {
+                row["variants"] = variants;
+            }
             return row;
         }
 

@@ -23,12 +23,12 @@ namespace RiMCP.Command
         public readonly string Note;
         private readonly Tool tool;
 
-        private BuildPlacement(ThingDef def, ThingDef stuff, Rot4 rotation, string note)
+        private BuildPlacement(ThingDef def, ThingDef stuff, Rot4 rotation, Precept_Building faith, string note)
         {
             Def = def;
             Rotation = rotation;
             Note = note;
-            tool = new Tool(def, stuff, rotation);
+            tool = new Tool(def, stuff, rotation) { sourcePrecept = faith };
             // Without a chosen material the tool picks the game's default, preferring one the
             // colony has enough of.
             Stuff = def.MadeFromStuff ? tool.StuffDef : null;
@@ -61,7 +61,7 @@ namespace RiMCP.Command
         }
 
         // field prefixes error messages, such as "placements[2].".
-        public static BuildPlacement Resolve(string defName, string stuffName, string rotation, string field)
+        public static BuildPlacement Resolve(string defName, string stuffName, string rotation, string ideoligion, string field)
         {
             if (string.IsNullOrWhiteSpace(defName))
             {
@@ -77,7 +77,10 @@ namespace RiMCP.Command
             string note = stuffGiven && !def.MadeFromStuff ? IgnoredStuff(def.LabelCap, stuffName, field) : null;
             ThingDef stuff = stuffGiven && def.MadeFromStuff ? ResolveStuff(def, stuffName) : null;
 
-            return new BuildPlacement(def, stuff, ReadRotation(def, rotation, def.defaultPlacingRot, field), note);
+            List<FaithBuilding> faiths = FaithBuildings.Of(def);
+            FaithBuilding faith = FaithBuildings.Choose(faiths, ideoligion, def.label, field);
+            string notes = string.Join(" ", new[] { note, FaithBuildings.Note(faiths, faith, def.label) }.Where(each => each != null).ToArray());
+            return new BuildPlacement(def, stuff, ReadRotation(def, rotation, def.defaultPlacingRot, field), faith?.Precept, notes.Length == 0 ? null : notes);
         }
 
         protected static Rot4 ReadRotation(ThingDef def, string rotation, Rot4 usual, string field)
@@ -185,12 +188,23 @@ namespace RiMCP.Command
             foreach (Thing thing in cell.GetThingList(map))
             {
                 bool sameDef = thing.def == Def || ((thing is Blueprint || thing is Frame) && thing.def.entityDefToBuild == Def);
-                if (sameDef && thing.Position == cell && (thing.Rotation == Rotation || (Def.IsDoor && Def.Size == IntVec2.One)) && MaterialOf(thing) == Stuff)
+                if (sameDef && thing.Position == cell && (thing.Rotation == Rotation || (Def.IsDoor && Def.Size == IntVec2.One)) && MaterialOf(thing) == Stuff && SameFaith(thing))
                 {
                     return thing;
                 }
             }
             return null;
+        }
+
+        private bool SameFaith(Thing thing)
+        {
+            return tool == null || tool.sourcePrecept == null || thing.StyleSourcePrecept == tool.sourcePrecept;
+        }
+
+        // The ideoligion's own building this is placed as, for telling one request from another.
+        public string FaithKey
+        {
+            get { return tool == null || tool.sourcePrecept == null ? "" : tool.sourcePrecept.GetUniqueLoadID(); }
         }
 
         // Places a blueprint, or the finished building when it takes no work, and returns it.
