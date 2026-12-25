@@ -796,6 +796,17 @@ read at once, where a tool per question would each need its own.
 - **Letters are paged by id, not by position.** An agent answers and dismisses letters between pages,
   which would shift positions and skip some.
 
+## Clearing the screen
+
+- **One call, not one per letter.** Nobody right-clicks letters in an unattended game, so a colony two
+  months old had 150 on the stack. Clearing them one by one cost a call each and a revision to read.
+- **Only what asks nothing goes.** A letter the game won't dismiss, or one with a choice beyond Close and
+  the look-only options, stays and is named with its reason. A wrong guess there loses a joiner or a quest.
+- **Lessons are marked learned, not hidden.** That is the game's own way to dismiss one, and it stops the
+  same lesson coming back. The game keeps this for the player rather than the save, so it is written to
+  file at once: a run that ends in a crash would otherwise bring them back.
+- **Alerts are left alone.** They show what is wrong now and go when it is fixed.
+
 ## Food: stock, flow and crops
 
 - **Three figures, kept apart.** A rising stock can be a harvest, a trade or people going hungry. The

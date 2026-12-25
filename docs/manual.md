@@ -365,7 +365,8 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
   (with a choice letter's options and `revision`), and the History tab page by page. Pass
   `history.cursor` back as `since` to read only what is new; `reset` means the cursor came from
   another load. Answer a choice letter with `answer_letter`. `letters: "waiting"` lists only the
-  letters that wait for an answer. A reply that would pass `maxBytes` shows fewer rows in each
+  letters that wait for an answer. `clear_notifications` takes the rest off the screen in one call,
+  with the learning helper's lessons on show; they stay in the History tab and in `history`. A reply that would pass `maxBytes` shows fewer rows in each
   section: pass `lettersNext` as `lettersAfter` for the next letters, and `history.cursor` as
   `since` for the rest of the history. Without `since` the reply shows the latest entries, and
   `history.omitted` counts older ones that did not fit; a larger `maxBytes` shows them.

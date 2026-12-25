@@ -438,7 +438,7 @@ namespace RiMCP.Command
             return text;
         }
 
-        private static void RequireGame()
+        internal static void RequireGame()
         {
             if (Current.ProgramState != ProgramState.Playing || Current.Game == null)
             {

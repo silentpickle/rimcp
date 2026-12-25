@@ -63,6 +63,7 @@ namespace RiMCP.Bridge
             { "quests", QuestWorldReadService.ListQuests },
             { "events", EventReadService.GetEvents },
             { "answer-letter", DecisionCommandService.AnswerLetter },
+            { "clear-notifications", NotificationCommandService.Clear },
             { "respond-to-quest", DecisionCommandService.RespondToQuest },
             { "tell-player", NoteCommandService.TellPlayer },
             { "focus-camera", CameraCommandService.FocusCamera },

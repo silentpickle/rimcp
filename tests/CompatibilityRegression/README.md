@@ -285,6 +285,7 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
   ask for a target, why an order waits, and light, execution and melee chances.
 - `FirePlanChecks.cs`: how near a fire is and how bad that makes it, whether fires grow, and the patches for the home area.
 - `GlanceChecks.cs`: which way threats move, the race with an illness, who is walled off, and the stop for hostiles that come close.
+- `NotificationChecks.cs`: which letters `clear_notifications` leaves for an answer, and its arguments.
 - `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
 - `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
   their arguments, and a wanderer joining.
