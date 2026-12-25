@@ -36,6 +36,7 @@ internal static partial class Program
         Test("R11_fuel_days", CheckFuelDays);
         Test("R11_fuel_row", CheckFuelRow);
         Test("R2_unarmed_fighter", CheckUnarmedFighter);
+        Test("R12_left_drafted", CheckLeftDrafted);
         Test("R3_repeat_subdue", CheckRepeatSubdue);
         Test("R5_kidnap_risk", CheckKidnapRisk);
         Test("R4_power_faults", CheckPowerFaults);
@@ -120,6 +121,21 @@ internal static partial class Program
         Check(rows.Contains("\"code\":\"unarmedFighter\",\"severity\":\"major\"") && rows.Contains("\"count\":2"), "the unarmed row is as bad as its worst pawn: " + rows);
         Check(rows.Contains("[{\"id\":\"PinHuman7\",\"name\":\"Ada\",\"why\":\"drafted\"},{\"id\":\"PinHuman8\",\"name\":\"Bo\",\"why\":\"hunter\"}]"), "examples name each pawn, worst first: " + rows);
         Check(RowsOf(NewRead("UnarmedProbe")) == "[]", "nobody unarmed, no row");
+    }
+
+    private static void CheckLeftDrafted()
+    {
+        Check(Decide("LeftDraftedProbe", "IsLeft", true, true, false) == "True", "drafted and standing with nobody to fight");
+        Check(Decide("LeftDraftedProbe", "IsLeft", true, true, true) == "False", "standing ready while a hostile is about");
+        Check(Decide("LeftDraftedProbe", "IsLeft", true, false, false) == "False", "drafted and still busy with an order");
+        Check(Decide("LeftDraftedProbe", "IsLeft", false, true, false) == "False", "not drafted");
+        object probe = ProbeWith("LeftDraftedProbe", "Waiting",
+            new object[] { "Pawn", PinPawn("Bo", PinSecondPawnNumber), "Food", 1f },
+            new object[] { "Pawn", PinPawn("Ada", PinPawnNumber), "Food", Half });
+        string rows = RowsOf(probe);
+        Check(rows.Contains("\"code\":\"leftDrafted\",\"severity\":\"minor\"") && rows.Contains("\"count\":2"), "the left drafted row: " + rows);
+        Check(rows.Contains("[{\"id\":\"PinHuman7\",\"name\":\"Ada\",\"foodPercent\":50},{\"id\":\"PinHuman8\",\"name\":\"Bo\",\"foodPercent\":100}]"), "the hungriest is named first: " + rows);
+        Check(RowsOf(NewRead("LeftDraftedProbe")) == "[]", "nobody left drafted, no row");
     }
 
     private static void CheckRepeatSubdue()

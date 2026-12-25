@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 - An `uncomfortableBeds` danger names whose bed is hotter or colder than they sleep well in, by the game's own rule, and `indoorCoolers`, the running coolers that blow their heat into a closed room.
 - `preview_fire` (Observe) plans the answer to a fire: its `stage` (`inside`, `atBase`, `near` or `far`), how fast the fires grow, the rooms on fire with the people in them, the patches to add to the home area so colonists fight what burns at the base, who can fight it and what keeps the others from it, and with `include: ["firebreak"]`, the plants to cut in front of the walls. It reports; what to do is up to whoever plays.
 - A `fuelShort` danger names a fuel the map no longer has enough of, how many days until the first thing that burns all day goes out, and the stoves, lamps and generators that go out soonest. Major once something stands empty with none left.
+- A `leftDrafted` danger names colonists who stand drafted, hungriest first, when no active hostile is on the map.
 - Insect cocoons, as a wastepack infestation leaves, are a `hostileSite`, and an order that goes near them warns with `wakesHostiles`. Every site has `wakesWithin`, how close someone may come before it wakes.
 - `preview_fire` lists people held by a ritual under `notReady` as `inCeremony`: they don't fight fires or take orders until it ends.
 - `advance_time` stops `fireNear` (a wildfire within 35 cells of a colony building) and `fireInside` (in a room or wall). **On by default**, once each per blaze, beside `homeFire`.

@@ -62,6 +62,47 @@ namespace RiMCP.Read
         }
     }
 
+    // Colonists still drafted and standing about with nobody left to fight. A drafted pawn does no
+    // work and does not eat or sleep by itself.
+    internal sealed class LeftDraftedProbe : DangerProbe
+    {
+        private const int WholePercent = 100;
+
+        internal sealed class Waiting
+        {
+            public Pawn Pawn;
+            public float? Food;
+        }
+
+        public readonly List<Waiting> Found = new List<Waiting>();
+
+        public static bool IsLeft(bool drafted, bool standing, bool enemies)
+        {
+            return drafted && standing && !enemies;
+        }
+
+        public override void Read(Map map, IList<Pawn> core, FoodSummary food)
+        {
+            bool enemies = GenHostility.AnyHostileActiveThreatToPlayer(map);
+            Found.AddRange(core
+                .Where(pawn => pawn.IsColonist && pawn.Spawned && !pawn.Downed && IsLeft(pawn.Drafted, pawn.CurJobDef == JobDefOf.Wait_Combat, enemies))
+                .Select(pawn => new Waiting { Pawn = pawn, Food = pawn.needs?.food?.CurLevelPercentage }));
+        }
+
+        public override void AddRows(List<Dictionary<string, object>> rows)
+        {
+            if (Found.Count == 0)
+            {
+                return;
+            }
+            IEnumerable<Waiting> hungriest = Found.OrderBy(entry => entry.Food ?? 1f).Take(MaxExamples);
+            rows.Add(DangerSnapshot.Row("combat", "leftDrafted", DangerLevel.Minor,
+                "Colonists stand drafted with no active hostile on the map: until undrafted they do not work, eat or sleep.",
+                Found.Count, "list_pawns?filter=core", hungriest.Select(entry => DangerSnapshot.PawnExample(entry.Pawn,
+                    Dto.Field("foodPercent", entry.Food == null ? null : (object)(int)(entry.Food.Value * WholePercent))))));
+        }
+    }
+
     // A colonist beating down, in melee, a person who is already worn down. Shooting a wounded
     // raider is ordinary combat; subduing to capture is done in melee. Each time a pawn of another faction
     // is downed by violence the game rolls for its death (Pawn_HealthTracker.CheckForStateChange,
