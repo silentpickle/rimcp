@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using RimWorld;
+using Verse;
 
 // commit_trade against the hand-built trader in TradeChecks.cs: line arguments, each line checked
 // as the trade window would, and both sides' silver checked before the game's TryExecute, whose own
@@ -27,6 +28,24 @@ internal static partial class Program
         Test("TR4_trader_silver", CheckTraderSilver);
         Test("TR5_commit_refusals", CheckCommitRefusals);
         Test("TR6_ship_calls", CheckShipCalls);
+        Test("TR7_packed_goods", CheckPackedGoods);
+    }
+
+    // A sculpture on sale is a crate with the sculpture inside; preview_trade gives the sculpture's id.
+    private static void CheckPackedGoods()
+    {
+        Thing sculpture = TradeThing(TradeDef("RegressionSculpture", "sculpture"), 1, SteelIdNumber);
+        var crate = Blank<MinifiedThing>();
+        crate.def = TradeDef("RegressionCrate", "crate");
+        crate.thingIDNumber = JadeIdNumber;
+        var inside = new ThingOwner<Thing>(crate, true);
+        SetSightField(crate, "innerContainer", inside);
+        ((List<Thing>)typeof(ThingOwner<Thing>).GetField("innerList", SightFields).GetValue(inside)).Add(sculpture);
+        Func<Thing, string, bool> named = (thing, id) => (bool)Invoke("RiMCP.Command.TradeDeals", "Named", thing, id);
+        Check(named(crate, "RegressionSculpture" + SteelIdNumber), "the id of what is inside names the crate");
+        Check(named(crate, "RegressionCrate" + JadeIdNumber), "and so does the crate's own");
+        Check(!named(crate, "RegressionSculpture" + JadeIdNumber), "another id does not");
+        Check(named(sculpture, "RegressionSculpture" + SteelIdNumber), "a thing that isn't packed goes by its own");
     }
 
     // Calling a ship opens the trade window, which commit_trade drives, so nothing is refused for it.

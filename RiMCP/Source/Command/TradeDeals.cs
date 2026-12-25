@@ -231,7 +231,13 @@ namespace RiMCP.Command
 
         private static bool HasThing(Tradeable tradeable, string id)
         {
-            return tradeable.thingsColony.Concat(tradeable.thingsTrader).Any(each => ReadUtil.ThingId(each) == id);
+            return tradeable.thingsColony.Concat(tradeable.thingsTrader).Any(each => Named(each, id));
+        }
+
+        // A packed building's row gives the id of what is inside, as the game's AnyThing does.
+        internal static bool Named(Thing thing, string id)
+        {
+            return ReadUtil.ThingId(thing) == id || ReadUtil.ThingId(thing.GetInnerIfMinified()) == id;
         }
 
         // Whether both sides can pay, checked here because the game's own check flashes the trade

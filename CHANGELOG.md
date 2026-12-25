@@ -29,6 +29,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `commit_trade` takes a packed building, such as a sculpture, by the id `preview_trade` gives. When several of one kind were on sale, none could be bought.
 - A death letter no longer counts as waiting for an answer: its **Read more** only shows the body's log. It was listed under `letters: "waiting"` and stopped `advance_time` as a `choiceLetter`.
 - `list_threats` keeps every danger when `maxBytes` is small. The least severe give up their examples first; before, the whole `dangers` list was dropped.
 - `get_map_view` shows a burning cell as `!`. It used to look like an item.
