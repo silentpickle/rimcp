@@ -15,6 +15,9 @@ internal static partial class Program
     private const float JustBelowHalf = 0.49f;
     private const float Half = 0.5f;
     private const float Hurt = 0.3f;
+    private const int FuelToFill = 50;
+    private const float LowFuelDays = 3f;
+    private const float GeneratorBurn = 22f;
     private const int SkillFloor = 6;
     private const int SkillCeiling = 20;
     private const int LowSkill = 3;
@@ -28,6 +31,8 @@ internal static partial class Program
     {
         Test("R1_medicine_days", CheckMedicineDays);
         Test("R9_prison_food", CheckPrisonFood);
+        Test("R11_fuel_level", CheckFuelLevel);
+        Test("R11_fuel_row", CheckFuelRow);
         Test("R2_unarmed_fighter", CheckUnarmedFighter);
         Test("R3_repeat_subdue", CheckRepeatSubdue);
         Test("R5_kidnap_risk", CheckKidnapRisk);
@@ -142,6 +147,38 @@ internal static partial class Program
     private static Building PinBuilding(string def, int number)
     {
         return new Building { def = PlainDef(def), thingIDNumber = number };
+    }
+
+    private static void CheckFuelLevel()
+    {
+        Check(Decide("FuelSupply", "Level", FuelToFill, FuelToFill, 1, null) == "None", "a stock that fills everything is no danger, even with one empty");
+        Check(Decide("FuelSupply", "Level", 0, FuelToFill, 1, null) == "Major", "one stands empty and nothing is left to put in it");
+        Check(Decide("FuelSupply", "Level", FuelToFill - 1, FuelToFill, 1, null) == "Minor", "one stands empty, and the stock can fill some of it");
+        Check(Decide("FuelSupply", "Level", 0, FuelToFill, 0, LowFuelDays) == "None", "three days left is time enough");
+        Check(Decide("FuelSupply", "Level", 0, FuelToFill, 0, LowFuelDays - 1f) == "Minor", "under three days is short");
+        Check(Decide("FuelSupply", "Level", 0, FuelToFill, 0, null) == "None", "a stove with fuel in it does not run down by itself");
+    }
+
+    private static void AddBurner(object group, params object[] fields)
+    {
+        ((System.Collections.IList)group.GetType().GetField("Burners").GetValue(group)).Add(NewRead("FuelProbe+Burner", fields));
+    }
+
+    // A generator with a day left and an empty stove, and no wood on the map.
+    private static void CheckFuelRow()
+    {
+        object group = NewRead("FuelProbe+Group", "Fuel", "wood");
+        AddBurner(group, "Building", PinBuilding("WoodFiredGenerator", PinPawnNumber), "Fuel", GeneratorBurn, "ToFill", FuelToFill, "BurnedPerDay", GeneratorBurn);
+        AddBurner(group, "Building", PinBuilding("FueledStove", PinSecondPawnNumber), "ToFill", FuelToFill, "Empty", true);
+        object probe = NewRead("FuelProbe");
+        ((System.Collections.IList)probe.GetType().GetField("Groups").GetValue(probe)).Add(group);
+        string row = BedRow(probe);
+        Check(row.Contains("\"code\":\"fuelShort\",\"severity\":\"major\"") && row.Contains("\"count\":2"), "the fuel row: " + row);
+        Check(row.Contains("need " + (FuelToFill + FuelToFill) + " to be full and the map has 0 allowed. 1 of them"), "the label counts: " + row);
+        Check(row.Contains("lasts about 1 days"), "the label says how long: " + row);
+        Check(row.IndexOf("FueledStove", StringComparison.Ordinal) < row.IndexOf("WoodFiredGenerator", StringComparison.Ordinal), "the emptiest is named first: " + row);
+        SetFields(group, "Stock", FuelToFill + FuelToFill);
+        Check(BedRow(probe) == "[]", "enough wood to fill both makes no row: " + BedRow(probe));
     }
 
     private static void CheckPowerFaults()

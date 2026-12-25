@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 - `clear_notifications` (Decisions) clears the player's screen in one call: every letter that asks nothing, and the learning helper's lessons on show, marked learned. Letters that wait for an answer stay and are listed. `keepHours` leaves recent letters, `what` picks one kind, and `preview` only counts.
 - An `uncomfortableBeds` danger names whose bed is hotter or colder than they sleep well in, by the game's own rule, and `indoorCoolers`, the running coolers that blow their heat into a closed room.
 - `preview_fire` (Observe) plans the answer to a fire: its `stage` (`inside`, `atBase`, `near` or `far`), how fast the fires grow, the rooms on fire with the people in them, the patches to add to the home area so colonists fight what burns at the base, who can fight it and what keeps the others from it, and with `include: ["firebreak"]`, the plants to cut in front of the walls. It reports; what to do is up to whoever plays.
+- A `fuelShort` danger names a fuel the map no longer has enough of, how long what burns all day will last, and the emptiest stoves, lamps and generators. Major once something stands empty with none left.
 - `preview_fire` lists people held by a ritual under `notReady` as `inCeremony`: they don't fight fires or take orders until it ends.
 - `advance_time` stops `fireNear` (a wildfire within 35 cells of a colony building) and `fireInside` (in a room or wall). **On by default**, once each per blaze, beside `homeFire`.
 
