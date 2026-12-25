@@ -18,7 +18,7 @@ internal static partial class Program
     private const int FuelToFill = 50;
     private const float LowFuelDays = 3f;
     private const float GeneratorBurn = 22f;
-    private const float TwoDays = 2f;
+    private const float TwoDaysOfFuel = 2f;
     private const int SkillFloor = 6;
     private const int SkillCeiling = 20;
     private const int LowSkill = 3;
@@ -161,17 +161,19 @@ internal static partial class Program
         Check(Decide("FuelSupply", "Level", 0, FuelToFill, 0, null) == "None", "a stove with fuel in it does not run down by itself");
     }
 
-    private static float? DaysToFirstOut(float stock, float[] fuel, float[] burned)
+    private static float? DaysToFirstOut(float stock, List<float> fuel, List<float> burned)
     {
         return (float?)Invoke("RiMCP.Read.FuelSupply", "DaysToFirstOut", stock, fuel, burned);
     }
 
     private static void CheckFuelDays()
     {
-        Check(DaysToFirstOut(GeneratorBurn, new[] { GeneratorBurn }, new[] { GeneratorBurn }) == TwoDays, "a day in it and a day in stock");
-        Check(DaysToFirstOut(0f, new[] { GeneratorBurn, GeneratorBurn }, new[] { GeneratorBurn, 1f }) == 1f, "a full lamp does not keep the generator going");
-        Check(DaysToFirstOut(GeneratorBurn + GeneratorBurn, new[] { 0f, GeneratorBurn }, new[] { GeneratorBurn, GeneratorBurn }) == 1f + Half, "two share the stock once both need it");
-        Check(DaysToFirstOut(GeneratorBurn, new[] { GeneratorBurn }, new[] { 0f }) == null, "nothing that burns all day has no days");
+        var burning = new List<float> { GeneratorBurn };
+        var both = new List<float> { GeneratorBurn, GeneratorBurn };
+        Check(DaysToFirstOut(GeneratorBurn, burning, burning) == TwoDaysOfFuel, "a day in it and a day in stock");
+        Check(DaysToFirstOut(0f, both, new List<float> { GeneratorBurn, 1f }) == 1f, "a full lamp does not keep the generator going");
+        Check(DaysToFirstOut(GeneratorBurn + GeneratorBurn, new List<float> { 0f, GeneratorBurn }, both) == 1f + Half, "two share the stock once both need it");
+        Check(DaysToFirstOut(GeneratorBurn, burning, new List<float> { 0f }) == null, "nothing that burns all day has no days");
     }
 
     private static void AddBurner(object group, params object[] fields)
