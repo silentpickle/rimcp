@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.Serialization;
+using Verse;
 
 internal static partial class Program
 {
@@ -11,6 +13,7 @@ internal static partial class Program
         Test("HE2_event_members", CheckLongEventMembers);
         Test("HE3_pods_landed", CheckPodsLanded);
         Test("HE4_nap_held", CheckNapHeld);
+        Test("HE5_load_undisturbed", CheckLoadUndisturbed);
     }
 
     private static void CheckWaitedFrames()
@@ -43,6 +46,32 @@ internal static partial class Program
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     [DllImport("/usr/lib/libSystem.dylib", CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
     private static extern IntPtr dlopen(string path, int mode);
+
+    // A save's load empties the world on another thread, so nothing open may be looked at until it is over.
+    private static void CheckLoadUndisturbed()
+    {
+        Type runner = mod.GetType("RiMCP.Command.Interactions", true);
+        MethodInfo update = runner.GetMethod("Update", Static);
+        runner.GetMethod("Reset", Static).Invoke(null, null);
+        FakeDialog fake = new FakeDialog();
+        object open = runner.GetMethod("Start", Static).Invoke(null, new object[] { "answer_letter", "Test letter", FakeAdapter(fake), null, null });
+        fake.Open = false;
+        object queue = typeof(LongEventHandler).GetField("eventQueue", Static).GetValue(null);
+        Type loading = queue.GetType().GetGenericArguments()[0];
+        queue.GetType().GetMethod("Enqueue").Invoke(queue, new[] { FormatterServices.GetUninitializedObject(loading) });
+        try
+        {
+            update.Invoke(null, null);
+            Check(Field<string>(open, "State") == "open", "nothing is looked at while the game loads");
+        }
+        finally
+        {
+            queue.GetType().GetMethod("Clear").Invoke(queue, null);
+        }
+        update.Invoke(null, null);
+        Check(Field<string>(open, "State") == "closed", "what closed meanwhile is settled right after");
+        runner.GetMethod("Reset", Static).Invoke(null, null);
+    }
 
     private static void CheckPodsLanded()
     {

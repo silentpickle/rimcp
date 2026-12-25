@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 
 - With **Unattended game setup** on, agents answer the game's question about a save made with other mods or on another version, with `answer_confirmation`. Until now `load_game` waited for the player.
 
+### Fixed
+
+- Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over.
+
 ## [2.1.0] - 2026-12-24
 
 ### Added

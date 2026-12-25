@@ -30,7 +30,7 @@ namespace RiMCP.Command
 
         public static void Update()
         {
-            if (active == null || LongEventHandler.ShouldWaitForEvent)
+            if (active == null || LongEventHandler.AnyEventNowOrWaiting)
             {
                 return;
             }

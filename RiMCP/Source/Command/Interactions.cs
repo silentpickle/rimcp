@@ -428,6 +428,11 @@ namespace RiMCP.Command
 
         public static void Update()
         {
+            // A load empties the old world while this still runs. What was open is settled once it is done.
+            if (LongEventHandler.AnyEventNowOrWaiting)
+            {
+                return;
+            }
             foreach (Interaction interaction in kept.Where(each => each.State == Interaction.Open).ToList())
             {
                 Observe(interaction);
