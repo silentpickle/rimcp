@@ -23,6 +23,8 @@ namespace RiMCP.Read
         public float? Range;
         // Whether an awake turret can hit a cell now; null for anything else.
         public System.Func<IntVec3, bool> Covers;
+        // How close someone may come before it wakes or wakes others; null when closeness does nothing.
+        public float? WakesWithin;
         // Attacks by itself, unlike a climate adjuster or an activator.
         public bool Attacks;
     }
@@ -83,6 +85,7 @@ namespace RiMCP.Read
                 Dto.Field("things", Things.Count),
                 Dto.Field("turrets", Nonzero(Things.Count(thing => thing.Range != null))),
                 Dto.Field("turretRange", Things.Max(thing => thing.Range)),
+                Dto.Field("wakesWithin", Things.Max(thing => thing.WakesWithin)),
                 Dto.Field("inReach", InReach(map)),
                 Dto.Field("position", ReadUtil.Cell(cells[0])),
                 Dto.Field("nearestColonyBuilding", CellGroups.NearestColonyBuilding(map, cells)?.ToDto()));
@@ -119,6 +122,7 @@ namespace RiMCP.Read
                 Dto.Field("state", HostileSites.StateName(kind[0].State)),
                 Dto.Field("ticksLeft", kind.Min(thing => thing.TicksLeft)),
                 Dto.Field("range", kind.Max(thing => thing.Range)),
+                Dto.Field("wakesWithin", kind.Max(thing => thing.WakesWithin)),
                 Dto.Field("cells", kind.Take(CellsPerKind).Select(thing => ReadUtil.Cell(thing.Cell)).ToArray()));
         }
 
@@ -141,7 +145,7 @@ namespace RiMCP.Read
         // Every site the player can see, the most urgent first.
         public static List<HostileSite> Of(Map map)
         {
-            List<HostileThing> things = HostileBuildings(map).Concat(SleepingPawns(map)).Select(Describe).ToList();
+            List<HostileThing> things = HostileBuildings(map).Concat(SleepingPawns(map)).Concat(Cocoons(map).Where(cocoon => PlayerSight.Sees(map, cocoon))).Select(Describe).ToList();
             return Join(things).Where(site => !IsSpent(site.State, site.Things.Any(thing => thing.Attacks))).OrderByDescending(site => site.Level).ThenByDescending(site => site.Things.Count).ToList();
         }
 
@@ -198,6 +202,13 @@ namespace RiMCP.Read
             return map.mapPawns.AllPawnsSpawned.Where(pawn => IsSleeping(pawn) && PawnReadService.Visible(map, pawn));
         }
 
+        // Insect cocoons: the game defines them as buildings but makes them plain things, so no list of buildings has them.
+        internal static IEnumerable<ThingWithComps> Cocoons(Map map)
+        {
+            return map.listerThings.ThingsInGroup(ThingRequestGroup.WakeUpDormant).OfType<ThingWithComps>()
+                .Where(thing => !(thing is Building) && !(thing is Pawn) && thing.HostileTo(Faction.OfPlayer));
+        }
+
         // A hostile pawn that is dormant, as a cluster's or an ancient complex's mechanoids are.
         public static bool IsSleeping(Pawn pawn)
         {
@@ -236,8 +247,20 @@ namespace RiMCP.Read
                 TicksLeft = ticksLeft,
                 Range = gun?.EffectiveRange,
                 Covers = gun == null || state != HostileState.Active || gun.ProjectileFliesOverhead() ? null : (System.Func<IntVec3, bool>)(cell => gun.CanHitTargetFrom(thing.Position, cell)),
+                WakesWithin = WakeRadius(thing as ThingWithComps, state),
                 Attacks = thing is IAttackTarget
             };
+        }
+
+        private static float? WakeRadius(ThingWithComps thing, HostileState state)
+        {
+            if (state != HostileState.Dormant)
+            {
+                return null;
+            }
+            CompWakeUpDormant waker = thing?.GetComp<CompWakeUpDormant>();
+            float? closest = waker == null || !waker.wakeUpIfTargetClose ? (float?)null : ((CompProperties_WakeUpDormant)waker.props).wakeUpCheckRadius;
+            return closest ?? thing?.GetComp<CompSendSignalOnMotion>()?.Props.radius;
         }
 
         private static HostileState StateNow(Thing thing)

@@ -146,6 +146,9 @@ internal static partial class Program
         Check((float)line["range"] == SiteLongRange, "the longest range is given: " + line["range"]);
         Check(((object[])line["cells"]).Length == KindCells, "the cells are capped");
         Check((string)line["state"] == "dormant", "the state is named in lower case: " + line["state"]);
+        SetFields(turrets[1], "WakesWithin", (float?)SiteShortRange);
+        line = (Dictionary<string, object>)Invoke("RiMCP.Read.HostileSite", "DescribeKind", HostileThings(turrets));
+        Check((float)line["wakesWithin"] == SiteShortRange, "how close is too close is given: " + line["wakesWithin"]);
     }
 
     private static void CheckBlazeGroups()

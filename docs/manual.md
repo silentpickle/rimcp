@@ -222,7 +222,7 @@ from the others, and who stands in a turret's reach. The digest adds the game's 
 
 `list_threats` `threats` has a row for each waking hostile pawn, manhunter, hunting predator and fire in
 the home area, and one `hostileSite` row for each mechanoid cluster, turret nest or hive, asleep or
-awake. Read a site's `state`, `ticksLeft` and `turretRange` before sending anyone past it.
+awake. Read a site's `state`, `ticksLeft`, `turretRange` and `wakesWithin` before sending anyone past it.
 
 ### Read controls shared by most reads
 
