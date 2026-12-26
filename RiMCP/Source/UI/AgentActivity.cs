@@ -83,7 +83,7 @@ namespace RiMCP.UI
             {
                 return;
             }
-            if (!decision && Busy())
+            if (!decision && !TakeMessageSlot())
             {
                 if (AgentOverlay.Showing)
                 {
@@ -121,7 +121,8 @@ namespace RiMCP.UI
             }
         }
 
-        private static bool Busy()
+        // False when this burst has shown all the messages it may.
+        private static bool TakeMessageSlot()
         {
             float now = Time.realtimeSinceStartup;
             while (shown.Count > 0 && now - shown.Peek() > BurstSeconds)
@@ -130,10 +131,10 @@ namespace RiMCP.UI
             }
             if (shown.Count >= BurstSize)
             {
-                return true;
+                return false;
             }
             shown.Enqueue(now);
-            return false;
+            return true;
         }
 
         // Kept in History only for decisions, with the game's own message type, so routine changes

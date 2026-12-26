@@ -81,8 +81,8 @@ impl Updates {
         !known && state.unreadable.as_deref() != Some(game)
     }
 
-    /// Takes the game's list, scoped as this proxy was set up. A scope naming a tool or group the
-    /// new list no longer has keeps the old list.
+    /// Takes the game's list, scoped as this proxy was set up. When the list can't be read, or the scope
+    /// names a tool or group it no longer has, the built-in list is used and this one isn't fetched again.
     pub fn adopt(&self, game: &str, manifest: Option<Manifest>) {
         let catalog = manifest.and_then(|manifest| {
             let allowed = manifest

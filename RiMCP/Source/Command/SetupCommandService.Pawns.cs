@@ -73,8 +73,6 @@ namespace RiMCP.Command
             public List<string> Unmet = new List<string>();
         }
 
-        // One native reroll per frame: a single reroll can generate several pawns, until the colony's
-        // required work types are covered. Each step first checks nobody else changed the setup.
         private sealed class Preference
         {
             public int Slot;
@@ -189,6 +187,8 @@ namespace RiMCP.Command
         }
 
         // Order first; preferences, rerolls, and names then refer to slots in the new order.
+        // One native reroll per frame: a single reroll can generate several pawns, until the colony's
+        // required work types are covered. Each step first checks nobody else changed the setup.
         private static IEnumerable<string> Rerolls(Operation operation, int[] order, List<Preference> preferences, List<Reroll> rerolls, NameEntry[] names, int own)
         {
             if (order != null)

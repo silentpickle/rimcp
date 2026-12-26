@@ -312,8 +312,6 @@ namespace RiMCP
             TooltipHandler.TipRegion(row, spec.Name + "\n\n" + spec.Description);
         }
 
-        // Labels centred vertically, or also right-aligned, measured rather than anchored, which keeps
-        // to the Unity modules the mod already references.
         // A button drawn from the game's button graphic, without the text-anchor parameter of
         // Widgets.ButtonText. An inactive button is dimmed and does nothing.
         private static bool Button(Rect rect, string label, bool active = true)
@@ -335,6 +333,8 @@ namespace RiMCP
             return Widgets.ButtonInvisible(rect);
         }
 
+        // Labels centred vertically, or also right-aligned, measured rather than anchored, which keeps
+        // to the Unity modules the mod already references.
         private static void LabelMiddle(Rect rect, string text)
         {
             Widgets.Label(new Rect(rect.x, rect.y + (rect.height - Text.LineHeight) / 2f, rect.width, Text.LineHeight), text);

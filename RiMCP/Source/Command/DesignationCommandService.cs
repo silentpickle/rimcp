@@ -290,10 +290,6 @@ namespace RiMCP.Command
             return plant != null && plant.def.plant.IsTree && plant.HarvestableNow;
         }
 
-        // One kind of order: the designator that checks and applies it, where to look up its targets
-        // by id, which things in a rectangle it applies to, when it already holds, and what to say
-        // when the designator refuses without a reason. The checks get the request's designator for
-        // orders, like cancel, that only the designator can judge.
         // "Forbade the steel", or what was asked, "Mark 3 trees for chopping"; things is null when
         // none were found.
         private static string Designated(string kind, string things, bool done)
@@ -535,6 +531,10 @@ namespace RiMCP.Command
             }
         }
 
+        // One kind of order: the designator that checks and applies it, where to look up its targets
+        // by id, which things in a rectangle it applies to, when it already holds, and what to say
+        // when the designator refuses without a reason. The checks get the request's designator for
+        // orders, like cancel, that only the designator can judge.
         private sealed class DesignationKind
         {
             public string Name;
