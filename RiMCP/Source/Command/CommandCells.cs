@@ -44,38 +44,37 @@ namespace RiMCP.Command
             }
             for (int i = 0; i < rects.Length; i++)
             {
-                CellRectBody rect = rects[i];
-                if (rect == null || !rect.X.HasValue || !rect.Z.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "[" + i + "]' needs x and z.");
-                }
-                int width = rect.Width ?? 1;
-                int height = rect.Height ?? 1;
-                if (width < 1 || height < 1 || width > MaxSide || height > MaxSide)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field '" + field + "[" + i + "]' width and height must be 1 to " + MaxSide + ".");
-                }
-                if (cells.Count + outside + width * height > MaxCells)
+                CellRect rect = Checked(rects[i], "Field '" + field + "[" + i + "]'");
+                if (cells.Count + outside + rect.Area > MaxCells)
                 {
                     throw new CommandException(HttpStatus.BadRequest, "The rectangles cover more than " + MaxCells + " cells; split the change into smaller calls.");
                 }
-                for (int x = rect.X.Value; x < rect.X.Value + width; x++)
-                {
-                    for (int z = rect.Z.Value; z < rect.Z.Value + height; z++)
-                    {
-                        IntVec3 cell = new IntVec3(x, 0, z);
-                        if (!cell.InBounds(map))
-                        {
-                            outside++;
-                        }
-                        else if (seen.Add(cell))
-                        {
-                            cells.Add(cell);
-                        }
-                    }
-                }
+                List<IntVec3> inside = Columns(rect).Where(cell => cell.InBounds(map)).ToList();
+                outside += rect.Area - inside.Count;
+                cells.AddRange(inside.Where(seen.Add));
             }
             return cells;
+        }
+
+        private static CellRect Checked(CellRectBody rect, string name)
+        {
+            if (rect == null || !rect.X.HasValue || !rect.Z.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, name + " needs x and z.");
+            }
+            int width = rect.Width ?? 1;
+            int height = rect.Height ?? 1;
+            if (width < 1 || height < 1 || width > MaxSide || height > MaxSide)
+            {
+                throw new CommandException(HttpStatus.BadRequest, name + " width and height must be 1 to " + MaxSide + ".");
+            }
+            return new CellRect(rect.X.Value, rect.Z.Value, width, height);
+        }
+
+        // Column by column, where CellRect's own Cells go row by row.
+        private static IEnumerable<IntVec3> Columns(CellRect rect)
+        {
+            return Enumerable.Range(rect.minX, rect.Width).SelectMany(x => Enumerable.Range(rect.minZ, rect.Height).Select(z => new IntVec3(x, 0, z)));
         }
 
     }
