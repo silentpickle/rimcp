@@ -49,7 +49,7 @@ namespace RiMCP.Read
                 {
                     continue;
                 }
-                string reason = option.disabled ? (string.IsNullOrEmpty(option.disabledReason) ? "Unavailable." : option.disabledReason.StripTags().Trim()) : null;
+                string reason = option.disabled ? GameText.DisabledReason(option.disabledReason) : null;
                 choices.Add(new LetterChoice(i, (choices.Count + 1).ToString(), text, reason));
             }
             return choices;

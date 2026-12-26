@@ -156,14 +156,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "No toggle '" + label + "'. Toggles: " + string.Join(", ", toggles.Select(Label).ToArray()) + ".");
             }
-            if (entry.Command.Disabled)
-            {
-                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
-            }
-            if (entry.Origin.Unsupported != null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
-            }
+            RequirePressable(entry);
             return entry;
         }
 

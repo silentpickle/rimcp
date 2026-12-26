@@ -100,6 +100,23 @@ namespace RiMCP.Command
             }
         }
 
+        // Refused for this reason, or not at all when there is none.
+        public static void Refuse(string reason)
+        {
+            if (reason != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, reason);
+            }
+        }
+
+        public static void RequireField(object value, string field)
+        {
+            if (value == null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Missing required field '" + field + "'.");
+            }
+        }
+
         public static string ValidateRequestId(string requestId)
         {
             if (requestId != null && (requestId.Trim().Length == 0 || requestId.Length > RequestIdShape.MaxLength))

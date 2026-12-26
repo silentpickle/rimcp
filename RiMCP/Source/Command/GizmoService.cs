@@ -210,7 +210,7 @@ namespace RiMCP.Command
                 return;
             }
             Dictionary<string, object> targeting = (Dictionary<string, object>)value;
-            Refuse((targeting["targeting"] as string) == AimedOptions.Given ? null : targeting["reason"] as string);
+            CommandUtil.Refuse((targeting["targeting"] as string) == AimedOptions.Given ? null : targeting["reason"] as string);
             data.Remove("targeting");
             foreach (string kept in TargetReply.Where(targeting.ContainsKey))
             {
@@ -408,14 +408,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "No button '" + body.Gizmo + "'.");
             }
-            if (entry.Command.Disabled)
-            {
-                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
-            }
-            if (entry.Origin.Unsupported != null)
-            {
-                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
-            }
+            RequirePressable(entry);
             return entry;
         }
 
@@ -529,6 +522,18 @@ namespace RiMCP.Command
             return ability != null && ability.Ability.verb.DestinationSelector != null;
         }
 
+        private static void RequirePressable(GizmoEntry entry)
+        {
+            if (entry.Command.Disabled)
+            {
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is unavailable" + (string.IsNullOrEmpty(entry.Command.disabledReason) ? "." : ": " + entry.Command.disabledReason.StripTags()));
+            }
+            if (entry.Origin.Unsupported != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, "'" + Label(entry) + "' is not supported: " + entry.Origin.Unsupported);
+            }
+        }
+
         private static string Label(GizmoEntry entry)
         {
             return Label(entry.Command);
@@ -537,14 +542,6 @@ namespace RiMCP.Command
         private static string Label(Verse.Command command)
         {
             return (command.LabelCap ?? command.GetType().Name).StripTags();
-        }
-
-        private static void Refuse(string reason)
-        {
-            if (reason != null)
-            {
-                throw new CommandException(HttpStatus.Conflict, reason);
-            }
         }
 
         [DataContract]

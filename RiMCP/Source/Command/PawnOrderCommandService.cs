@@ -317,7 +317,7 @@ namespace RiMCP.Command
             // has carried out finds the item. Another pawn's gear never does.
             if (order.Target == TargetKind.Item)
             {
-                Thing own = OwnGear(pawn).FirstOrDefault(thing => thing.ThingID == body.TargetId || thing.GetUniqueLoadID() == body.TargetId);
+                Thing own = OwnGear(pawn).FirstOrDefault(thing => thing.HasId(body.TargetId));
                 if (own != null)
                 {
                     return own;

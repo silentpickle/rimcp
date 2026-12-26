@@ -6,6 +6,7 @@ using System.Runtime.Serialization;
 using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Command
@@ -342,7 +343,7 @@ namespace RiMCP.Command
                     throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs a colonist to accept it; give accepter, one of its accepters in list_quests.");
                 }
                 accepter = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoSuspended
-                    .FirstOrDefault(pawn => pawn.ThingID == body.Accepter || pawn.GetUniqueLoadID() == body.Accepter);
+                    .FirstOrDefault(pawn => pawn.HasId(body.Accepter));
                 if (accepter == null)
                 {
                     throw new CommandException(HttpStatus.NotFound, "No free colonist '" + body.Accepter + "'.");

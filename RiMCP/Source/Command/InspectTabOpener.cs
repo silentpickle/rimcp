@@ -35,9 +35,9 @@ namespace RiMCP.Command
             string label = LabelOf(target);
             AgentLog.About("Open the " + (asked ?? "inspect") + " tab of " + label, target);
             Press.Check(new ActionOrigin());
-            Refuse(WindowDialog.Unreadable());
-            Refuse(NotShown(CameraInspect.OfWorld(target), InspectTabs.WorldShown(), SamePlace(target)));
-            Refuse(PlayersTurn(CameraWatch.HoldRemaining(Time.realtimeSinceStartup), WindowTurns.PlayerActing()));
+            CommandUtil.Refuse(WindowDialog.Unreadable());
+            CommandUtil.Refuse(NotShown(CameraInspect.OfWorld(target), InspectTabs.WorldShown(), SamePlace(target)));
+            CommandUtil.Refuse(PlayersTurn(CameraWatch.HoldRemaining(Time.realtimeSinceStartup), WindowTurns.PlayerActing()));
             RequireNoneOpen();
             PlayerSelection before = new PlayerSelection();
             bool opened = false;
@@ -47,10 +47,10 @@ namespace RiMCP.Command
                 InspectTabBase tab = TabNamed(asked, label);
                 ActionOrigin origin = GameActions.Of(new[] { tab.GetType() });
                 Press.Check(origin);
-                Refuse(WindowDialog.Bar(tab.GetType()));
+                CommandUtil.Refuse(WindowDialog.Bar(tab.GetType()));
                 InspectTabs.Show(InspectTabs.Pane(), tab);
                 opened = InspectTabs.OpenNow(InspectTabs.Pane()) == tab;
-                Refuse(opened ? null : "The game did not open it.");
+                CommandUtil.Refuse(opened ? null : "The game did not open it.");
                 return Report(tab, label, selected, before, origin);
             }
             finally
@@ -71,7 +71,7 @@ namespace RiMCP.Command
         public static void RequireNoDialog()
         {
             Interaction ours = OpenDialog();
-            Refuse(ours == null ? null : "Your " + ours.Subject + " is still open as " + ours.Id + "; close it first with answer_dialog and cancel.");
+            CommandUtil.Refuse(ours == null ? null : "Your " + ours.Subject + " is still open as " + ours.Id + "; close it first with answer_dialog and cancel.");
         }
 
         // The tool that does what a tab does in fewer calls, or null.
@@ -149,7 +149,7 @@ namespace RiMCP.Command
             }
             MainButtonDef showsPane = InspectTabs.WorldShown() ? null : MainButtonDefOf.Inspect;
             InspectTabBase open = main == showsPane ? InspectTabs.OpenNow(InspectTabs.Pane()) : null;
-            Refuse(open == null ? null : "The player's screen has the " + InspectTabs.Name(open) + " inspect tab open. If focus_camera opened it for viewers, close it there with inspect none; else it is the player's, so try again when they close it.");
+            CommandUtil.Refuse(open == null ? null : "The player's screen has the " + InspectTabs.Name(open) + " inspect tab open. If focus_camera opened it for viewers, close it there with inspect none; else it is the player's, so try again when they close it.");
         }
 
         private static InspectTabBase TabNamed(string asked, string label)
@@ -178,14 +178,6 @@ namespace RiMCP.Command
             AgentLog.Done("Opened the " + subject, thing);
             FollowUps.Offer(data, OpenWindowService.Tool, subject, new InspectTabDialog(selected, before).Adapter(), thing, origin);
             return new CommandResult(true, data);
-        }
-
-        private static void Refuse(string reason)
-        {
-            if (reason != null)
-            {
-                throw new CommandException(HttpStatus.Conflict, reason);
-            }
         }
     }
 }

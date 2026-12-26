@@ -163,10 +163,7 @@ namespace RiMCP.Command
 
         private static CommandResult SetSelfTend(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
-            if (!body.Enabled.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
-            }
+            CommandUtil.RequireField(body.Enabled, "enabled");
 
             Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.SelfTend);
             Attempt(pawn, "self-tend");

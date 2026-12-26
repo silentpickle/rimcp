@@ -14,6 +14,9 @@ namespace RiMCP.Command
     // The ideoligion screens: classic, a preset, a saved one, or a custom one created and edited.
     internal static partial class SetupCommandService
     {
+        // The screen's own list of ways to choose; null when this game version has none.
+        private static readonly Type PresetSelection = typeof(Page_ChooseIdeoPreset).GetNestedType("PresetSelection", System.Reflection.BindingFlags.NonPublic);
+
         public static BridgeResponse SetIdeoligion(BridgeRequest request, RouteMatch route)
         {
             IdeoligionBody body = CommandUtil.ReadBody<IdeoligionBody>(request);
@@ -25,8 +28,7 @@ namespace RiMCP.Command
             Page_ChooseIdeoPreset page = SetupController.Require<Page_ChooseIdeoPreset>(SetupController.Ideoligion);
             SetupController.RequireRevision(body.ExpectedRevision);
             string mode = (body.Mode ?? "").Trim();
-            Type selection = typeof(Page_ChooseIdeoPreset).GetNestedType("PresetSelection", System.Reflection.BindingFlags.NonPublic);
-            if (selection == null)
+            if (PresetSelection == null)
             {
                 throw new CommandException(HttpStatus.NotImplemented, "This game version's ideoligion screen cannot be driven; choose in game.");
             }
@@ -34,7 +36,7 @@ namespace RiMCP.Command
             List<MemeDef> customMemes = null;
             if (string.Equals(mode, "classic", StringComparison.OrdinalIgnoreCase))
             {
-                SetupController.Set(page, "presetSelection", Enum.Parse(selection, "Classic"));
+                SetupController.Set(page, "presetSelection", Enum.Parse(PresetSelection, "Classic"));
             }
             else if (string.Equals(mode, "preset", StringComparison.OrdinalIgnoreCase))
             {
@@ -52,7 +54,7 @@ namespace RiMCP.Command
                         throw new CommandException(HttpStatus.BadRequest, "Field 'structure' must be a structure meme the player faction may use; get_setup lists them.");
                     }
                 }
-                SetupController.Set(page, "presetSelection", Enum.Parse(selection, "Preset"));
+                SetupController.Set(page, "presetSelection", Enum.Parse(PresetSelection, "Preset"));
                 SetupController.Set(page, "selectedIdeo", preset);
                 SetupController.Set(page, "selectedStructure", structure);
             }
@@ -70,7 +72,7 @@ namespace RiMCP.Command
                 {
                     throw new CommandException(HttpStatus.Conflict, "The meme dialog would not accept these memes: " + string.Join(" ", problems.ToArray()));
                 }
-                SetupController.Set(page, "presetSelection", Enum.Parse(selection, fluid ? "CustomFluid" : "CustomFixed"));
+                SetupController.Set(page, "presetSelection", Enum.Parse(PresetSelection, fluid ? "CustomFluid" : "CustomFixed"));
             }
             else
             {
@@ -145,14 +147,13 @@ namespace RiMCP.Command
                 {
                     throw new CommandException(HttpStatus.NotFound, "Field 'file' must name a saved ideoligion; get_setup lists them.");
                 }
-                Type selection = typeof(Page_ChooseIdeoPreset).GetNestedType("PresetSelection", System.Reflection.BindingFlags.NonPublic);
                 System.Reflection.MethodInfo pick = typeof(Dialog_IdeoList_Load).GetMethod("DoFileInteraction", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
-                if (selection == null || pick == null)
+                if (PresetSelection == null || pick == null)
                 {
                     throw new CommandException(HttpStatus.NotImplemented, "This game version's saved ideoligions cannot be loaded here; choose the file in game.");
                 }
                 int own = SetupController.Revision;
-                return operation => LoadSaved(operation, page, file, Enum.Parse(selection, "Load"), pick, own);
+                return operation => LoadSaved(operation, page, file, Enum.Parse(PresetSelection, "Load"), pick, own);
             }, "saved", body.File, body.ExpectedRevision);
         }
 

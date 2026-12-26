@@ -27,10 +27,7 @@ namespace RiMCP.Command
 
         private static CommandResult SetSwitch(CommandContext context, string pawnId, SetPawnAssignmentBody body, string kind)
         {
-            if (!body.Enabled.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
-            }
+            CommandUtil.RequireField(body.Enabled, "enabled");
             AnimalSwitch each = Switches[kind];
             Pawn pawn = ResolveFor(context, pawnId, kind);
             Attempt(pawn, each.Words);

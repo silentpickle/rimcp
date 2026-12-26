@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Read
@@ -24,7 +25,7 @@ namespace RiMCP.Read
             entries.Reverse();
             IEnumerable<LogEntry> source = entries
                 .Where(entry => level == "all" || entry.Level == level)
-                .Where(entry => query.Length == 0 || Contains(entry.Message, query) || Contains(entry.StackTrace, query));
+                .Where(entry => query.Length == 0 || GameText.Mentions(entry.Message, query) || GameText.Mentions(entry.StackTrace, query));
             Page<LogEntry> page = new Page<LogEntry>(source, context.Request);
 
             return ReadEnvelope.Ok(context, Dto.Obj(
@@ -58,11 +59,6 @@ namespace RiMCP.Read
                 }
             }
             throw new BridgeException(HttpStatus.ServiceUnavailable, "The game log is busy. Try again shortly.");
-        }
-
-        private static bool Contains(string value, string query)
-        {
-            return value != null && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private sealed class LogEntry

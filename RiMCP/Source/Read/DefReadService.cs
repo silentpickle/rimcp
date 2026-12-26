@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using Verse;
 using Verse.AI;
 
@@ -310,9 +311,9 @@ namespace RiMCP.Read
             {
                 return true;
             }
-            return ContainsIgnoreCase(def.defName, query) ||
-                   ContainsIgnoreCase(def.label, query) ||
-                   ContainsIgnoreCase(def.description, query);
+            return GameText.Mentions(def.defName, query) ||
+                   GameText.Mentions(def.label, query) ||
+                   GameText.Mentions(def.description, query);
         }
 
         private static bool MatchesCategory(Def def, string category)
@@ -325,18 +326,13 @@ namespace RiMCP.Read
             if (thing != null)
             {
                 string categoryName;
-                if (ThingCategoryNames.TryGetValue(thing.category, out categoryName) && ContainsIgnoreCase(categoryName, category))
+                if (ThingCategoryNames.TryGetValue(thing.category, out categoryName) && GameText.Mentions(categoryName, category))
                 {
                     return true;
                 }
-                return thing.thingCategories != null && thing.thingCategories.Any(cat => ContainsIgnoreCase(cat.defName, category));
+                return thing.thingCategories != null && thing.thingCategories.Any(cat => GameText.Mentions(cat.defName, category));
             }
-            return ContainsIgnoreCase(def.GetType().Name, category);
-        }
-
-        private static bool ContainsIgnoreCase(string text, string needle)
-        {
-            return text != null && text.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
+            return GameText.Mentions(def.GetType().Name, category);
         }
 
         private static object SerializeDef(Def def, ReadDetail detail)

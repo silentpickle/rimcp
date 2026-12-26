@@ -5,6 +5,7 @@ using System.Reflection;
 using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Command;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Read
@@ -119,7 +120,7 @@ namespace RiMCP.Read
             {
                 return entries;
             }
-            return entries.Where(entry => Contains(entry.stat?.defName, search) || Contains(entry.LabelCap, search));
+            return entries.Where(entry => GameText.Mentions(entry.stat?.defName, search) || GameText.Mentions(entry.LabelCap, search));
         }
 
         private static BridgeResponse Card(InfoSubject subject, StatRequest statRequest, Page<StatDrawEntry> page)
@@ -210,11 +211,6 @@ namespace RiMCP.Read
         {
             return type == null ? null : Dto.Obj(Dto.Field("class", type.FullName),
                 Dto.Field("mod", GameActions.IsGame(type.Assembly) ? "RimWorld" : GameActions.ModName(type.Assembly)));
-        }
-
-        private static bool Contains(string text, string query)
-        {
-            return text != null && text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }

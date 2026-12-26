@@ -6,6 +6,7 @@ using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
 using RiMCP.Shared;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Command
@@ -309,7 +310,7 @@ namespace RiMCP.Command
         private static StorageTarget FindStorageBuilding(Map map, string buildingId)
         {
             Building building = map.listerBuildings.allBuildingsColonist
-                .FirstOrDefault(candidate => candidate is IStoreSettingsParent && (candidate.ThingID == buildingId || candidate.GetUniqueLoadID() == buildingId));
+                .FirstOrDefault(candidate => candidate is IStoreSettingsParent && candidate.HasId(buildingId));
             if (building == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "Storage building not found.");

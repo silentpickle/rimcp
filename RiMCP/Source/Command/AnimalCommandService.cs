@@ -114,16 +114,15 @@ namespace RiMCP.Command
             }
 
             Dictionary<string, bool> currentWanted = WantedByDefName(pawn, allTrainables);
-            object[] changedTrainables = allTrainables
-                .Where(def => previousWanted[def.defName] != currentWanted[def.defName])
+            var changedDefs = allTrainables.Where(def => previousWanted[def.defName] != currentWanted[def.defName]).ToList();
+            object[] changedTrainables = changedDefs
                 .Select(def => Dto.Obj(
                     Dto.Field("trainable", CommandUtil.DefSummary(def)),
                     Dto.Field("previousWanted", previousWanted[def.defName]),
                     Dto.Field("wanted", currentWanted[def.defName])))
                 .ToArray();
 
-            List<string> trainingChanges = allTrainables
-                .Where(def => previousWanted[def.defName] != currentWanted[def.defName])
+            List<string> trainingChanges = changedDefs
                 .Select(def => ReadUtil.DefLabel(def) + (currentWanted[def.defName] ? " on" : " off"))
                 .ToList();
             if (trainingChanges.Count > 0)

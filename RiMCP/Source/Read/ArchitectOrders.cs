@@ -117,12 +117,7 @@ namespace RiMCP.Read
 
         private static bool Matches(MenuOrder order, string query)
         {
-            return string.IsNullOrWhiteSpace(query) || Contains(order.Name, query) || Contains(order.Label, query);
-        }
-
-        private static bool Contains(string text, string query)
-        {
-            return text != null && text.IndexOf(query.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+            return string.IsNullOrWhiteSpace(query) || GameText.Mentions(order.Name, query.Trim()) || GameText.Mentions(order.Label, query.Trim());
         }
 
         internal static Dictionary<string, object> Row(MenuOrder order)

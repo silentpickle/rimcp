@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Read
@@ -172,7 +173,7 @@ namespace RiMCP.Read
 
         private static bool Matches(string value, string query)
         {
-            return string.IsNullOrWhiteSpace(query) || (value ?? "").IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+            return string.IsNullOrWhiteSpace(query) || GameText.Mentions(value, query);
         }
 
         private sealed class ModSnapshot

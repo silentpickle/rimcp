@@ -58,10 +58,7 @@ namespace RiMCP.Command
 
         private static CommandResult SetExtraction(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
-            if (!body.Enabled.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
-            }
+            CommandUtil.RequireField(body.Enabled, "enabled");
             Pawn entity = ResolveFor(context, pawnId, PawnSettingRules.ExtractBioferrite);
             Attempt(entity, "bioferrite extraction");
             CompHoldingPlatformTarget held = HeldTarget(entity);
@@ -121,10 +118,7 @@ namespace RiMCP.Command
 
         private static CommandResult SetBabyFood(CommandContext context, string pawnId, SetPawnAssignmentBody body)
         {
-            if (!body.Enabled.HasValue)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Missing required field 'enabled'.");
-            }
+            CommandUtil.RequireField(body.Enabled, "enabled");
             ThingDef food = CommandUtil.ResolveDef<ThingDef>(body.FoodDefName, "foodDefName", "Food");
             List<ThingDef> foods = ITab_Pawn_Feeding.BabyConsumableFoods;
             if (!foods.Contains(food))

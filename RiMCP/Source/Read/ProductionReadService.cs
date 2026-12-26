@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Read
@@ -47,8 +48,7 @@ namespace RiMCP.Read
             ReadContext context = ReadContext.FromMap(request);
             string id = route["id"];
 
-            WorkshopRecord record = WorkshopRecords(context.Map)
-                .FirstOrDefault(item => item.Workbench.ThingID == id || item.Workbench.GetUniqueLoadID() == id);
+            WorkshopRecord record = FindWorkshop(context.Map, id);
             if (record == null)
             {
                 return BridgeResponse.Error(HttpStatus.NotFound, "Workshop not found.");
@@ -85,23 +85,12 @@ namespace RiMCP.Read
                 return null;
             }
             return WorkshopRecords(map)
-                .FirstOrDefault(item => item.Workbench.ThingID == id || item.Workbench.GetUniqueLoadID() == id);
+                .FirstOrDefault(item => item.Workbench.HasId(id));
         }
 
         public static IEnumerable<BillRecord> BillRecords(Map map)
         {
-            foreach (Building building in map.listerBuildings.allBuildingsColonist)
-            {
-                IBillGiver giver = building as IBillGiver;
-                if (giver == null || giver.BillStack == null)
-                {
-                    continue;
-                }
-                foreach (Bill bill in giver.BillStack.Bills)
-                {
-                    yield return new BillRecord(building, giver, bill);
-                }
-            }
+            return WorkshopRecords(map).SelectMany(shop => shop.Giver.BillStack.Bills.Select(bill => new BillRecord(shop.Workbench, shop.Giver, bill)));
         }
 
         public static IEnumerable<WorkshopRecord> WorkshopRecords(Map map)

@@ -35,7 +35,7 @@ namespace RiMCP.Command
             {
                 return null;
             }
-            return string.IsNullOrEmpty(reason) ? "Unavailable." : GameText.Clean(reason);
+            return GameText.DisabledReason(reason);
         }
     }
 }

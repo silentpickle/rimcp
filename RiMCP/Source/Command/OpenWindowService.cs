@@ -59,8 +59,8 @@ namespace RiMCP.Command
             {
                 return OpenRecharge(context, body);
             }
-            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
-            Refuse(DebugSettings.godMode ? "God mode is on, and tabs and information cards then have development buttons that look like the game's own. Try again once the player turns it off." : null);
+            CommandUtil.Refuse(WindowAccess.Closed(BridgeRuntime.Access));
+            CommandUtil.Refuse(DebugSettings.godMode ? "God mode is on, and tabs and information cards then have development buttons that look like the game's own. Try again once the player turns it off." : null);
             if (body.Rename == true)
             {
                 return OpenRename(context, body.ThingId);
@@ -130,9 +130,9 @@ namespace RiMCP.Command
             AgentLog.About("Open the " + label + " tab");
             ActionOrigin origin = GameActions.Of(new[] { tab.tabWindowClass });
             Press.Check(origin);
-            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
+            CommandUtil.Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             InspectTabOpener.RequireNoDialog();
-            Refuse(tab.closesWorldView && InspectTabs.WorldShown() ? "The world view is on the player's screen, and this tab would close it. Show the colony first with focus_camera." : null);
+            CommandUtil.Refuse(tab.closesWorldView && InspectTabs.WorldShown() ? "The world view is on the player's screen, and this tab would close it. Show the colony first with focus_camera." : null);
             MainButtonDef open = Find.MainTabsRoot.OpenTab;
             if (open != null && open != MainButtonDefOf.Inspect)
             {
@@ -148,7 +148,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "The player has the " + Clean(open.LabelCap.Resolve()) + " tab open, and only one can be; try again when they close it.");
             }
-            Refuse(owner.Tool == Tool ? "Your " + Clean(open.LabelCap.Resolve()) + " tab is still open as " + owner.Id + "; close it first with answer_dialog and cancel." : null);
+            CommandUtil.Refuse(owner.Tool == Tool ? "Your " + Clean(open.LabelCap.Resolve()) + " tab is still open as " + owner.Id + "; close it first with answer_dialog and cancel." : null);
         }
 
         private static CommandResult OpenRecharge(CommandContext context, OpenWindowBody body)
@@ -156,7 +156,7 @@ namespace RiMCP.Command
             Pawn mechanitor = CommandUtil.ResolvePlayerControlledPawn(context, body.MechanitorId);
             AgentLog.About("Open recharge settings", mechanitor);
             MechanitorControlGroup group = MechGroupService.GroupFor(mechanitor, body.Group);
-            Refuse(WindowAccess.Closed(BridgeRuntime.Access));
+            CommandUtil.Refuse(WindowAccess.Closed(BridgeRuntime.Access));
             return Report("Opened recharge settings", "Recharge settings", new ActionOrigin(), mechanitor, () => Find.WindowStack.Add(new Dialog_RechargeSettings(group)));
         }
 
@@ -177,7 +177,7 @@ namespace RiMCP.Command
             string label = Clean(thing.LabelShortCap);
             AgentLog.About("Rename " + label, thing);
             Window window = RenameButton.For(thing);
-            Refuse(window == null ? "The game has no rename button for " + label + ". A colonist's is in the Bio tab: open_window with inspect character." : null);
+            CommandUtil.Refuse(window == null ? "The game has no rename button for " + label + ". A colonist's is in the Bio tab: open_window with inspect character." : null);
             return Report("Opened the rename window of " + label, "Rename " + label, new ActionOrigin(), thing.Spawned ? thing : null, () => Find.WindowStack.Add(window));
         }
 
@@ -201,7 +201,7 @@ namespace RiMCP.Command
                 return;
             }
             Interaction owner = Interactions.OwnerOf(open);
-            Refuse(owner == null ? "The player has an information card open, and only one can be; try again when they close it."
+            CommandUtil.Refuse(owner == null ? "The player has an information card open, and only one can be; try again when they close it."
                 : "An information card is already open as " + owner.Id + "; close it first with answer_dialog and cancel.");
         }
 
@@ -255,8 +255,8 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.NotFound, "No main tab '" + name + "'. The tabs are " + string.Join(", ", tabs.Where(Offered).Select(def => def.defName).ToArray()) + ".");
             }
-            Refuse(ShutReason(tab.defName, tab.tabWindowClass));
-            Refuse(tab.Worker.Visible && !tab.Worker.Disabled ? null : "The game does not offer the " + tab.defName + " tab now.");
+            CommandUtil.Refuse(ShutReason(tab.defName, tab.tabWindowClass));
+            CommandUtil.Refuse(tab.Worker.Visible && !tab.Worker.Disabled ? null : "The game does not offer the " + tab.defName + " tab now.");
             return tab;
         }
 
@@ -274,14 +274,6 @@ namespace RiMCP.Command
         private static bool Named(MainButtonDef tab, string name)
         {
             return string.Equals(tab.defName, name.Trim(), StringComparison.OrdinalIgnoreCase) || string.Equals(Clean(tab.LabelCap.Resolve()), name.Trim(), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static void Refuse(string reason)
-        {
-            if (reason != null)
-            {
-                throw new CommandException(HttpStatus.Conflict, reason);
-            }
         }
     }
 }

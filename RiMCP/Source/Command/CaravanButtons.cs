@@ -76,7 +76,7 @@ namespace RiMCP.Command
             {
                 return null;
             }
-            return string.IsNullOrEmpty(command.disabledReason) ? "Unavailable." : GameText.Clean(command.disabledReason);
+            return GameText.DisabledReason(command.disabledReason);
         }
 
         private static string Unsupported(Verse.Command command)
