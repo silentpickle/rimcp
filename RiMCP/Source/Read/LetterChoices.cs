@@ -38,15 +38,7 @@ namespace RiMCP.Read
 
         public static List<LetterChoice> Of(ChoiceLetter letter)
         {
-            List<DiaOption> options;
-            try
-            {
-                options = letter.Choices.ToList();
-            }
-            catch (Exception)
-            {
-                return new List<LetterChoice>();
-            }
+            List<DiaOption> options = Guarded.Read("a " + letter.GetType().Name + "'s choices", () => letter.Choices.ToList(), new List<DiaOption>());
             string[] viewOnly = ViewOnlyKeys.Select(key => key.Translate().ToString()).ToArray();
             List<LetterChoice> choices = new List<LetterChoice>();
             for (int i = 0; i < options.Count; i++)

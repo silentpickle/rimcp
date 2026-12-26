@@ -127,14 +127,7 @@ namespace RiMCP.Read
         // heavily modded game's list is many kilobytes, and list_mods reads it in full.
         private static object SerializeMods(bool all)
         {
-            List<ModContentPack> mods = new List<ModContentPack>();
-            try
-            {
-                mods.AddRange(LoadedModManager.RunningModsListForReading);
-            }
-            catch
-            {
-            }
+            List<ModContentPack> mods = LoadedModManager.RunningModsListForReading;
             Func<ModContentPack, object> summary = mod => Dto.Obj(Dto.Field("name", mod.Name), Dto.Field("packageId", mod.PackageId));
             List<ModContentPack> official = mods.Where(mod => mod.PackageId != null && mod.PackageId.StartsWith("ludeon.", StringComparison.OrdinalIgnoreCase)).ToList();
             return Dto.Obj(

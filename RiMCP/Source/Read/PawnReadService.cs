@@ -343,18 +343,16 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            string report = null;
-            try
-            {
-                report = pawn.CurJob == null ? null : pawn.CurJob.GetReport(pawn);
-            }
-            catch
-            {
-            }
             return Dto.Obj(
                 Dto.Field("defName", jobDef.defName),
                 Dto.Field("label", ReadUtil.DefLabel(jobDef)),
-                Dto.Field("report", report));
+                Dto.Field("report", JobReport(pawn)));
+        }
+
+        // What the pawn is doing, in the game's words.
+        public static string JobReport(Pawn pawn)
+        {
+            return pawn.CurJob == null ? null : Guarded.Read("a " + pawn.CurJob.def.defName + " job's report", () => pawn.CurJob.GetReport(pawn), null);
         }
 
         // Orders waiting behind the current job, such as shift-click orders, in the order they run.
@@ -591,21 +589,7 @@ namespace RiMCP.Read
             List<object> work = new List<object>();
             foreach (WorkTypeDef workType in DefDatabase<WorkTypeDef>.AllDefsListForReading.OrderBy(def => def.naturalPriority))
             {
-                bool disabled = false;
-                bool active = false;
-                int priority = 0;
-                try
-                {
-                    disabled = pawn.WorkTypeIsDisabled(workType);
-                    if (!disabled)
-                    {
-                        active = pawn.workSettings.WorkIsActive(workType);
-                        priority = pawn.workSettings.GetPriority(workType);
-                    }
-                }
-                catch
-                {
-                }
+                (bool disabled, bool active, int priority) = Guarded.Read(workType.defName + " work", () => WorkState(pawn, workType), default);
                 work.Add(Dto.Obj(
                     Dto.Field("defName", workType.defName),
                     Dto.Field("label", ReadUtil.DefLabel(workType)),
@@ -615,6 +599,13 @@ namespace RiMCP.Read
                     Dto.Field("priority", priority)));
             }
             return work;
+        }
+
+        private static (bool disabled, bool active, int priority) WorkState(Pawn pawn, WorkTypeDef workType)
+        {
+            return pawn.WorkTypeIsDisabled(workType)
+                ? (true, false, 0)
+                : (false, pawn.workSettings.WorkIsActive(workType), pawn.workSettings.GetPriority(workType));
         }
 
         public static object SerializeSchedule(Pawn pawn)
@@ -778,19 +769,9 @@ namespace RiMCP.Read
                 wanted = pawn.training.GetWanted(trainable);
             }
 
-            bool canBeTrained = false;
-            bool assignable = false;
-            string rejectionReason = null;
-            try
-            {
-                canBeTrained = pawn.training.CanBeTrained(trainable);
-                AcceptanceReport report = pawn.training.CanAssignToTrain(trainable);
-                assignable = report.Accepted;
-                rejectionReason = report.Accepted ? null : report.Reason;
-            }
-            catch
-            {
-            }
+            string training = trainable.defName + " training";
+            bool canBeTrained = Guarded.Read(training, () => pawn.training.CanBeTrained(trainable), false);
+            AcceptanceReport assignable = Guarded.Read(training, () => pawn.training.CanAssignToTrain(trainable), AcceptanceReport.WasRejected);
 
             return Dto.Obj(
                 Dto.Field("defName", trainable.defName),
@@ -798,8 +779,8 @@ namespace RiMCP.Read
                 Dto.Field("wanted", wanted),
                 Dto.Field("learned", pawn.training.HasLearned(trainable)),
                 Dto.Field("canBeTrained", canBeTrained),
-                Dto.Field("assignable", assignable),
-                Dto.Field("rejectionReason", rejectionReason));
+                Dto.Field("assignable", assignable.Accepted),
+                Dto.Field("rejectionReason", assignable.Accepted ? null : assignable.Reason));
         }
 
         public static object SerializeGear(Pawn pawn)

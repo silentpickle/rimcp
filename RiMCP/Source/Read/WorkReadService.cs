@@ -106,17 +106,7 @@ namespace RiMCP.Read
             return DefDatabase<WorkTypeDef>.AllDefsListForReading
                 .OrderBy(def => pawn.workSettings.GetPriority(def) == 0 ? 99 : pawn.workSettings.GetPriority(def))
                 .ThenBy(def => def.naturalPriority)
-                .Where(def =>
-                {
-                    try
-                    {
-                        return !pawn.WorkTypeIsDisabled(def) && pawn.workSettings.WorkIsActive(def);
-                    }
-                    catch
-                    {
-                        return false;
-                    }
-                })
+                .Where(def => Guarded.Read(def.defName + " work", () => !pawn.WorkTypeIsDisabled(def) && pawn.workSettings.WorkIsActive(def), false))
                 .Select(def => Dto.Obj(
                     Dto.Field("defName", def.defName),
                     Dto.Field("priority", pawn.workSettings.GetPriority(def))))

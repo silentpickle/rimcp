@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -126,8 +127,8 @@ namespace RiMCP.Read
                 : record.Giver.BillStack.Bills.ToList();
 
             Dictionary<string, object> dto = SummaryDto.ThingWithPosition(record.Workbench);
-            dto["usableForBills"] = CurrentlyUsableForBills(record.Giver);
-            dto["usableAfterFueling"] = UsableForBillsAfterFueling(record.Giver);
+            dto["usableForBills"] = Usable(record, giver => giver.CurrentlyUsableForBills());
+            dto["usableAfterFueling"] = Usable(record, giver => giver.UsableForBillsAfterFueling());
             dto["currentBillCount"] = bills.Count;
             dto["availableRecipeCount"] = recipes.Count;
 
@@ -202,38 +203,12 @@ namespace RiMCP.Read
 
         public static IEnumerable<RecipeDef> AvailableRecipes(ThingDef workbenchDef)
         {
-            IEnumerable<RecipeDef> recipes = null;
-            try
+            if (workbenchDef == null)
             {
-                recipes = workbenchDef == null ? null : workbenchDef.AllRecipes;
+                return Enumerable.Empty<RecipeDef>();
             }
-            catch
-            {
-            }
-            if (recipes == null)
-            {
-                yield break;
-            }
-
-            foreach (RecipeDef recipe in recipes)
-            {
-                if (recipe == null)
-                {
-                    continue;
-                }
-                bool available = false;
-                try
-                {
-                    available = recipe.AvailableNow;
-                }
-                catch
-                {
-                }
-                if (available)
-                {
-                    yield return recipe;
-                }
-            }
+            return Guarded.Read(workbenchDef.defName + "'s recipes", () => workbenchDef.AllRecipes, new List<RecipeDef>())
+                .Where(recipe => recipe != null && Guarded.Read("whether " + recipe.defName + " is available", () => recipe.AvailableNow, false));
         }
 
         private static object SerializeRecipe(RecipeDef recipe, ReadDetail detail)
@@ -272,28 +247,10 @@ namespace RiMCP.Read
                     Dto.Field("filterSummary", ingredient.filter == null ? null : ingredient.filter.Summary))).ToArray();
         }
 
-        private static object CurrentlyUsableForBills(IBillGiver giver)
+        // Null when it can't be told.
+        private static object Usable(WorkshopRecord record, Func<IBillGiver, bool> ask)
         {
-            try
-            {
-                return giver.CurrentlyUsableForBills();
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private static object UsableForBillsAfterFueling(IBillGiver giver)
-        {
-            try
-            {
-                return giver.UsableForBillsAfterFueling();
-            }
-            catch
-            {
-                return null;
-            }
+            return Guarded.Read<object>("whether " + record.Workbench.def.defName + " can be used", () => ask(record.Giver), null);
         }
 
         internal sealed class WorkshopRecord

@@ -206,39 +206,26 @@ namespace RiMCP.Read
 
         private static string RewardLabel(Reward reward)
         {
-            try
-            {
-                Reward_Items items = reward as Reward_Items;
-                if (items != null)
-                {
-                    return string.Join(", ", items.ItemsListForReading.Select(item => item.LabelCap.StripTags()).ToArray());
-                }
-                Reward_Goodwill goodwill = reward as Reward_Goodwill;
-                if (goodwill != null)
-                {
-                    return goodwill.amount.ToString("+0;-0") + " goodwill with " + (goodwill.faction == null ? "a faction" : goodwill.faction.Name);
-                }
-                Reward_RoyalFavor favor = reward as Reward_RoyalFavor;
-                if (favor != null)
-                {
-                    return favor.amount + " royal favor with " + (favor.faction == null ? "a faction" : favor.faction.Name);
-                }
-                Reward_Pawn pawn = reward as Reward_Pawn;
-                if (pawn != null && pawn.pawn != null)
-                {
-                    return pawn.pawn.LabelCap.StripTags();
-                }
-                string description = reward.GetDescription(default(RewardsGeneratorParams));
-                if (!string.IsNullOrEmpty(description))
-                {
-                    return description.StripTags().Split('\n')[0].Trim();
-                }
-            }
-            catch (Exception)
-            {
-            }
             string name = reward.GetType().Name;
-            return name.StartsWith("Reward_") ? name.Substring("Reward_".Length) : name;
+            return Guarded.Read("a " + name, () => RewardText(reward), null) ?? (name.StartsWith("Reward_") ? name.Substring("Reward_".Length) : name);
+        }
+
+        // Null when the reward has nothing to say of itself.
+        private static string RewardText(Reward reward)
+        {
+            switch (reward)
+            {
+                case Reward_Items items:
+                    return string.Join(", ", items.ItemsListForReading.Select(item => item.LabelCap.StripTags()).ToArray());
+                case Reward_Goodwill goodwill:
+                    return goodwill.amount.ToString("+0;-0") + " goodwill with " + (goodwill.faction == null ? "a faction" : goodwill.faction.Name);
+                case Reward_RoyalFavor favor:
+                    return favor.amount + " royal favor with " + (favor.faction == null ? "a faction" : favor.faction.Name);
+                case Reward_Pawn pawn when pawn.pawn != null:
+                    return pawn.pawn.LabelCap.StripTags();
+            }
+            string description = reward.GetDescription(default(RewardsGeneratorParams));
+            return string.IsNullOrEmpty(description) ? null : description.StripTags().Split('\n')[0].Trim();
         }
 
         private static Dictionary<string, object> SerializeFaction(Faction faction, bool ties)

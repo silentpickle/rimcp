@@ -241,15 +241,7 @@ namespace RiMCP.Read
 
         private static string Describe(Pawn colonist)
         {
-            string job = null;
-            try
-            {
-                job = colonist.CurJob == null ? null : colonist.CurJob.GetReport(colonist);
-            }
-            catch
-            {
-            }
-            string state = colonist.Downed ? "downed" : colonist.Drafted ? "drafted" : job;
+            string state = colonist.Downed ? "downed" : colonist.Drafted ? "drafted" : PawnReadService.JobReport(colonist);
             return ReadUtil.PawnName(colonist) + " (" + ReadUtil.ThingId(colonist) + ")" + (string.IsNullOrWhiteSpace(state) ? "" : ": " + state.StripTags());
         }
 

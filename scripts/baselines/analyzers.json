@@ -69,12 +69,9 @@
   "CA1032": 1,
   "CA1305": 1
  },
- "RiMCP/Source/Command/GizmoBatch.cs": {
-  "CA1859": 1
- },
  "RiMCP/Source/Command/GizmoService.cs": {
   "CA1305": 2,
-  "CA1859": 3
+  "CA1859": 2
  },
  "RiMCP/Source/Command/GizmoStepper.cs": {
   "CA1031": 3,
@@ -86,9 +83,6 @@
  },
  "RiMCP/Source/Command/Interactions.cs": {
   "CA1305": 2
- },
- "RiMCP/Source/Command/NamingDialog.cs": {
-  "CA1859": 1
  },
  "RiMCP/Source/Command/NoteCommandService.cs": {
   "CA1825": 1
@@ -105,7 +99,7 @@
  },
  "RiMCP/Source/Command/PawnAssignmentCommandService.cs": {
   "CA1305": 2,
-  "CA1308": 2,
+  "CA1308": 1,
   "CA1812": 1
  },
  "RiMCP/Source/Command/PawnCommandService.cs": {
@@ -186,7 +180,6 @@
   "CA1812": 1
  },
  "RiMCP/Source/Command/ZoneCommandService.cs": {
-  "CA1305": 1,
   "CA1825": 2,
   "CA1859": 2
  },
@@ -196,7 +189,7 @@
  "RiMCP/Source/Read/BuildingReadService.cs": {
   "CA1308": 1,
   "CA1825": 2,
-  "CA1859": 2
+  "CA1859": 1
  },
  "RiMCP/Source/Read/CaravanService.cs": {
   "CA1305": 1,
@@ -220,9 +213,6 @@
  "RiMCP/Source/Read/EnvironmentReadService.cs": {
   "CA1859": 6
  },
- "RiMCP/Source/Read/EventHistory.cs": {
-  "CA1305": 5
- },
  "RiMCP/Source/Read/EventReadService.cs": {
   "CA1031": 1,
   "CA1305": 2,
@@ -239,10 +229,12 @@
   "CA1308": 2
  },
  "RiMCP/Source/Read/GameReadService.cs": {
-  "CA1031": 2,
   "CA1825": 1,
   "CA1851": 2,
   "CA1859": 6
+ },
+ "RiMCP/Source/Read/Guarded.cs": {
+  "CA1031": 1
  },
  "RiMCP/Source/Read/IdeoligionReadService.cs": {
   "CA1305": 1,
@@ -258,12 +250,10 @@
   "CA1308": 1
  },
  "RiMCP/Source/Read/LetterChoices.cs": {
-  "CA1031": 1,
   "CA1305": 1,
   "CA1310": 1
  },
  "RiMCP/Source/Read/MapViewReadService.cs": {
-  "CA1031": 1,
   "CA1308": 1
  },
  "RiMCP/Source/Read/ModReadService.cs": {
@@ -276,12 +266,9 @@
   "CA1859": 1
  },
  "RiMCP/Source/Read/PawnReadService.cs": {
-  "CA1031": 3,
   "CA1305": 3,
-  "CA1308": 2,
-  "CA1825": 10,
-  "CA1859": 2,
-  "CA1861": 1
+  "CA1825": 9,
+  "CA1859": 2
  },
  "RiMCP/Source/Read/PlantReadService.cs": {
   "CA1859": 1
@@ -290,12 +277,10 @@
   "CA1859": 1
  },
  "RiMCP/Source/Read/ProductionReadService.cs": {
-  "CA1031": 4,
   "CA1825": 2,
-  "CA1859": 3
+  "CA1859": 1
  },
  "RiMCP/Source/Read/QuestWorldReadService.cs": {
-  "CA1031": 1,
   "CA1305": 1,
   "CA1310": 1,
   "CA1825": 2,
@@ -337,7 +322,6 @@
   "CA1859": 2
  },
  "RiMCP/Source/Read/WorkReadService.cs": {
-  "CA1031": 1,
   "CA1825": 1,
   "CA1859": 3
  },

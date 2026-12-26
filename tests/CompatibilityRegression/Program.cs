@@ -272,6 +272,7 @@ internal static partial class Program
         RegisterBedChecks();
         RegisterAccessChecks();
         RegisterRoomReadChecks();
+        RegisterGuardedReadChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
