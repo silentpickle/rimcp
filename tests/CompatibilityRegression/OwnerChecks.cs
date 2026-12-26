@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -9,12 +12,16 @@ using Verse;
 internal static partial class Program
 {
     private const string OwnerCommands = "RiMCP.Command.OwnerCommandService";
+    private const string OwnerReadType = "RiMCP.Read.OwnerRead";
+    private const string FreeForType = "RiMCP.Read.FreeFor";
+    private const string BuildingReads = "BuildingReadService";
     private const string OwnerTooBig = "Too big";
     private const string OwnerIdeology = "Ideoligion forbids it";
     private const int OwnerSpotId = 7001;
     private const int OwnerOldBedId = 7002;
     private const int OwnerDistantId = 7101;
     private const int OwnerTwoSlots = 2;
+    private const int OwnerAreaId = 7201;
 
     private static void RegisterOwnerChecks()
     {
@@ -23,6 +30,14 @@ internal static partial class Program
         Test("OW3_moved_bed", CheckMovedBed);
         Test("OW4_distant_owner", CheckDistantOwner);
         Test("OW5_who_fits", CheckWhoFits);
+        Test("OW6_ownership_rows", CheckOwnershipRows);
+        Test("OW7_unseen_owners", CheckUnseenOwners);
+        Test("OW8_pawn_owns", CheckPawnOwns);
+        Test("OW9_free_kinds", CheckFreeKinds);
+        Test("OW10_free_places", CheckFreePlaces);
+        Test("OW11_place_problems", CheckPlaceProblems);
+        Test("OW12_asked_fields", CheckAskedFields);
+        Test("OW13_bed_strangers", CheckStrangers);
     }
 
     // A building part that says who it takes, as a mod's would.
@@ -31,12 +46,17 @@ internal static partial class Program
         public List<Pawn> Candidates = new List<Pawn>();
         public AcceptanceReport Report = AcceptanceReport.WasAccepted;
         public bool Forbidden;
+        public bool Offered = true;
+        // A grave shows its Assign button whoever it belongs to.
+        public bool AnyFaction;
 
         public override IEnumerable<Pawn> AssigningCandidates => Candidates;
 
         public override AcceptanceReport CanAssignTo(Pawn pawn) => Report;
 
         public override bool IdeoligionForbids(Pawn pawn) => Forbidden;
+
+        protected override bool ShouldShowAssignmentGizmo() => Offered && (AnyFaction || base.ShouldShowAssignmentGizmo());
     }
 
     // Claims its building as a bed: whoever is assigned gives up the bed they had, as in the game.
@@ -133,7 +153,7 @@ internal static partial class Program
         }
         finally
         {
-            ((System.Collections.IList)mod.GetType("RiMCP.Command.CommandReceipts", true).GetField("receipts", Static).GetValue(null)).Clear();
+            ((IList)mod.GetType("RiMCP.Command.CommandReceipts", true).GetField("receipts", Static).GetValue(null)).Clear();
             LogCall("Reset");
             Current.Game = null;
             LanguageDatabase.activeLanguage = spoken;
@@ -271,7 +291,223 @@ internal static partial class Program
     private static string RefusedAfter(CompAssignableToPawn owners, Pawn pawn)
     {
         const string Takes = ": it takes ";
-        string refusal = (string)Invoke("RiMCP.Read.OwnerRead", "Refusal", owners, pawn);
+        string refusal = (string)Invoke(OwnerReadType, "Refusal", owners, pawn);
         return refusal.Substring(refusal.IndexOf(Takes, StringComparison.Ordinal) + Takes.Length);
+    }
+    private static string JsonOf(object value)
+    {
+        return (string)Invoke("RiMCP.Util.Json", "Serialize", value);
+    }
+
+    // What a building's row says of its owners, or an empty row.
+    private static string OwnersOf(Building building)
+    {
+        var row = new Dictionary<string, object>();
+        Invoke(OwnerReadType, "AddTo", row, building);
+        return JsonOf(row);
+    }
+
+    // Nobody, one of two, both, and a building that takes no owners by order now.
+    private static void CheckOwnershipRows()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            var owners = new StandInOwners();
+            Building spot = game.Built(new StandInSpot(), owners, OwnerTwoSlots);
+            const string One = "{\"id\":\"RegressionCreature5102\",\"name\":\"Deer\"}";
+            const string Two = "{\"id\":\"Human7101\",\"name\":\"Ann\"}";
+            CheckGolden(OwnersOf(spot), "{\"ownership\":{\"slots\":2,\"freeSlots\":2}}", "nobody's");
+            owners.AssignedPawnsForReading.Add(deer);
+            CheckGolden(OwnersOf(spot), "{\"ownership\":{\"owners\":[" + One + "],\"slots\":2,\"freeSlots\":1}}", "half owned");
+            owners.AssignedPawnsForReading.Add(OwnerGame.Distant());
+            CheckGolden(OwnersOf(spot), "{\"ownership\":{\"owners\":[" + One + "," + Two + "],\"slots\":2,\"freeSlots\":0}}", "full");
+            owners.Props.maxAssignedPawnsCount = 1;
+            Check(OwnersOf(spot).EndsWith("\"slots\":1,\"freeSlots\":0}}", StringComparison.Ordinal), "more owners than places");
+            owners.Offered = false;
+            Check(OwnersOf(spot).EndsWith("\"slots\":1,\"assignable\":false}}", StringComparison.Ordinal), "no Assign button: " + OwnersOf(spot));
+        });
+    }
+
+    // Another faction's building shows its owners only when one of them is the colony's.
+    private static void CheckUnseenOwners()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            var owners = new StandInOwners { AnyFaction = true };
+            Building spot = game.Built(new StandInSpot(), owners);
+            SetSightField(spot, "factionInt", null);
+            owners.AssignedPawnsForReading.Add(deer);
+            CheckGolden(OwnersOf(spot), "{}", "a stranger's");
+            SetSightField(deer, "factionInt", game.Sight.Player);
+            CheckGolden(OwnersOf(spot), "{\"ownership\":{\"owners\":[{\"id\":\"RegressionCreature5102\",\"name\":\"Deer\"}],\"slots\":1,\"assignable\":false}}", "one of ours in a building that isn't");
+            CheckGolden(OwnersOf(new StandInSpot()), "{}", "a building without an owner part");
+        });
+    }
+
+    private static void CheckPawnOwns()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            Func<object> owns = () => Invoke(OwnerReadType, "Owned", deer);
+            Check(owns() == null, "a creature that can own nothing");
+            deer.ownership = new Pawn_Ownership(deer);
+            Check(owns() == null, "one that owns nothing");
+            Building spot = game.Built(new StandInSpot(), new StandInOwners());
+            Action<string, object> own = (property, building) => typeof(Pawn_Ownership).GetProperty(property).GetSetMethod(true).Invoke(deer.ownership, new[] { building });
+            own("AssignedMeditationSpot", spot);
+            CheckGolden(JsonOf(owns()), "{\"meditationSpot\":\"Spot7001\"}", "a meditation spot");
+            var bed = new StandInBed();
+            game.Built(bed, new StandInBedOwners());
+            own("OwnedBed", bed);
+            own("AssignedDeathrestCasket", bed);
+            CheckGolden(JsonOf(owns()), "{\"bed\":\"Spot7001\",\"deathrestCasket\":\"Spot7001\",\"meditationSpot\":\"Spot7001\"}", "a bed and a casket too");
+            SetSightField(bed, "factionInt", null);
+            CheckGolden(JsonOf(owns()), "{\"meditationSpot\":\"Spot7001\"}", "a bed the player can't see the owners of");
+        });
+    }
+
+    // How many of the colony's buildings list_buildings gives with these arguments, or its refusal.
+    private static string ListedFor(string query)
+    {
+        try
+        {
+            return Rows(Data(Call(BuildingReads, "ListBuildings", "/v1/buildings?fields=id&" + query))["buildings"]).Count.ToString(CultureInfo.InvariantCulture);
+        }
+        catch (Exception e) when (e.GetType().GetField("StatusCode") != null)
+        {
+            return e.GetType().GetField("StatusCode").GetValue(e) + " " + e.Message;
+        }
+    }
+
+    // An id that no kind and no pawn has is looked for among those inside something too, which needs the running game,
+    // so only its text is read here.
+    private static void CheckFreeKinds()
+    {
+        WithOwnerGame(game =>
+        {
+            game.Built(new StandInSpot(), new StandInOwners());
+            CheckGolden(ListedFor("freeFor=baby"), "0", "a kind of sleeper finds beds only");
+            CheckGolden(ListedFor("filter.freeFor=Baby"), "0", "in the filter, in any case");
+            CheckGolden(ListedFor("filter.freeFor=baby&freeFor=baby"), "400 Use filter or its flat arguments.", "given twice");
+            CheckGolden(ListedFor("freeFor="), "1", "blank is not asked");
+            CheckGolden((string)Invoke(FreeForType, "UnknownText", "visitor"), "Unknown freeFor 'visitor'. Use colonist, slave, prisoner, baby, animal, patient, or a pawn's id.", "no kind and no pawn");
+        });
+    }
+
+    // What freeFor says of a building for this pawn, or null when it leaves the building out.
+    private static string PlaceFor(Pawn pawn, Building building)
+    {
+        object asked = Invoke(FreeForType, "Parse", Current.Game.CurrentMap, pawn.ThingID);
+        if (!(bool)asked.GetType().GetMethod("Takes").Invoke(asked, new object[] { building }))
+        {
+            return null;
+        }
+        var row = new Dictionary<string, object>();
+        asked.GetType().GetMethod("AddTo").Invoke(asked, new object[] { row, building });
+        return JsonOf(row["freeFor"]);
+    }
+
+    // A free place that takes the pawn, their own, and none that is full, refuses them or isn't the colony's.
+    private static void CheckFreePlaces()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            var owners = new StandInOwners();
+            Building spot = game.Built(new StandInSpot(), owners);
+            Check(PlaceFor(deer, spot) == null, "one that doesn't take them");
+            owners.Candidates.Add(deer);
+            CheckGolden(PlaceFor(deer, spot), "{\"how\":\"assign\"}", "one that takes them");
+            owners.Offered = false;
+            Check(PlaceFor(deer, spot) == null, "without its Assign button");
+            owners.Offered = true;
+            owners.AssignedPawnsForReading.Add(game.Sight.Stalker);
+            Check(PlaceFor(deer, spot) == null, "a full one");
+            owners.AssignedPawnsForReading.Add(deer);
+            CheckGolden(PlaceFor(deer, spot), "{\"how\":\"owns\"}", "their own, however full");
+            SetSightField(spot, "factionInt", null);
+            SetSightField(deer, "factionInt", game.Sight.Player);
+            Check(PlaceFor(deer, spot) == null, "one that isn't the colony's");
+        });
+    }
+
+    private static void CheckPlaceProblems()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            var owners = new StandInOwners();
+            Building spot = game.Built(new StandInSpot(), owners);
+            SetSightField(spot, "mapIndexOrState", (sbyte)0);
+            // On the first row, where the pin's area and the map count cells alike whatever their width.
+            SetSightField(spot, "positionInt", IntVec3.East);
+            owners.Candidates.Add(deer);
+            SetSightField(deer, "factionInt", game.Sight.Player);
+            deer.playerSettings = Blank<Pawn_PlayerSettings>();
+            SetSightField(deer.playerSettings, "pawn", deer);
+            Action<IntVec3> restrict = cell =>
+            {
+                Area pen = PinAllowed(game.Sight.Map, OwnerAreaId, "Pen", cell);
+                PinAreaManager(game.Sight.Map, new List<Area> { pen });
+                SetSightField(deer.playerSettings, "allowedAreas", new Dictionary<Map, Area> { { game.Sight.Map, pen } });
+            };
+            restrict(spot.Position);
+            CheckGolden(PlaceFor(deer, spot), "{\"how\":\"assign\"}", "inside the allowed area");
+            restrict(spot.Position + IntVec3.East);
+            CheckGolden(PlaceFor(deer, spot), "{\"how\":\"assign\",\"problems\":[\"outsideAllowedArea\"]}", "outside it");
+        });
+    }
+
+    // Beside someone who isn't their partner: only an order puts two such people in one bed.
+    private static void CheckStrangers()
+    {
+        PawnRelationDef lover = PawnRelationDefOf.Lover, fiance = PawnRelationDefOf.Fiance, spouse = PawnRelationDefOf.Spouse;
+        PawnRelationDefOf.Lover = new PawnRelationDef { defName = "RegressionLover" };
+        PawnRelationDefOf.Fiance = new PawnRelationDef { defName = "RegressionFiance" };
+        PawnRelationDefOf.Spouse = new PawnRelationDef { defName = "RegressionSpouse" };
+        try
+        {
+            Pawn ann = OwnerGame.Distant(), ben = OwnerGame.Distant();
+            ann.def.race.intelligence = Intelligence.Humanlike;
+            ann.relations = new Pawn_RelationsTracker(ann);
+            Func<Pawn[], bool> stranger = others => (bool)Invoke(FreeForType, "HasStranger", others, ann);
+            Check(!stranger(Array.Empty<Pawn>()), "nobody's bed");
+            Check(!stranger(new[] { ann }), "their own bed");
+            Check(stranger(new[] { ann, ben }), "beside someone else");
+            ann.relations.DirectRelations.Add(new DirectPawnRelation(PawnRelationDefOf.Lover, ben, 0));
+            Check(!stranger(new[] { ann, ben }), "beside a partner");
+            Check(stranger(new[] { ben, OwnerGame.Distant() }), "beside a partner and someone else");
+            ann.def.race.intelligence = Intelligence.Animal;
+            Check(!stranger(new[] { OwnerGame.Distant() }), "animals don't mind");
+        }
+        finally
+        {
+            PawnRelationDefOf.Lover = lover;
+            PawnRelationDefOf.Fiance = fiance;
+            PawnRelationDefOf.Spouse = spouse;
+        }
+    }
+
+    // A summary row says nothing of owners unless the call is about them.
+    private static void CheckAskedFields()
+    {
+        WithOwnerGame(game =>
+        {
+            Building spot = game.Built(new StandInSpot(), new StandInOwners());
+            object freeFor = Invoke(FreeForType, "Parse", game.Sight.Map, game.Sight.Deer.ThingID);
+            string[] fields = (string[])mod.GetType("RiMCP.Shared.ReadShape", true).GetField("BuildingFields", Static).GetValue(null);
+            Func<string, string, object, bool> asks = (named, category, found) =>
+            {
+                object request = Invoke("RiMCP.Read.ReadRequest", "FromUri", new Uri("http://localhost/v1/buildings?" + named));
+                return (bool)Invoke("RiMCP.Read." + BuildingReads, "AsksOwners", Invoke("RiMCP.Read.ReadProjection", "Parse", request, fields), category, found);
+            };
+            Check(!asks("", null, null) && !asks("fields=id", "production", null), "a plain call");
+            Check(asks("fields=id,ownership", null, null) && asks("fields=bed", null, null), "asked by name");
+            Check(asks("", "bed", null), "a call for beds");
+            Check(asks("", null, freeFor), "a call for a free place");
+        });
     }
 }

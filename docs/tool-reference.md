@@ -22,7 +22,7 @@ something.
 | Observe | [`get_colony_status`](#get_colony_status) | Colony dashboard: topRisks are the colony's dangers (the same rows as list_threats' dangers) plus blocked bills, worst first, each with a severity and a drill-down hint; mood gives each pawn's mental break risk by the game's own thresholds; and food: stored meals and raw nutrition, daily use at the fed rate (drainNowPerDay is the current, hunger-lowered drain), days left at the fed rate, the daily trend over up to three days, and medicineDays (all medicine on the map, stored or loose, at 0.2 a colonist a day). |
 | Observe | [`get_turn_digest`](#get_turn_digest) | A map's compact turn read in at most 2 KiB: pause, blocking windows and available decisions in blockingDetails, immediate risks (downed, bleeding, urgently hungry, mental break risk by level, heatstroke or hypothermia and pawns outside their safe temperature, vital work nobody can do now, threats with fires in the home area, more: the other danger rows by code, severity and count, and closest: the threat nearest the base, its cellsFromBase and trend), onScreen (the game's own urgent alerts and conditions, as the player reads them), top movers, food (meals, raw and medicineDays), recent letters, and the latest advance's outcomes. |
 | Observe | [`list_pawns`](#list_pawns) | Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. |
-| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. |
+| Observe | [`get_pawn`](#get_pawn) | One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, the bed, throne, grave, meditation spot and deathrest casket it owns (owns), a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. |
 | Observe | [`list_resources`](#list_resources) | Map resources grouped by def, with food, medicine, stack, forbidden, roof, and rot details. |
 | Observe | [`find_things`](#find_things) | Find haulable items (resources, food, medicine, weapons, apparel, chunks, corpses, minified buildings) with id, position, count, forbidden, and storage. |
 | Observe | [`get_map_survey`](#get_map_survey) | Whole-map priority overview, connected regions, and stable tile names. |
@@ -54,7 +54,7 @@ something.
 | Observe | [`get_anomaly`](#get_anomaly) | With the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated; the entities discovered; dark research; and on this map each holding platform with what it holds, its containment, escape risk and study, and other things that can be studied. |
 | Observe | [`get_events`](#get_events) | What the game is telling the player: alerts (with culprits: the pawns, things, or places they concern, up to 10 of culpritCount), letters waiting (text, expiry, quest, and a choice letter's options), and the History tab's letters and messages. |
 | Observe | [`list_buildings`](#list_buildings) | Colony buildings by default. |
-| Observe | [`get_building`](#get_building) | One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition. |
+| Observe | [`get_building`](#get_building) | One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition. |
 | Observe | [`preview_rescue`](#preview_rescue) | Preview the game's rescue option for a rescuer and patient on the shown map, including the bed and its ambient temperature. |
 | Observe | [`list_plants`](#list_plants) | Visible plants with cell, growth, harvestability, yield availability, base yield and designations. |
 | Observe | [`list_world`](#list_world) | List factions and world objects. |
@@ -191,7 +191,7 @@ A map's compact turn read in at most 2 KiB: pause, blocking windows and availabl
 
 *Observe · read-only*
 
-Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. A pawn inside something is listed too, with heldBy. include=["assignments"] adds Assign-tab settings, and include=["assignmentOptions"] the valid choices for them.
+Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and more. A pawn inside something is listed too, with heldBy. include=["assignments"] adds Assign-tab settings, and include=["assignmentOptions"] the valid choices for them. fields=["id","name","owns"] shows who has no bed.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -202,7 +202,7 @@ Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and 
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 | `idsOnly` | boolean |  | Return only ids. |
 | `filter` | string; one of `core`, `colony`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `babies`, `children`, `colonyAnimal`, `colonyAnimals`, `animals`, `colonyMech`, `colonyMechs`, `mechs`, `ghoul`, `ghouls`, `wildAnimal`, `wildAnimals`, `wildlife`, `hostile`, and 8 more |  | Pawns to list. core (the default) is colonists, slaves and prisoners; colony adds the colony's animals, mechs and ghouls; guests includes visitors; held is only pawns inside something (a casket, pod, holding platform or someone's arms). |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 16 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 17 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -210,7 +210,7 @@ Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and 
 
 *Observe · read-only*
 
-One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Two more come only by name, not with full: log, the latest 20 entries of the Log tab, social and combat, as it words them; and bio, with title, royal title, royalty (honor, next title, heir, the permits of the colony's own people, and what the title demands of the throne room and bedroom), xenotype and active genes, certainty in its ideoligion, abilities, inspiration, a child's growth tier, guilt, and life records such as kills. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change. animal gives an animal's row in the Animals or Wildlife tab: life stage, pregnancy, order, bond, master and following, or the chance it takes revenge and the handling skill it needs. For someone dead (by their id or the corpse's) it gives dead: true and corpse: its id, where it lies, and in: the grave or whatever holds it; include health (as at death), skills, gear, relations, bio or log for what the corpse's tabs show.
+One pawn by ThingID or load id, on the map, in a player caravan or carried by someone (away says where): needs, mood, health, skills, traits, backstory, work it can never do (incapable), ideoligion with its certainty, the bed, throne, grave, meditation spot and deathrest casket it owns (owns), a prisoner's recruitment state, and a slave's mode, suppression and days between rebellions. include adds thoughts (every mood thought as the Needs tab groups them, situational ones included, worst first), work, assignments, training, gear (with frayed or tattered apparel and the safe and comfortable temperature ranges), or relations (with opinions of the colony's other people, and theirs of this pawn); detail=full adds them all. Two more come only by name, not with full: log, the latest 20 entries of the Log tab, social and combat, as it words them; and bio, with title, royal title, royalty (honor, next title, heir, the permits of the colony's own people, and what the title demands of the throne room and bedroom), xenotype and active genes, certainty in its ideoligion, abilities, inspiration, a child's growth tier, guilt, and life records such as kills. Needs and mood change by the hour; gear, backstory and traits change only when something happens, so read those once per pawn and again after a change. animal gives an animal's row in the Animals or Wildlife tab: life stage, pregnancy, order, bond, master and following, or the chance it takes revenge and the handling skill it needs. For someone dead (by their id or the corpse's) it gives dead: true and corpse: its id, where it lies, and in: the grave or whatever holds it; include health (as at death), skills, gear, relations, bio or log for what the corpse's tabs show.
 
 Pass one of these argument sets: `id`; or `ids`.
 
@@ -223,7 +223,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 16 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 17 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `list_resources`
 
@@ -696,7 +696,7 @@ What the game is telling the player: alerts (with culprits: the pawns, things, o
 
 *Observe · read-only*
 
-Colony buildings by default. scope=map includes visible map buildings and exposed ore; detail=normal adds size, passability, power, battery, fuel, and billGiver. category filters by production, power, bed, storage, or a defName substring; include=["contents"] adds storage contents.
+Colony buildings by default. scope=map includes visible map buildings and exposed ore; detail=normal adds size, passability, power, battery, fuel, and billGiver. category filters by production, power, bed, storage, or a defName substring; include=["contents"] adds storage contents. category=bed and freeFor add who owns each (ownership) and who a bed is for (bed), as detail=normal does.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -709,6 +709,7 @@ Colony buildings by default. scope=map includes visible map buildings and expose
 | `category` | string |  | Optional building category or defName substring. Known categories: production, power, bed, storage. |
 | `defNames` | array of string |  |  |
 | `excludeDefs` | array of string |  |  |
+| `freeFor` | string |  | Only the colony's places with room for someone. A kind (colonist, slave, prisoner, baby, animal, patient) finds beds they would take without an order, and bed.free says how many more would; patient means a medical bed. A pawn's id finds any building it owns, can be assigned or would use, and freeFor in the row says how and what is wrong. |
 | `x` | integer; 0–1000 |  | West edge of building anchor rectangle. |
 | `z` | integer; 0–1000 |  | South edge. |
 | `width` | integer; 1–1001 |  | Rectangle width. |
@@ -725,8 +726,9 @@ Colony buildings by default. scope=map includes visible map buildings and expose
 | `filter` | object |  |  |
 | `filter.category` | string |  | Optional building category or defName substring. Known categories: production, power, bed, storage. |
 | `filter.excludeDefs` | array of string |  |  |
+| `filter.freeFor` | string |  | Only the colony's places with room for someone. A kind (colonist, slave, prisoner, baby, animal, patient) finds beds they would take without an order, and bed.free says how many more would; patient means a medical bed. A pawn's id finds any building it owns, can be assigned or would use, and freeFor in the row says how and what is wrong. |
 | `filter.def` | array of string; ≤ 50 items |  | Exact defNames to include. Matches any of these. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -734,7 +736,7 @@ Colony buildings by default. scope=map includes visible map buildings and expose
 
 *Observe · read-only*
 
-One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition.
+One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition.
 
 Pass one of these argument sets: `id`; or `ids`.
 
@@ -746,7 +748,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `preview_rescue`
 
@@ -1302,7 +1304,7 @@ Start the previewed Ideology ritual without opening the ritual window. Rechecks 
 
 *Administration · changes the game, destructive*
 
-Assign a pawn to a bed, throne, or other building with owners, or unassign one, with the Assign dialog's checks (who it takes, bed size and kind, ideoligion). Assigning to a full bed replaces an owner, as in game; unassigned lists who lost it.
+Assign a pawn to a bed, throne, or other building with owners, or unassign one, with the Assign dialog's checks (who it takes, bed size and kind, ideoligion). Assigning to a full bed replaces an owner, as in game; unassigned lists who lost it. list_buildings with freeFor finds a place for someone.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

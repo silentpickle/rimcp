@@ -261,6 +261,7 @@ internal static partial class Program
         RegisterAimedPressChecks();
         RegisterPressRuleChecks();
         RegisterOwnerChecks();
+        RegisterBedChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }

@@ -485,6 +485,34 @@ read at once, where a tool per question would each need its own.
   private field, and there is no shared interface for it. Their inspector text gives it, so `status`
   carries that text. Only autonomous workbenches get numbers, because a bill's blockers depend on them.
 
+## Owners and beds
+
+- **One mechanism for everything with owners.** Beds, thrones, graves, meditation spots, deathrest caskets and mods'
+  buildings share one part in the game (`CompAssignableToPawn`), so `ownership` reads it once, `freeFor` searches it and
+  `assign_owner` sets it. `OwnerRead` holds the rule for who a building takes. The command refuses by it and the
+  search filters by it, so a place that `freeFor` marks `assign` is one `assign_owner` accepts.
+- **Two numbers, because two questions.** `ownership.freeSlots` is what an order can fill. `bed.free` is how many more
+  would lie down by themselves. They differ: an unowned double bed has two free slots and takes one stranger, because
+  lying down makes the bed theirs and only a partner joins an owner. A medical bed has no owners at all and still has
+  room. One merged number is wrong for one of the two questions.
+- **A kind is a set of plain rules; a pawn's id asks the game.** `BedRead` has one small rule per kind of sleeper, on
+  facts about the bed. It can't weigh body size, partners or ideoligion, because a kind has none. For an id the answer
+  is the owner window's checks and then `RestUtility.CanUseBedNow`.
+- **`colonist` means a healthy newcomer, and `patient` a medical bed for the free.** Someone downed is taken to a medical
+  bed first, so an ordinary bed says nothing about them. A medical bed for prisoners, slaves, animals or babies is found
+  by no kind, because none of them can stand in for another. A pawn's id finds it.
+- **A match says how and what is wrong.** Assigned is not the same as used: a bed outside the pawn's allowed area can be
+  assigned, and the pawn sleeps elsewhere and gives it up. Such places are listed with their `problems` rather than left
+  out, since an order can fix most of them. A place the pawn owns already is listed too, or an empty answer would
+  read as "nowhere to sleep".
+- **The route is not asked.** `freeFor` doesn't promise a way there. A reader that does ask for one takes the beds of
+  a person's own type from `BedRead.IsTypeFor`, so which beds suit whom is decided in one place.
+- **Only what the player can see.** The game shows owners on the colony's buildings, and on others only when an owner is
+  the colony's. The reads ask the same test (`PlayerCanSeeAssignments`), so `scope: "map"` tells nothing of an enemy's
+  beds. `freeFor` keeps to the colony's own, because `assign_owner` can set no other.
+- **Shown when asked.** Owners come at `detail: "normal"`, by `fields`, and in the summary rows of a call that is about
+  them (`category: "bed"` or `freeFor`). Every other summary stays as short as it was.
+
 ## Mech recharging
 
 - **One reason per mech, taken in the order a player fixes them.** The game only answers whether a
