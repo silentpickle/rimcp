@@ -154,6 +154,7 @@ internal static partial class Program
         RegisterZonePinChecks();
         RegisterDesignationRefusalChecks();
         RegisterDesignationTargetChecks();
+        RegisterCellMarkChecks();
         RegisterPlaceOutcomeChecks();
         RegisterGrowingSummaryChecks();
         RegisterIdeoligionEditChecks();

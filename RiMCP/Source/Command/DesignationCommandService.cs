@@ -117,7 +117,8 @@ namespace RiMCP.Command
                 Designator = () => new Designator_Cancel(),
                 IsCandidate = (thing, tool) => tool.CanDesignateThing(thing).Accepted,
                 IsSatisfied = (thing, tool) => !tool.CanDesignateThing(thing).Accepted,
-                Refusal = thing => "Nothing to cancel."
+                Refusal = thing => "Nothing to cancel.",
+                TakesCellMarks = true
             }
         };
 
@@ -299,6 +300,8 @@ namespace RiMCP.Command
             // Things the order holds on, whether given now or before.
             private readonly List<Thing> ordered = new List<Thing>();
             private readonly List<string> refusals = new List<string>();
+            // Cells whose own orders, on the floor or on unexplored rock, were taken back.
+            private List<IntVec3> cleared = new List<IntVec3>();
             private int applied, satisfied, rejected, outside, skipped;
 
             public DesignationRun(DesignationKind kind, Designator designator, Map map, ThingDef defFilter)
@@ -356,8 +359,9 @@ namespace RiMCP.Command
             // The kind's candidates in the explored cells, oldest first, up to the cap; the rest are counted.
             public void InRects(CellRectBody[] rects)
             {
+                List<IntVec3> cells = CommandCells.FromRects(rects, map, "rects", out outside);
                 // A building covering several cells is listed in each of them, hence Distinct.
-                List<Thing> inCells = CommandCells.FromRects(rects, map, "rects", out outside)
+                List<Thing> inCells = cells
                     .Where(cell => !cell.Fogged(map))
                     .SelectMany(cell => cell.GetThingList(map))
                     .Distinct()
@@ -368,6 +372,10 @@ namespace RiMCP.Command
                 foreach (Thing thing in inCells.Take(MaxTargets))
                 {
                     Record(ReadUtil.ThingId(thing), thing);
+                }
+                if (kind.TakesCellMarks && defFilter == null)
+                {
+                    cleared = CellMarks.Cancel(map, cells);
                 }
             }
 
@@ -424,19 +432,33 @@ namespace RiMCP.Command
 
             public void Log()
             {
-                string what = TargetNoun(kind);
-                AgentLog.Counted(Designated(kind.Name, AgentLog.Count(designated, what), true), Designated(kind.Name, considered.Count == 0 ? null : AgentLog.Count(considered, what), false), applied, satisfied, rejected, string.Join("; ", refusals.ToArray()), designated);
+                string asked = considered.Count == 0 ? null : AgentLog.Count(considered, TargetNoun(kind));
+                AgentLog.Counted(Designated(kind.Name, Ordered(), true), Designated(kind.Name, asked, false), applied + cleared.Count, satisfied, rejected,
+                    string.Join("; ", refusals.ToArray()), designated, AgentLog.Cells(map, cleared));
+            }
+
+            // "3 trees", "12 cells", or both.
+            private string Ordered()
+            {
+                string things = AgentLog.Count(designated, TargetNoun(kind));
+                if (cleared.Count == 0)
+                {
+                    return things;
+                }
+                string cells = AgentLog.Count(cleared.Count, "cell");
+                return designated.Count == 0 ? cells : things + " and " + cells;
             }
 
             public BridgeResponse Reply(CommandContext context)
             {
                 Dictionary<string, object> warning = power?.Warning(ordered);
-                return CommandEnvelope.Ok(context, applied > 0, Dto.Obj(
+                return CommandEnvelope.Ok(context, applied + cleared.Count > 0, Dto.Obj(
                     Dto.Field("kind", kind.Name),
                     Dto.Field("applied", applied),
                     Dto.Field("alreadySatisfied", satisfied),
                     Dto.Field("rejectedCount", rejected),
                     Dto.Field("results", results.ToArray()),
+                    Dto.Field("cells", cleared.Count > 0 ? Dto.Obj(Dto.Field("applied", cleared.Count)) : null),
                     Dto.Field("notProcessed", skipped > 0 ? (object)skipped : null),
                     Dto.Field("outsideMap", outside > 0 ? (object)outside : null),
                     Dto.Field("warnings", warning == null ? null : new object[] { warning })));
@@ -453,6 +475,8 @@ namespace RiMCP.Command
             public Func<Thing, string> Refusal;
             // The order removes a building, so what that does to the power is checked.
             public bool TakesDown;
+            // Over rectangles it also takes back the orders on the cells themselves.
+            public bool TakesCellMarks;
         }
 
         [DataContract]

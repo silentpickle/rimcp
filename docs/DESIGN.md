@@ -716,6 +716,13 @@ read at once, where a tool per question would each need its own.
 - **A bare cell belongs to the map shown at the start.** A shot can open another map, so a cell's map is
   fixed before the check, and the check and the shot mean the same place.
 
+## Any order of the Architect menu
+
+- **`cancel` takes back the cells' own orders too, over rectangles.** The game keeps some orders on a cell and not on
+  a thing: a floor to take up, smooth or paint. No id names them, so before this an agent could order them and never
+  take them back. Explored rock stays with the things: its order is already counted there, one row for each rock, under
+  the same cap. `defName` limits a cancel to things, so it leaves the cells alone.
+
 ## Planning marks
 
 - **Plans go with zones.** A plan is a named patch of cells like a zone, so `list_zones`, `get_zone` and
