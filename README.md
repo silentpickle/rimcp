@@ -32,7 +32,7 @@ Advance runs can keep the game moving between turns and stop for events, such as
 | Map survey | `get_map_survey`, `get_map_view` | Survey the whole map, find visible movers and landmarks, and zoom to a named tile or inspect terrain, rooms, temperature, and thing IDs by cell. |
 | Items and placement | `find_things`, `check_placement` | Find items with positions, stack sizes, forbidden state and storage, and check where a building fits. |
 | Zones, storage, areas and owners | `set_zone`, `set_storage`, `set_growing_zone`, `set_area`, `assign_owner` | Create and edit stockpiles and growing zones, set what storage accepts and its priority, choose a zone's crop, paint the Home, allowed, roof, snow and pollution areas (also to take a roof off), and assign beds, thrones and other buildings to their owners. Each rejected cell is listed with its reason, and growing zones report what stops them, such as the season. |
-| Orders | `designate`, `place_blueprint`, `order_pawn`, `order_pawns` | Forbid, unforbid, haul, cut, harvest, chop wood, mine, deconstruct or cancel, and any other order of the Architect menu, such as taking up a floor, claiming, stripping or painting; place blueprints for colonists to build; and order a pawn to equip a weapon or wear apparel (at once or queued like shift-click), or, drafted, to move, attack, rescue, or tend. All with the game's own checks. `order_pawns` gives up to 20 orders in one call and refuses a second claim on the same item. |
+| Orders | `designate`, `place_blueprint`, `place_floor`, `smooth_walls`, `build_roof`, `order_pawn`, `order_pawns` | Forbid, unforbid, haul, cut, harvest, chop wood, mine, deconstruct or cancel, and any other order of the Architect menu, such as taking up a floor, claiming, stripping or painting; place blueprints for colonists to build; lay floors and bridges, smooth walls and mark roofs to build; and order a pawn to equip a weapon or wear apparel (at once or queued like shift-click), or, drafted, to move, attack, rescue, or tend. All with the game's own checks. `order_pawns` gives up to 20 orders in one call and refuses a second claim on the same item. |
 | Right-click menu and buttons | `list_pawn_actions`, `choose_pawn_action`, `list_gizmos`, `set_building_toggle`, `set_building_toggles`, `set_target_temperature`, `use_gizmo`, `set_stepper` | Give any order a pawn's right-click menu offers, such as capturing, arresting, stripping, or prioritizing a job, and press the buttons a selected building or pawn shows: power switches, holding a door open, a turret's hold fire, a mortar's attack, or an ability on a target. Options and buttons come from the game's own lists and are chosen as a click does, a target, on the map or the world, is given to the game's own targeting so its rules decide, what can't be undone needs `irreversible: true`, and a button with a tool of its own names it. Mods' options and buttons work too, marked with their mod. `set_building_toggles` sets one toggle by label on up to 50 buildings. When a mod replaces a building to apply a toggle, such as Hospitality's guest beds, the result names the replacement. `set_target_temperature` sets a thermostat in °C; `get_building` shows its target, and a cooler's rotation, cooled cell and exhaust cell, which `place_blueprint` previews before building. |
 | Animals | `designate_animal`, `set_animal_training` | Set hunt/tame/slaughter designations and colony animal training flags. |
 | Pods and shuttles | `preview_launch`, `commit_launch` | Load transport pods or a shuttle, check mass, fuel and range, and launch with the game's own choices on arrival: land, attack, give gifts, visit or form a caravan. |
@@ -41,7 +41,7 @@ Advance runs can keep the game moving between turns and stop for events, such as
 | Research and ideology | `get_research`, `set_research_project`, `list_ideoligions`, `get_ideoligion` | Inspect or choose research, see what stops it progressing, and inspect Ideology data when the expansion is active. |
 | Rituals | `preview_ritual`, `start_ritual` | Preview an Ideology ritual at a thing or cell, with its cast, readiness and blockers, including a role change; then start it without the ritual window, rechecked first. Other rituals (bestowing, psychic, anima linking, childbirth, speeches) start from their button with `use_gizmo` and `answer_dialog`. |
 | Time | `set_game_speed`, `advance_time`, `get_advance`, `get_turn_digest` | Advance for up to 24 in-game hours or keep moving between calls until a watcher or game interaction stops the run. Opt in to stops for selected construction, completed research, new idle colonists, or caravan arrival. A force-pause window ends the run and appears in `blockedBy`. Use `answer_dialog` when the window exposes an interaction, including accepting the generated faction and settlement names. `get_advance` with `digest` follows a run in the compact form. |
-| Events and decisions | `get_events`, `get_colony_log`, `list_quests`, `answer_letter`, `clear_notifications`, `respond_to_quest`, `answer_dialog`, `tell_player` | See what the game is telling the player: alerts with the pawns, things, or places they concern, letters waiting with a choice letter's options, and the History tab's letters and messages, page by page from where the agent last read. Quests are listed as the Quests tab shows them, with whether each offer can be accepted, its rewards, and who can accept it. Answer letters and accept, dismiss, or restore quests through the game's own dialogs and checks; a question that follows, such as an "are you sure?", is answered page by page, and stays on screen so the player can answer it instead. Decisions show in game, and an agent can tell the player what it is doing, or send a letter when something needs a look. |
+| Events and decisions | `get_events`, `get_colony_log`, `list_quests`, `answer_letter`, `clear_notifications`, `respond_to_quest`, `get_dialog`, `answer_dialog`, `open_window`, `tell_player` | See what the game is telling the player: alerts with the pawns, things, or places they concern, letters waiting with a choice letter's options, and the History tab's letters and messages, page by page from where the agent last read. Quests are listed as the Quests tab shows them, with whether each offer can be accepted, its rewards, and who can accept it. Answer letters and accept, dismiss, or restore quests through the game's own dialogs and checks; a question that follows, such as an "are you sure?", is answered page by page, and stays on screen so the player can answer it instead. Decisions show in game, and an agent can tell the player what it is doing, or send a letter when something needs a look. |
 | Presentation | `get_screen`, `focus_camera`, `follow_camera`, `play_tour`, `set_caption`, `hide_interface`, `show_pawn_card` | Read what is on the player's screen now: view, camera, who is in it, what is selected and which windows are open. Move the camera to a pawn, building, item or cell for viewers, panning or cutting, at one of the game's zoom levels. The player keeps the camera: for a few seconds after they move it, agent moves wait. `follow_camera` keeps it on a pawn, group or caravan. `set_caption` shows a plan as a subtitle, `hide_interface` clears the screen for a few seconds, and `show_pawn_card` shows a small card about one person. Made for streams; more presentation tools will join this group. |
 | History | `get_history` | Read the History tab: colony wealth and what it is made of, counts of threats, raids and deaths, the graphs and the events along them. |
 | World and defs | `list_world`, `search_defs`, `get_def`, `get_info` | Inspect factions, world objects, loaded definitions, and info-card stats and parts for a definition or a live thing. |
@@ -89,8 +89,10 @@ Tool responses use a shared envelope:
 ```json
 {
   "schemaVersion": "1",
+  "loadId": "…",
   "tick": 12345,
   "mapId": "1",
+  "changed": true,
   "truncated": false,
   "data": {}
 }
@@ -100,18 +102,13 @@ The MCP proxy mirrors the structuredContent JSON in text content for clients tha
 
 ### Caravan travel
 
-Form the party and select supplies in the game. Once the party appears in
-`list_caravans`, choose a world object from `list_world` and preview the route.
-Pass the preview's `loadId` as `expectedLoadId` and use a distinct `requestId`
-when setting the route. Travel time is an estimate from the current tile.
-Inspect the party's food, weight, and home-map state separately.
+`get_caravan_candidates`, `preview_caravan_draft` and `commit_caravan_draft` choose the party and supplies and start
+packing, or reform a caravan after an encounter. `preview_caravan_route` and `set_caravan_route` send it on its way.
+Attacking a faction that is not hostile starts a war, so `set_caravan_route` needs `declareWar: true` for it.
 
-For campaign travel, include `caravanRouteEnded` alongside the desired hazard
-stops in `advance_time.stopOn`. A route ending can mean arrival, cancellation,
-or removal from the world map. Read the map and party after the stop. The game
-UI handles formation and reforming after an encounter. Attacking a faction that
-is not hostile starts a war, so `set_caravan_route` needs `declareWar: true` for
-it. Trade at a visited settlement with `preview_trade` and `commit_trade`.
+While it travels, include `caravanRouteEnded` alongside the desired hazard stops in `advance_time.stopOn`. A route ending
+can mean arrival, cancellation, or removal from the world map, so read the map and party after the stop. The
+[usage manual](docs/manual.md#caravans) has the rest, trade at a visited settlement included.
 
 ## Plan and furnish a room
 
@@ -215,11 +212,11 @@ The output is `RiMCP/Assemblies/RiMCP.dll`, targeting .NET Framework 4.7.2 for R
 
 RimWorld 1.7 puts its assemblies in the game root and uses .NET 10 with `UnityStubs.dll` in place of the Unity modules. Those are **runtime assemblies, not compatible build references** for this shared `net472` DLL. Keep the 1.6 references before switching branches, or obtain them from a separate 1.6 installation. The build checks the reference version and required modules and reports a specific error if the 1.7 directory is used. Do not distribute the game reference DLLs with the mod.
 
-Without a 1.6 installation, the `ref/net472` folder of the [Krafs.Rimworld.Ref](https://www.nuget.org/packages/Krafs.Rimworld.Ref) package, version 1.6, works as `RimWorldManagedPath`. The **CI** workflow builds the mod against it, and checks and tests the MCP helper, on every push and pull request. The compatibility tests in `tests/CompatibilityRegression` run real game code, so they run locally: on the assemblies of an installed 1.7 (`scripts/game-harness.sh`, macOS), or on a 1.6 installation.
+Without a 1.6 installation, the `ref/net472` folder of the [Krafs.Rimworld.Ref](https://www.nuget.org/packages/Krafs.Rimworld.Ref) package, version 1.6, works as `RimWorldManagedPath`. The **CI** workflow, which is not enabled on this fork, builds the mod against it and checks and tests the MCP helper. The compatibility tests in `tests/CompatibilityRegression` run real game code, so they run locally: on the assemblies of an installed 1.7 (`scripts/game-harness.sh`, macOS), or on a 1.6 installation.
 
 Run `scripts/check-rimcp.sh` on macOS, Linux or Windows (Git Bash) with the game installed through Steam, or pass the path to a RimWorld 1.6 `Data/Managed` directory. The script runs the static checks, builds the mod, runs the proxy tests, checks the tool reference, and runs the compatibility checks (on an installed 1.7 on macOS, otherwise under Mono outside Windows). It requires the .NET SDK (10 or later for 1.7), Cargo, Python 3, [uv](https://docs.astral.sh/uv/) and ShellCheck, plus ripgrep and, without 1.7, Mono outside Windows. Only macOS has been tested; see the [distribution notes](docs/distribution.md).
 
-`scripts/static-checks.sh` runs the static analysis alone: the complexity ratchet, ruff and mypy on the Python scripts, ShellCheck, rustfmt and clippy (pedantic), and the .NET analyzer ratchet. CI runs it as a gate. The pre-commit hook runs it too, but only reports: it never blocks a commit. Turn the hook on once per clone:
+`scripts/static-checks.sh` runs the static analysis alone: the complexity ratchet, ruff and mypy on the Python scripts, ShellCheck, rustfmt and clippy (pedantic), and the .NET analyzer ratchet. It is the first step of `scripts/check-rimcp.sh`, the gate to run before landing work. The pre-commit hook runs it too, but only reports: it never blocks a commit. Turn the hook on once per clone:
 
 ```sh
 git config core.hooksPath .githooks

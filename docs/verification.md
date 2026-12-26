@@ -311,4 +311,4 @@ Dated results from the November 26–27 waves are kept in git history:
 [Wave 4](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/wave-4-campaign.md#recorded-live-verification),
 [survey](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/survey-workflow.md), and the
 [roadmap's package log](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/roadmap-detail.md#progress).
-Wave 5 results are in [role connections](wave-5-roles.md#november-27-verification).
+The role connections were tried on November 27, 2026: see [the results](wave-5-roles.md#november-27-verification).

@@ -9,7 +9,7 @@ One agent can play alone. When several share a colony, **main** plays and the ot
 - **Main** alone runs the clock, answers dialogs and letters, saves, drafts, gives combat and rescue orders, commits trades and caravans, and submits blueprints.
 - **Steward** has a standing assignment: work priorities, schedules and bed owners. It changes those, returns the receipts, and leaves everything else, and it changes nothing while hostiles or a home fire are present. Send it when shelter and food are in place, someone joins, dies or is hurt, a couple changes, or colonists idle.
 - **Scribe** writes the diary and handoffs from main's checkpoint rows, decisions and receipts. Zero live reads is normal, and each fact keeps its own tick. When a missing event matters, it uses `get_events` with the last processed cursor on the same load.
-- **Tactician** plans a fight, a triage or an assault before contact, from about six reads: firing cells tested with `preview_fight` and a way back, a treatment order, or a war band and its odds. It gives no orders.
+- **Tactician** plans a fight, a fire, a triage or an assault before contact, from about six reads: firing cells tested with `preview_fight` and a way back, the answer to a wildfire from `preview_fire`, a treatment order, or a war band and its odds. It gives no orders.
 - **Land advisor** compares candidate sites for soil, resources, access and defence, and returns a previewed `place_blueprint` payload for the better one. Main previews again and submits.
 - **Researcher** answers one question from the loaded definitions first, then the wiki or the game's source, with the source and what stays unverified. Main chooses the project.
 

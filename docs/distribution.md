@@ -34,7 +34,7 @@ can't touch the original's listing.
 | Install steps on a clean machine | **Not tested.** They were written from the working macOS setup. The Windows and Linux Mods paths follow the standard Steam layout and have not been tried. |
 | `check-rimcp.sh` on macOS | Tested. |
 | `check-rimcp.sh` on Linux and Windows (Git Bash) | **Not tested.** Linux runs the harness under Mono like macOS. Windows runs it natively and doesn't accept the three Mono-only failures; whether those three checks pass on Windows without Unity is unknown. |
-| CI | Builds the mod against the Krafs reference package and tests the proxy on every push. |
+| CI | Not enabled on this fork. The workflow builds the mod against the Krafs reference package and tests the proxy. |
 | macOS helper signing | The fork repo has none of the `APPLE_*` secrets the helper workflow uses, so it can't sign or notarize macOS helpers yet. |
 
 ## Things to change

@@ -1,4 +1,4 @@
-# Wave 5 role connections
+# Role connections
 
 Run one RimMCP stdio proxy per role against the same game instance. The main role controls time, decisions, and saves. Give a maintenance role the reads and mutations needed for its assignment. Start a new client session after changing a proxy's settings.
 
@@ -18,7 +18,7 @@ Keep the bridge token and broad proxy configuration in the trusted runner. The l
 
 | Role | `RIMCP_TOOL_GROUPS` | `RIMCP_TOOLS` |
 | --- | --- | --- |
-| Main | `observe,time,decisions,orders,pawnControl,gameSetup` | Omit when groups cover the assignment |
+| Main | `observe,time,administration,decisions,orders,pawnControl,gameSetup` | Omit when groups cover the assignment |
 | Steward (`steward`) | Omit | `get_game_context,list_threats,list_work,list_pawns,get_pawn,get_construction,list_production,list_buildings,get_environment,set_work_priorities,set_pawn_assignment,assign_owner` |
 | Scribe | Omit | `get_game_context,get_turn_digest,get_events,get_colony_status,get_advance,get_operation,list_saves,get_game_log` |
 | Tactician (`tactician`) | Omit | `get_game_context,list_threats,list_pawns,get_pawn,get_map_view,get_map_survey,list_buildings,get_environment,find_things,preview_fight,preview_fire,preview_rescue,list_world,list_caravans,get_caravan_candidates,preview_caravan_draft,preview_caravan_route` |

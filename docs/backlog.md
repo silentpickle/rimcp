@@ -89,6 +89,18 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 - **Fix:** give one family of each pair a new free letter, and rename it in every place the code appears (`Test(...)`
   name, docs, baselines). Pure renames. Small.
 
+### Six replay cases stop before what they are named for
+
+- **Where:** `tests/Replay/suites/`, and the golden of the same name for each.
+  - `rituals.json`: `M4_execution_cast`, `M4_execution_twice` and `M4_execution_args` all stop at "You need an
+    executioner", like `M4_execution_spot`; `M4_start_role` is blocked by the cold and the lack of a spectator.
+  - `place_blueprint.json`: `M8_satisfied_existing`, and `selectors.json`: `W1A_placement_rectangle`, both stop at "Door
+    cannot be rotated".
+- **What:** each passes, but its golden is that early refusal. So no replay casts an execution, starts a ritual, finds a
+  placement already there, or searches a rectangle with a material.
+- **Fix:** give the fixture an executioner, a spectator and a warm spot; drop `rotation` from the two doors; then record the
+  six again. Small, but it needs the game running.
+
 ## Housekeeping
 
 ### Delete the old mod backups
@@ -109,7 +121,7 @@ Two batches on 2026-11-30 split the 26 worst, each pinned first. These are left,
 - `SetupCommandService.SetStartingPawns` (26), `SetupCommandService.CustomDifficulty` (23), `SiteSearch.Run` (23) and
   `SetupController.Fingerprint` (24, nesting 9): new-game setup only, so offline pins only, as the ideoligion edit had.
 - `GameSettingsCommandService.SetSettings` (25): writes the real prefs file, so the pin must not.
-- `Confirmations.Await` (23): waits on a game dialog.
+- `Confirmations.Await` (22): waits on a game dialog.
 
 `uv run scripts/complexity.py --report` lists them with the functions between 16 and 20. When none is left over 20,
 add a rule to `scripts/complexity.py` that fails any baseline entry over the hard limit.
