@@ -473,6 +473,7 @@ read at once, where a tool per question would each need its own.
   game doesn't call high danger, and `hostiles` is silent while another fight goes on.
 - **A hostile in the air still counts.** The game takes a leaping or thrown pawn off the map until it
   lands, so a fleshbeast that splits would read as the last threat gone.
+- **Being cut off is asked with the stored food, not every frame.** See [Cut off](#cut-off).
 
 ## Bills and what buildings hold
 
@@ -512,6 +513,45 @@ read at once, where a tool per question would each need its own.
   beds. `freeFor` keeps to the colony's own, because `assign_owner` can set no other.
 - **Shown when asked.** Owners come at `detail: "normal"`, by `fields`, and in the summary rows of a call that is about
   them (`category: "bed"` or `freeFor`). Every other summary stays as short as it was.
+
+## Cut off
+
+- **One rule for each colonist, not a comparison between them.** `cutOff` asks whether each colonist on a home map can
+  get to food, a bed and the way out. It used to group colonists who could meet and name everyone outside the biggest
+  group. That missed someone alone, a group shut in together and everyone behind a forbidden door, and named the wrong
+  person when more were shut in than out.
+- **Three needs, judged one by one.** A colonist walled into their own bedroom has a bed and still starves, so having
+  one never excuses the lack of another.
+- **The reason is the least change that would open it.** In order: `outsideAllowedArea`, `forbidden`, `forbiddenDoor`,
+  `foodPolicy`, `lockedDoor`, `unreachable`. A place counts by its hardest fault and the person by their easiest
+  place, so the word is what is left to do. The first four are one order away, and `thing` names what the order is for
+  (only someone whose title or faith bars the food has to be fed something else). A locked door (hostile, jammed or
+  not yet hacked) is opened by no order, so it counts as a wall does. The words are those a mech without a recharger
+  gets, where they fit.
+- **How bad it is follows from what happens next.** No way to food is major at once. Food that an order would open is
+  minor until the colonist is hungry: hunger is the clock, so nothing has to be counted between reads. A missing bed
+  is always minor, because people then sleep on the ground. No way out is major while someone else is outside, or when
+  those inside have no food. Everyone shut in together with food is minor, because a base can be sealed on purpose. A
+  forbidden door on the way out is minor too, as it is an order somebody gave.
+- **Nothing of a kind on the map says nothing.** No food at all is `lowFood`'s to tell. Food that exists and is barred
+  is not, so a policy that bars everything has its own word.
+- **What counts is what the game would let them use.** Food is fresh, seen by the player and not in a prison cell. A
+  paste dispenser that can dispense and what the colony's animals carry count too. Raw food counts, although people
+  wait until they are very hungry to eat it. A meal in the colonist's own pack means food is at hand. A bed must be of
+  their own type (`BedRead.IsTypeFor`) and theirs, free to them, or medical for a patient. A bed someone else owns is
+  no bed for them.
+- **Babies, patients and the downed are only asked for a way that nobody could walk.** Others bring them food and
+  carry them, so an area or a forbidden mark doesn't matter. What a baby eats is left out. Someone who needs no food
+  or no rest isn't asked about it. Prisoners are out of it: they eat only what is in their own cell.
+- **The game's functions answer the walk, and not its search for a meal.** `CanReach` says who gets where. The game's
+  own search for food or a bed also fails for reservations and food quality, and `IsForbidden(pawn)` also says yes for
+  what a ritual holds. Those would be false alarms. Only the door's name comes from RimMCP's own walk over the game's
+  regions, because the game says whether there is a way and not which door is on it.
+- **The map's edge is the way out.** Where no room in sight touches the edge, as underground or in space, the biggest
+  room stands in for it. The biggest room alone would call a colony on the smaller bank of a river cut off for good.
+- **It is also a default stop, when someone's level becomes major.** The check needs every food on the map, so it runs
+  every 250 ticks with the stored food and the answer is kept between. The danger row and the stop ask the same
+  `ColonistAccess`.
 
 ## Rooms
 
@@ -624,8 +664,6 @@ read at once, where a tool per question would each need its own.
   rates do, for as long as tending and rest stay as they are.
 - **The game's alerts are passed on as they read.** RimMCP can't name every danger, above all a mod's.
   The digest repeats what stands at the edge of the screen, the high and critical ones only.
-- **Cut off means no way even through doors.** A forbidden door or an allowed area can be changed by an
-  order; a wall can't. The biggest group that can meet counts as the colony.
 
 ## Options that ask for a target
 

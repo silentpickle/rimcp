@@ -23,6 +23,9 @@ namespace RiMCP.Command
         public DangerLevel BreakRisk;
         public DangerLevel Temperature;
         public string TemperatureDetail;
+        // How badly they are cut off from food, a bed or the way out, and from which.
+        public DangerLevel CutOff;
+        public string CutOffDetail;
     }
 
     internal sealed class LetterState
@@ -293,8 +296,8 @@ namespace RiMCP.Command
         private static AdvanceRun latest;
         private static int nextId;
         private static List<Pawn> tracked = new List<Pawn>();
-        // Summing stored food, and finding colonists carried or in a container, cost too much for
-        // every frame, so both are checked every 250 ticks and carried between checks.
+        // Summing stored food, finding colonists carried or in a container, and asking who can get to food cost too
+        // much for every frame, so all are checked every 250 ticks and carried between checks.
         private const int FoodCheckInterval = GenTicks.TickRareInterval;
         private static int foodCheckedTick = int.MinValue;
         private static string lowFood;
@@ -540,6 +543,7 @@ namespace RiMCP.Command
                 }
                 lowFood = low == null ? null : "stored food on " + (low.Parent == null ? "map " + low.uniqueID : low.Parent.LabelCap) + " is below " + FoodSummary.LowPerColonist + " nutrition per colonist";
                 held = Find.Maps.SelectMany(map => map.mapPawns.FreeColonists).Where(pawn => !pawn.Spawned).ToList();
+                AdvanceAccess.Check(Find.Maps);
             }
             observation.LowFood = lowFood;
             observation.StoredFood = storedFood;
@@ -653,6 +657,7 @@ namespace RiMCP.Command
             TemperatureHarm harm = ColonyDangers.TemperatureHarmOf(pawn);
             state.Temperature = harm == null ? DangerLevel.None : harm.Level;
             state.TemperatureDetail = harm?.Describe();
+            AdvanceAccess.AddTo(state);
             return state;
         }
     }

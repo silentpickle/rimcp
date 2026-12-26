@@ -6,7 +6,7 @@ using System.Text;
 using Verse;
 
 // What a player sees at a glance: which way a threat moves, whether an illness is being beaten, who is
-// walled off, who is in a mental break, and the stop for threats that come close.
+// in a mental break, and the stop for threats that come close. AccessChecks.cs has who is cut off.
 internal static partial class Program
 {
     private const int FarAway = 60;
@@ -26,7 +26,6 @@ internal static partial class Program
         Test("G1_threat_trend", CheckThreatTrend);
         Test("G2_oldest_sighting", CheckOldestSighting);
         Test("G3_illness_race", CheckIllnessRace);
-        Test("G4_walled_off", CheckWalledOff);
         Test("G5_threat_rows", CheckThreatRows);
         Test("G6_hostiles_near", CheckHostilesNear);
         Test("G7_mental_break", CheckMentalBreakRow);
@@ -93,22 +92,6 @@ internal static partial class Program
         Check(RowSummary(row) == "illness|major|1", "a lost race is major");
         string example = Json.Serialize(((object[])row["examples"])[0]);
         Check(example == "{\"id\":\"PinHuman501\",\"name\":\"Shun\",\"illness\":\"Flu\",\"losing\":true,\"severityPercent\":50,\"immunityPercent\":30,\"daysToDeath\":2,\"daysToImmunity\":3}", "the race in numbers: " + example);
-    }
-
-    private static string[] Apart(Func<string, string, bool> reaches, params string[] people)
-    {
-        apartOfStrings = apartOfStrings ?? ReadType("CutOffProbe").GetMethod("Apart", Static).MakeGenericMethod(typeof(string));
-        return ((IEnumerable<string>)apartOfStrings.Invoke(null, new object[] { people, reaches })).ToArray();
-    }
-
-    private static System.Reflection.MethodInfo apartOfStrings;
-
-    private static void CheckWalledOff()
-    {
-        Func<string, string, bool> sameRoom = (one, other) => one[0] == other[0];
-        Check(Apart(sameRoom, "a1", "b1", "a2", "a3", "b2").SequenceEqual(new List<string> { "b1", "b2" }), "the smaller group is cut off, in the order met");
-        Check(Apart(sameRoom, "a1", "a2").Length == 0 && Apart(sameRoom).Length == 0, "nobody is cut off when all can meet");
-        Check(ProbeRows("CutOffProbe").Count == 0, "and then there is no row");
     }
 
     private static void CheckThreatRows()
