@@ -190,7 +190,6 @@ namespace RiMCP.Command
             [DataMember(Name = "lines")] public TradeLine[] Lines { get; set; }
             [DataMember(Name = "gift")] public bool Gift { get; set; }
             [DataMember(Name = "requestId")] public string RequestId { get; set; }
-            [DataMember(Name = "expectedLoadId")] public string ExpectedLoadId { get; set; }
         }
     }
 }

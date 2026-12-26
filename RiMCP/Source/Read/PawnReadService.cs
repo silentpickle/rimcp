@@ -273,7 +273,7 @@ namespace RiMCP.Read
         {
             if (Shown(detail, request, "needs") || request.Wants("thoughts"))
             {
-                dto["needs"] = SerializeNeeds(pawn, detail);
+                dto["needs"] = SerializeNeeds(pawn);
                 dto["mood"] = SerializeMood(pawn, request.Wants("thoughts") ? ReadDetail.Full : detail);
             }
             if (Shown(detail, request, "health"))
@@ -372,7 +372,7 @@ namespace RiMCP.Read
                 .ToArray();
         }
 
-        public static object SerializeNeeds(Pawn pawn, ReadDetail detail)
+        public static object SerializeNeeds(Pawn pawn)
         {
             if (pawn.needs == null)
             {

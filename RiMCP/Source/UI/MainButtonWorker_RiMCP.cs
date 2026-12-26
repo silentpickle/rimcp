@@ -86,12 +86,8 @@ namespace RiMCP.UI
         private static void Change(System.Action change)
         {
             change();
-            BridgeRuntime.ApplySettings();
-            Mod mod = LoadedModManager.GetMod<RiMCPMod>();
-            if (mod != null)
-            {
-                mod.WriteSettings();
-            }
+            // Applies the settings as well as saving them.
+            LoadedModManager.GetMod<RiMCPMod>().WriteSettings();
         }
 
         private static string Status()

@@ -39,61 +39,61 @@ namespace RiMCP.Command
 
         // Every provider in the game, so one added in an update is noticed. The generic ones (a
         // thing's, a zone's, or a lord's own options, and work givers) are judged by Origins.
-        public static readonly Dictionary<string, string> Providers = new Dictionary<string, string>
+        public static readonly HashSet<string> Providers = new HashSet<string>
         {
-            { "FloatMenuOptionProvider_Arrest", null },
-            { "FloatMenuOptionProvider_BringBabyToSafety", null },
-            { "FloatMenuOptionProvider_CaptureEntity", null },
-            { "FloatMenuOptionProvider_CapturePawn", null },
-            { "FloatMenuOptionProvider_CarryDeathrestingToCasket", null },
-            { "FloatMenuOptionProvider_CarryMechToCharger", null },
-            { "FloatMenuOptionProvider_CarryPawn", null },
-            { "FloatMenuOptionProvider_CarryPawnToExit", null },
-            { "FloatMenuOptionProvider_CarryToBiosculpterPod", null },
-            { "FloatMenuOptionProvider_CarryToCryptosleepCasket", null },
-            { "FloatMenuOptionProvider_CarryToShuttle", null },
-            { "FloatMenuOptionProvider_CarryingPawn", null },
-            { "FloatMenuOptionProvider_Childcare", null },
-            { "FloatMenuOptionProvider_CleanRoom", null },
-            { "FloatMenuOptionProvider_Deathrest", null },
-            { "FloatMenuOptionProvider_DraftedAttack", null },
-            { "FloatMenuOptionProvider_DraftedMove", null },
-            { "FloatMenuOptionProvider_DraftedRepair", null },
-            { "FloatMenuOptionProvider_DraftedTend", null },
-            { "FloatMenuOptionProvider_DressOtherPawn", null },
-            { "FloatMenuOptionProvider_DropEquipment", null },
-            { "FloatMenuOptionProvider_EnterMapPortal", null },
-            { "FloatMenuOptionProvider_Equip", null },
-            { "FloatMenuOptionProvider_ExtinguishFires", null },
-            { "FloatMenuOptionProvider_FromLord", null },
-            { "FloatMenuOptionProvider_FromThing", null },
-            { "FloatMenuOptionProvider_FromZone", null },
-            { "FloatMenuOptionProvider_GhoulRest", null },
-            { "FloatMenuOptionProvider_HackAncientTerminal", null },
-            { "FloatMenuOptionProvider_HandleCorpse", null },
-            { "FloatMenuOptionProvider_Ingest", null },
-            { "FloatMenuOptionProvider_InvokeArchotech", null },
-            { "FloatMenuOptionProvider_LoadCaravan", null },
-            { "FloatMenuOptionProvider_LoadOntoPackAnimal", null },
-            { "FloatMenuOptionProvider_Mechanitor", null },
-            { "FloatMenuOptionProvider_OfferHelp", null },
-            { "FloatMenuOptionProvider_OpenThing", null },
-            { "FloatMenuOptionProvider_PickUpItem", null },
-            { "FloatMenuOptionProvider_PrisonerBloodfeed", null },
-            { "FloatMenuOptionProvider_PutOutFireOnPawn", null },
-            { "FloatMenuOptionProvider_Relic", null },
-            { "FloatMenuOptionProvider_Reload", null },
-            { "FloatMenuOptionProvider_RemoveMechlink", null },
-            { "FloatMenuOptionProvider_RescuePawn", null },
-            { "FloatMenuOptionProvider_ReturnSlaveToBed", null },
-            { "FloatMenuOptionProvider_Romance", null },
-            { "FloatMenuOptionProvider_StartRitual", null },
-            { "FloatMenuOptionProvider_Strip", null },
-            { "FloatMenuOptionProvider_Trade", null },
-            { "FloatMenuOptionProvider_TransferEntity", null },
-            { "FloatMenuOptionProvider_Wear", null },
-            { "FloatMenuOptionProvider_WorkGivers", null },
-            { "FloatMenuOptionProvider_Xenogerm", null }
+            "FloatMenuOptionProvider_Arrest",
+            "FloatMenuOptionProvider_BringBabyToSafety",
+            "FloatMenuOptionProvider_CaptureEntity",
+            "FloatMenuOptionProvider_CapturePawn",
+            "FloatMenuOptionProvider_CarryDeathrestingToCasket",
+            "FloatMenuOptionProvider_CarryMechToCharger",
+            "FloatMenuOptionProvider_CarryPawn",
+            "FloatMenuOptionProvider_CarryPawnToExit",
+            "FloatMenuOptionProvider_CarryToBiosculpterPod",
+            "FloatMenuOptionProvider_CarryToCryptosleepCasket",
+            "FloatMenuOptionProvider_CarryToShuttle",
+            "FloatMenuOptionProvider_CarryingPawn",
+            "FloatMenuOptionProvider_Childcare",
+            "FloatMenuOptionProvider_CleanRoom",
+            "FloatMenuOptionProvider_Deathrest",
+            "FloatMenuOptionProvider_DraftedAttack",
+            "FloatMenuOptionProvider_DraftedMove",
+            "FloatMenuOptionProvider_DraftedRepair",
+            "FloatMenuOptionProvider_DraftedTend",
+            "FloatMenuOptionProvider_DressOtherPawn",
+            "FloatMenuOptionProvider_DropEquipment",
+            "FloatMenuOptionProvider_EnterMapPortal",
+            "FloatMenuOptionProvider_Equip",
+            "FloatMenuOptionProvider_ExtinguishFires",
+            "FloatMenuOptionProvider_FromLord",
+            "FloatMenuOptionProvider_FromThing",
+            "FloatMenuOptionProvider_FromZone",
+            "FloatMenuOptionProvider_GhoulRest",
+            "FloatMenuOptionProvider_HackAncientTerminal",
+            "FloatMenuOptionProvider_HandleCorpse",
+            "FloatMenuOptionProvider_Ingest",
+            "FloatMenuOptionProvider_InvokeArchotech",
+            "FloatMenuOptionProvider_LoadCaravan",
+            "FloatMenuOptionProvider_LoadOntoPackAnimal",
+            "FloatMenuOptionProvider_Mechanitor",
+            "FloatMenuOptionProvider_OfferHelp",
+            "FloatMenuOptionProvider_OpenThing",
+            "FloatMenuOptionProvider_PickUpItem",
+            "FloatMenuOptionProvider_PrisonerBloodfeed",
+            "FloatMenuOptionProvider_PutOutFireOnPawn",
+            "FloatMenuOptionProvider_Relic",
+            "FloatMenuOptionProvider_Reload",
+            "FloatMenuOptionProvider_RemoveMechlink",
+            "FloatMenuOptionProvider_RescuePawn",
+            "FloatMenuOptionProvider_ReturnSlaveToBed",
+            "FloatMenuOptionProvider_Romance",
+            "FloatMenuOptionProvider_StartRitual",
+            "FloatMenuOptionProvider_Strip",
+            "FloatMenuOptionProvider_Trade",
+            "FloatMenuOptionProvider_TransferEntity",
+            "FloatMenuOptionProvider_Wear",
+            "FloatMenuOptionProvider_WorkGivers",
+            "FloatMenuOptionProvider_Xenogerm"
         };
 
         // By the type whose code an option runs, or a base type of one, and for a thing's own options
@@ -235,12 +235,6 @@ namespace RiMCP.Command
                 return origin;
             }
             origin.StandsFor = StandIn(new[] { type, provider.GetType() });
-            string reason;
-            if (Providers.TryGetValue(provider.GetType().Name, out reason) && reason != null)
-            {
-                origin.Unsupported = reason;
-                return origin;
-            }
             IEnumerable<Type> code = provider is FloatMenuOptionProvider_FromThing && clicked != null ? new[] { type }.Concat(Owners(clicked)) : new[] { type };
             origin.Unsupported = code.SelectMany(Lineage).Select(each => OptionOriginReason(each.Name)).FirstOrDefault(found => found != null);
             return origin;

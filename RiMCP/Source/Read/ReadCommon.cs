@@ -346,11 +346,6 @@ namespace RiMCP.Read
             return stat.Worker.IsDisabledFor(pawn) ? 0f : pawn.GetStatValue(stat);
         }
 
-        public static Map ResolveMap(ReadRequest request)
-        {
-            return GameContext.ResolveMap(request == null ? null : request.MapId);
-        }
-
         public static object Cell(IntVec3 cell)
         {
             return Dto.Obj(

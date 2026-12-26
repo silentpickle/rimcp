@@ -200,16 +200,9 @@ namespace RiMCP.Bridge
             }
         }
 
-        // Main thread only. Turning off Time ends and pauses an advance the agent owns, and turning off
-        // Game setup stops its operations; other groups only affect new requests, because their
-        // commands finish within a frame.
-        internal static void ApplyAccess(string preset, IEnumerable<string> groups)
-        {
-            ApplyAccess(preset, groups, new string[0], new string[0]);
-        }
-
-        // Turning off advance_time ends and pauses an advance the agent owns, and turning off the tool
-        // that started an operation stops it.
+        // Main thread only. Turning off advance_time ends and pauses an advance the agent owns, and turning
+        // off the tool that started an operation stops it. Other tools only affect new requests, because
+        // their commands finish within a frame.
         internal static void ApplyAccess(string preset, IEnumerable<string> groups, IEnumerable<string> toolsOn, IEnumerable<string> toolsOff)
         {
             string[] enabled = groups.ToArray();

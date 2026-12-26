@@ -27,7 +27,7 @@ namespace RiMCP.Read
 
         internal static Effect[] Placement(Map map, ThingDef def, IntVec3 cell, Rot4 rotation)
         {
-            return Capture(map, () => Ghost(def, cell, rotation, null));
+            return Capture(map, () => Ghost(def, cell, rotation));
         }
 
         internal static MapLayer Layer(Map map, string id, CellRect bounds)
@@ -52,7 +52,7 @@ namespace RiMCP.Read
                 else
                 {
                     // A placed cooler and lamp use the same geometry as their placement overlay.
-                    Ghost(building.def, building.Position, building.Rotation, null);
+                    Ghost(building.def, building.Position, building.Rotation);
                 }
             });
             var cells = new Dictionary<IntVec3, List<int>>();
@@ -112,7 +112,7 @@ namespace RiMCP.Read
         private static bool Supported(Type type) => type == typeof(PlaceWorker_Cooler) || type == typeof(PlaceWorker_CoolerSimple) ||
             type == typeof(PlaceWorker_GlowRadius) || type == typeof(PlaceWorker_ShowTurretRadius);
 
-        private static void Ghost(ThingDef def, IntVec3 cell, Rot4 rotation, Thing thing)
+        private static void Ghost(ThingDef def, IntVec3 cell, Rot4 rotation)
         {
             foreach (PlaceWorker worker in def.PlaceWorkers ?? Enumerable.Empty<PlaceWorker>())
             {
@@ -120,11 +120,11 @@ namespace RiMCP.Read
                 if (type == typeof(PlaceWorker_ShowTurretRadius))
                 {
                     // The native turret worker draws range from its placement check.
-                    worker.AllowsPlacing(def, cell, rotation, Find.CurrentMap, thing, thing);
+                    worker.AllowsPlacing(def, cell, rotation, Find.CurrentMap);
                 }
                 else if (Supported(type))
                 {
-                    worker.DrawGhost(def, cell, rotation, Color.white, thing);
+                    worker.DrawGhost(def, cell, rotation, Color.white);
                 }
             }
         }

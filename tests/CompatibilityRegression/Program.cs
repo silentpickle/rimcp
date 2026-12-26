@@ -1264,7 +1264,7 @@ internal static partial class Program
             types = e.Types.Where(type => type != null).ToArray();
         }
         List<string> providers = types.Where(type => typeof(FloatMenuOptionProvider).IsAssignableFrom(type) && !type.IsAbstract).Select(type => type.Name).ToList();
-        List<string> classified = ((IDictionary)actions.GetField("Providers", Static).GetValue(null)).Keys.Cast<string>().ToList();
+        List<string> classified = ((IEnumerable<string>)actions.GetField("Providers", Static).GetValue(null)).ToList();
         Check(providers.Count > 40 && providers.All(classified.Contains), "unclassified providers: " + string.Join(", ", providers.Where(name => !classified.Contains(name)).ToArray()));
         Check(classified.All(providers.Contains), "the audit names providers the game lacks: " + string.Join(", ", classified.Where(name => !providers.Contains(name)).ToArray()));
         List<string> buttons = types.Where(type => typeof(Command).IsAssignableFrom(type) && !type.IsAbstract && !typeof(Designator).IsAssignableFrom(type) && type.IsPublic).Select(type => type.Name).ToList();
@@ -2041,7 +2041,7 @@ internal static partial class Program
 
     private static void SetAccess(string preset, string[] groups)
     {
-        mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetMethod("ApplyAccess", Static, null, new[] { typeof(string), typeof(IEnumerable<string>) }, null).Invoke(null, new object[] { preset, groups });
+        Invoke("RiMCP.Bridge.BridgeRuntime", "ApplyAccess", preset, groups, Array.Empty<string>(), Array.Empty<string>());
     }
 
     private static int AccessRevision()

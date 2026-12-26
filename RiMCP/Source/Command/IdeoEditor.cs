@@ -298,7 +298,7 @@ namespace RiMCP.Command
                 AddChoiceOptions(ideo, def, section, listedReason, patterns, used, options);
                 AddPatternGroupOptions(ideo, def, section, listedReason, patterns, options);
             }
-            else if (count >= max && def.issue != null && def.issue.allowMultiplePrecepts && def.preceptClass != typeof(Precept_Relic))
+            else if (def.issue != null && def.issue.allowMultiplePrecepts && def.preceptClass != typeof(Precept_Relic))
             {
                 options.Add(new PreceptOption { Section = section, Def = def, Label = def.LabelCap, Reason = "MaxPreceptCount".Translate(max).Resolve() });
             }
