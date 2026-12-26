@@ -12,12 +12,14 @@ internal static partial class Program
     private const string OwnerTooBig = "Too big";
     private const string OwnerIdeology = "Ideoligion forbids it";
     private const int OwnerSpotId = 7001;
+    private const int OwnerOldBedId = 7002;
     private const int OwnerTwoSlots = 2;
 
     private static void RegisterOwnerChecks()
     {
         Test("OW1_owner_refusals", CheckOwnerRefusals);
         Test("OW2_owner_replies", CheckOwnerReplies);
+        Test("OW3_moved_bed", CheckMovedBed);
     }
 
     // A building part that says who it takes, as a mod's would.
@@ -34,12 +36,37 @@ internal static partial class Program
         public override bool IdeoligionForbids(Pawn pawn) => Forbidden;
     }
 
+    // Claims its building as a bed: whoever is assigned gives up the bed they had, as in the game.
+    private sealed class StandInBedOwners : StandInOwners
+    {
+        public override void TryAssignPawn(Pawn pawn)
+        {
+            base.TryAssignPawn(pawn);
+            SetSightField(pawn.ownership, "intOwnedBed", parent);
+        }
+    }
+
+    // The game's own meditation spot, for whoever is named here.
+    private sealed class StandInMeditationOwners : CompAssignableToPawn_MeditationSpot
+    {
+        public List<Pawn> Candidates = new List<Pawn>();
+
+        public override IEnumerable<Pawn> AssigningCandidates => Candidates;
+    }
+
     // The game's building under its own name: its label reads hit points, which need the stat defs.
     private sealed class StandInSpot : Building
     {
         public override string Label => "spot";
 
         public override string LabelNoCount => "spot";
+    }
+
+    private sealed class StandInBed : Building_Bed
+    {
+        public override string Label => "bed";
+
+        public override string LabelNoCount => "bed";
     }
 
     // The sight game with an ideoligion list and colony buildings.
@@ -66,6 +93,16 @@ internal static partial class Program
             SetSightField(building, "comps", new List<ThingComp> { owners });
             PinBuildings(Sight.Map, building);
             return building;
+        }
+
+        // A bed elsewhere that this pawn owns already.
+        public static void GiveBed(Pawn pawn)
+        {
+            Building_Bed bed = new StandInBed();
+            bed.def = PlainDef("Bed");
+            bed.thingIDNumber = OwnerOldBedId;
+            pawn.ownership = new Pawn_Ownership(pawn);
+            SetSightField(pawn.ownership, "intOwnedBed", bed);
         }
     }
 
@@ -119,7 +156,7 @@ internal static partial class Program
         WithOwnerGame(game =>
         {
             var owners = new StandInOwners { Report = OwnerTooBig, Forbidden = true };
-            Building spot = game.Built(Blank<StandInSpot>(), owners);
+            Building spot = game.Built(new StandInSpot(), owners);
             var actual = new List<string>();
             SetSightField(spot, "factionInt", null);
             actual.Add(AssignReply(spot, game.Sight.Deer));
@@ -146,7 +183,7 @@ internal static partial class Program
         WithOwnerGame(game =>
         {
             var owners = new StandInOwners();
-            Building spot = game.Built(Blank<StandInSpot>(), owners, OwnerTwoSlots);
+            Building spot = game.Built(new StandInSpot(), owners, OwnerTwoSlots);
             Pawn deer = game.Sight.Deer;
             owners.Candidates.Add(deer);
             const string Named = "\"building\":{\"ids\":{\"id\":\"Spot7001\",\"loadId\":\"Thing_Spot7001\"},\"def\":{\"defName\":\"Spot\",\"label\":\"Spot\"},\"label\":\"Spot\"},";
@@ -157,6 +194,27 @@ internal static partial class Program
             const string Lost = ",\"unassigned\":[{\"ids\":{\"id\":\"RegressionCreature5102\",\"loadId\":\"Thing_RegressionCreature5102\"},\"name\":\"Deer\",\"label\":\"Deer\"}]";
             CheckGolden(AssignReply(spot, deer, "unassign"), "True " + Empty + Lost, "unassigned");
             CheckGolden(AssignReply(spot, deer, "unassign"), "False " + Empty + ",\"alreadySatisfied\":\"Deer does not own Spot.\"", "unassigned again");
+        });
+    }
+    // A new bed takes the place of the old one; a meditation spot is owned beside it.
+    private static void CheckMovedBed()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn deer = game.Sight.Deer;
+            const string Moved = ",\"movedFromBed\":\"Bed7002\"";
+            var bedOwners = new StandInBedOwners();
+            bedOwners.Candidates.Add(deer);
+            Building bed = game.Built(new StandInBed(), bedOwners);
+            OwnerGame.GiveBed(deer);
+            Check(AssignReply(bed, deer).Contains(Moved), "a bed frees the one owned before");
+            Check(!AssignReply(bed, deer, "unassign").Contains(Moved), "giving a bed up moves nobody");
+            var spotOwners = new StandInMeditationOwners();
+            spotOwners.Candidates.Add(deer);
+            Building spot = game.Built(new StandInSpot(), spotOwners);
+            OwnerGame.GiveBed(deer);
+            string reply = AssignReply(spot, deer);
+            Check(reply.StartsWith("True ", StringComparison.Ordinal) && !reply.Contains(Moved), "a meditation spot leaves the bed alone: " + reply);
         });
     }
 }

@@ -44,7 +44,7 @@ namespace RiMCP.Command
             string named = Find.ActiveLanguageWorker.WithDefiniteArticle(building.Label.StripTags());
             AgentLog.About((assign ? "Assign " + name + " to " : "Unassign " + name + " from ") + named, building);
             List<Pawn> before = owners.AssignedPawnsForReading.ToList();
-            Building_Bed previousBed = pawn.ownership == null ? null : pawn.ownership.OwnedBed;
+            Building_Bed previousBed = pawn.ownership?.OwnedBed;
             OwnerChange change = new OwnerChange(building, owners, label, pawn, name, named, before);
             CommandResult unchanged = assign ? AssignPawn(change) : UnassignPawn(change);
             if (unchanged != null)
@@ -52,7 +52,7 @@ namespace RiMCP.Command
                 return unchanged;
             }
             AgentLog.Done((assign ? "Assigned " + name + " to " : "Unassigned " + name + " from ") + named, building, pawn);
-            return Result(true, building, owners, before, null, MovedFrom(assign, previousBed, building));
+            return Result(true, building, owners, before, null, assign ? MovedFrom(previousBed, pawn.ownership?.OwnedBed) : null);
         }
 
         private static Building RequireBuilding(Map map, string buildingId)
@@ -140,10 +140,10 @@ namespace RiMCP.Command
             return null;
         }
 
-        // The bed a pawn assigned here owned before, which the game freed.
-        private static string MovedFrom(bool assign, Building_Bed previousBed, Building building)
+        // The bed the game freed for a new one. A throne, a grave, a meditation spot and a deathrest casket are owned beside it.
+        private static string MovedFrom(Building_Bed previousBed, Building_Bed bedNow)
         {
-            return assign && previousBed != null && previousBed != building ? ReadUtil.ThingId(previousBed) : null;
+            return previousBed == bedNow ? null : ReadUtil.ThingId(previousBed);
         }
 
         private static CommandResult Result(bool changed, Building building, CompAssignableToPawn owners, List<Pawn> before, string alreadySatisfied, string movedFrom)
