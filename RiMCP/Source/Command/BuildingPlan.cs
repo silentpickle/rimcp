@@ -212,20 +212,11 @@ namespace RiMCP.Command
             int width = bounds.Width - 2, height = bounds.Height - 2;
             var area = CellRect.FromLimits(bounds.minX + 1 + tile.x * width / grid.x, bounds.minZ + 1 + tile.z * height / grid.z,
                 bounds.minX + (tile.x + 1) * width / grid.x, bounds.minZ + (tile.z + 1) * height / grid.z);
-            if (supports.Count > 0 && area.Cells.All(cell => WithinSupportRadius(cell, supports)))
+            if (supports.Count > 0 && area.Cells.All(cell => PlanEvaluation.AnyInSupportRadius(cell, supports.Contains)))
                 yield break;
             yield return new PlacementBody { EntryIndex = entry.EntryIndex, Def = "Column", Stuff = entry.Stuff,
                 X = bounds.minX + 1 + (2 * tile.x + 1) * width / (2 * grid.x),
                 Z = bounds.minZ + 1 + (2 * tile.z + 1) * height / (2 * grid.z) };
-        }
-
-        private static bool WithinSupportRadius(IntVec3 cell, HashSet<IntVec3> supports)
-        {
-            for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
-            {
-                if (supports.Contains(cell + GenRadial.RadialPattern[i])) return true;
-            }
-            return false;
         }
 
         // A cooler does nothing while its cooled or exhaust cell is impassable (Building_Cooler.TickRare).
@@ -439,21 +430,8 @@ namespace RiMCP.Command
             private static object RoofCoverage(PlacementBody room, HashSet<IntVec3> supports, Map map)
             {
                 var interior = new CellRect(room.X.Value + 1, room.Z.Value + 1, room.Width.Value - 2, room.Height.Value - 2);
-                var missing = new List<IntVec3>();
-                foreach (IntVec3 cell in interior)
-                {
-                    bool covered = false;
-                    for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
-                    {
-                        var near = cell + GenRadial.RadialPattern[i];
-                        if (supports.Contains(near) || (near.InBounds(map) && !near.Fogged(map) && near.GetEdifice(map)?.def.holdsRoof == true))
-                        {
-                            covered = true;
-                            break;
-                        }
-                    }
-                    if (!covered) missing.Add(cell);
-                }
+                Func<IntVec3, bool> holds = near => supports.Contains(near) || near.InBounds(map) && !near.Fogged(map) && near.GetEdifice(map)?.def.holdsRoof == true;
+                List<IntVec3> missing = interior.Cells.Where(cell => !PlanEvaluation.AnyInSupportRadius(cell, holds)).ToList();
                 return Dto.Obj(Dto.Field("x", interior.minX), Dto.Field("z", interior.minZ),
                     Dto.Field("interiorWidth", interior.Width), Dto.Field("interiorHeight", interior.Height),
                     Dto.Field("outsideSupportRadius", missing.Count), Dto.Field("examples", missing.Take(8).Select(Position).ToArray()),

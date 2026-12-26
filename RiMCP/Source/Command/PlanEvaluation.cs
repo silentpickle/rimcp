@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -76,18 +77,16 @@ namespace RiMCP.Command
             return cell.InHorDistOf(from, RoofCollapseUtility.RoofMaxSupportDistance);
         }
 
+        // Whether any cell near enough to carry a roof over this one passes the test.
+        internal static bool AnyInSupportRadius(IntVec3 cell, Func<IntVec3, bool> holds)
+        {
+            return GenRadial.RadialPattern.Take(RoofCollapseUtility.RoofSupportRadialCellsCount).Any(offset => holds(cell + offset));
+        }
+
         private static bool HasQueuedRoofSupport(Map map, IntVec3 cell)
         {
-            for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
-            {
-                IntVec3 candidate = cell + GenRadial.RadialPattern[i];
-                if (candidate.InBounds(map) && !candidate.Fogged(map) && candidate.GetThingList(map).Any(thing =>
-                    thing.Faction == Faction.OfPlayer && thing.def.entityDefToBuild is ThingDef def && def.holdsRoof))
-                {
-                    return true;
-                }
-            }
-            return false;
+            return AnyInSupportRadius(cell, near => near.InBounds(map) && !near.Fogged(map) && near.GetThingList(map).Any(thing =>
+                thing.Faction == Faction.OfPlayer && thing.def.entityDefToBuild is ThingDef def && def.holdsRoof));
         }
 
         // A pen preview stops after this many cells, so a marker on open ground answers quickly.
