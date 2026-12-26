@@ -481,6 +481,18 @@ namespace RiMCP.Command
             return entry != null && entry.Targets.Count > 0 && entry.LoadId != null && entry.LoadId == GameContext.LoadId;
         }
 
+        // Where the target is now: the thing while it is on the map, else its cell then. Null when the map is gone.
+        public static GlobalTargetInfo? Locate(AgentTarget target)
+        {
+            Map map = Find.Maps.FirstOrDefault(each => each.uniqueID.ToString() == target.MapId);
+            if (map == null)
+            {
+                return null;
+            }
+            Thing thing = target.ThingId == null ? null : map.listerThings.AllThings.FirstOrDefault(each => ReadUtil.ThingId(each) == target.ThingId && each.Spawned);
+            return thing != null ? new GlobalTargetInfo(thing) : new GlobalTargetInfo(new IntVec3(target.X, 0, target.Z), map);
+        }
+
         public static void Jump(AgentEntry entry)
         {
             Guard(() =>
@@ -489,20 +501,14 @@ namespace RiMCP.Command
                 {
                     return;
                 }
-                AgentTarget target = entry.Targets[0];
-                Map map = Find.Maps.FirstOrDefault(each => each.uniqueID.ToString() == target.MapId);
-                if (map == null)
+                GlobalTargetInfo? place = Locate(entry.Targets[0]);
+                if (place.HasValue && place.Value.HasThing)
                 {
-                    return;
+                    CameraJumper.TryJumpAndSelect(place.Value);
                 }
-                Thing thing = target.ThingId == null ? null : map.listerThings.AllThings.FirstOrDefault(each => ReadUtil.ThingId(each) == target.ThingId && each.Spawned);
-                if (thing != null)
+                else if (place.HasValue)
                 {
-                    CameraJumper.TryJumpAndSelect(thing);
-                }
-                else
-                {
-                    CameraJumper.TryJump(new GlobalTargetInfo(new IntVec3(target.X, 0, target.Z), map));
+                    CameraJumper.TryJump(place.Value);
                 }
             });
         }
@@ -600,44 +606,38 @@ namespace RiMCP.Command
             {
                 return;
             }
-            AgentTarget plain = target as AgentTarget;
-            Thing thing = target as Thing;
-            if (plain != null)
+            object places = target is LookTargets look ? look.targets : target;
+            AgentTarget one = Converted(places);
+            if (one != null)
             {
-                found.Add(plain);
+                found.Add(one);
+                return;
             }
-            else if (thing != null)
+            if (!(places is IEnumerable several) || places is string)
             {
-                found.Add(Target(thing));
+                return;
             }
-            else if (target is LookTargets)
+            foreach (object each in several)
             {
-                Collect(((LookTargets)target).targets, found);
+                Collect(each, found);
             }
-            else if (target is GlobalTargetInfo)
+        }
+
+        // Null for what is not one thing or place.
+        private static AgentTarget Converted(object target)
+        {
+            switch (target)
             {
-                GlobalTargetInfo global = (GlobalTargetInfo)target;
-                AgentTarget converted = global.HasThing ? Target(global.Thing) : global.Map != null ? Cell(global.Map, global.Cell) : null;
-                if (converted != null)
-                {
-                    found.Add(converted);
-                }
-            }
-            else if (target is LocalTargetInfo)
-            {
-                LocalTargetInfo local = (LocalTargetInfo)target;
-                AgentTarget converted = local.HasThing ? Target(local.Thing) : Cell(Find.CurrentMap, local.Cell);
-                if (converted != null)
-                {
-                    found.Add(converted);
-                }
-            }
-            else if (target is IEnumerable && !(target is string))
-            {
-                foreach (object each in (IEnumerable)target)
-                {
-                    Collect(each, found);
-                }
+                case AgentTarget plain:
+                    return plain;
+                case Thing thing:
+                    return Target(thing);
+                case GlobalTargetInfo global:
+                    return global.HasThing ? Target(global.Thing) : Cell(global.Map, global.Cell);
+                case LocalTargetInfo local:
+                    return local.HasThing ? Target(local.Thing) : Cell(Find.CurrentMap, local.Cell);
+                default:
+                    return null;
             }
         }
 

@@ -17,6 +17,7 @@ namespace RiMCP.UI
         public const int MessagesOff = 0;
         public const int DecisionsAndNotes = 1;
         public const int EveryChange = 2;
+        private const int MaxLookTargets = 5;
         private const int BurstSize = 3;
         private const float BurstSeconds = 3f;
         private const int MaxFlashesPerSecond = 40;
@@ -168,17 +169,7 @@ namespace RiMCP.UI
 
         private static LookTargets Look(AgentEntry entry)
         {
-            List<GlobalTargetInfo> found = new List<GlobalTargetInfo>();
-            foreach (AgentTarget target in entry.Targets.Take(5))
-            {
-                Map map = Find.Maps.FirstOrDefault(each => each.uniqueID.ToString() == target.MapId);
-                if (map == null)
-                {
-                    continue;
-                }
-                Thing thing = target.ThingId == null ? null : map.listerThings.AllThings.FirstOrDefault(each => ReadUtil.ThingId(each) == target.ThingId && each.Spawned);
-                found.Add(thing != null ? new GlobalTargetInfo(thing) : new GlobalTargetInfo(new IntVec3(target.X, 0, target.Z), map));
-            }
+            List<GlobalTargetInfo> found = entry.Targets.Take(MaxLookTargets).Select(AgentLog.Locate).Where(place => place.HasValue).Select(place => place.Value).ToList();
             return found.Count == 0 ? null : new LookTargets(found);
         }
 
