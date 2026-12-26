@@ -101,10 +101,10 @@ internal static partial class Program
         CheckGolden(RolesMatching("core "), "", "a name that is no filter");
     }
 
-    // Every filter the tool offers names a role or a group; babies, children, entities and held look at the pawn itself.
+    // Every filter the tool offers names a role or a group; babies, children, entities and held look at the pawn itself, and staying at its quests.
     private static void CheckPawnFilterNames()
     {
-        string[] byPawn = { "babies", "children", "entities", "held" };
+        string[] byPawn = { "babies", "children", "entities", "held", "staying" };
         var filters = (string[])mod.GetType("RiMCP.Shared.ReadShape", true).GetField("PawnFilters").GetValue(null);
         string[] empty = filters.Except(byPawn).Where(filter => RolesMatching(filter).Length == 0).ToArray();
         Check(empty.Length == 0, "these filters match nothing: " + string.Join(", ", empty));

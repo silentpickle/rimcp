@@ -414,6 +414,19 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 - **Find pawns:** `list_pawns` takes a `filter`: `core` (the default), `colony`, `mechs`, `ghouls`,
   `entities`, `babies`, `guests`, `held` and more. A pawn inside something, such as a casket or a
   kidnapper's arms, has `heldBy`; it takes no orders until it is out.
+- **People who will leave:** `stay` on a row marks someone here only for a quest. `as` is `lodger` or `helper` (they
+  count as colonists), `heldForQuest` (a prisoner to guard) or `questGuest`. `ends` says what ends the stay:
+  `guestsDepart`, `shuttleArrives`, `shuttleLeaves`, `questEnds` or `leaving`. `ticks` is there only when the
+  game tells how long; the quest fails when their mood stays under `minMood`. They belong to someone else, so read `incapable` and the
+  quest's description before giving them work. `filter: "staying"` lists them all. A refugee may offer to join: that comes
+  as a letter, for `answer_letter`.
+- **People who might join:** `joins` on an outsider's row answers `yes`, `maybe` or `no` for each way that is open.
+  `ifHelped` and `ifTalkedTo` are options of `list_pawn_actions` (**Offer help**, **Free prisoner**, **Talk to**) and are
+  certain. `ifRescued: maybe` is settled when they get up. `ifRecruited: yes` means wardens will win them over
+  in time; `no` gives the game's reason in `because`, and only a brainwipe ritual changes it. `ifTamed` is for wild
+  people, `ifFreed` for captives, `ifAdopted` for babies. `captureAngers: true` means that capturing them, or
+  arresting them on their feet, makes an enemy of their faction. Someone with a `stay` has no `ifRecruited`:
+  recruiting them fails the quest.
 - **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
   `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
   `prisonerInteraction`; or `clearForcedApparel`, after which a pawn ordered to wear something follows
@@ -535,7 +548,8 @@ outer wall during a heat wave or cold snap.
   waiting order.
 - To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from
   `list_pawn_actions`, walk with `order_pawn` `move`, then press **Drop** with `use_gizmo`.
-  `preview_rescue` shows which bed a normal rescue would use and its temperature. Its `bleedOut`
+  `preview_rescue` shows which bed a normal rescue would use and its temperature, and in `joins` whether the
+  patient would stay. Its `bleedOut`
   gives the patient's time to bleed out and the rescuer's walk to the patient and on to the bed;
   `rescueBeatsBleedOut: false` means send a doctor to tend in place first. The walk leaves out
   tending time.
@@ -777,8 +791,10 @@ killing it is refused until `accept: true`. `get_anomaly` shows each platform's 
 ### Quests
 
 `list_quests` lists quests as the Quests tab shows them, with whether each offer can be accepted, its
-rewards and who can accept it. `respond_to_quest` accepts (with `reward` and `accepter` when needed),
-dismisses or restores one.
+rewards and who can accept it. An accepted one has `timers`, the countdowns the tab draws, with the `ticks` left.
+`respond_to_quest` accepts (with `reward` and `accepter` when needed), dismisses or restores one.
+
+`get_pawn` finds a colonist lent to a faction by id: `away` gives `lentTo`, the quest and `returnsInTicks`.
 
 ### Ideology rituals
 
@@ -902,7 +918,8 @@ isn't needed, as `preview_trade` and `commit_trade` reach the ship without it.
 A launch is refused until it has `leaveBehind: true` when something is still to load, `declareWar: true` for
 an arrival with `war`, and `loseContents: true` for one with `loses`: everything lost at a tile where nobody
 can form a caravan, or people who would go with a gift. `action: "cancel"` puts the load back out. A
-quest's shuttle can be loaded here, but the colony doesn't choose where it goes. One called with a royal
+quest's shuttle can be loaded here, but the colony doesn't choose where it goes. Load the people it came for, then send it
+with its **Send** button (`use_gizmo`): anyone aboard for more than a day is put out again. One called with a royal
 permit it does: it is listed with the rest, burns no fuel and flies only so far.
 
 A caravan that travels with a shuttle flies on with `caravanId` instead of `podIds`: `preview_launch` for

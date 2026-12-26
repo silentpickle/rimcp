@@ -19,6 +19,7 @@ namespace RiMCP.Read
         public const float FrayedBelow = 0.5f;
         public const float TatteredBelow = 0.2f;
         private const int MoodDigits = 1;
+        private const float LeastResistance = 0.1f;
         private const float Percent = 100f;
         private static readonly List<Thought> groups = new List<Thought>();
         private static readonly List<Thought> members = new List<Thought>();
@@ -153,8 +154,19 @@ namespace RiMCP.Read
                 Dto.Field("interactionMode", pawn.guest.ExclusiveInteractionMode?.defName),
                 Dto.Field("alsoOn", SwitchedOn(pawn)),
                 Dto.Field("convertTo", pawn.guest.ideoForConversion?.name),
-                Dto.Field("resistance", pawn.guest.resistance < 0f ? (double?)null : Math.Round(pawn.guest.resistance, MoodDigits)),
-                Dto.Field("will", pawn.guest.will < 0f ? (double?)null : Math.Round(pawn.guest.will, MoodDigits)));
+                Dto.Field("resistance", Resistance(pawn.guest.resistance, !wild && pawn.guest.Recruitable)),
+                Dto.Field("will", Will(pawn.guest.will, !wild && ModsConfig.IdeologyActive)));
+        }
+
+        // As the Prisoner tab writes it: no number for someone who can't be recruited, and what is left never reads as 0.
+        internal static object Resistance(float resistance, bool shown)
+        {
+            return shown ? (object)Math.Round(resistance > 0f ? Math.Max(LeastResistance, resistance) : 0f, MoodDigits, MidpointRounding.AwayFromZero) : null;
+        }
+
+        internal static object Will(float will, bool shown)
+        {
+            return shown && will >= 0f ? (object)Math.Round(will, MoodDigits, MidpointRounding.AwayFromZero) : null;
         }
 
         // The modes that run beside the main one, such as hemogen farm; null when none is on.

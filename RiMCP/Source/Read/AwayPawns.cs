@@ -7,14 +7,14 @@ using Verse;
 
 namespace RiMCP.Read
 {
-    // People and animals the player can still open while no map has them standing on it: a caravan's,
-    // and one in another pawn's arms. Someone sealed in a casket is not here; the player can't tell
+    // People and animals the player still knows of while no map has them standing on it: a caravan's, one in
+    // another pawn's arms, and a colonist lent to a faction. Someone sealed in a casket is not here; the player can't tell
     // who that is either.
     internal static class AwayPawns
     {
-        public static Pawn Find(Map map, string id)
+        public static Pawn Find(Map map, string id, QuestPeople quests)
         {
-            return InCaravans().Concat(Carried(map)).FirstOrDefault(pawn => pawn.HasId(id));
+            return InCaravans().Concat(Carried(map)).Concat(quests.Lent()).FirstOrDefault(pawn => pawn.HasId(id));
         }
 
         private static IEnumerable<Pawn> InCaravans()
@@ -51,6 +51,15 @@ namespace RiMCP.Read
                 return ours ? "colonyAnimal" : "wildAnimal";
             }
             return !pawn.RaceProps.Humanlike ? "other" : ours ? "colonist" : "guest";
+        }
+
+        // As the quest's text and the Social tab of anyone related to them say it.
+        public static Dictionary<string, object> OnLoan(QuestPart_LendColonistsToFaction loan)
+        {
+            return Dto.Obj(
+                Dto.Field("lentTo", loan.lendColonistsToFaction?.Name),
+                Dto.Field("quest", QuestFacts.Row(loan.quest)),
+                Dto.Field("returnsInTicks", QuestFacts.Left(loan.ReturnPawnsInDurationTicks)));
         }
 
         public static Dictionary<string, object> Where(Pawn pawn)

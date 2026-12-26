@@ -62,7 +62,7 @@ namespace RiMCP.Read
             return data == null ? BridgeResponse.Error(HttpStatus.NotFound, "Pawn not found.") : ReadEnvelope.Ok(context, data);
         }
 
-        // On the map or held by something on it, away with a caravan, or dead: in that order.
+        // On the map or held by something on it, away with a caravan or on loan, or dead: in that order.
         private static object DescribeId(ReadContext context, string id, ReadProjection fields)
         {
             // One pawn defaults to normal detail. An explicit projection can skip that work.
@@ -72,17 +72,31 @@ namespace RiMCP.Read
             {
                 return ReadProjection.Serialize(fields, pawn, () => SerializePawn(pawn, PawnGroups.RoleOf(pawn), detail, context.Request, fields));
             }
-            Pawn away = AwayPawns.Find(context.Map, id);
+            Pawn away = AwayPawns.Find(context.Map, id, context.Request.Quests);
             return away == null ? DeadPawnRead.Describe(id, context.Request)
                 : ReadProjection.Serialize(fields, away, () => SerializeAway(away, detail, context.Request, fields));
         }
 
         private static Dictionary<string, object> SerializeAway(Pawn pawn, ReadDetail detail, ReadRequest request, ReadProjection fields)
         {
+            QuestPart_LendColonistsToFaction loan = request.Quests.LoanOf(pawn);
+            if (loan != null)
+            {
+                return SerializeLent(pawn, loan);
+            }
             Dictionary<string, object> dto = (Dictionary<string, object>)SerializePawn(pawn, AwayPawns.Role(pawn), detail, request, fields);
             // It stands nowhere, so its last cell would mislead.
             dto["position"] = null;
             dto["away"] = AwayPawns.Where(pawn);
+            return dto;
+        }
+
+        // The game says who has them and when they come back, and opens no card of theirs until then.
+        private static Dictionary<string, object> SerializeLent(Pawn pawn, QuestPart_LendColonistsToFaction loan)
+        {
+            Dictionary<string, object> dto = SummaryDto.Pawn(pawn);
+            AddIdentity(dto, pawn, AwayPawns.Role(pawn));
+            dto["away"] = AwayPawns.OnLoan(loan);
             return dto;
         }
 
@@ -119,7 +133,8 @@ namespace RiMCP.Read
 
         private static IEnumerable<PawnRole> Matching(IEnumerable<Pawn> pawns, string filter)
         {
-            return pawns.Select(pawn => new PawnRole(pawn, PawnGroups.RoleOf(pawn))).Where(row => PawnGroups.Matches(filter, row.Role, row.Pawn));
+            Func<string, Pawn, bool> fits = PawnGroups.Test(filter);
+            return pawns.Select(pawn => new PawnRole(pawn, PawnGroups.RoleOf(pawn))).Where(row => fits(row.Role, row.Pawn));
         }
 
         public static bool IsCoreRole(string role)
@@ -177,6 +192,9 @@ namespace RiMCP.Read
             dto["ideoligion"] = IdeoligionReadService.SerializePawnIdeoligionSummary(pawn);
             dto["prisoner"] = PawnDetails.Prisoner(pawn);
             dto["slave"] = PawnDetails.Slave(pawn);
+            object stay = PawnStay.Describe(pawn, request.Quests);
+            dto["stay"] = stay;
+            dto["joins"] = PawnJoining.Describe(pawn, stay != null);
 
             AddCondition(dto, pawn, detail, request);
             AddCharacter(dto, pawn, detail, request);

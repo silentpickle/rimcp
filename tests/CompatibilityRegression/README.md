@@ -295,6 +295,10 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
 - `TestIncidentChecks.cs`: the developer gate on test incidents, the setting that hides them,
   their arguments, and a wanderer joining.
+- `StayChecks.cs`: who is here only for a quest, what ends their stay, which of the game's timers are told and which
+  stay hidden, a quest's countdowns, and a colonist on loan.
+- `JoiningChecks.cs`: whether an outsider would join for each way of taking them in, a prisoner's numbers as the
+  Prisoner tab gives them, and the refusal that names Offer help.
 - `ThoughtLabelChecks.cs`: a mood thought the game cannot label named by its def, other failures surfacing.
 - `WarDeclarationChecks.cs`: when an attack needs `declareWar`, what its refusal says, and the
   goodwill limits.
