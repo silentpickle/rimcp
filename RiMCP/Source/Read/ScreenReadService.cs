@@ -26,7 +26,7 @@ namespace RiMCP.Read
         private const float Half = 0.5f;
 
         // Who a viewer looks at first, when more pawns are in view than the reply lists.
-        private static readonly string[] RoleOrder = { "colonist", "slave", "prisoner", "hostile", "guest", "colonyAnimal", "other", "wildAnimal" };
+        private static readonly string[] RoleOrder = { "colonist", "slave", "prisoner", "hostile", "guest", "ghoul", "colonyMech", "entity", "colonyAnimal", "other", "wildAnimal" };
 
         public static BridgeResponse GetScreen(BridgeRequest request, RouteMatch route)
         {

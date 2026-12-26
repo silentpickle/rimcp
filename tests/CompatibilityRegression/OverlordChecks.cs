@@ -45,7 +45,7 @@ internal static partial class Program
     // Colonists come before raiders, and wild animals last, so a full list keeps who matters.
     private static void CheckScreenRoleOrder()
     {
-        string[] order = { "colonist", "slave", "prisoner", "hostile", "guest", "colonyAnimal", "other", "wildAnimal", "somethingNew" };
+        string[] order = { "colonist", "slave", "prisoner", "hostile", "guest", "ghoul", "colonyMech", "entity", "colonyAnimal", "other", "wildAnimal", "somethingNew" };
         int[] ranks = order.Select(role => (int)Invoke(ScreenService, "Rank", role)).ToArray();
         Check(ranks.SequenceEqual(ranks.OrderBy(rank => rank)) && ranks.Distinct().Count() == order.Length, "ranks " + string.Join(",", ranks));
     }
