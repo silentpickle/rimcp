@@ -125,8 +125,11 @@ namespace RiMCP.Bridge
             // The work goes on either way. If the main thread cannot rebuild the reply, the one from
             // when the wait began still names the operation or run to check.
             BridgeResponse rebuilt = RunOnMainThread(deferred.Reply);
-            return rebuilt.StatusCode == HttpStatus.ServiceUnavailable || rebuilt.StatusCode == HttpStatus.GatewayTimeout ? response : rebuilt;
+            return NotRun.Contains(rebuilt.StatusCode) ? response : rebuilt;
         }
+
+        // What RunOnMainThread answers when the main thread never ran the action.
+        private static readonly int[] NotRun = { HttpStatus.ServiceUnavailable, HttpStatus.GatewayTimeout, HttpStatus.TooManyRequests };
 
         private static BridgeResponse RunOnMainThread(Func<BridgeResponse> action)
         {
