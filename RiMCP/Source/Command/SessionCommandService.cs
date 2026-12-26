@@ -305,8 +305,7 @@ namespace RiMCP.Command
             }
             if (fileProblem != null)
             {
-                bool unknownFormat = fileProblem.StartsWith("The save file is not plain XML", StringComparison.Ordinal);
-                throw new OperationEnded(unknownFormat ? Operation.Unverified : Operation.Failed, fileProblem);
+                throw new OperationEnded(fileProblem == SaveVerifier.NotPlainXml ? Operation.Unverified : Operation.Failed, fileProblem);
             }
             if (!attempt.MarkerSeen)
             {

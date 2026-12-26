@@ -26,6 +26,9 @@ namespace RiMCP.Command
     // ran, the log was visibly working throughout, and the file was written and is well-formed.
     internal static class SaveVerifier
     {
+        // CheckFile's answer for a file it can't judge, such as one a mod compresses.
+        public const string NotPlainXml = "The save file is not plain XML, so it could not be checked for completeness.";
+
         private static int saves;
 
         // Counts errors logged on the saving thread, and whether a marker logged just before the save
@@ -118,7 +121,7 @@ namespace RiMCP.Command
                     int first = FirstSignificantByte(stream);
                     if (first != '<')
                     {
-                        return "The save file is not plain XML, so it could not be checked for completeness.";
+                        return NotPlainXml;
                     }
                     stream.Position = 0;
                     XmlReaderSettings settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, IgnoreComments = true, CloseInput = false };
