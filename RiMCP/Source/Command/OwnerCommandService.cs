@@ -76,9 +76,8 @@ namespace RiMCP.Command
 
         private static Pawn ResolveOwner(Map map, CompAssignableToPawn owners, string pawnId)
         {
-            // An owner away from the map, such as on a caravan, can still be unassigned.
-            Pawn pawn = owners.AssignedPawnsForReading.FirstOrDefault(owner => owner.HasId(pawnId))
-                ?? PawnReadService.FindPawn(map, pawnId);
+            // Someone on the map whom it doesn't take is found too, so that the refusal can say who it takes.
+            Pawn pawn = OwnerRead.Listed(owners, pawnId) ?? PawnReadService.FindPawn(map, pawnId);
             if (pawn == null)
             {
                 throw new CommandException(HttpStatus.NotFound, "Pawn not found.");

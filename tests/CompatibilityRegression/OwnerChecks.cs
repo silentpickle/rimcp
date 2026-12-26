@@ -13,6 +13,7 @@ internal static partial class Program
     private const string OwnerIdeology = "Ideoligion forbids it";
     private const int OwnerSpotId = 7001;
     private const int OwnerOldBedId = 7002;
+    private const int OwnerDistantId = 7101;
     private const int OwnerTwoSlots = 2;
 
     private static void RegisterOwnerChecks()
@@ -20,6 +21,8 @@ internal static partial class Program
         Test("OW1_owner_refusals", CheckOwnerRefusals);
         Test("OW2_owner_replies", CheckOwnerReplies);
         Test("OW3_moved_bed", CheckMovedBed);
+        Test("OW4_distant_owner", CheckDistantOwner);
+        Test("OW5_who_fits", CheckWhoFits);
     }
 
     // A building part that says who it takes, as a mod's would.
@@ -93,6 +96,16 @@ internal static partial class Program
             SetSightField(building, "comps", new List<ThingComp> { owners });
             PinBuildings(Sight.Map, building);
             return building;
+        }
+
+        // Someone this map doesn't have standing on it: in a caravan, or a colonist's body.
+        public static Pawn Distant()
+        {
+            Pawn pawn = HealthPawn();
+            pawn.def.defName = "Human";
+            pawn.thingIDNumber = OwnerDistantId;
+            pawn.Name = new NameSingle("Ann");
+            return pawn;
         }
 
         // A bed elsewhere that this pawn owns already.
@@ -169,7 +182,7 @@ internal static partial class Program
             owners.Report = true;
             actual.Add(AssignReply(spot, game.Sight.Deer));
             const string expected = "409 Spot does not take owners now."
-                + " | 409 Deer cannot be assigned to Spot: it takes free colonists on its map."
+                + " | 409 Deer cannot be assigned to Spot: it takes only those its owner window lists."
                 + " | 409 Deer cannot be assigned to Spot: Too big"
                 + " | 409 Deer cannot be assigned to Spot."
                 + " | 409 Deer cannot be assigned to Spot: Ideoligion forbids it";
@@ -216,5 +229,49 @@ internal static partial class Program
             string reply = AssignReply(spot, deer);
             Check(reply.StartsWith("True ", StringComparison.Ordinal) && !reply.Contains(Moved), "a meditation spot leaves the bed alone: " + reply);
         });
+    }
+    // A throne takes colonists wherever they are, and a grave the dead: neither stands on the map.
+    private static void CheckDistantOwner()
+    {
+        WithOwnerGame(game =>
+        {
+            var owners = new StandInOwners();
+            Building spot = game.Built(new StandInSpot(), owners);
+            Pawn distant = OwnerGame.Distant();
+            CheckGolden(AssignReply(spot, distant), "404 Pawn not found.", "someone the building doesn't take either");
+            owners.Candidates.Add(distant);
+            Check(AssignReply(spot, distant).StartsWith("True ", StringComparison.Ordinal), "someone the building takes");
+            Check(AssignReply(spot, distant, "unassign").StartsWith("True ", StringComparison.Ordinal), "and gives up again");
+        });
+    }
+
+    // An unspawned building takes nobody, so the refusal says who its kind takes.
+    private static void CheckWhoFits()
+    {
+        WithOwnerGame(game =>
+        {
+            Func<Building, CompAssignableToPawn, string> refusal = (building, owners) =>
+            {
+                game.Built(building, owners);
+                building.def.building = new BuildingProperties();
+                return RefusedAfter(owners, game.Sight.Deer);
+            };
+            CheckGolden(refusal(new StandInSpot(), new CompAssignableToPawn_MeditationSpot()), "free colonists on its map.", "a meditation spot");
+            CheckGolden(refusal(new StandInSpot(), new CompAssignableToPawn_Throne()), "colonists who hold a royal title or can take one, wherever they are.", "a throne");
+            CheckGolden(refusal(new StandInSpot(), new CompAssignableToPawn_Grave()), "free colonists on its map and dead colonists whose bodies lie there.", "a grave");
+            CheckGolden(refusal(new StandInSpot(), new StandInOwners()), "only those its owner window lists.", "a mod's building");
+            var bedOwners = new CompAssignableToPawn_Bed();
+            var bed = new StandInBed();
+            CheckGolden(refusal(bed, bedOwners), "free colonists on its map.", "a bed for people");
+            bed.def.building.bed_humanlike = false;
+            CheckGolden(RefusedAfter(bedOwners, game.Sight.Deer), "colony animals.", "a bed for animals");
+        });
+    }
+
+    private static string RefusedAfter(CompAssignableToPawn owners, Pawn pawn)
+    {
+        const string Takes = ": it takes ";
+        string refusal = (string)Invoke("RiMCP.Read.OwnerRead", "Refusal", owners, pawn);
+        return refusal.Substring(refusal.IndexOf(Takes, StringComparison.Ordinal) + Takes.Length);
     }
 }
