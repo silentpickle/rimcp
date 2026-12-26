@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.Serialization;
 using RimWorld;
 using RiMCP.Bridge;
@@ -12,8 +11,6 @@ namespace RiMCP.Command
 {
     internal static class OwnerCommandService
     {
-        private static readonly MethodInfo Offered = typeof(CompAssignableToPawn).GetMethod("ShouldShowAssignmentGizmo", BindingFlags.Instance | BindingFlags.NonPublic);
-
         public static BridgeResponse AssignOwner(BridgeRequest request, RouteMatch route)
         {
             AssignOwnerBody body = CommandUtil.ReadBody<AssignOwnerBody>(request);
@@ -71,8 +68,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, label + " has no owners to assign.");
             }
-            // The Assign button shows only where owners can be set, such as not on a medical bed.
-            if (Offered != null && !(bool)Offered.Invoke(owners, null))
+            if (!OwnerRead.TakesOrders(owners))
             {
                 throw new CommandException(HttpStatus.Conflict, label + " does not take owners now" + (building is Building_Bed ? " (a medical or prisoner bed has none)." : "."));
             }
@@ -98,33 +94,17 @@ namespace RiMCP.Command
                 AgentLog.NoChange(change.Name + " already owned " + change.Named, change.Building);
                 return Result(false, change.Building, change.Owners, change.Before, change.Name + " already owns " + change.Label + ".", null);
             }
-            RequireAssignable(change);
+            string refusal = OwnerRead.Refusal(change.Owners, change.Pawn);
+            if (refusal != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, refusal);
+            }
             change.Owners.TryAssignPawn(change.Pawn);
             if (!change.Owners.AssignedPawnsForReading.Contains(change.Pawn))
             {
                 throw new CommandException(HttpStatus.Conflict, "The game did not assign " + change.Name + " to " + change.Label + ".");
             }
             return null;
-        }
-
-        // The dialog lists only its candidates, greys out those it cannot take with the
-        // reason, and refuses those their ideoligion forbids.
-        private static void RequireAssignable(OwnerChange change)
-        {
-            string refused = change.Name + " cannot be assigned to " + change.Label;
-            if (!change.Owners.AssigningCandidates.Contains(change.Pawn))
-            {
-                throw new CommandException(HttpStatus.Conflict, refused + ": it takes " + (change.Building is Building_Bed && !change.Building.def.building.bed_humanlike ? "colony animals." : "free colonists on its map."));
-            }
-            AcceptanceReport report = change.Owners.CanAssignTo(change.Pawn);
-            if (!report.Accepted)
-            {
-                throw new CommandException(HttpStatus.Conflict, refused + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
-            }
-            if (Find.IdeoManager != null && !Find.IdeoManager.classicMode && change.Owners.IdeoligionForbids(change.Pawn))
-            {
-                throw new CommandException(HttpStatus.Conflict, refused + ": " + "IdeoligionForbids".Translate().ToString().StripTags());
-            }
         }
 
         // Unassigns the pawn, or gives the reply when it does not own the building; null means it was unassigned.
