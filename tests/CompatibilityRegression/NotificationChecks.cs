@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Verse;
 
 // clear_notifications: which letters go, which stay and why, and what a call may ask for.
 internal static partial class Program
@@ -15,6 +17,7 @@ internal static partial class Program
     {
         Test("N2_letters_kept", CheckLettersKept);
         Test("N3_clear_arguments", CheckClearArguments);
+        Test("N4_status_letters", CheckStatusLetters);
     }
 
     private static string KeptBecause(bool canDismiss, bool answerable, int age, int keep)
@@ -46,5 +49,35 @@ internal static partial class Program
         Check(ClearStatus("{\"what\":[\"alerts\"]}") == RefusedStatus, "a kind it doesn't clear is refused");
         Check(ClearStatus("{\"keepHours\":-1}") == RefusedStatus, "hours below zero are refused");
         Check(ClearStatus("{}") == NoGameStatus, "it needs a loaded game");
+    }
+
+    // get_colony_status lists the letters the player sees, in plain words.
+    private static void CheckStatusLetters()
+    {
+        WithSightGame(sight =>
+        {
+            sight.Game.letterStack = Blank<LetterStack>();
+            SetSightField(sight.Game.letterStack, "letters", new List<Letter>
+            {
+                new StatusLetter(true) { Label = "<color=red>Raid</color>", Text = "(*Threat)Pirates(/Threat) come." },
+                new StatusLetter(false) { Label = "Hidden", Text = "Nobody sees this." }
+            });
+            string rows = Json.Serialize(Invoke("RiMCP.Read.GameReadService", "RecentEvents", LongAgo));
+            Check(rows == "[{\"kind\":\"letter\",\"label\":\"Raid\",\"text\":\"Pirates come.\"}]", "status letters: " + rows);
+        });
+    }
+
+    private sealed class StatusLetter : ChoiceLetter
+    {
+        private readonly bool shown;
+
+        public StatusLetter(bool shown)
+        {
+            this.shown = shown;
+        }
+
+        public override bool CanShowInLetterStack => shown;
+
+        public override IEnumerable<DiaOption> Choices => Enumerable.Empty<DiaOption>();
     }
 }

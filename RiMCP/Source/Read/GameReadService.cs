@@ -4,6 +4,7 @@ using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
 using RiMCP.Bridge;
+using RiMCP.Util;
 using UnityEngine;
 using Verse;
 
@@ -13,6 +14,7 @@ namespace RiMCP.Read
     {
         private const int MaxMoodExamples = 5;
         private const int MaxMoodCauses = 3;
+        private const int MaxRecentEvents = 8;
         // Kept longest when the reply is over budget: the dangers are what the dashboard is for.
         private static readonly string[] StatusPriorityFields = { "topRisks" };
 
@@ -59,7 +61,7 @@ namespace RiMCP.Read
                 Dto.Field("environment", EnvironmentReadService.SummarizeEnvironment(context.Map)),
                 Dto.Field("power", PowerReadService.SummarizePower(context.Map)),
                 Dto.Field("currentResearch", ResearchReadService.SerializeProject(ResearchReadService.CurrentProject(), ReadDetail.Summary)),
-                Dto.Field("recentEvents", RecentEvents(8))), detailSection: "recentEvents", priorityFields: StatusPriorityFields);
+                Dto.Field("recentEvents", RecentEvents(MaxRecentEvents))), detailSection: "recentEvents", priorityFields: StatusPriorityFields);
         }
 
         public static object SerializeTime(int ticks, Map map)
@@ -84,25 +86,19 @@ namespace RiMCP.Read
                 Dto.Field("season", GenDate.Season(absTicks, longLat).ToString()));
         }
 
+        // The latest letters the player sees in the stack.
         public static object RecentEvents(int limit)
         {
-            List<object> alerts = new List<object>();
-            try
+            if (Find.LetterStack == null)
             {
-                List<Letter> letters = Find.LetterStack == null ? new List<Letter>() : Find.LetterStack.LettersListForReading;
-                foreach (Letter letter in letters.Skip(Math.Max(0, letters.Count - limit)))
-                {
-                    alerts.Add(Dto.Obj(
-                        Dto.Field("kind", "letter"),
-                        Dto.Field("label", letter.Label.ToString()),
-                        Dto.Field("text", LetterText(letter)),
-                        Dto.Field("defName", letter.def == null ? null : letter.def.defName)));
-                }
+                return Array.Empty<object>();
             }
-            catch
-            {
-            }
-            return alerts;
+            List<Letter> shown = Find.LetterStack.LettersListForReading.Where(letter => letter.CanShowInLetterStack).ToList();
+            return shown.Skip(Math.Max(0, shown.Count - limit)).Select(letter => Dto.Obj(
+                Dto.Field("kind", "letter"),
+                Dto.Field("label", GameText.Clean(letter.Label.ToString())),
+                Dto.Field("text", GameText.Clean((letter as ChoiceLetter)?.Text.ToString())),
+                Dto.Field("defName", letter.def == null ? null : letter.def.defName))).ToArray();
         }
 
         private static object SerializeWorldInfo()
@@ -205,21 +201,6 @@ namespace RiMCP.Read
                 risk.Remove("examples");
             }
             return DangerSnapshot.Sorted(risks);
-        }
-
-        private static string LetterText(Letter letter)
-        {
-            StandardLetter standard = letter as StandardLetter;
-            if (standard != null)
-            {
-                return standard.Text.ToString();
-            }
-            ChoiceLetter choice = letter as ChoiceLetter;
-            if (choice != null)
-            {
-                return choice.Text.ToString();
-            }
-            return null;
         }
     }
 }
