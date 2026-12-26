@@ -958,6 +958,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false,
        "color": {
         "a": 1,
@@ -978,6 +979,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true,
        "color": {
         "a": 1,
@@ -998,6 +1000,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1013,6 +1016,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1028,6 +1032,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1236,6 +1241,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1256,6 +1262,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true,
        "color": {
         "a": 1,
@@ -1276,6 +1283,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1291,6 +1299,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false,
        "color": {
         "a": 1,
@@ -1306,6 +1315,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false,
        "color": {
         "a": 1,

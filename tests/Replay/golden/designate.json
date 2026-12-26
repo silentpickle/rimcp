@@ -722,6 +722,32 @@
    "schemaVersion": "1"
   }
  },
+ "M6_hunt_steel": {
+  "isError": false,
+  "reply": {
+   "changed": false,
+   "data": {
+    "alreadySatisfied": 0,
+    "applied": 0,
+    "kind": "Hunt",
+    "label": "Hunt",
+    "rejectedCount": 1,
+    "results": [
+     {
+      "def": {
+       "defName": "Steel",
+       "label": "Steel"
+      },
+      "id": "Steel8764",
+      "outcome": "rejected",
+      "reason": "The game does not allow this order here, and does not say why."
+     }
+    ]
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
+  }
+ },
  "M6_ids_limit": {
   "isError": false,
   "reply": {
@@ -808,7 +834,7 @@
  "M6_kind_unknown": {
   "isError": true,
   "reply": {
-   "error": "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel."
+   "error": "The game offers no order 'dig' now. Field 'kind' takes forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel, Adopt, Claim, DeconstructConduit, EjectFuel, ExtractSkull, ExtractTree, FillIn, Hunt, MineVein, Open, PaintBuilding, PaintFloor, RemoveFloor, RemoveFloorPaint, RemoveFoundation, RemovePaint, SmoothSurface, Strip, Tame."
   }
  },
  "M6_map_unknown": {

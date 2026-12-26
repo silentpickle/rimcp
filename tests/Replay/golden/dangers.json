@@ -178,6 +178,22 @@
       "severity": "minor"
      },
      {
+      "category": "temperature",
+      "code": "uncomfortableBeds",
+      "count": 2,
+      "label": "Beds are hotter or colder than their owners sleep well in, so they lose mood every night. indoorCoolers are running coolers that blow their heat into a closed room.",
+      "nextRead": "get_environment",
+      "severity": "minor"
+     },
+     {
+      "category": "resources",
+      "code": "fuelShort",
+      "count": 2,
+      "label": "The buildings that burn wood need 118 to be full and the map has 38 allowed. 1 of them stand empty and do nothing. The first that burns all day goes out in about 2.1 days, the stock included. Get more, or switch off what can wait.",
+      "nextRead": "list_buildings?detail=normal",
+      "severity": "minor"
+     },
+     {
       "category": "combat",
       "code": "unarmedFighter",
       "count": 1,
@@ -223,6 +239,12 @@
     "rooms": {
      "items": [
       {
+       "bounds": {
+        "maxX": 114,
+        "maxZ": 116,
+        "minX": 110,
+        "minZ": 113
+       },
        "cellCount": 20,
        "id": "room:0:110,113:Kitchen",
        "openRoofCells": 0,
@@ -244,6 +266,12 @@
        "usesOutdoorTemperature": true
       },
       {
+       "bounds": {
+        "maxX": 105,
+        "maxZ": 116,
+        "minX": 101,
+        "minZ": 113
+       },
        "cellCount": 20,
        "id": "room:0:101,113:Laboratory",
        "openRoofCells": 0,
@@ -254,6 +282,12 @@
        "usesOutdoorTemperature": false
       },
       {
+       "bounds": {
+        "maxX": 120,
+        "maxZ": 116,
+        "minX": 117,
+        "minZ": 113
+       },
        "cellCount": 16,
        "id": "room:0:117,113:PrisonBarracks",
        "openRoofCells": 0,
@@ -373,8 +407,85 @@
       "category": "temperature",
       "code": "unsafeTemperature",
       "count": 3,
+      "examples": [
+       {
+        "id": "Human634",
+        "name": "Venus 'Unay' David",
+        "temperatureC": 53
+       },
+       {
+        "id": "Human643",
+        "name": "Satsuki Garrison",
+        "temperatureC": 53
+       },
+       {
+        "id": "Human625",
+        "name": "Miriam Randolph",
+        "temperatureC": 53
+       }
+      ],
       "label": "Core pawns stand somewhere hotter or colder than they can take, so heatstroke or hypothermia will build.",
       "nextRead": "get_environment",
+      "severity": "minor"
+     },
+     {
+      "category": "temperature",
+      "code": "uncomfortableBeds",
+      "count": 2,
+      "examples": [
+       {
+        "bedTemperatureC": 53,
+        "comfortableC": {
+         "max": 26,
+         "min": 16
+        },
+        "id": "Human634",
+        "name": "Venus 'Unay' David"
+       },
+       {
+        "bedTemperatureC": 53,
+        "comfortableC": {
+         "max": 26,
+         "min": 16
+        },
+        "id": "Human643",
+        "name": "Satsuki Garrison"
+       }
+      ],
+      "label": "Beds are hotter or colder than their owners sleep well in, so they lose mood every night. indoorCoolers are running coolers that blow their heat into a closed room.",
+      "nextRead": "get_environment",
+      "severity": "minor"
+     },
+     {
+      "category": "resources",
+      "code": "fuelShort",
+      "count": 2,
+      "examples": [
+       {
+        "daysLeft": 0,
+        "def": "FueledStove",
+        "fuel": 0,
+        "id": "FueledStove46441",
+        "position": {
+         "x": 112,
+         "y": 0,
+         "z": 115
+        }
+       },
+       {
+        "daysLeft": 0.3,
+        "def": "WoodFiredGenerator",
+        "fuel": 7.7,
+        "id": "WoodFiredGenerator56794",
+        "position": {
+         "x": 120,
+         "y": 0,
+         "z": 119
+        }
+       }
+      ],
+      "label": "The buildings that burn wood need 118 to be full and the map has 38 allowed. 1 of them stand empty and do nothing. The first that burns all day goes out in about 2.1 days, the stock included. Get more, or switch off what can wait.",
+      "nextRead": "list_buildings?detail=normal",
       "severity": "minor"
      },
      {
@@ -470,6 +581,16 @@
      },
      "downed": 0,
      "more": [
+      {
+       "code": "uncomfortableBeds",
+       "count": 2,
+       "severity": "minor"
+      },
+      {
+       "code": "fuelShort",
+       "count": 2,
+       "severity": "minor"
+      },
       {
        "code": "unarmedFighter",
        "count": 1,

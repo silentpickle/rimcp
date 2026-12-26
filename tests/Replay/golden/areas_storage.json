@@ -48,6 +48,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -62,6 +63,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -76,6 +78,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -85,6 +88,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -94,6 +98,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -291,7 +296,7 @@
  "X6_area_unknown": {
   "isError": true,
   "reply": {
-   "error": "Area not found. Use \"home\" or an area id from list_zones."
+   "error": "Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones."
   }
  },
  "X6_areaid_missing": {
@@ -340,6 +345,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -354,6 +360,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -368,6 +375,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -391,6 +399,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -400,6 +409,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -627,7 +637,7 @@
  "X6_delete_unknown": {
   "isError": true,
   "reply": {
-   "error": "Area not found. Use \"home\" or an area id from list_zones."
+   "error": "Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones."
   }
  },
  "X6_deleted_listed": {
@@ -637,6 +647,7 @@
     "zones": [
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -651,6 +662,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -665,6 +677,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -674,6 +687,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -683,6 +697,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -915,6 +930,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -929,6 +945,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -943,6 +960,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -952,6 +970,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -961,6 +980,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -1233,6 +1253,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -1247,6 +1268,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -1261,6 +1283,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -1270,6 +1293,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -1279,6 +1303,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -1606,7 +1631,7 @@
  "X6_noroof_refused": {
   "isError": true,
   "reply": {
-   "error": "No roof cannot be edited here: set_area edits only the Home area and allowed areas."
+   "error": "Only allowed areas can be deleted."
   }
  },
  "X6_numeric_id": {
@@ -1644,6 +1669,7 @@
     "zones": [
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -1658,6 +1684,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -1672,6 +1699,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -1695,6 +1723,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -1704,6 +1733,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -1921,16 +1951,39 @@
    "schemaVersion": "1"
   }
  },
- "X6_roof_refused": {
-  "isError": true,
+ "X6_roof_painted": {
+  "isError": false,
   "reply": {
-   "error": "Build roof cannot be edited here: set_area edits only the Home area and allowed areas."
+   "changed": true,
+   "data": {
+    "added": {
+     "alreadySatisfied": 0,
+     "applied": 1,
+     "rejected": [
+      {
+       "reason": "No finished or queued roof support that a roof here could reach. Cells in noRoof carry none.",
+       "x": 133,
+       "z": 110
+      }
+     ],
+     "rejectedCount": 1
+    },
+    "area": {
+     "cellCount": 170,
+     "cellsLeft": 1,
+     "id": "buildRoof",
+     "label": "Build roof"
+    },
+    "created": false
+   },
+   "mapId": "0",
+   "schemaVersion": "1"
   }
  },
  "X6_snow_refused": {
   "isError": true,
   "reply": {
-   "error": "Snow clear cannot be edited here: set_area edits only the Home area and allowed areas."
+   "error": "Only allowed areas can be renamed."
   }
  },
  "X6_stockpile_unknown": {
@@ -1961,6 +2014,7 @@
      },
      {
       "area": {
+       "areaId": "buildRoof",
        "assignable": false
       },
       "cellCount": 169,
@@ -1975,6 +2029,7 @@
      },
      {
       "area": {
+       "areaId": "home",
        "assignable": true
       },
       "cellCount": 855,
@@ -1989,6 +2044,7 @@
      },
      {
       "area": {
+       "areaId": "noRoof",
        "assignable": false
       },
       "cellCount": 0,
@@ -1998,6 +2054,7 @@
      },
      {
       "area": {
+       "areaId": "pollutionClear",
        "assignable": false
       },
       "cellCount": 0,
@@ -2007,6 +2064,7 @@
      },
      {
       "area": {
+       "areaId": "snowClear",
        "assignable": false
       },
       "cellCount": 0,

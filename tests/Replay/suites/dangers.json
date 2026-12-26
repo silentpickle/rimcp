@@ -1,8 +1,9 @@
 {
- "description": "The reads that report a danger to the colony: turn digest, colony status, threats in full, environment and the work sweep.",
+ "description": "The reads that report a danger to the colony: turn digest, colony status, threats in full, environment and the work sweep. onScreen is volatile: the game refreshes its alerts in real time, also while paused, so how many show depends on how long ago the save loaded.",
  "save": "Replay 1.7 - Tedshobrad 628831",
  "tick": 628834,
  "volatile": [
+  "onScreen",
   "tick"
  ],
  "cases": [

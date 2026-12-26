@@ -208,6 +208,10 @@
   "isError": false,
   "reply": {
    "data": {
+    "bed": {
+     "for": "colonist",
+     "free": 1
+    },
     "billGiver": false,
     "contents": {
      "items": [],
@@ -225,6 +229,10 @@
     "inspectText": "For colonist use\nOwner: Nobody",
     "label": "Sleeping spot",
     "maxHitPoints": 100,
+    "ownership": {
+     "freeSlots": 1,
+     "slots": 1
+    },
     "passability": "Standable",
     "position": {
      "x": 108,

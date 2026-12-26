@@ -631,6 +631,9 @@
        "ids": {
         "id": "Human68376"
        },
+       "joins": {
+        "ifTamed": "maybe"
+       },
        "kindDef": {
         "defName": "WildMan",
         "label": "Wild man"
@@ -691,6 +694,9 @@
          "seeking": false
         }
        ],
+       "owns": {
+        "bed": "SleepingSpot77903"
+       },
        "position": {
         "x": 117,
         "y": 0,
@@ -698,10 +704,8 @@
        },
        "prisoner": {
         "interactionMode": "MaintainOnly",
-        "resistance": 30,
         "tameDesignated": true,
-        "wildMan": true,
-        "will": 3.5
+        "wildMan": true
        },
        "role": "prisoner",
        "skills": [
@@ -2130,6 +2134,9 @@
       "seeking": false
      }
     ],
+    "owns": {
+     "bed": "SleepingSpot37722"
+    },
     "position": {
      "x": 112,
      "y": 0,
@@ -2419,6 +2426,9 @@
         "seeking": false
        }
       ],
+      "owns": {
+       "bed": "SleepingSpot37723"
+      },
       "position": {
        "x": 117,
        "y": 0,
@@ -2941,6 +2951,9 @@
         "seeking": false
        }
       ],
+      "owns": {
+       "bed": "SleepingSpot37722"
+      },
       "position": {
        "x": 112,
        "y": 0,
@@ -3076,6 +3089,9 @@
       "ids": {
        "id": "Human68376"
       },
+      "joins": {
+       "ifTamed": "maybe"
+      },
       "kindDef": {
        "defName": "WildMan",
        "label": "Wild man"
@@ -3136,6 +3152,9 @@
         "seeking": false
        }
       ],
+      "owns": {
+       "bed": "SleepingSpot77903"
+      },
       "position": {
        "x": 117,
        "y": 0,
@@ -3143,10 +3162,8 @@
       },
       "prisoner": {
        "interactionMode": "MaintainOnly",
-       "resistance": 30,
        "tameDesignated": true,
-       "wildMan": true,
-       "will": 3.5
+       "wildMan": true
       },
       "role": "prisoner",
       "skills": [
@@ -5064,6 +5081,9 @@
        "id": "Human68376"
       },
       "inspectText": "Female, age 35, wild woman\nWandering.\nIn restraints (slowed)",
+      "joins": {
+       "ifTamed": "maybe"
+      },
       "kindDef": {
        "defName": "WildMan",
        "label": "Wild man"
@@ -5158,10 +5178,8 @@
       },
       "prisoner": {
        "interactionMode": "MaintainOnly",
-       "resistance": 30,
        "tameDesignated": true,
-       "wildMan": true,
-       "will": 3.5
+       "wildMan": true
       },
       "role": "prisoner"
      },
@@ -6105,6 +6123,9 @@
       "ids": {
        "id": "Human68376"
       },
+      "joins": {
+       "ifTamed": "maybe"
+      },
       "kindDef": {
        "defName": "WildMan",
        "label": "Wild man"
@@ -6118,10 +6139,8 @@
       },
       "prisoner": {
        "interactionMode": "MaintainOnly",
-       "resistance": 30,
        "tameDesignated": true,
-       "wildMan": true,
-       "will": 3.5
+       "wildMan": true
       },
       "role": "prisoner"
      },
@@ -6635,6 +6654,9 @@
       "seeking": false
      }
     ],
+    "owns": {
+     "bed": "SleepingSpot37723"
+    },
     "position": {
      "x": 117,
      "y": 0,
@@ -6854,6 +6876,9 @@
       "seeking": false
      }
     ],
+    "owns": {
+     "bed": "SleepingSpot37722"
+    },
     "position": {
      "x": 112,
      "y": 0,
@@ -7573,6 +7598,9 @@
     },
     "inspectText": "Female, age 35, wild woman\nWandering.\nIn restraints (slowed)",
     "inventory": [],
+    "joins": {
+     "ifTamed": "maybe"
+    },
     "kindDef": {
      "defName": "WildMan",
      "label": "Wild man"
@@ -7680,6 +7708,9 @@
       "pawnId": "Human625"
      }
     ],
+    "owns": {
+     "bed": "SleepingSpot77903"
+    },
     "position": {
      "x": 117,
      "y": 0,
@@ -7687,10 +7718,8 @@
     },
     "prisoner": {
      "interactionMode": "MaintainOnly",
-     "resistance": 30,
      "tameDesignated": true,
-     "wildMan": true,
-     "will": 3.5
+     "wildMan": true
     },
     "relations": [],
     "role": "prisoner",
@@ -7993,6 +8022,9 @@
     "ids": {
      "id": "Human68376"
     },
+    "joins": {
+     "ifTamed": "maybe"
+    },
     "kindDef": {
      "defName": "WildMan",
      "label": "Wild man"
@@ -8006,10 +8038,8 @@
     },
     "prisoner": {
      "interactionMode": "MaintainOnly",
-     "resistance": 30,
      "tameDesignated": true,
-     "wildMan": true,
-     "will": 3.5
+     "wildMan": true
     },
     "role": "prisoner"
    },
