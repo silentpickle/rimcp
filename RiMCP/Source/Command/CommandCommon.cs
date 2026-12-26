@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization.Json;
 using System.Text;
 using RimWorld;
@@ -192,6 +194,18 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.NotFound, kind + " not found.");
             }
             return def;
+        }
+
+        // One of the colors a tool offers, by defName, refused with the list.
+        public static ColorDef RequireColor(string name, IEnumerable<ColorDef> offered)
+        {
+            List<ColorDef> colors = offered.ToList();
+            ColorDef color = name == null ? null : colors.FirstOrDefault(each => string.Equals(each.defName, name.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (color == null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'color' must be one of " + string.Join(", ", colors.Select(each => each.defName).ToArray()) + ".");
+            }
+            return color;
         }
 
         public static object DefSummary(Def def)

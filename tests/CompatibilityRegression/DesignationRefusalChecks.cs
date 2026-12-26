@@ -7,7 +7,7 @@ internal static partial class Program
 {
     private const int DesignateBadRequest = 400;
     private const int DesignateConflict = 409;
-    private const string DesignateKindRefusal = "Field 'kind' must be one of: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel.";
+    private const string DesignateKindRefusal = "Field 'kind' is required: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel, or an order of the Architect menu such as RemoveFloor. search_defs with architect lists each page's.";
     private const string DesignateTargetRefusal = "Give either thingIds or rects.";
     private const string DesignateNoMap = "No active map is loaded.";
     private const string DesignateIds = "\"thingIds\":[\"Steel1\"]";
@@ -19,23 +19,30 @@ internal static partial class Program
         Test("M6_kind_accepted", CheckDesignateKindAccepted);
         Test("M6_target_choice", CheckDesignateTargetChoice);
         Test("M6_empty_lists", CheckDesignateEmptyLists);
+        Test("M6_color_refused", CheckDesignateColorRefused);
     }
 
-    // A missing, empty or unknown kind is refused with the list of kinds, before the targets are looked at.
+    // A missing or empty kind is refused before the targets are looked at. One designate has no rules of its own for may
+    // be on the game's menu, so it takes a map to tell, and its targets are still looked at first.
     private static void CheckDesignateKindRefused()
     {
-        foreach (string kind in new[] { null, "\"\"", "\"  \"", "\"dig\"", "\"hunt\"", "\"chop wood\"" })
+        foreach (string kind in new[] { null, "\"\"", "\"  \"", "\"Designator_\"" })
         {
             string body = "{" + (kind == null ? "" : "\"kind\":" + kind + ",") + DesignateIds + "}";
             ExpectDesignateRefusal(body, DesignateBadRequest, DesignateKindRefusal);
         }
-        ExpectDesignateRefusal("{\"kind\":\"dig\"}", DesignateBadRequest, DesignateKindRefusal);
+        ExpectDesignateRefusal("{}", DesignateBadRequest, DesignateKindRefusal);
+        foreach (string kind in new[] { "dig", "hunt", "chop wood", "RemoveFloor" })
+        {
+            ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"}", DesignateBadRequest, DesignateTargetRefusal);
+            ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"," + DesignateIds + "}", DesignateConflict, DesignateNoMap);
+        }
     }
 
     // Every kind is matched trimmed and ignoring case, so it gets as far as the map.
     private static void CheckDesignateKindAccepted()
     {
-        foreach (string kind in new[] { "forbid", "unforbid", "haul", "cut", "harvest", "chopWood", "mine", "deconstruct", "uninstall", "cancel", " FORBID ", "ChopWood", "\\tcancel\\n" })
+        foreach (string kind in new[] { "forbid", "unforbid", "haul", "cut", "harvest", "chopWood", "mine", "deconstruct", "uninstall", "cancel", " FORBID ", "ChopWood", "\\tcancel\\n", "PlantsHarvestWood", "designator_mine" })
         {
             ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"," + DesignateIds + "}", DesignateConflict, DesignateNoMap);
             ExpectDesignateRefusal("{\"kind\":\"" + kind + "\"," + DesignateRects + "}", DesignateConflict, DesignateNoMap);
@@ -58,6 +65,16 @@ internal static partial class Program
         ExpectDesignateRefusal("{\"kind\":\"mine\",\"thingIds\":[]," + DesignateRects + "}", DesignateConflict, DesignateNoMap);
         ExpectDesignateRefusal("{\"kind\":\"mine\"," + DesignateIds + ",\"rects\":[]}", DesignateConflict, DesignateNoMap);
         ExpectDesignateRefusal("{\"kind\":\"mine\",\"thingIds\":[\"\"]," + DesignateRects + "}", DesignateBadRequest, DesignateTargetRefusal);
+    }
+
+    // The short kinds have no color, and say so before a map is needed.
+    private static void CheckDesignateColorRefused()
+    {
+        const string color = ",\"color\":\"Structure_Red\"}";
+        ExpectDesignateRefusal("{\"kind\":\"cut\"," + DesignateIds + color, DesignateBadRequest, "Only the paint orders, PaintFloor and PaintBuilding, take a color.");
+        ExpectDesignateRefusal("{\"kind\":\"cut\"" + color, DesignateBadRequest, DesignateTargetRefusal);
+        ExpectDesignateRefusal("{\"kind\":\"PaintFloor\"," + DesignateRects + color, DesignateConflict, DesignateNoMap);
+        ExpectDesignateRefusal("{\"kind\":\"cut\"," + DesignateIds + ",\"color\":\" \"}", DesignateConflict, DesignateNoMap);
     }
 
     private static void ExpectDesignateRefusal(string body, int status, string message)

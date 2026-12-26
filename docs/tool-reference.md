@@ -890,7 +890,7 @@ Transport pods and shuttles on a map. Without podIds, lists them: state (empty, 
 
 *Observe · read-only*
 
-Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. architect lists instead what one category of the Architect menu offers to build now, each with its cost. sourceMod is the defining mod, not later patchers.
+Search loaded defs by kind (any Def type without the Def suffix, aliases such as research, or all), query, and category. architect lists instead what one category of the Architect menu offers to build now, each with its cost, and under orders what designate takes as kind there; Orders adds those shown only on a selected thing. sourceMod is the defining mod, not later patchers.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -1717,19 +1717,20 @@ Mark one animal to be hunted, tamed, slaughtered or released to the wild, or cle
 
 *Orders · changes the game, retry-safe, destructive*
 
-Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
+Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. Uses the game's checks; each target is applied, alreadySatisfied, or rejected with the reason. haul marks things not hauled automatically; cut leaves grown trees, which chopWood fells; harvest takes ripe crops and wild plants. Unexplored cells are never mined. kind also takes any other order the Architect menu or a selected thing offers, a mod's included, by the names search_defs lists with architect. RemoveFloor takes up a laid floor; cancel takes back a planned one, and place_floor over an old floor replaces it by itself. warnings says when taking something down cuts power to other buildings. Acts on the map shown in game.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `kind` | string; one of `forbid`, `unforbid`, `haul`, `cut`, `harvest`, `chopWood`, `mine`, `deconstruct`, `uninstall`, `cancel` | yes | Order to apply. |
+| `kind` | string | yes | Order to apply: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall, cancel, or another of the game's: RemoveFloor, RemoveFoundation (bridges), SmoothSurface, PaintFloor, PaintBuilding, RemovePaint, Claim, Strip, Open, Hunt, Tame, MineVein, EjectFuel, ExtractTree. search_defs with architect lists all. |
 | `thingIds` | array of string; ≤ 300 items |  | Ids of the things to order, such as items from find_things. Give these or rects. |
-| `rects` | array of object; ≤ 20 items |  | Cells whose items or plants get the order. Give these or thingIds. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
+| `rects` | array of object; ≤ 20 items |  | Cells to order, or whose things get the order. Give these or thingIds. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
 | `rects[].x` | integer; 0–1000 | yes | West edge. |
 | `rects[].z` | integer; 0–1000 | yes | South edge. |
 | `rects[].width` | integer; 1–60 |  | Columns; defaults to 1. |
 | `rects[].height` | integer; 1–60 |  | Rows; defaults to 1. |
 | `defName` | string |  | Only things of this ThingDef, such as Plant_Berry or Plant_TreeOak. |
+| `color` | string |  | For PaintFloor and PaintBuilding: a ColorDef such as Structure_BlueSky. A wrong one is refused with the list. |
 | `expectedLoadId` | string |  | loadId from an earlier response; refused if another save was loaded since. |
 
 ### `smooth_walls`

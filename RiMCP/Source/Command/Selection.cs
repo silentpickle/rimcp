@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using RimWorld;
 using Verse;
@@ -23,14 +24,29 @@ namespace RiMCP.Command
 
         public static T With<T>(Thing thing, Func<T> act)
         {
-            List<object> selected = thing == null ? null : Current();
+            return thing == null ? act() : Holding(new object[] { thing }, act);
+        }
+
+        // With nothing selected, for a tool that would add to the zone the player has selected.
+        public static void Cleared(Action act)
+        {
+            Holding(Array.Empty<object>(), () =>
+            {
+                act();
+                return true;
+            });
+        }
+
+        private static T Holding<T>(object[] things, Func<T> act)
+        {
+            List<object> selected = Current();
             if (selected == null)
             {
                 return act();
             }
             List<object> previous = new List<object>(selected);
             selected.Clear();
-            selected.Add(thing);
+            selected.AddRange(things);
             try
             {
                 return act();
@@ -38,14 +54,7 @@ namespace RiMCP.Command
             finally
             {
                 selected.Clear();
-                foreach (object each in previous)
-                {
-                    Thing owner = each as Thing;
-                    if (owner == null || !owner.Destroyed)
-                    {
-                        selected.Add(each);
-                    }
-                }
+                selected.AddRange(previous.Where(each => !(each is Thing thing) || !thing.Destroyed));
             }
         }
 

@@ -154,6 +154,11 @@ internal static partial class Program
         RegisterZonePinChecks();
         RegisterDesignationRefusalChecks();
         RegisterDesignationTargetChecks();
+        RegisterCellMarkChecks();
+        RegisterOrderNameChecks();
+        RegisterOrderRunChecks();
+        RegisterOrderStateChecks();
+        RegisterOrderMenuChecks();
         RegisterPlaceOutcomeChecks();
         RegisterGrowingSummaryChecks();
         RegisterIdeoligionEditChecks();
@@ -227,7 +232,7 @@ internal static partial class Program
         Test("S1_region_connectivity", CheckSurveyRegions);
         Test("S2_path_heading", CheckSurveyHeading);
         Test("S3_cluster_radius", CheckSurveyClusters);
-        Test("order_pawn and designate offer exactly the kinds they handle, and queue reaches the handler", CheckOrderPawnAndDesignateOfferExactly);
+        Test("order_pawn offers exactly the orders it handles, and queue reaches the handler", CheckOrderPawnOffersExactly);
         Test("orders that cannot be queued are refused before anything changes", CheckOrdersThatCannotBeQueuedAre);
         Test("placement rotations parse by name, and blockers keep kind first and drop empty fields", CheckPlacementRotationsParseByNameAnd);
         Test("food trends need six hours of samples and use the last three days", CheckFoodTrend);
@@ -516,10 +521,9 @@ internal static partial class Program
         }
     }
 
-    private static void CheckOrderPawnAndDesignateOfferExactly()
+    private static void CheckOrderPawnOffersExactly()
     {
         CheckOfferedKinds("order_pawn", "order", "RiMCP.Command.PawnOrderCommandService", "Orders");
-        CheckOfferedKinds("designate", "kind", "RiMCP.Command.DesignationCommandService", "Kinds");
         object spec = Tool("order_pawn");
         Check(ToolProperties(spec).ContainsKey("queue") && Field<string[]>(spec, "BodyKeys").Contains("queue"), "queue must be in the schema and sent in the body");
         Check(new[] { "x", "z" }.All(Field<string[]>(spec, "BodyKeys").Contains), "move's cell must be sent in the body");
@@ -3273,8 +3277,9 @@ internal static partial class Program
     {
         object response = Invoke(ns + service, method, Request(path), Route(key, value));
         Check((int)response.GetType().GetField("StatusCode").GetValue(response) == 200, "endpoint did not return status 200");
-        return Json.Deserialize<Dictionary<string, object>>((string)response.GetType().GetField("Body").GetValue(response));
+        return Envelope(response);
     }
+    private static Dictionary<string, object> Envelope(object response) => Json.Deserialize<Dictionary<string, object>>((string)response.GetType().GetField("Body").GetValue(response));
     private static object Invoke(string type, string method, params object[] args)
     {
         try { return mod.GetType(type, true).GetMethod(method, Static).Invoke(null, args); }

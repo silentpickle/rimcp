@@ -643,9 +643,10 @@ read at once, where a tool per question would each need its own.
 
 ## What stays refused
 
-- **A button with a tool of its own points to it.** Launching pods, owners, building copies, designators,
-  forming or settling caravans and attacking a settlement each have a tool that previews, checks or asks
-  first. The buttons would do the same with less.
+- **A button with a tool of its own points to it.** Launching pods, owners, building copies, the orders of the
+  Architect menu, forming or settling caravans and attacking a settlement each have a tool that previews, checks or
+  asks first. The buttons would do the same with less. An order's button names the tool that gives it, by the same
+  table as [`designate`](#any-order-of-the-architect-menu).
 - **A button that does another tool's work goes by that tool's switch.** Some are allowed all the same,
   because the game's window gives a choice the tool doesn't: loading pods, moving a building, a caravan
   from a hitching spot, forbidding an item, a thermostat, pasting storage settings, starting a ritual.
@@ -716,6 +717,58 @@ read at once, where a tool per question would each need its own.
   wrong id is refused. One that dies or leaves during the tour is listed in `skipped`.
 - **A bare cell belongs to the map shown at the start.** A shot can open another map, so a cell's map is
   fixed before the check, and the check and the shot mean the same place.
+
+## Any order of the Architect menu
+
+- **One argument names every order.** The game has dozens of orders and mods add more. A tool or a flag for
+  each (`remove_floor`, `remove: true`) would give one action two or three names and still miss the mods'. So `kind`
+  takes the class of the game's own tool, without `Designator_`. The label on the screen is translated, so it can't be
+  the name.
+- **The ten short kinds stay as they were.** They have rules the game's tools lack (`cut` leaves grown trees) and
+  replies that agents rely on. The menu's own classes for them (`PlantsCut`) mean the short kind, so one order never
+  behaves in two ways.
+- **What is offered is read from the game when asked.** That is every order on a visible page of the menu, and those the
+  game shows on a selected thing, as the scenario allows them. Nothing is listed here, so a mod's order, or one an update
+  adds, works without a change. A check sorts every order class in the game, so a new one is noticed.
+- **A mod's class with a name already in use goes by its full type name.** The game's order keeps the plain one, so a mod
+  can't change what a name in the tool's description means.
+- **An order another tool gives is refused, and the refusal says how to ask that tool.** Areas belong to `set_area`,
+  zones and plans to `set_zone`: those are in another access group, take any map, and leave the player's selection and
+  shared brush alone. `build_roof` also looks for a support. Smoothing only a floor or only walls has tools with a
+  preview. `designate_animal` asks before another faction's animal is slaughtered or released, which the game's order
+  does not.
+- **A new tool of the class is used, not the menu's.** The menu's own may be in the player's hand, with their color on it.
+- **Cells or things is read from the class, not from a list.** A tool that judges things by themselves gets one row for
+  each thing. One for cells gets a count and the refusals by reason: a room of cells refused for the same reason is one
+  row. The other cell tools keep a row for each cell.
+- **What already holds is looked up before the game is asked.** The game refuses an order it already has, mostly without
+  a word, and a few of its tools add a second mark and log an error. For paint the color counts too, on the mark or on
+  the floor. `cancel`'s own test can't be used here: "the tool finds nothing to do" is success for a cancel, and a
+  refusal for every other order.
+- **What held before the call is told apart first.** One cell marks a whole vein of ore, so the rest of the vein in the
+  rectangle counts as ordered by this call. A building's one mark counts once, whatever number of cells it covers.
+- **The click is ended as the game ends it, once, and only after something was marked.** Hunting and taming give their
+  warnings then, and `gameSays` repeats them. Ending a click that did nothing plays the failure sound and can show a
+  refusal meant for a player. A tool that takes all its cells in one call has ended the click itself.
+- **Reasons of our own only where the game has none, or a misleading one.** The game asks for "a removable floor" on a
+  bridge, which needs `RemoveFoundation`. One order is refused although the game takes it: taking the paint off a floor
+  that is marked to be painted. The two marks stop each other's work, and no colonist would do either.
+- **A rectangle never takes the colony's own people.** The game's order to strip takes anyone who is down, so a rectangle
+  drawn over a battlefield would undress the colony's wounded. They, its animals, its guests and its prisoners are
+  ordered by id, and `leftOut` counts them. `Open` and `Adopt` take ids only: a rectangle could open every ancient
+  casket, and an adoption can't be taken back.
+- **`Claim` does not ask for agreement.** It acts at once, but a claimed building can be left alone or taken down.
+- **The game's own orders do not wait for the player's targeting; a mod's do.** A mod's tool is pressed like any other of
+  its buttons: under the player's switch for mods, with nothing selected, and with its windows, the tool in hand and the
+  selection seen to afterwards. The game's own orders touch none of these, so a targeter left open on a screen nobody
+  watches doesn't stop them.
+- **`cancel` takes back the cells' own orders too, over rectangles.** The game keeps some orders on a cell and not on
+  a thing: a floor to take up, smooth or paint. No id names them, so before this an agent could order them and never
+  take them back. Explored rock stays with the things: its order is already counted there, one row for each rock, under
+  the same cap. `defName` limits a cancel to things, so it leaves the cells alone.
+- **`search_defs` lists the orders beside what a page builds.** An agent looking for a way to change a floor looks on the
+  Floors page. The Orders page adds what no page shows. `cancel` and `deconstruct` are on every page of the game's menu,
+  so the short kinds are listed on the Orders page alone.
 
 ## Planning marks
 

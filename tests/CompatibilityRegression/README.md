@@ -205,9 +205,14 @@ The checks in `Program.cs`, `AdvanceWatcherChecks.cs`, `MapProjectionChecks.cs`,
   own members rather than the fallbacks.
 - Map view layers that leave out their rows when they mark no cell, with rows
   running north to south and a legend of only the symbols shown.
-- `order_pawn` and `designate` offering exactly the kinds they handle, with `queue`,
-  `x`, and `z` in the `order_pawn` schema and body, and orders that cannot be queued
-  refused before anything changes.
+- `order_pawn` offering exactly the orders it handles, with `queue`, `x`, and `z` in its
+  schema and body, and orders that cannot be queued refused before anything changes.
+- Every order class in the game sorted for `designate`: a short name, another tool's, or its
+  own with what it takes, needs and what undoes it. Then how one is given, with the test's
+  own tools: which cells and things are asked about, what counts as done, when the click
+  ends, the reasons for the game's silent refusals, and a mod's order under the player's
+  switch and selection. The game's own marking throws dust that needs the engine, so orders
+  the game accepts are a live-game test.
 - Placement rotations parsed by name, and blockers keeping their kind first and
   dropping empty fields.
 - Food trends that wait for six hours of samples and run over the last three days.

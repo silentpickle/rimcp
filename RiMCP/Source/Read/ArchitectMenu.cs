@@ -7,7 +7,7 @@ using Verse;
 
 namespace RiMCP.Read
 {
-    // The Architect menu: what each of its categories offers to build now, and what each costs.
+    // The Architect menu: what each of its categories offers to build now, what each costs, and the orders on it.
     internal static class ArchitectMenu
     {
         // Everything a category's page shows, drop-downs opened. What research or the scenario still
@@ -18,11 +18,21 @@ namespace RiMCP.Read
             {
                 throw new BridgeException(HttpStatus.Conflict, "The Architect menu needs a loaded map.");
             }
-            return Category(category).ResolvedAllowedDesignators.SelectMany(Opened).OfType<Designator_Build>()
-                .Where(designator => designator.Visible).Select(designator => designator.PlacingDef).Distinct();
+            return Shown(Category(category)).OfType<Designator_Build>().Select(designator => designator.PlacingDef).Distinct();
         }
 
-        private static DesignationCategoryDef Category(string name)
+        // What a category's page shows besides things to build: orders, areas, zones and plans.
+        public static IEnumerable<Designator> Orders(DesignationCategoryDef category)
+        {
+            return Shown(category).Where(designator => !(designator is Designator_Place));
+        }
+
+        private static IEnumerable<Designator> Shown(DesignationCategoryDef category)
+        {
+            return category.ResolvedAllowedDesignators.SelectMany(Opened).Where(designator => designator.Visible);
+        }
+
+        internal static DesignationCategoryDef Category(string name)
         {
             List<DesignationCategoryDef> categories = DefDatabase<DesignationCategoryDef>.AllDefsListForReading;
             DesignationCategoryDef found = categories.FirstOrDefault(category => Matches(category, name));

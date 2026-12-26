@@ -87,8 +87,11 @@ namespace RiMCP.Command
         private const int MaxListed = 200;
         // How many distinct refusal reasons a reply and the agent log keep.
         private const int MaxReasons = 3;
+        // How many cells Refusals gives for each reason.
+        private const int MaxCellsPerReason = 10;
         private readonly List<object> rejected = new List<object>();
         private readonly List<string> reasons = new List<string>();
+        private readonly Dictionary<string, List<IntVec3>> byReason = new Dictionary<string, List<IntVec3>>();
         private int rejectedCount;
         public int Applied;
         public int AlreadySatisfied;
@@ -118,10 +121,25 @@ namespace RiMCP.Command
         {
             rejectedCount++;
             NoteReason(reasons, reason);
+            List<IntVec3> same;
+            if (!byReason.TryGetValue(reason, out same))
+            {
+                byReason[reason] = same = new List<IntVec3>();
+            }
+            same.Add(cell);
             if (rejected.Count < MaxListed)
             {
                 rejected.Add(Dto.Obj(Dto.Field("x", cell.x), Dto.Field("z", cell.z), Dto.Field("reason", reason)));
             }
+        }
+
+        // The rejected cells by reason, the commonest first, with the first few cells of each; null when there are none.
+        public object[] Refusals()
+        {
+            return byReason.Count == 0 ? null : byReason.OrderByDescending(each => each.Value.Count).Select(each => (object)Dto.Obj(
+                Dto.Field("reason", each.Key),
+                Dto.Field("count", each.Value.Count),
+                Dto.Field("cells", each.Value.Take(MaxCellsPerReason).Select(cell => Dto.Obj(Dto.Field("x", cell.x), Dto.Field("z", cell.z))).ToArray()))).ToArray();
         }
 
         public object ToDto()
