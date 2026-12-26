@@ -109,7 +109,7 @@ namespace RiMCP.Read
         // Called every frame; samples a few times an in-game hour.
         public static void Update()
         {
-            if (Current.ProgramState != ProgramState.Playing || Find.TickManager == null)
+            if (Current.ProgramState != ProgramState.Playing || Current.Game == null)
             {
                 return;
             }

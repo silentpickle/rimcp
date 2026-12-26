@@ -30,6 +30,7 @@ internal static partial class Program
         Test("FP4_base_distance", CheckBaseDistance);
         Test("FP5_home_patches", CheckHomePatches);
         Test("FP6_fire_rows", CheckFireRows);
+        Test("FP7_game_closed", CheckWatchesClosed);
     }
 
     private static string StageOf(bool indoors, bool home, int distance)
@@ -56,6 +57,22 @@ internal static partial class Program
         Check(steady == "Extreme,Major,Minor,None", "steady fires: " + steady);
         string growing = string.Join(",", WorstFirstStages.Select(stage => FireLevel(stage, true)));
         Check(growing == "Extreme,Major,Major,Minor", "growing fires: " + growing);
+    }
+
+    // For a frame after a game closes the program still says it is playing.
+    private static void CheckWatchesClosed()
+    {
+        ProgramState before = Current.ProgramState;
+        Current.ProgramState = ProgramState.Playing;
+        try
+        {
+            Invoke("RiMCP.Read.FireHistory", "Update");
+            Invoke("RiMCP.Read.ThreatHistory", "Update");
+        }
+        finally
+        {
+            Current.ProgramState = before;
+        }
     }
 
     private static object FireSample(int tick, int fires)
