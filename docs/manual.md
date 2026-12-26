@@ -216,13 +216,34 @@ tab's graphs as a few `[day, value]` points for each curve, and `"milestones"` t
 them; `days` limits both to the last so many days.
 
 `list_threats` `dangers` says what a player would see at a glance: how near each hostile group is and
-whether it is closing in, who is down and where, whether an illness is being beaten, who is walled off
-from the others, and who stands in a turret's reach. The digest adds the game's own alerts under
+whether it is closing in, who is down and where, whether an illness is being beaten, who can't get to
+food, a bed or the way out, and who stands in a turret's reach. The digest adds the game's own alerts under
 `onScreen`.
 
 `list_threats` `threats` has a row for each waking hostile pawn, manhunter, hunting predator and fire in
 the home area, and one `hostileSite` row for each mechanoid cluster, turret nest or hive, asleep or
 awake. Read a site's `state`, `ticksLeft`, `turretRange` and `wakesWithin` before sending anyone past it.
+
+### Who is cut off
+
+The `cutOff` danger names each colonist on a home map who can't get to food, a bed or the way out. `cannotReach`
+gives a reason for each of `food`, `bed` and `wayOut` that is closed, and `thing` the nearest food, bed or door
+that an order would open.
+
+| Reason | What opens it |
+| --- | --- |
+| `outsideAllowedArea` | `set_pawn_assignment` a larger area, or `set_area` to add the cells |
+| `forbidden` | `designate` `unforbid` with the `thing`'s ID in `thingIds`; for a building, its **Allow** toggle as below |
+| `forbiddenDoor` | `set_building_toggles` with `toggle: "Allow"`, `on: true` and the door in `thing` |
+| `foodPolicy` | Another food policy with `set_pawn_assignment`: theirs, or their title or faith, bars all the food there is |
+| `lockedDoor` | No order: a hostile, jammed or unhacked door has to be opened first or gone around |
+| `unreachable` | No order: take down a wall or dig a way |
+
+It is major when food can't be reached at all, when someone is hungry and an order keeps them from food, and
+when someone is shut in away from the others or without food. The rest is minor: a missing bed, an order in the
+way of someone who isn't hungry yet, and a base sealed with everyone and food inside. A meal in the colonist's
+own pack counts as food. Babies, patients and the downed are named only when nobody could walk to them.
+Prisoners are not covered. `cutOff` is also a default stop of `advance_time`.
 
 ### Read controls shared by most reads
 
@@ -282,8 +303,9 @@ loaded game.
 - **Speed:** give `speed` every time. Without it a run goes at Superfast.
 - **Stop conditions** (`stopOn`) default to:
   - the colony's own: `death`, `downed`, `kidnapping` (a hostile picks up one of the colony's people
-    or animals), `injured` (a new injury, or bleeding starts), `mentalBreak`, `breakRisk` and
-    `temperature`;
+    or animals), `injured` (a new injury, or bleeding starts), `mentalBreak`, `breakRisk`,
+    `temperature` and `cutOff` (a colonist has no way to any food, is shut in away from the others, or is
+    hungry while an order keeps them from food: see [Who is cut off](#who-is-cut-off));
   - threats: `hostiles`, `assault` (a hostile group starts to attack: raiders done staging or
     besieging, a mech cluster waking, or a second group arriving during a fight), `hostilesNear` (a group
     already on the map comes within 35 cells of a colony building), and fires as they close in: `fireNear` (within 35 cells of a colony building), `homeFire` (within 10, or in the home area) and
@@ -313,7 +335,7 @@ exists won't stop the run.
   "speed": "Normal",
   "digest": true,
   "stopOn": ["death", "downed", "kidnapping", "injured", "mentalBreak", "breakRisk", "temperature",
-             "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],
+             "cutOff", "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],
   "watch": {"blueprintIds": ["<id from place_blueprint results[].id>"]},
   "requestId": "wait-for-cooler-1",
   "waitSeconds": 60
@@ -396,9 +418,14 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
 4. Inspect what you found: `list_buildings` (`scope: "map"` includes non-colony structures and ore),
    `find_things`, `list_plants`, then `get_building` or `get_info` on an ID.
 
-`get_environment` lists the rooms; `include: ["roomStats"]` adds how the game rates each one, as a
-score with the game's words, and whose bedroom it is. `get_info` on a thing takes `include: ["art"]`:
-an artwork's title, author and what it depicts, or a book's title and text.
+`get_environment` lists the rooms; `include: ["roomStats"]` adds how the game rates each one, as a score with
+the game's words, and whose bedroom it is. A closed room's `bounds` hold the cells inside it. Aim `get_map_view`
+with them for its light, roof or floor. Its walls and doors stand one cell outside, so make the rectangle one
+cell larger on each side to list its doors: `list_buildings` with `category: "door"` and `detail: "normal"` says
+which are `open` and which are `heldOpen` (`set_building_toggles` with `toggle: "Hold open"` changes that). From
+a cell to its room: the `room` layer with `as: "cells"` gives the ID that `area: {"room": "<id>"}` takes.
+`get_info` on a thing takes `include: ["art"]`: an artwork's title, author and what it depicts, or a book's
+title and text.
 
 Fogged cells return only coordinates. Nothing reveals what the player can't see.
 
