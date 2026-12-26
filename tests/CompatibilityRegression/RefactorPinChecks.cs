@@ -17,6 +17,8 @@ internal static partial class Program
     private const int MostDrafted = 100;
     private const int MostTargets = 20;
     private const int SupportReach = 6;
+    private const int SupportAside = 3;
+    private const int RoofCell = 10;
     private const int OutsideArgument = 3;
 
     private static void RegisterRefactorPinChecks()
@@ -25,6 +27,7 @@ internal static partial class Program
         Test("GP2_draft_arguments", CheckDraftArguments);
         Test("GP3_log_targets", CheckLogTargets);
         Test("GP4_support_reach", () => WithOrderGame(CheckSupportReach));
+        Test("GP5_entry_places", CheckEntryPlaces);
     }
 
     private static object RectBodies(string rects)
@@ -138,6 +141,41 @@ internal static partial class Program
         });
     }
 
+    // Where a message about an entry points: a thing where it stands now, else the cell it was in, five places at most.
+    private static void CheckEntryPlaces()
+    {
+        WithSightGame(sight =>
+        {
+            Type targetType = mod.GetType("RiMCP.Command.AgentTarget", true);
+            var elsewhere = Blank<Map>();
+            elsewhere.uniqueID = 1;
+            Func<string, int, Map, object> target = (id, x, map) => Activator.CreateInstance(targetType, id, null, new IntVec3(x, 0, 2), map);
+            Func<object[], string> places = targets =>
+            {
+                object entry = Blank(mod.GetType("RiMCP.Command.AgentEntry", true));
+                var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(targetType));
+                foreach (object each in targets)
+                {
+                    list.Add(each);
+                }
+                SetSightField(entry, "Targets", list);
+                var look = (LookTargets)Invoke("RiMCP.UI.AgentActivity", "Look", entry);
+                return look == null ? "none" : string.Join(" ", look.targets.Select(place => place.HasThing ? place.Thing.ThingID : place.Cell.x + "," + place.Cell.z).ToArray());
+            };
+            object deer = target(sight.Deer.ThingID, 7, sight.Map);
+            Check(places(new[] { deer }) == sight.Deer.ThingID, "a thing on the map is found where it stands");
+            Check(places(new[] { target("Gone1", 7, sight.Map), target(null, 5, sight.Map) }) == "7,2 5,2", "one that is gone gives the cell it was in");
+            Check(places(new[] { target(sight.Deer.ThingID, 7, elsewhere) }) == "none" && places(Array.Empty<object>()) == "none", "a map that is gone gives nothing");
+            Check(places(new[] { target(null, 1, elsewhere), deer }) == sight.Deer.ThingID, "and is passed over");
+            Check(places(Enumerable.Range(0, MostTargets).Select(x => target(null, x, sight.Map)).ToArray()) == "0,2 1,2 2,2 3,2 4,2", "the first five");
+        });
+    }
+
+    private static object Blank(Type type)
+    {
+        return System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
+    }
+
     // A roof holds up to 6 cells straight out from what carries it, and no further.
     private static void CheckSupportReach(SightGame sight, Map map)
     {
@@ -146,6 +184,13 @@ internal static partial class Program
         Func<IntVec3, string> missing = support => Json.Serialize(plan.GetMethod("RoofCoverage", Static).Invoke(null, new object[] { room, new HashSet<IntVec3> { support }, map }));
         // The room's inside is x 1 to 12, so a wall at x 0 leaves out x 7 to 12.
         Check(missing(new IntVec3(0, 0, 1)).Contains("\"outsideSupportRadius\":6,\"examples\":[{\"x\":7,"), "from the wall: " + missing(new IntVec3(0, 0, 1)));
+
+        // One cell of roof, held from each of the eight farthest cells there are, 6 one way and 3 the other.
+        object cell = VisibleBody("RiMCP.Command.BuildService+PlacementBody", "{\"x\":9,\"z\":9,\"width\":3,\"height\":3}");
+        Func<int, int, bool> held = (x, z) => Json.Serialize(plan.GetMethod("RoofCoverage", Static).Invoke(null, new object[] { cell, new HashSet<IntVec3> { new IntVec3(RoofCell + x, 0, RoofCell + z) }, map })).Contains("\"outsideSupportRadius\":0");
+        int[] signs = { -1, 1 };
+        Check(signs.All(x => signs.All(z => held(x * SupportReach, z * SupportAside) && held(x * SupportAside, z * SupportReach))), "the farthest cells hold it");
+        Check(!held(SupportReach, SupportAside + 1) && !held(SupportAside + 1, SupportReach), "one farther does not");
 
         var frame = Blank<Building>();
         frame.def = new ThingDef { defName = "RegressionWallBlueprint", entityDefToBuild = new ThingDef { defName = "RegressionWall", holdsRoof = true } };
