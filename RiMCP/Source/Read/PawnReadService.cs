@@ -192,7 +192,9 @@ namespace RiMCP.Read
             dto["ideoligion"] = IdeoligionReadService.SerializePawnIdeoligionSummary(pawn);
             dto["prisoner"] = PawnDetails.Prisoner(pawn);
             dto["slave"] = PawnDetails.Slave(pawn);
-            dto["stay"] = PawnStay.Describe(pawn, request.Quests);
+            object stay = PawnStay.Describe(pawn, request.Quests);
+            dto["stay"] = stay;
+            dto["joins"] = PawnJoining.Describe(pawn, stay != null);
 
             AddCondition(dto, pawn, detail, request);
             AddCharacter(dto, pawn, detail, request);

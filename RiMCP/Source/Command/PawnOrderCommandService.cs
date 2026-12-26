@@ -85,7 +85,9 @@ namespace RiMCP.Command
                 Target = TargetKind.Pawn,
                 Jobs = () => new[] { JobDefOf.Rescue },
                 Provider = () => new FloatMenuOptionProvider_RescuePawn(),
-                IsDone = (pawn, target) => ((Pawn)target.Thing).InBed(),
+                // Someone who only waits to be helped is not rescued by lying in a bed.
+                IsDone = (pawn, target) => ((Pawn)target.Thing).InBed() && HelpInstead((Pawn)target.Thing) == null,
+                Instead = target => HelpInstead(target as Pawn),
                 PawnUnable = "The pawn cannot carry anyone right now.",
                 TargetUnsuitable = "Only a downed pawn who is not hostile can be rescued."
             },
@@ -119,7 +121,7 @@ namespace RiMCP.Command
                 FloatMenuOption option = Options(rescue, rescuer, target, read.Map, out reason)?.FirstOrDefault();
                 if (option == null || option.Disabled)
                 {
-                    reason = reason ?? option?.Label.StripTags() ?? rescue.TargetUnsuitable;
+                    reason = reason ?? option?.Label.StripTags() ?? Unsuitable(rescue, target);
                 }
                 else
                 {
@@ -132,6 +134,7 @@ namespace RiMCP.Command
                 Dto.Field("rescuerId", ReadUtil.ThingId(rescuer)),
                 Dto.Field("patientId", ReadUtil.ThingId(patient)),
                 Dto.Field("patientAmbientTemperatureC", patient.AmbientTemperature),
+                Dto.Field("joins", PawnJoining.Describe(patient, PawnStay.Describe(patient, read.Request.Quests) != null)),
                 Dto.Field("available", bed != null),
                 Dto.Field("reason", reason),
                 Dto.Field("rescueBed", BedSummary(bed)),
@@ -399,13 +402,30 @@ namespace RiMCP.Command
             {
                 return order.Target == TargetKind.Cell && target.Cell == pawn.Position
                     ? "The pawn is already on that cell; the game only orders moves to other cells."
-                    : order.TargetUnsuitable;
+                    : Unsuitable(order, target);
             }
             if (option.Disabled)
             {
                 return DisabledReason(order, pawn, target, option);
             }
             return order.Refusal(pawn, target.Thing);
+        }
+
+        // Why there is no option for the target: the game gives another one in its place, or the target doesn't suit.
+        private static string Unsuitable(PawnOrder order, LocalTargetInfo target)
+        {
+            return order.Instead(target.Thing) ?? order.TargetUnsuitable;
+        }
+
+        // The game drops Rescue for someone who only waits to be helped, and joins at once when they are.
+        private static string HelpInstead(Pawn patient)
+        {
+            if (patient?.mindState == null || !patient.mindState.WillJoinColonyIfRescued)
+            {
+                return null;
+            }
+            string label = GameText.Clean(patient.IsPrisoner ? "FreePrisoner".Translate() : "OfferHelp".Translate());
+            return "The game offers '" + label + "' here instead of Rescue, and " + patient.LabelShortCap + " joins at once. list_pawn_actions with this targetId gives the option; choose_pawn_action chooses it.";
         }
 
         // The menu's first option, except that a disabled attack inside minimum firing range takes the
@@ -571,6 +591,7 @@ namespace RiMCP.Command
             public Func<Pawn, LocalTargetInfo, Job> QueuedJob;
             public string PawnUnable;
             public string TargetUnsuitable;
+            public Func<Thing, string> Instead = target => null;
         }
 
         [DataContract]

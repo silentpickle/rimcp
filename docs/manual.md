@@ -418,6 +418,13 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   game tells how long; the quest fails when their mood stays under `minMood`. They belong to someone else, so read `incapable` and the
   quest's description before giving them work. `filter: "staying"` lists them all. A refugee may offer to join: that comes
   as a letter, for `answer_letter`.
+- **People who might join:** `joins` on an outsider's row answers `yes`, `maybe` or `no` for each way that is open.
+  `ifHelped` and `ifTalkedTo` are options of `list_pawn_actions` (**Offer help**, **Free prisoner**, **Talk to**) and are
+  certain. `ifRescued: maybe` is settled when they get up. `ifRecruited: yes` means wardens will win them over
+  in time; `no` gives the game's reason in `because`, and only a brainwipe ritual changes it. `ifTamed` is for wild
+  people, `ifFreed` for captives, `ifAdopted` for babies. `captureAngers: true` means that capturing them, or
+  arresting them on their feet, makes an enemy of their faction. Someone with a `stay` has no `ifRecruited`:
+  recruiting them fails the quest.
 - **Assign:** `set_pawn_assignment` sets one Assign-tab setting: `schedule`, `policy`,
   `medicalCare`, `selfTend`, `hostilityResponse`, `allowedArea`, `carryMedicine` or
   `prisonerInteraction`; or `clearForcedApparel`, after which a pawn ordered to wear something follows
@@ -508,7 +515,8 @@ outer wall during a heat wave or cold snap.
   waiting order.
 - To carry a downed pawn somewhere other than a bed: draft a carrier, choose **Carry** from
   `list_pawn_actions`, walk with `order_pawn` `move`, then press **Drop** with `use_gizmo`.
-  `preview_rescue` shows which bed a normal rescue would use and its temperature. Its `bleedOut`
+  `preview_rescue` shows which bed a normal rescue would use and its temperature, and in `joins` whether the
+  patient would stay. Its `bleedOut`
   gives the patient's time to bleed out and the rescuer's walk to the patient and on to the bed;
   `rescueBeatsBleedOut: false` means send a doctor to tend in place first. The walk leaves out
   tending time.

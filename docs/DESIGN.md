@@ -447,7 +447,7 @@ read at once, where a tool per question would each need its own.
 - **A shuttle's arrival is not its arrival plus its wait.** The game calls the arrival itself the departure.
   Once the ship has landed, `ends` turns to `shuttleLeaves`.
 - **Found by the parts a quest is made of, never by its name,** so a mod's quest works too. A table lists the
-  parts that name people. One snapshot of them is taken per call, and `stay`, `away` and the filter
+  parts that name people. One snapshot of them is taken per call, and `stay`, `joins`, `away` and the filter
   all read it, so they can't disagree and a large map doesn't search the quests for each pawn.
 - **An attack to come is never told.** Raids belong to the same family of parts as visits. Attack parts,
   hidden quests and people of a hostile faction make nobody a guest. A lodger's hidden quest is marked
@@ -457,6 +457,25 @@ read at once, where a tool per question would each need its own.
   their health and needs are left out.
 - **`timers` repeats what the Quests tab draws,** by asking each part for its line as the tab does, instead of
   working out what kind of quest it is.
+
+## Who would join
+
+- **One object for every way of taking someone in.** `joins` is a table with one small rule per way, and each
+  answers `yes`, `maybe` or `no`. A way that isn't open is left out, so an expansion's new way is one more row.
+- **No chance is given.** Whether a rescued stranger stays is settled when they get up, and the game shows no
+  number, so the answer is `maybe`. The roll is fixed per person and could be read; it never is.
+- **Rescue and recruiting are separate questions.** The game never asks about loyalty when someone gets up, so
+  a loyal stranger can be `ifRescued: maybe` beside `ifRecruited: no`. The answer for a rescue stays while
+  they lie in the colony's care, which is when it matters.
+- **`ifHelped` and `ifTalkedTo` stand alone.** The game puts Offer help in place of Rescue, and a stranger who
+  waits to be spoken to joins by that and not by arrest.
+- **`stay` goes first.** Recruiting someone held or visiting for a quest fails it, so `joins` leaves them out.
+- **`ifFreed` goes by the home the game sends them to,** not by the faction a slave came from. A colonist under
+  arrest is one of ours again as soon as they are released.
+- **`ifRescued: no` tells a little more than the screen** for strangers whose faction the game hides. The row
+  already names every pawn's faction, so nothing new is given away.
+- **`rescue` is not widened to Offer help.** It is done when the patient lies in a bed and it looks for one, and
+  neither fits someone who joins on the spot. The refusal names the option and the tools that choose it.
 
 ## Attacks and war
 
