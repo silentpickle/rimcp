@@ -869,6 +869,8 @@ read at once, where a tool per question would each need its own.
   closed, and its buildings are listed under `outsideRooms`.
 - **Each building is listed once.** A wall two rooms share goes to the first, so the stages add up to
   the plan's material.
+- **A cell in the game's no-roof area is not roofing left.** It is meant to stay open, and `build_roof` over it would
+  take it out of that area.
 - **It is asked for, not always given.** Most previews are small and don't need it.
 
 ## Windows that open later

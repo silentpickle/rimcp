@@ -81,7 +81,7 @@ namespace RiMCP.Command
             object[] stages = BuildingStages(buildings, StageRules.Walls, StageRules.Doors)
                 .Concat(new[]
                 {
-                    Surface(StageRules.Roof, cells.Count(cell => map.roofGrid.RoofAt(cell) == null), "build_roof"),
+                    Surface(StageRules.Roof, cells.Count(ToRoof), "build_roof"),
                     Surface(StageRules.Floor, cells.Count(cell => !Floored(cell)), "place_floor")
                 })
                 .Concat(BuildingStages(buildings, StageRules.Furniture)).ToArray();
@@ -89,6 +89,12 @@ namespace RiMCP.Command
                 Dto.Field("cell", ReadUtil.Cell(cells[0])),
                 Dto.Field("cells", cells.Count),
                 Dto.Field("stages", stages));
+        }
+
+        // A cell in the game's no-roof area is meant to stay open.
+        private bool ToRoof(IntVec3 cell)
+        {
+            return map.roofGrid.RoofAt(cell) == null && !map.areaManager.NoRoof[cell];
         }
 
         private bool Floored(IntVec3 cell)

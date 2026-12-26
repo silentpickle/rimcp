@@ -96,6 +96,7 @@ internal static partial class Program
         Test("PA7_missing_expansion", CheckMissingPollution);
         Test("PA8_roof_switch", CheckRoofSwitch);
         Test("PA9_area_rows", CheckAreaRows);
+        Test("PA10_open_cells", CheckOpenCells);
     }
 
     private sealed class PaintGame
@@ -537,6 +538,22 @@ internal static partial class Program
             }
             Check((int)area("area:7:3")["cellsLeft"] == 1 && !area("area:7:2").ContainsKey("cellsLeft"), "only an area with work left says how much");
             Check(!area(PaintPen).ContainsKey("areaId") && !area(PaintModded).ContainsKey("areaId"), "an allowed area goes by its id, and a mod's by nothing");
+        });
+    }
+
+    // A planned room's roofing left leaves out what is roofed and what is kept open.
+    private static void CheckOpenCells()
+    {
+        WithPaintGame(paint =>
+        {
+            object stages = FormatterServices.GetUninitializedObject(mod.GetType("RiMCP.Command.PlanStages", true));
+            SetSightField(stages, "map", paint.Map);
+            Func<int, bool> toRoof = x => (bool)stages.GetType().GetMethod("ToRoof", PinFields).Invoke(stages, new object[] { Cell(x) });
+            paint.Roof(Cell(2));
+            paint.Areas["noRoof"][Cell(3)] = true;
+            Check(toRoof(1), "an open cell is still to roof");
+            Check(!toRoof(2), "a roofed one is not");
+            Check(!toRoof(3), "one in the no-roof area is not either");
         });
     }
 }
