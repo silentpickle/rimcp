@@ -18,6 +18,9 @@ namespace RiMCP.Command
 {
     internal static class CaravanDraftService
     {
+        // The most pawns, and the most supply groups, one draft takes.
+        private const int MaxListed = 100;
+
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private static readonly Type Dialog = typeof(Dialog_FormCaravan);
         private static readonly MethodInfo AddPawns = Dialog.GetMethod("AddPawnsToTransferables", Private);
@@ -120,17 +123,9 @@ namespace RiMCP.Command
 
         private static Draft Prepare(Map map, DraftBody body)
         {
-            if (body.PawnIds == null || body.PawnIds.Length < 1 || body.PawnIds.Length > 100 ||
-                body.PawnIds.Any(string.IsNullOrWhiteSpace) || body.PawnIds.Distinct(StringComparer.Ordinal).Count() != body.PawnIds.Length)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Pass 1 to 100 distinct pawnIds from get_caravan_candidates.");
-            }
+            RequirePawnIds(body.PawnIds);
             Supply[] supplies = body.Supplies ?? Array.Empty<Supply>();
-            if (supplies.Length > 100 || supplies.Any(item => item == null || string.IsNullOrWhiteSpace(item.Id) || !item.Count.HasValue || item.Count < 0)
-                || supplies.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != supplies.Length)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Pass up to 100 distinct supply group ids with nonnegative counts.");
-            }
+            RequireSupplies(supplies);
 
             Draft draft = new Draft(map);
             var groups = draft.Dialog.transferables.ToDictionary(GroupId, StringComparer.Ordinal);
@@ -159,6 +154,23 @@ namespace RiMCP.Command
             draft.Pawns = TransferableUtility.GetPawnsFromTransferables(draft.Dialog.transferables);
             draft.SetDestination(body.TargetId);
             return draft;
+        }
+
+        private static void RequirePawnIds(string[] ids)
+        {
+            if (ids == null || ids.Length < 1 || ids.Length > MaxListed || ids.Any(string.IsNullOrWhiteSpace) || ids.Distinct(StringComparer.Ordinal).Count() != ids.Length)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Pass 1 to " + MaxListed + " distinct pawnIds from get_caravan_candidates.");
+            }
+        }
+
+        private static void RequireSupplies(Supply[] supplies)
+        {
+            if (supplies.Length > MaxListed || supplies.Any(item => item == null || string.IsNullOrWhiteSpace(item.Id) || !item.Count.HasValue || item.Count < 0)
+                || supplies.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != supplies.Length)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Pass up to " + MaxListed + " distinct supply group ids with nonnegative counts.");
+            }
         }
 
         private static string GroupId(TransferableOneWay group)
