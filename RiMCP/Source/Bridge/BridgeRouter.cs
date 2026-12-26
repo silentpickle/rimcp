@@ -221,11 +221,16 @@ namespace RiMCP.Bridge
 
         private static readonly HashSet<string> PreviewHandlers = new HashSet<string>
         {
-            "place-blueprint", "build-roof", "place-floor", "smooth-walls"
+            "place-blueprint", "build-roof", "place-floor", "smooth-walls", "set-operation", "clear-notifications"
         };
 
+        // A call that changes nothing though it is sent as a change: a tool that only previews, or preview: true.
         private static bool IsPreview(BridgeRoute route, BridgeRequest request)
         {
+            if (!route.MethodMatches("GET") && route.Spec.ReadsOnly)
+            {
+                return true;
+            }
             if (!PreviewHandlers.Contains(route.Spec.HandlerId))
             {
                 return false;

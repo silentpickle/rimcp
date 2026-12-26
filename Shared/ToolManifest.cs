@@ -39,6 +39,11 @@ namespace RiMCP.Shared
             ExposeAsMcp = exposeAsMcp;
         }
 
+        public bool ReadsOnly
+        {
+            get { return Annotations.TryGetValue(ToolManifest.ReadOnlyHint, out object hint) && hint is true; }
+        }
+
         public Dictionary<string, object> ToDto()
         {
             return J(
@@ -328,6 +333,7 @@ namespace RiMCP.Shared
     internal static class ToolManifest
     {
         public const string Version = "1";
+        public const string ReadOnlyHint = "readOnlyHint";
 
         public static readonly string[] SharedReadKeys = { "mapId", "detail", "include", "limit", "cursor", "idsOnly" };
 
@@ -1571,7 +1577,7 @@ namespace RiMCP.Shared
 
         private static Dictionary<string, object> ReadOnly()
         {
-            return J(F("readOnlyHint", true), F("openWorldHint", false));
+            return J(F(ReadOnlyHint, true), F("openWorldHint", false));
         }
 
         private static Dictionary<string, object> IdempotentMutation()
@@ -1592,7 +1598,7 @@ namespace RiMCP.Shared
         private static Dictionary<string, object> Mutation(bool idempotent, bool destructive)
         {
             return J(
-                F("readOnlyHint", false),
+                F(ReadOnlyHint, false),
                 F("idempotentHint", idempotent),
                 F("destructiveHint", destructive),
                 F("openWorldHint", false));

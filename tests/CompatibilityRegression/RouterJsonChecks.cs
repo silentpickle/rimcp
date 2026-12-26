@@ -155,6 +155,11 @@ internal static partial class Program
         "change in multiplayer -> 409 {\"error\":\"RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.\"}",
         "read in multiplayer -> 200 {\"schemaVersion\":\"1\",\"tick\":0,\"truncated\":false,\"data\":{\"projects\":[{\"defName\":\"RegressionAlpha\",\"label\":\"RegressionAlpha\",\"techLevel\":\"Undefined\",\"baseCost\":100},{\"defName\":\"RegressionBeta\",\"label\":\"RegressionBeta\",\"techLevel\":\"Undefined\",\"baseCost\":100},{\"defName\":\"RegressionGamma\",\"label\":\"RegressionGamma\",\"techLevel\":\"Undefined\",\"baseCost\":100}]}}",
         "preview in multiplayer -> 400 {\"error\":\"Missing required field 'placements'.\"}",
+        "preview_launch in multiplayer -> 409 {\"error\":\"No map is loaded.\"}",
+        "preview_caravan_draft in multiplayer -> 409 {\"error\":\"Load or select the caravan's origin map.\"}",
+        "set_operation preview in multiplayer -> 409 {\"error\":\"No active map is loaded.\"}",
+        "clear_notifications preview in multiplayer -> 409 {\"error\":\"No game is loaded.\"}",
+        "clear_notifications in multiplayer -> 409 {\"error\":\"RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.\"}",
         "change while held -> 409 {\"error\":\"Operation <op> (load_game) saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.\"}",
         "other tool reusing the held requestId -> 409 {\"error\":\"Operation <op> (load_game) saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.\"}",
         "retry of the holding operation -> 409 {\"error\":\"requestId 'held-1' was already used for a different load_game call (operation <op>).\"}",
@@ -246,6 +251,11 @@ internal static partial class Program
         rows.Add(Sent("change in multiplayer", "PUT", "/v1/time/speed", "{\"speed\":\"Paused\"}"));
         rows.Add(Sent("read in multiplayer", "GET", "/v1/research"));
         rows.Add(Sent("preview in multiplayer", "POST", "/v1/blueprints", "{\"preview\":true}"));
+        rows.Add(Sent("preview_launch in multiplayer", "POST", "/v1/launch/preview", "{}"));
+        rows.Add(Sent("preview_caravan_draft in multiplayer", "POST", "/v1/caravans/draft/preview", "{}"));
+        rows.Add(Sent("set_operation preview in multiplayer", "PUT", "/v1/surgery/Human1", "{\"action\":\"add\",\"recipe\":\"Any\",\"preview\":true}"));
+        rows.Add(Sent("clear_notifications preview in multiplayer", "POST", "/v1/notifications/clear", "{\"preview\":true}"));
+        rows.Add(Sent("clear_notifications in multiplayer", "POST", "/v1/notifications/clear", "{}"));
         multiplayer.SetValue(null, null);
     }
 
