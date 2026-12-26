@@ -156,7 +156,7 @@ namespace RiMCP.Shared
         }).ToArray();
         public static readonly string[] PawnFields = Common.Concat(new[] {
             "ids", "name", "label", "role", "kindDef", "faction", "gender", "ageBiologicalYears", "downed",
-            "dead", "drafted", "position", "heldBy", "mentalState", "currentJob", "queuedJobs", "ideoligion", "needs",
+            "dead", "drafted", "position", "heldBy", "mentalState", "currentJob", "queuedJobs", "ideoligion", "prisoner", "slave", "needs",
             "mood", "health", "skills", "traits", "work", "schedule", "assignments", "training", "gear", "inventory", "relations", "inspectText",
             "incapable", "incapableTags", "thoughts", "bio", "log", "animal", "away"
         }).ToArray();

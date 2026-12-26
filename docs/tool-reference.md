@@ -202,7 +202,7 @@ Pawns by filter: people, animals, mechs, ghouls, entities, babies, hostiles and 
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
 | `idsOnly` | boolean |  | Return only ids. |
 | `filter` | string; one of `core`, `colony`, `colonist`, `colonists`, `slave`, `slaves`, `prisoner`, `prisoners`, `guest`, `guests`, `babies`, `children`, `colonyAnimal`, `colonyAnimals`, `animals`, `colonyMech`, `colonyMechs`, `mechs`, `ghoul`, `ghouls`, `wildAnimal`, `wildAnimals`, `wildlife`, `hostile`, and 8 more |  | Pawns to list. core (the default) is colonists, slaves and prisoners; colony adds the colony's animals, mechs and ghouls; guests includes visitors; held is only pawns inside something (a casket, pod, holding platform or someone's arms). |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 16 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `prisoner`, `slave`, `needs`, `mood`, and 18 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -223,7 +223,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `needs`, `mood`, `health`, `skills`, and 16 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `name`, `label`, `role`, `kindDef`, `faction`, `gender`, `ageBiologicalYears`, `downed`, `dead`, `drafted`, `position`, `heldBy`, `mentalState`, `currentJob`, `queuedJobs`, `ideoligion`, `prisoner`, `slave`, `needs`, `mood`, and 18 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `list_resources`
 
