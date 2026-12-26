@@ -33,14 +33,15 @@ namespace RiMCP.Command
             data["replacedBy"] = SummaryDto.Thing(replacement);
             data.Remove("note");
             Command_Toggle toggle = Build(replacement).Select(entry => entry.Command).OfType<Command_Toggle>()
-                .FirstOrDefault(command => ToggleLabel(command) == label);
+                .FirstOrDefault(command => IsNamed(command, label));
             data["on"] = toggle == null || toggle.isActive == null ? null : (object)toggle.isActive();
             return true;
         }
 
-        private static string ToggleLabel(Verse.Command command)
+        // Agents give a toggle's label in any case.
+        private static bool IsNamed(Verse.Command command, string label)
         {
-            return (command.LabelCap ?? command.GetType().Name).StripTags();
+            return string.Equals(Label(command), label, StringComparison.OrdinalIgnoreCase);
         }
 
         // set_building_toggles: one toggle, named by its label, set on several buildings at once,
@@ -150,7 +151,7 @@ namespace RiMCP.Command
         private static GizmoEntry FindToggle(Building building, string label)
         {
             List<GizmoEntry> toggles = Build(building).Where(entry => entry.Kind == "toggle").ToList();
-            GizmoEntry entry = toggles.FirstOrDefault(each => string.Equals(Label(each), label, StringComparison.OrdinalIgnoreCase));
+            GizmoEntry entry = toggles.FirstOrDefault(each => IsNamed(each.Command, label));
             if (entry == null)
             {
                 throw new CommandException(HttpStatus.Conflict, "No toggle '" + label + "'. Toggles: " + string.Join(", ", toggles.Select(Label).ToArray()) + ".");

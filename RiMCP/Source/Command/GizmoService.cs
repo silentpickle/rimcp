@@ -531,7 +531,12 @@ namespace RiMCP.Command
 
         private static string Label(GizmoEntry entry)
         {
-            return (entry.Command.LabelCap ?? entry.Command.GetType().Name).StripTags();
+            return Label(entry.Command);
+        }
+
+        private static string Label(Verse.Command command)
+        {
+            return (command.LabelCap ?? command.GetType().Name).StripTags();
         }
 
         private static void Refuse(string reason)

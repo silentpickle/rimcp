@@ -28,6 +28,7 @@ internal static partial class Program
         Test("PR8_landing_tile", CheckLandingTile);
         Test("PR9_landing_war", CheckLandingWar);
         Test("PR10_development_labels", CheckDebugLabels);
+        Test("PR11_toggle_case", CheckToggleCase);
     }
 
     private static ThingDef SouthFacing()
@@ -251,6 +252,16 @@ internal static partial class Program
         object closure = FormatterServices.GetUninitializedObject(land.DeclaringType);
         land.DeclaringType.GetField("destinationTile").SetValue(closure, tile);
         return (Action)Delegate.CreateDelegate(typeof(Action), closure, land);
+    }
+
+    // A toggle is found by its label in any case, on the building asked for and on the one a mod puts in its place.
+    private static void CheckToggleCase()
+    {
+        var toggle = Blank<Command_Toggle>();
+        toggle.defaultLabel = "for guests";
+        Func<string, bool> named = label => (bool)Invoke("RiMCP.Command.GizmoService", "IsNamed", toggle, label);
+        Check(named("For guests") && named("for GUESTS"), "case does not matter");
+        Check(!named("For prisoners"), "another label is another toggle");
     }
 
     private static void CheckLandingTile()
