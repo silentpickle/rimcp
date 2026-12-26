@@ -84,10 +84,10 @@ namespace RiMCP.Settings
         }
 
         // The tools turned off for agents: the player's exceptions, and the test tools while their
-        // setting is off, so those are neither advertised nor callable.
+        // setting is off or the preset promises reads only, so those are neither advertised nor callable.
         internal string[] AccessToolsOff
         {
-            get { return EnabledToolsOff.Concat(TestTools.Off(AllowTestIncidents)).Distinct().ToArray(); }
+            get { return EnabledToolsOff.Concat(TestTools.Off(AllowTestIncidents && AccessPreset != AccessPresets.ReadOnly)).Distinct().ToArray(); }
         }
 
         internal bool IsToolOn(ToolSpec spec)

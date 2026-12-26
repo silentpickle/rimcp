@@ -18,6 +18,7 @@ internal static partial class Program
     {
         Test("E1_dev_gate", CheckTestIncidentGate);
         Test("E1_setting_hides", CheckTestIncidentHidden);
+        Test("E1_reads_only", CheckTestIncidentReadOnly);
         Test("E1_incident_arguments", CheckTestIncidentArguments);
         Test("E1_wanderer_join", CheckWandererJoinKind);
         Test("E1_fixture_kinds", CheckFixtureKinds);
@@ -60,6 +61,28 @@ internal static partial class Program
         {
             SetAccess("full", AllGroups());
         }
+    }
+
+    // Read only promises that agents can't change anything, so the test tool stays off there, whatever its setting.
+    private static void CheckTestIncidentReadOnly()
+    {
+        Type settingsType = mod.GetType("RiMCP.Settings.RiMCPSettings", true);
+        object settings = Activator.CreateInstance(settingsType);
+        settingsType.GetMethod("EnsureAccess", Instance).Invoke(settings, null);
+        settingsType.GetField("AllowTestIncidents").SetValue(settings, true);
+        Func<string, bool> off = preset =>
+        {
+            settingsType.GetMethod("SetPreset", Instance).Invoke(settings, new object[] { preset });
+            return ((string[])settingsType.GetProperty("AccessToolsOff", Instance).GetValue(settings, null)).Contains(SpawnTool);
+        };
+        Check(off("readOnly") && !off("full"), "the test tool is off with Read only and on with Full control");
+        Func<string[], bool> changes = toolsOff =>
+        {
+            object state = Activator.CreateInstance(mod.GetType("RiMCP.Settings.AccessState", true), Instance, null,
+                new object[] { "custom", ReadOnlyGroups, Array.Empty<string>(), toolsOff, 1, true }, null);
+            return (bool)state.GetType().GetProperty("AllowsChanges").GetValue(state, null);
+        };
+        Check(changes(Array.Empty<string>()) && !changes(new[] { SpawnTool }), "a choice of tools that can fire incidents is not read only");
     }
 
     private static IList AdvertisedTools()

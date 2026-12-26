@@ -193,7 +193,12 @@ namespace RiMCP.Settings
 
         public bool AllowsChanges
         {
-            get { return Enabled && ToolManifest.McpTools.Any(spec => spec.Group != ToolGroups.Observe && spec.Group != ToolGroups.Diagnostics && AllowsTool(spec)); }
+            get { return Enabled && ToolManifest.McpTools.Any(spec => CanChange(spec) && AllowsTool(spec)); }
+        }
+
+        private static bool CanChange(ToolSpec spec)
+        {
+            return spec.Group != ToolGroups.Observe && spec.Group != ToolGroups.Diagnostics || TestTools.Names.Contains(spec.Name);
         }
 
         public bool SameAs(string preset, IEnumerable<string> groups, IEnumerable<string> toolsOn, IEnumerable<string> toolsOff)

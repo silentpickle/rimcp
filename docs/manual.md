@@ -83,7 +83,7 @@ off. Agents see only the tools that are on, and their tool list updates when you
 | Full control | Every group. New installs start here. |
 | Control | Everything except Game settings and Game setup. |
 | Administration | Observe, Diagnostics, Time and Administration. |
-| Read only | Observe and Diagnostics. |
+| Read only | Observe and Diagnostics, without test incidents. |
 
 | Group | ID | What it allows |
 | --- | --- | --- |
