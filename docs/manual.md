@@ -256,7 +256,7 @@ Prisoners are not covered. `cutOff` is also a default stop of `advance_time`.
 | `include` | Add named heavier sections without going to `full`, such as `thoughts` on `get_pawn`. |
 | `fields` | Return only these fields. `["id","def","cell"]` gives compact rows. |
 | `id` / `ids` | `get_pawn`, `get_building` and `list_gizmos` read one ID or up to 32 in input order; missing IDs come back as per-row errors. `get_pawn` on someone dead gives `dead: true` and the `corpse`'s place. |
-| `idsOnly` | Return IDs only, where a list supports it. |
+| `idsOnly` | Return IDs only. A list that can't refuses it. |
 | `area`, `filter` | `list_buildings`, `find_things` and `list_plants` take an area (`{"x":132,"z":90,"radius":8}`, a rectangle, `{"map":true}`, or a room or zone ID) and a filter (`{"def":["Steel"],"forbidden":false}`). |
 | `limit`, `cursor` | Page long lists. Pass `nextCursor` back with the same filters. |
 

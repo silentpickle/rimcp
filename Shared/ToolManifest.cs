@@ -337,6 +337,9 @@ namespace RiMCP.Shared
 
         public static readonly string[] SharedReadKeys = { "mapId", "detail", "include", "limit", "cursor", "idsOnly" };
 
+        // The shared keys only some reads act on: sent only when the tool's schema offers them, so the rest refuse them.
+        private static readonly string[] PagingKeys = { "limit", "cursor", "idsOnly" };
+
         private static readonly string[] OperationKeys = { "pawnId", "action" };
         private static readonly string[] MechGroupKeys = { "mechanitorId", "group" };
 
@@ -1175,6 +1178,7 @@ namespace RiMCP.Shared
         private static ToolSpec Get(string group, string handlerId, string name, string description, string pathTemplate, Dictionary<string, object> inputSchema, params string[] extraQueryKeys)
         {
             string[] extensions = AddReadShape(handlerId, inputSchema);
+            var offered = (Dictionary<string, object>)inputSchema["properties"];
             switch (handlerId)
             {
                 case "map-survey":
@@ -1184,13 +1188,12 @@ namespace RiMCP.Shared
                 case "resources":
                 case "work":
                 case "zones":
-                    var props = (Dictionary<string, object>)inputSchema["properties"];
-                    props["trackRevision"] = Bool("Return a revision for this complete reply if it fits the byte budget.");
-                    props["since"] = Str("Previous revision from this same read with the same arguments. Returns only changes where available.");
+                    offered["trackRevision"] = Bool("Return a revision for this complete reply if it fits the byte budget.");
+                    offered["since"] = Str("Previous revision from this same read with the same arguments. Returns only changes where available.");
                     extensions = extensions.Concat(new[] { "trackRevision", "since" }).ToArray();
                     break;
             }
-            string[] queryKeys = SharedReadKeys.Concat(extraQueryKeys).Concat(extensions).Append(ReplyLimits.Argument)
+            string[] queryKeys = SharedReadKeys.Where(key => !PagingKeys.Contains(key) || offered.ContainsKey(key)).Concat(extraQueryKeys).Concat(extensions).Append(ReplyLimits.Argument)
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             return new ToolSpec(handlerId, group, name, description, "GET", pathTemplate, queryKeys, new string[0], WithReplyLimit(inputSchema), ReadOnly(), true);
         }

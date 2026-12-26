@@ -135,4 +135,16 @@ mod tests {
         let repeatable = named(&tools, "set_pawn_assignment");
         assert_eq!(refusal(repeatable, &json!({"requestId": "a"})), None);
     }
+
+    /// Paging only some reads do is refused by the rest: they would answer with everything.
+    #[test]
+    fn ag5_unread_paging() {
+        let tools = built_in();
+        let zones = named(&tools, "list_zones");
+        assert_eq!(refusal(zones, &json!({"limit": 1, "cursor": 1})), None);
+        assert!(refusal(zones, &json!({"idsOnly": true})).is_some());
+        let bill = named(&tools, "get_bill");
+        assert!(refusal(bill, &json!({"limit": 1})).is_some());
+        assert!(refusal(bill, &json!({"cursor": 1})).is_some());
+    }
 }

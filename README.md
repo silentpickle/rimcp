@@ -60,7 +60,7 @@ Most tools accept the same optional read controls:
 - `detail`: `summary`, `normal`, or `full`; defaults to compact `summary`.
 - `include`: request specific heavier sections without switching to full detail, such as animal `training`.
 - `limit` and `cursor`: page large lists deterministically.
-- `idsOnly`: return identifiers only when supported by the list tool.
+- `idsOnly`: return identifiers only. A list that can't refuses it.
 
 `list_buildings`, `find_things`, and `list_plants` accept an `area` object and a `filter` object. For example, use `area: {"x":132,"z":90,"radius":8}` and `filter: {"def":["Steel","WoodLog"],"forbidden":false}` with `find_things`. Areas can also be rectangles, `{"map":true}`, or a room or zone ID from the corresponding read. `check_placement` accepts a rectangle or single cell in `area`. Use the flat arguments or the corresponding object on a given call.
 
