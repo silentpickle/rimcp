@@ -19,7 +19,7 @@
  ],
  "McpProxy/src/main.rs::fake_bridge_with_access": [
   [
-   10,
+   9,
    4
   ]
  ],
@@ -59,12 +59,6 @@
    3
   ]
  ],
- "RiMCP/Source/Bridge/BridgeServer.cs::BridgeServer::ProcessContext": [
-  [
-   14,
-   4
-  ]
- ],
  "RiMCP/Source/Bridge/MainThreadDispatcher.cs::MainThreadDispatcher::ProcessQueued": [
   [
    8,
@@ -93,12 +87,6 @@
   [
    17,
    3
-  ]
- ],
- "RiMCP/Source/Command/AgentLog.cs::AgentLog::Collect": [
-  [
-   15,
-   7
   ]
  ],
  "RiMCP/Source/Command/AgentLog.cs::AgentLog::Counted": [
@@ -131,22 +119,10 @@
    1
   ]
  ],
- "RiMCP/Source/Command/BuildingPlan.cs::BuildingPlan::RoofCoverage": [
-  [
-   8,
-   3
-  ]
- ],
  "RiMCP/Source/Command/CaravanDraftService.cs::CaravanDraftService::Commit": [
   [
    18,
    1
-  ]
- ],
- "RiMCP/Source/Command/CaravanDraftService.cs::CaravanDraftService::Prepare": [
-  [
-   20,
-   2
   ]
  ],
  "RiMCP/Source/Command/CaravanDraftService.cs::Draft::BlockedBy": [
@@ -161,27 +137,21 @@
    2
   ]
  ],
- "RiMCP/Source/Command/CommandCells.cs::CommandCells::FromRects": [
-  [
-   17,
-   5
-  ]
- ],
  "RiMCP/Source/Command/Confirmations.cs::Confirmations::Await": [
   [
-   23,
+   22,
    3
   ]
  ],
  "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AcceptQuest": [
   [
-   27,
+   26,
    2
   ]
  ],
  "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AnswerLetter": [
   [
-   19,
+   17,
    2
   ]
  ],
@@ -189,6 +159,12 @@
   [
    19,
    0
+  ]
+ ],
+ "RiMCP/Source/Command/FollowUps.cs::FollowUps::Report": [
+  [
+   16,
+   2
   ]
  ],
  "RiMCP/Source/Command/GameActions.cs::GameActions::CodeTypes": [
@@ -263,15 +239,9 @@
    3
   ]
  ],
- "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::SetPolicy": [
-  [
-   16,
-   2
-  ]
- ],
  "RiMCP/Source/Command/PawnAssignmentCommandService.cs::PawnAssignmentCommandService::SetSchedule": [
   [
-   8,
+   6,
    3
   ]
  ],
@@ -287,21 +257,9 @@
    3
   ]
  ],
- "RiMCP/Source/Command/PawnOrderCommandService.cs::PawnOrderCommandService::ResolveTarget": [
-  [
-   18,
-   2
-  ]
- ],
- "RiMCP/Source/Command/Press.cs::Press::Execute": [
-  [
-   6,
-   3
-  ]
- ],
  "RiMCP/Source/Command/RitualCommandService.cs::RitualCommandService::ApplyCast": [
   [
-   19,
+   15,
    3
   ]
  ],
@@ -315,12 +273,6 @@
   [
    15,
    4
-  ]
- ],
- "RiMCP/Source/Command/Selection.cs::Selection::With<T>": [
-  [
-   5,
-   3
   ]
  ],
  "RiMCP/Source/Command/SessionCommandService.cs::SessionCommandService::Load": [
@@ -407,12 +359,6 @@
    2
   ]
  ],
- "RiMCP/Source/Command/Targets.cs::Targets::Resolve": [
-  [
-   19,
-   2
-  ]
- ],
  "RiMCP/Source/Command/TimeCommandService.cs::TimeCommandService::StartAdvance": [
   [
    19,
@@ -479,12 +425,6 @@
    3
   ]
  ],
- "RiMCP/Source/Read/EventReadService.cs::EventReadService::Letters": [
-  [
-   19,
-   2
-  ]
- ],
  "RiMCP/Source/Read/FoodSummary.cs::FoodSample::CountedFood": [
   [
    4,
@@ -519,12 +459,6 @@
   [
    7,
    4
-  ]
- ],
- "RiMCP/Source/Read/PawnReadService.cs::PawnReadService::SerializePawnWork": [
-  [
-   5,
-   3
   ]
  ],
  "RiMCP/Source/Read/PlantReadService.cs::PlantReadService::ListPlants": [
@@ -632,12 +566,6 @@
  "tests/CompatibilityRegression/Program.cs::Program::CheckDeferredDispatch": [
   [
    6,
-   3
-  ]
- ],
- "tests/CompatibilityRegression/TradeChecks.cs::Program::WithFakeDeal<T>": [
-  [
-   3,
    3
   ]
  ]

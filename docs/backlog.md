@@ -117,7 +117,7 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 
 Two batches on 2026-11-30 split the 26 worst, each pinned first. These are left, and each needs its own way to pin:
 
-- `DecisionCommandService.AcceptQuest` (27): needs a quest open in a save.
+- `DecisionCommandService.AcceptQuest` (26): needs a quest open in a save.
 - `SetupCommandService.SetStartingPawns` (26), `SetupCommandService.CustomDifficulty` (23), `SiteSearch.Run` (23) and
   `SetupController.Fingerprint` (24, nesting 9): new-game setup only, so offline pins only, as the ideoligion edit had.
 - `GameSettingsCommandService.SetSettings` (25): writes the real prefs file, so the pin must not.

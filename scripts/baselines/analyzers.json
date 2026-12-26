@@ -11,8 +11,7 @@
   "CA1825": 2
  },
  "RiMCP/Source/Bridge/BridgeRuntime.cs": {
-  "CA1031": 1,
-  "CA1825": 2
+  "CA1031": 1
  },
  "RiMCP/Source/Bridge/BridgeServer.cs": {
   "CA1001": 1,
@@ -349,15 +348,14 @@
   "CA1825": 2
  },
  "RiMCP/Source/UI/AgentActivity.cs": {
-  "CA1305": 2
+  "CA1305": 1
  },
  "RiMCP/Source/UI/AgentOverlay.cs": {
   "CA1031": 2,
   "CA1305": 2
  },
  "RiMCP/Source/UI/MainButtonWorker_RiMCP.cs": {
-  "CA1707": 1,
-  "CA1859": 1
+  "CA1707": 1
  },
  "RiMCP/Source/UI/Window_AgentLog.cs": {
   "CA1707": 1
