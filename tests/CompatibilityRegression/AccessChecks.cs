@@ -41,6 +41,8 @@ internal static partial class Program
         Test("WO11_stop_listed", CheckAccessStopListed);
         Test("WO12_door_route", CheckDoorRoute);
         Test("WO13_map_edge", CheckEdgeReached);
+        Test("WO17_island_edge", CheckIslandEdge);
+        Test("WO18_real_food", CheckRealFood);
         Test("WO14_order_marks", CheckOrderMarks);
         Test("WO15_missing_bed", CheckMissingBed);
         Test("WO16_kept_answer", CheckKeptAnswer);
@@ -295,6 +297,36 @@ internal static partial class Program
         Check(instead("") == null, "a map with no rooms");
         WithFloorPlan(HousePlan, plan => Check(ReachesOut(plan, 'a') && ReachesOut(plan, 'b') && ReachesOut(plan, '.'), "every room has a door"));
         WithFloorPlan(HousePlan.Select(row => row.Replace('D', '#')).ToArray(), plan => Check(!ReachesOut(plan, 'a') && ReachesOut(plan, 'b'), "a wall in place of the door"));
+    }
+
+    // Water nobody can cross lies at the edge, in the same room as the shore, so the shore is what they must reach.
+    private static void CheckIslandEdge()
+    {
+        string[] island = HousePlan.Select((row, index) => index == HousePlan.Length - 1 ? row.Replace('.', '~') : row).ToArray();
+        WithFloorPlan(island, plan => Check(plan.Region('.').Room == plan.Region('~').Room && plan.Region('.').Room.TouchesMapEdge && !plan.Region('.').District.TouchesMapEdge, "the outdoors touches the edge by its water alone"));
+        WithFloorPlan(island, plan =>
+        {
+            object exit = Activator.CreateInstance(ReadType("Exit"), plan.Map);
+            Func<char, bool> wayOut = name => (bool)Ask(exit, "Includes", plan.Region(name));
+            Check(wayOut('.'), "the shore is the way out");
+            Check(!wayOut('~') && !wayOut('a') && !wayOut('b'), "neither the water nor a room is");
+        });
+        WithFloorPlan(HousePlan, plan => Check((bool)Ask(Activator.CreateInstance(ReadType("Exit"), plan.Map), "Includes", plan.Region('.')), "with land at the edge, that is"));
+    }
+
+    private static bool Feeds(FoodPreferability preferability)
+    {
+        var def = new ThingDef { defName = "Pin", resourceReadoutPriority = ResourceCountPriority.Middle, ingestible = new IngestibleProperties { foodType = FoodTypeFlags.Meal | FoodTypeFlags.Liquor, preferability = preferability } };
+        def.ingestible.parent = def;
+        SetSightField(def.ingestible, "cachedNutrition", AccessFood);
+        return (bool)Invoke("RiMCP.Read.ColonistAccess", "Edible", new Thing { def = def });
+    }
+
+    // Beer has nutrition and the policy allows it, and still nobody makes a meal of it.
+    private static void CheckRealFood()
+    {
+        Check(!Feeds(FoodPreferability.NeverForNutrition) && !Feeds(FoodPreferability.DesperateOnly), "beer, and what only the starving eat");
+        Check(Feeds(FoodPreferability.RawBad) && Feeds(FoodPreferability.MealSimple), "raw food and meals");
     }
 
     private static string MarkOf(bool accepted, bool forbidden, bool inArea)

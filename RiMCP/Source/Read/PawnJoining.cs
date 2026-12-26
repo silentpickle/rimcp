@@ -48,7 +48,7 @@ namespace RiMCP.Read
                 WantsHelp = pawn.mindState.WillJoinColonyIfRescued && !pawn.mindState.AnythingPreventsJoiningColonyIfRescued,
                 WaitsToTalk = pawn.creepjoiner != null && pawn.IsCreepJoiner && !pawn.creepjoiner.Disabled && pawn.creepjoiner.IsOnEntryLord,
                 Baby = baby,
-                Adoptable = baby && ModsConfig.BiotechActive && pawn.MapHeld != null && pawn.AdoptableBy(Faction.OfPlayer),
+                Adoptable = baby && ModsConfig.BiotechActive && pawn.Spawned && pawn.AdoptableBy(Faction.OfPlayer),
                 Wild = pawn.IsWildMan(),
                 Prisoner = pawn.IsPrisonerOfColony,
                 Slave = pawn.IsSlaveOfColony,
@@ -78,7 +78,8 @@ namespace RiMCP.Read
         // FloatMenuOptionProvider_RescuePawn, but for what depends on the rescuer.
         private static bool OffersRescue(Pawn pawn)
         {
-            return pawn.Spawned && HealthAIUtility.WantsToBeRescued(pawn) && !pawn.Faction.HostileTo(Faction.OfPlayer);
+            return pawn.Spawned && HealthAIUtility.WantsToBeRescued(pawn) && !pawn.Faction.HostileTo(Faction.OfPlayer)
+                && pawn.playerSettings?.medCare != MedicalCareCategory.NoCare;
         }
 
         // As the menu's Capture says "angers faction".

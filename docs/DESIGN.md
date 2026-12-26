@@ -469,7 +469,8 @@ read at once, where a tool per question would each need its own.
   they lie in the colony's care, which is when it matters.
 - **`ifHelped` and `ifTalkedTo` stand alone.** The game puts Offer help in place of Rescue, and a stranger who
   waits to be spoken to joins by that and not by arrest.
-- **`stay` goes first.** Recruiting someone held or visiting for a quest fails it, so `joins` leaves them out.
+- **`stay` goes first while the quest is under way.** Recruiting someone held or visiting for it then fails it, so
+  `joins` leaves them out. A refugee left behind when the quest is over is a stranger like any other.
 - **`ifFreed` goes by the home the game sends them to,** not by the faction a slave came from. A colonist under
   arrest is one of ours again as soon as they are released.
 - **`ifRescued: no` tells a little more than the screen** for strangers whose faction the game hides. The row
@@ -551,6 +552,8 @@ read at once, where a tool per question would each need its own.
   assigned, and the pawn sleeps elsewhere and gives it up. Such places are listed with their `problems` rather than left
   out, since an order can fix most of them. A place the pawn owns already is listed too, or an empty answer would
   read as "nowhere to sleep".
+- **A downed enemy is a prisoner to be.** The game offers no rescue for them, only capture, so their places are the
+  prison beds, marked `ifCaptured`.
 - **The route is not asked.** `freeFor` doesn't promise a way there. A reader that does ask for one takes the beds of
   a person's own type from `BedRead.IsTypeFor`, so which beds suit whom is decided in one place.
 - **Only what the player can see.** The game shows owners on the colony's buildings, and on others only when an owner is
@@ -570,19 +573,21 @@ read at once, where a tool per question would each need its own.
 - **The reason is the least change that would open it.** In order: `outsideAllowedArea`, `forbidden`, `forbiddenDoor`,
   `foodPolicy`, `lockedDoor`, `unreachable`. A place counts by its hardest fault and the person by their easiest
   place, so the word is what is left to do. The first four are one order away, and `thing` names what the order is for
-  (only someone whose title or faith bars the food has to be fed something else). A locked door (hostile, jammed or
+  (only someone whose faith bars the food has to be fed something else). A locked door (hostile, jammed or
   not yet hacked) is opened by no order, so it counts as a wall does. The words are those a mech without a recharger
   gets, where they fit.
 - **How bad it is follows from what happens next.** No way to food is major at once. Food that an order would open is
-  minor until the colonist is hungry: hunger is the clock, so nothing has to be counted between reads. A missing bed
-  is always minor, because people then sleep on the ground. No way out is major while someone else is outside, or when
+  minor until the colonist is hungry: hunger is the clock, so nothing has to be counted between reads. A bed out of
+  reach is always minor, because people then sleep on the ground. No way out is major while someone else is outside, or when
   those inside have no food. Everyone shut in together with food is minor, because a base can be sealed on purpose. A
   forbidden door on the way out is minor too, as it is an order somebody gave.
 - **Nothing of a kind on the map says nothing.** No food at all is `lowFood`'s to tell. Food that exists and is barred
   is not, so a policy that bars everything has its own word.
 - **What counts is what the game would let them use.** Food is fresh, seen by the player and not in a prison cell. A
   paste dispenser that can dispense and what the colony's animals carry count too. Raw food counts, although people
-  wait until they are very hungry to eat it. A meal in the colonist's own pack means food is at hand. A bed must be of
+  wait until they are very hungry to eat it. Beer doesn't: nobody eats it to live, whatever the policy allows. Food
+  below a noble's title counts, because they eat it before they starve and the game has an alert of its own for it. A
+  meal in the colonist's own pack or hands means food is at hand. A bed must be of
   their own type (`BedRead.IsTypeFor`) and theirs, free to them, or medical for a patient. A bed someone else owns is
   no bed for them.
 - **Babies, patients and the downed are only asked for a way that nobody could walk.** Others bring them food and
@@ -590,10 +595,11 @@ read at once, where a tool per question would each need its own.
   or no rest isn't asked about it. Prisoners are out of it: they eat only what is in their own cell.
 - **The game's functions answer the walk, and not its search for a meal.** `CanReach` says who gets where. The game's
   own search for food or a bed also fails for reservations and food quality, and `IsForbidden(pawn)` also says yes for
-  what a ritual holds. Those would be false alarms. Only the door's name comes from RimMCP's own walk over the game's
-  regions, because the game says whether there is a way and not which door is on it.
-- **The map's edge is the way out.** Where no room in sight touches the edge, as underground or in space, the biggest
-  room stands in for it. The biggest room alone would call a colony on the smaller bank of a river cut off for good.
+  what a ritual holds. Those would be false alarms. RimMCP's own walk over the game's regions answers two
+  things the game doesn't: whether a forbidden mark or a locked door is what stops them, and which door it is.
+- **The map's edge is the way out.** Where no ground in sight touches the edge, as underground, on an island or in
+  space, the biggest stretch of ground stands in for it. Rooms can't be asked: the game counts deep water and space at the
+  edge as part of the outdoor room. The biggest stretch alone would call a colony on the smaller bank of a river cut off for good.
 - **It is also a default stop, when someone's level becomes major.** The check needs every food on the map, so it runs
   every 250 ticks with the stored food and the answer is kept between. The danger row and the stop ask the same
   `ColonistAccess`.
@@ -921,7 +927,8 @@ read at once, where a tool per question would each need its own.
   builders would take a mountain's roof off once the cell is painted.
 - **`buildRoof` asks what `build_roof` asks.** The game would accept a cell no support reaches and never roof it. Both
   tools share one test, `PlanEvaluation.RoofSupportBlocker`. A cell kept open carries no roof on to the next, so
-  `set_area` tries the refused cells again while others leave `noRoof`. The order of the cells makes no difference.
+  `build_roof` counts the cells of its own request as roofed, and `set_area` tries the refused cells again while others
+  leave `noRoof`. The order of the cells makes no difference to either.
 - **The roof areas go by `build_roof`'s switch** as well as `set_area`'s, by the rule in
   [what stays refused](#what-stays-refused): that tool is an order, and a player who turned it off doesn't want
   roofs ordered by another way. The price is that an agent with `build_roof` and without `set_area` can order a roof

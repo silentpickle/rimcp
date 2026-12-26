@@ -236,14 +236,15 @@ that an order would open.
 | `outsideAllowedArea` | `set_pawn_assignment` a larger area, or `set_area` to add the cells |
 | `forbidden` | `designate` `unforbid` with the `thing`'s ID in `thingIds`; for a building, its **Allow** toggle as below |
 | `forbiddenDoor` | `set_building_toggles` with `toggle: "Allow"`, `on: true` and the door in `thing` |
-| `foodPolicy` | Another food policy with `set_pawn_assignment`: theirs, or their title or faith, bars all the food there is |
+| `foodPolicy` | Another food policy with `set_pawn_assignment`: theirs, or their faith, bars all the food there is |
 | `lockedDoor` | No order: a hostile, jammed or unhacked door has to be opened first or gone around |
 | `unreachable` | No order: take down a wall or dig a way |
 
 It is major when food can't be reached at all, when someone is hungry and an order keeps them from food, and
-when someone is shut in away from the others or without food. The rest is minor: a missing bed, an order in the
+when someone is shut in away from the others or without food. The rest is minor: a bed they can't get to, an order in the
 way of someone who isn't hungry yet, and a base sealed with everyone and food inside. A meal in the colonist's
-own pack counts as food. Babies, patients and the downed are named only when nobody could walk to them.
+pack or hands counts as food, and beer doesn't. Nothing is said when no bed could be theirs: `list_pawns` with
+`fields: ["id","name","owns"]` shows who has none. Babies, patients and the downed are named only when nobody could walk to them.
 Prisoners are not covered. `cutOff` is also a default stop of `advance_time`.
 
 ### Read controls shared by most reads
@@ -474,9 +475,10 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `freeFor` lists only places with room. Give it a kind: `colonist` (a healthy newcomer), `slave`, `prisoner`, `baby`,
   `animal`, or `patient` for someone who needs a medical bed. Or give it a pawn's id, which finds thrones, graves and
   other owned buildings too. Each row then has `freeFor.how`: `owns` (already theirs), `assign` (`assign_owner` can give
-  it to them) or `byThemselves` (they would use it, though `assign_owner` can't give it to them). `freeFor.problems` says
-  what is wrong with it: `outsideAllowedArea`, `sharedWithNonPartner`, `ideoligionForbids`, `wrongType`, `burning` or
-  `noAir`. A kind can't weigh body size, partners or ideoligion, so check with the id once you know who it is. For who
+  it to them), `byThemselves` (they would use it, though `assign_owner` can't give it to them) or `ifCaptured` (a downed
+  enemy, whom the game lets you capture and not rescue). `freeFor.problems` says what is wrong with it:
+  `outsideAllowedArea`, `sharedWithNonPartner`, `ideoligionForbids`, `wrongType`, `notInPrisonCell` (the cell is open),
+  `burning` or `noAir`. A kind can't weigh body size, partners or ideoligion, so check with the id once you know who it is. For who
   has no bed, call `list_pawns` with `fields: ["id","name","owns"]`: `owns` holds the ids of a pawn's `bed`, `throne`,
   `grave`, `meditationSpot` and `deathrestCasket`. The game's own alert for missing beds stops after day 30, so look
   after someone joins.
@@ -488,8 +490,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
 - **Areas:** `set_area` adds cells to an area or removes them. `areaId` is `home`, `buildRoof`, `noRoof`,
   `snowClear` (sand too), `pollutionClear`, or an allowed area's id. It also creates, renames and deletes allowed
-  areas. `list_zones` gives each area's `areaId`, and `cellsLeft` while explored cells are still to be roofed,
-  unroofed or cleared. Restrict every pawn you want kept safe, downed ones included, and keep food they will eat
+  areas. `list_zones` gives the game's own areas an `areaId` (an allowed area goes by its `id`), and `cellsLeft` while
+  explored cells are still to be roofed, unroofed or cleared. Restrict every pawn you want kept safe, downed ones included, and keep food they will eat
   inside. Clearing pollution makes wastepacks, which then need a place.
 - **Taking a roof off:** add the cells to `noRoof`. Builders take the roof off, and the place stays open even
   when a new room is closed around it, so remove the cells again if you want a roof there later. That alone
@@ -958,9 +960,11 @@ isn't needed, as `preview_trade` and `commit_trade` reach the ship without it.
 A launch is refused until it has `leaveBehind: true` when something is still to load, `declareWar: true` for
 an arrival with `war`, and `loseContents: true` for one with `loses`: everything lost at a tile where nobody
 can form a caravan, or people who would go with a gift. `action: "cancel"` puts the load back out. A
-quest's shuttle can be loaded here, but the colony doesn't choose where it goes. Load the people it came for, then send it
-with its **Send** button (`use_gizmo`): anyone aboard for more than a day is put out again. One called with a royal
-permit it does: it is listed with the rest, burns no fuel and flies only so far.
+quest's shuttle can be loaded here, but the colony doesn't choose where it goes. Load the people it came for, and first
+anyone else the quest's letter lets aboard (on Royal Ascent, your colonists: without them the ending is lost). Then press
+its **Send** button (`use_gizmo`) if it has one; some leave by themselves once everyone they need is aboard. Anyone aboard
+for more than a day is put out again. One called with a royal permit goes where you send it: it is listed with the rest,
+burns no fuel and flies only so far.
 
 A caravan that travels with a shuttle flies on with `caravanId` instead of `podIds`: `preview_launch` for
 its fuel, range and the arrivals at a target, then `commit_launch` `launch`. Everything the caravan has

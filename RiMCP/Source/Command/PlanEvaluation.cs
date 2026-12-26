@@ -52,11 +52,28 @@ namespace RiMCP.Command
             }).ToArray();
         }
 
-        // Why no roof can hang over this cell, or null. waiting says its support is still to be built.
-        internal static string RoofSupportBlocker(Map map, IntVec3 cell, out bool waiting)
+        // Why no roof can hang over this cell, or null. waiting says its support is still to be built. closing holds the
+        // cells the same request takes out of the no-roof area, which will carry a roof then.
+        internal static string RoofSupportBlocker(Map map, IntVec3 cell, out bool waiting, HashSet<IntVec3> closing = null)
         {
-            waiting = !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map, true);
-            return waiting && !HasQueuedRoofSupport(map, cell) ? "No completed or queued roof support in range." : null;
+            waiting = !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map, true) && (closing == null || !ReachesRoofHolder(map, cell, closing));
+            return waiting && !HasQueuedRoofSupport(map, cell) ? "No finished or queued roof support that a roof here could reach. Cells in noRoof carry none." : null;
+        }
+
+        // RoofCollapseUtility.WithinRangeOfRoofHolder, with a roof over the closing cells too.
+        private static bool ReachesRoofHolder(Map map, IntVec3 cell, HashSet<IntVec3> closing)
+        {
+            bool reached = false;
+            map.floodFiller.FloodFill(cell,
+                next => InSupportRange(next, cell) && (closing.Contains(next) || next.Roofed(map) || !map.areaManager.NoRoof[next]),
+                next => reached = GenAdj.CardinalDirectionsAndInside.Select(side => next + side)
+                    .Any(beside => beside.InBounds(map) && InSupportRange(beside, cell) && beside.GetEdifice(map)?.def.holdsRoof == true));
+            return reached;
+        }
+
+        private static bool InSupportRange(IntVec3 cell, IntVec3 from)
+        {
+            return cell.InHorDistOf(from, RoofCollapseUtility.RoofMaxSupportDistance);
         }
 
         private static bool HasQueuedRoofSupport(Map map, IntVec3 cell)

@@ -410,7 +410,8 @@ namespace RiMCP.Command
                 return wanted.Contains(thing.GetUniqueLoadID()) ? thing.GetUniqueLoadID() : null;
             }
 
-            // The kind's candidates in the explored cells, oldest first, up to the cap; the rest are counted.
+            // The kind's candidates in the explored cells, oldest first, up to the cap; the rest are counted. Those that
+            // have a menu order already come last, so the same call again takes the next ones.
             public void InRects(CellRectBody[] rects)
             {
                 List<IntVec3> cells = CommandCells.FromRects(rects, map, "rects", out outside);
@@ -420,7 +421,8 @@ namespace RiMCP.Command
                     .SelectMany(cell => cell.GetThingList(map))
                     .Distinct()
                     .Where(thing => IsRectTarget(thing))
-                    .OrderBy(thing => thing.thingIDNumber)
+                    .OrderBy(thing => kind.Order != null && kind.IsSatisfied(thing, designator))
+                    .ThenBy(thing => thing.thingIDNumber)
                     .ToList();
                 skipped = Math.Max(0, inCells.Count - MaxTargets);
                 foreach (Thing thing in inCells.Take(MaxTargets))

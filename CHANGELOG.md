@@ -16,7 +16,7 @@ All notable changes to this project are documented in this file.
 - `list_quests` gives an accepted quest's `timers`: the countdowns the Quests tab draws, with `ticks`, and `urgent` when the quest runs out with one.
 - `get_pawn` finds a colonist lent to a faction: who they are, and `away` with `lentTo`, the quest and `returnsInTicks`.
 - `list_buildings` and `get_building` tell who owns a bed, throne, grave, meditation spot, deathrest casket or a mod's owned building (`ownership`: owners, slots, free slots), and who a bed is for (`bed`: colonist, slave, prisoner or animal, medical, for babies, who lies in it, and how many more would lie down there without an order).
-- `list_buildings` takes `freeFor`: a kind of sleeper (`colonist`, `slave`, `prisoner`, `baby`, `animal`, `patient`) or a pawn's id. It lists only places with room. For a pawn, each row says whether it is already theirs, `assign_owner` can give it, or they would use it by themselves, and what is wrong with it, such as being outside their allowed area.
+- `list_buildings` takes `freeFor`: a kind of sleeper (`colonist`, `slave`, `prisoner`, `baby`, `animal`, `patient`) or a pawn's id. It lists only places with room. For a pawn, each row says whether it is already theirs, `assign_owner` can give it, they would use it by themselves, or a downed enemy could be put there once captured, and what is wrong with it, such as being outside their allowed area.
 - `get_pawn` and `list_pawns` give `owns`: the ids of a pawn's bed, throne, grave, meditation spot and deathrest casket. `list_pawns` with `fields: ["id","name","owns"]` shows who has no bed.
 - `advance_time` stop `cutOff`: a colonist has no way to any food, is shut in away from the others, or is hungry while an order keeps them from food. **On by default**, once each time someone's level becomes major.
 - `get_environment` gives each closed room `bounds`, the cells inside it, so other reads can be aimed at the room. Its walls and doors stand one cell outside.
@@ -64,6 +64,7 @@ All notable changes to this project are documented in this file.
 - `fields` takes `prisoner` and `slave`, which were on every row but refused by name.
 - `assign_owner` said a pawn had moved from their bed when they were given a throne, grave, meditation spot or deathrest casket, though they still owned the bed.
 - `assign_owner` answered "Pawn not found." for people a building does take: a titled colonist on another map or in a caravan for a throne, and a dead colonist for a grave.
+- `build_roof` over cells kept open (the no-roof area) takes every cell in reach of a wall in one call, and its preview says so. Both refused the cells away from the wall.
 - `cutOff` no longer names the wrong people when more colonists are shut in than are outside.
 - A building an ideoligion has as its own, such as an altar or a named ideogram, is placed as that one. RimMCP placed the plain version, which never counted for the believers, so their "desired" alert could not be answered. `place_blueprint` takes `ideoligion` to say whose; `search_defs` with `architect` lists the `variants`.
 - `commit_trade` takes a packed building, such as a sculpture, by the id `preview_trade` gives. When several of one kind were on sale, none could be bought.

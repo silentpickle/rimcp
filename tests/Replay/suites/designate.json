@@ -10,6 +10,16 @@
    "name": "M6_kind_unknown",
    "tool": "designate",
    "arguments": {
+    "kind": "dig",
+    "thingIds": [
+     "Steel8764"
+    ]
+   }
+  },
+  {
+   "name": "M6_hunt_steel",
+   "tool": "designate",
+   "arguments": {
     "kind": "hunt",
     "thingIds": [
      "Steel8764"

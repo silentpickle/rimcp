@@ -12,6 +12,11 @@ using Verse;
 internal static partial class Program
 {
 
+    private const string StillFighting = "Raiders still fight nearby.";
+    // The game takes this many things for one order at a time.
+    private const int OrderCap = 300;
+    private const int OverTheCap = OrderCap + 2;
+
     private static readonly string[] TerrainGrids = { "topGrid", "underGrid", "tempGrid", "foundationGrid" };
     // What the game's floor tools say themselves.
     private static readonly string[] SpokenRefusals = { "TerrainMustBeRemovable", "MessageCannotRemoveSupportingFoundation" };
@@ -27,6 +32,9 @@ internal static partial class Program
         Test("AO26_colony_spared", () => WithMarks(CheckColonySpared));
         Test("AO27_instant_order", () => WithMarks(CheckInstantOrder));
         Test("AO28_game_says", () => WithMarks(CheckGameSays));
+        Test("AO32_spoken_refusal", () => WithMarks(CheckSpokenRefusal));
+        Test("AO33_next_targets", () => WithMarks(CheckNextTargets));
+        Test("AO34_conduit_marks", () => WithMarks(CheckConduitMarks));
     }
 
     // A SightGame whose map has marks, things and floors, shown in game.
@@ -230,8 +238,8 @@ internal static partial class Program
             MarkThing(map, walls[PlaceMiddle], DesignationDefOf.PaintBuilding, red);
             MarkThing(map, walls[PlaceMiddle + 1], DesignationDefOf.Uninstall);
             const string waits = " rejected (It has this color now, but another paint order waits: cancel that first.)";
-            CheckGolden(ThingsReply(map, order, colors.Length), "9100 alreadySatisfied, 9101" + waits + ", 9102" + waits + ", 9103 alreadySatisfied, 9104 rejected (Marked to be uninstalled: cancel that first.)",
-                "red, red to be blue, red to be bare, blue to be red, blue to be packed; and the one that takes no paint is passed over");
+            CheckGolden(ThingsReply(map, order, colors.Length), "9101" + waits + ", 9102" + waits + ", 9104 rejected (Marked to be uninstalled: cancel that first.), 9100 alreadySatisfied, 9103 alreadySatisfied",
+                "red to be blue, red to be bare, blue to be packed, and then red and blue to be red; and the one that takes no paint is passed over");
             CheckGolden(ThingsReply(map, order, 0, walls[OrderRow5]), "9105 rejected (Only the colony's own buildings that take paint can be painted.)", "unless it is named");
         });
     }
@@ -311,7 +319,7 @@ internal static partial class Program
             MarkThing(map, things[1], DesignationDefOf.Strip);
             ThingTool tool = NewThingTool(map, DesignationDefOf.Strip, things[0], things[1], things[PlaceMiddle]);
             object order = MenuOrder("Test", tool);
-            CheckGolden(ThingsReply(map, order, OrderRow5), "9100 applied, 9101 alreadySatisfied, 9103 applied", "a rectangle takes what the order is on or can go on");
+            CheckGolden(ThingsReply(map, order, OrderRow5), "9100 applied, 9103 applied, 9101 alreadySatisfied", "a rectangle takes what the order can go on, and then what it is on");
             CheckGolden(string.Join(" ", tool.Calls.ToArray()), "mark9100 mark9103 end", "each is marked once, and the click ends once");
             tool.Calls.Clear();
             CheckGolden(ThingsReply(map, order, OrderRow5), "9100 alreadySatisfied, 9101 alreadySatisfied, 9103 alreadySatisfied", "again it holds everywhere");
@@ -363,6 +371,60 @@ internal static partial class Program
         });
     }
 
+    // A thing the game refuses with a reason is what the order is about, so a rectangle tells of it. One it refuses
+    // without a word is something else.
+    private static void CheckSpokenRefusal()
+    {
+        WithOrderGame((sight, map) =>
+        {
+            Building[] things = Enumerable.Range(0, PlaceMiddle).Select(x => OrderBuilding(sight, map, x, 1)).ToArray();
+            ThingTool tool = NewThingTool(map, DesignationDefOf.Strip);
+            tool.Refuses = thing => thing == things[1] ? StillFighting : "";
+            CheckGolden(ThingsReply(map, MenuOrder("Test", tool), PlaceMiddle), "9101 rejected (" + StillFighting + ")", "only the one with a reason");
+        });
+    }
+
+    // A rectangle over more things than one call takes: the same call again goes on with those left.
+    private static void CheckNextTargets()
+    {
+        WithOrderGame((sight, map) =>
+        {
+            Building[] things = Enumerable.Range(0, OverTheCap).Select(number =>
+            {
+                Building building = OrderBuilding(sight, map, 0, 1);
+                building.thingIDNumber = FirstOrderThing + number;
+                return building;
+            }).ToArray();
+            object order = MenuOrder("Test", NewThingTool(map, DesignationDefOf.Strip, things));
+            string first = ThingsReply(map, order, 1);
+            Check(first.EndsWith(" applied notProcessed=2", StringComparison.Ordinal) && first.Split(',').Length == OrderCap, "the first call takes what it can: " + first.Substring(first.Length - OrderCap / 5));
+            string second = ThingsReply(map, order, 1);
+            Check(second.StartsWith("9400 applied, 9401 applied, 9100 alreadySatisfied,", StringComparison.Ordinal), "the second goes on: " + second.Substring(0, OrderCap / 5));
+        });
+    }
+
+    // The mark on a conduit to come down is the one a wall gets, and says nothing of conduits there.
+    private static void CheckConduitMarks()
+    {
+        WithOrderGame((sight, map) =>
+        {
+            Building wall = OrderBuilding(sight, map, 0, 1), conduit = OrderBuilding(sight, map, 1, 1);
+            conduit.def.building.isPowerConduit = true;
+            MarkThing(map, wall, DesignationDefOf.Deconstruct);
+            MarkThing(map, conduit, DesignationDefOf.Deconstruct);
+            Designator_DeconstructConduit tool = Bare<Designator_DeconstructConduit>();
+            object order = MenuOrder("DeconstructConduit", tool);
+            Check(!HoldsOn(order, wall) && HoldsOn(order, conduit), "a marked wall is no conduit that is ordered");
+        });
+    }
+
+    private static bool HoldsOn(object order, Thing thing)
+    {
+        MethodInfo holds = mod.GetType("RiMCP.Command.OrderMarks", true).GetMethods(BindingFlags.Static | BindingFlags.Public)
+            .Single(method => method.Name == "Holds" && method.GetParameters().Last().ParameterType == typeof(Thing));
+        return (bool)holds.Invoke(null, new object[] { order, thing });
+    }
+
     // Hunt and Tame give their warnings when the click ends, and Adopt sends a letter that waits for a name.
     private static void CheckGameSays()
     {
@@ -405,6 +467,8 @@ internal sealed class ThingTool : Designator
     internal List<string> Calls { get; set; }
     internal DesignationDef Leaves { get; set; }
     internal Func<Thing, bool> Takes { get; set; }
+    // The reason for a thing it refuses, empty for none.
+    internal Func<Thing, string> Refuses { get; set; }
     internal Action<Thing> Mark { get; set; }
 
     protected override DesignationDef Designation
@@ -419,7 +483,7 @@ internal sealed class ThingTool : Designator
 
     public override AcceptanceReport CanDesignateThing(Thing t)
     {
-        return Takes(t);
+        return Takes(t) ? AcceptanceReport.WasAccepted : new AcceptanceReport(Refuses?.Invoke(t));
     }
 
     public override void DesignateThing(Thing t)

@@ -56,13 +56,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   beforehand what a call would take.
 - **Fix:** a `preview` that stops before marking, for cells and things alike. Medium.
 
-### `build_roof` can need a second call over cells kept open
-
-- **Where:** `RiMCP/Source/Command/SurfacePlanService.cs`.
-- **What:** cells in the no-roof area carry no roof on to the next cell, so a wide room being closed again has cells
-  refused that are within reach of a wall. `set_area` with `buildRoof` tries refused cells again and takes them in one call.
-- **Fix:** the same retry in `build_roof` and its preview. Small.
-
 ### Nothing says that a colonist has no bed
 
 - **Where:** `RiMCP/Source/Read/DangerRooms.cs` would be the place.

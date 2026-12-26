@@ -194,7 +194,7 @@ namespace RiMCP.Read
             dto["slave"] = PawnDetails.Slave(pawn);
             object stay = PawnStay.Describe(pawn, request.Quests);
             dto["stay"] = stay;
-            dto["joins"] = PawnJoining.Describe(pawn, stay != null);
+            dto["joins"] = PawnJoining.Describe(pawn, stay != null && request.Quests.UnderWay(pawn));
 
             AddCondition(dto, pawn, detail, request);
             AddCharacter(dto, pawn, detail, request);

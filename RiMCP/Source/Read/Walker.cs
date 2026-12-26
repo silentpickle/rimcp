@@ -7,37 +7,39 @@ using Verse.AI;
 
 namespace RiMCP.Read
 {
-    // Out of where someone is: the map's edge, or its biggest room where no room in sight touches the edge, as
-    // underground and in space.
+    // Out of where someone is: the map's edge, or the biggest stretch of ground in sight where none of it touches the
+    // edge, as underground, on an island and in space. Deep water and space at the edge are part of the outdoor room, so
+    // it is ground that is asked about and not rooms.
     internal sealed class Exit
     {
         private readonly Map map;
         // Null for the edge.
-        private readonly Room biggest;
+        private readonly District biggest;
 
         public Exit(Map map)
         {
             this.map = map;
-            List<Room> seen = map.regionGrid.AllRooms.Where(room => !room.IsDoorway && !room.Fogged).ToList();
-            biggest = InPlaceOfEdge(seen, room => room.TouchesMapEdge, room => room.CellCount);
+            List<District> ground = map.regionGrid.AllRooms.Where(room => !room.IsDoorway && !room.Fogged)
+                .SelectMany(room => room.Districts).Where(district => district.Passable).ToList();
+            biggest = InPlaceOfEdge(ground, district => district.TouchesMapEdge, district => district.CellCount);
         }
 
-        // Null when one of the rooms touches the edge.
-        internal static T InPlaceOfEdge<T>(List<T> rooms, Func<T, bool> touchesEdge, Func<T, int> cells) where T : class
+        // Null when one of them touches the edge.
+        internal static T InPlaceOfEdge<T>(List<T> ground, Func<T, bool> touchesEdge, Func<T, int> cells) where T : class
         {
-            return rooms.Any(touchesEdge) ? null : rooms.OrderByDescending(cells).FirstOrDefault();
+            return ground.Any(touchesEdge) ? null : ground.OrderByDescending(cells).FirstOrDefault();
         }
 
         public bool Reached(IntVec3 from, TraverseParms parms)
         {
             return biggest == null
                 ? map.reachability.CanReachMapEdge(from, parms)
-                : map.reachability.CanReach(from, biggest.FirstRegion.AnyCell, PathEndMode.OnCell, parms);
+                : map.reachability.CanReach(from, biggest.Regions[0].AnyCell, PathEndMode.OnCell, parms);
         }
 
         public bool Includes(Region region)
         {
-            return biggest == null ? region.District.TouchesMapEdge : region.Room == biggest;
+            return biggest == null ? region.District.TouchesMapEdge : region.District == biggest;
         }
     }
 

@@ -4,6 +4,7 @@ using System.Linq;
 using RimWorld;
 using RiMCP.Shared;
 using Verse;
+using Verse.AI;
 
 namespace RiMCP.Read
 {
@@ -102,19 +103,31 @@ namespace RiMCP.Read
         // prisoners as the pawn is one. Owners, medical use, the allowed area and the way there are for the caller to ask.
         public static bool IsTypeFor(Building_Bed bed, Pawn pawn)
         {
-            GuestStatus? status = pawn.GuestStatus;
+            GuestStatus? status = StatusInBed(pawn);
             return RestUtility.CanUseBedEver(pawn, bed.def)
                 && bed.ForPrisoners == (status == GuestStatus.Prisoner)
                 && bed.ForSlaves == (status == GuestStatus.Slave);
         }
 
+        // Whether someone lying downed can be brought in only as a prisoner: Rescue is not offered for an enemy.
+        public static bool OnlyByCapture(Pawn pawn)
+        {
+            return pawn.Downed && pawn.HostFaction != Faction.OfPlayer && pawn.Faction.HostileTo(Faction.OfPlayer);
+        }
+
+        private static GuestStatus? StatusInBed(Pawn pawn)
+        {
+            return OnlyByCapture(pawn) ? GuestStatus.Prisoner : pawn.GuestStatus;
+        }
+
         // Whether the pawn would lie in the bed as things stand, by the game's own search for one (RestUtility.FindBedFor)
-        // without its route there. A downed stranger counts, because a rescuer brings them.
+        // without its route there. A downed stranger counts, because someone brings them.
         public static bool WouldUse(Building_Bed bed, Pawn pawn)
         {
-            bool cared = pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer || pawn.Downed;
+            bool cared = pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer
+                || (pawn.Downed && (!OnlyByCapture(pawn) || pawn.CanBeCaptured()));
             return cared && !pawn.Dead && (bed.Medical || Sleeps(pawn))
-                && RestUtility.CanUseBedNow(bed, pawn, checkSocialProperness: false, allowMedBedEvenIfSetToNoCare: false, guestStatusOverride: pawn.GuestStatus);
+                && RestUtility.CanUseBedNow(bed, pawn, checkSocialProperness: false, allowMedBedEvenIfSetToNoCare: false, guestStatusOverride: StatusInBed(pawn));
         }
 
         public static bool Airless(Building_Bed bed)
@@ -155,7 +168,7 @@ namespace RiMCP.Read
         }
 
         // A prisoner bed whose cell is open keeps its setting, and nobody can use it.
-        private static bool OutsideCell(Building_Bed bed)
+        public static bool OutsideCell(Building_Bed bed)
         {
             return bed.ForPrisoners && !bed.Position.IsInPrisonCell(bed.Map);
         }

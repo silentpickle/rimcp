@@ -119,9 +119,10 @@ namespace RiMCP.Read
             return ids.Count == 0 ? null : ids;
         }
 
+        // A pawn goes on owning a bed whose map is gone, such as a spot at a camp, until they lie down in another.
         private static string SeenId(Building building)
         {
-            return Seen(building) == null ? null : ReadUtil.ThingId(building);
+            return building?.Spawned != true || Seen(building) == null ? null : ReadUtil.ThingId(building);
         }
     }
 }

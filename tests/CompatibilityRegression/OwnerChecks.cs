@@ -38,6 +38,7 @@ internal static partial class Program
         Test("OW11_place_problems", CheckPlaceProblems);
         Test("OW12_asked_fields", CheckAskedFields);
         Test("OW13_bed_strangers", CheckStrangers);
+        Test("OW14_enemy_downed", CheckEnemyDowned);
     }
 
     // A building part that says who it takes, as a mod's would.
@@ -346,6 +347,35 @@ internal static partial class Program
         });
     }
 
+    // The game's mark for a thing whose map was removed.
+    private const sbyte OnRemovedMap = -3;
+
+    private static Building Placed(Building building)
+    {
+        SetSightField(building, "mapIndexOrState", (sbyte)0);
+        return building;
+    }
+
+    // Rescue is not offered for a downed enemy, so the places for them are a prisoner's.
+    private static void CheckEnemyDowned()
+    {
+        WithOwnerGame(game =>
+        {
+            Pawn raider = game.Sight.Deer;
+            Func<bool> captured = () => (bool)Invoke("RiMCP.Read.BedRead", "OnlyByCapture", raider);
+            SetHealthState(raider, PawnHealthState.Down);
+            Check(!captured(), "a stranger of no faction can be rescued");
+            SetSightField(raider, "factionInt", game.Sight.Meet(new FactionDef(), false));
+            Check(captured(), "a downed enemy can't");
+            raider.guest = Blank<Pawn_GuestTracker>();
+            SetSightField(raider.guest, "hostFactionInt", game.Sight.Player);
+            Check(!captured(), "once held by the colony they lie where a prisoner does");
+            raider.guest = null;
+            SetHealthState(raider, PawnHealthState.Mobile);
+            Check(!captured(), "one on their feet is nobody's patient");
+        });
+    }
+
     private static void CheckPawnOwns()
     {
         WithOwnerGame(game =>
@@ -355,17 +385,19 @@ internal static partial class Program
             Check(owns() == null, "a creature that can own nothing");
             deer.ownership = new Pawn_Ownership(deer);
             Check(owns() == null, "one that owns nothing");
-            Building spot = game.Built(new StandInSpot(), new StandInOwners());
+            Building spot = Placed(game.Built(new StandInSpot(), new StandInOwners()));
             Action<string, object> own = (property, building) => typeof(Pawn_Ownership).GetProperty(property).GetSetMethod(true).Invoke(deer.ownership, new[] { building });
             own("AssignedMeditationSpot", spot);
             CheckGolden(JsonOf(owns()), "{\"meditationSpot\":\"Spot7001\"}", "a meditation spot");
             var bed = new StandInBed();
-            game.Built(bed, new StandInBedOwners());
+            Placed(game.Built(bed, new StandInBedOwners()));
             own("OwnedBed", bed);
             own("AssignedDeathrestCasket", bed);
             CheckGolden(JsonOf(owns()), "{\"bed\":\"Spot7001\",\"deathrestCasket\":\"Spot7001\",\"meditationSpot\":\"Spot7001\"}", "a bed and a casket too");
             SetSightField(bed, "factionInt", null);
             CheckGolden(JsonOf(owns()), "{\"meditationSpot\":\"Spot7001\"}", "a bed the player can't see the owners of");
+            SetSightField(spot, "mapIndexOrState", OnRemovedMap);
+            Check(owns() == null, "a spot at a camp whose map is gone");
         });
     }
 

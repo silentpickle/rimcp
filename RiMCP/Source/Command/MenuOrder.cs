@@ -99,11 +99,13 @@ namespace RiMCP.Command
             return TakesThings && things.Any(thing => Tool.CanDesignateThing(thing).Accepted);
         }
 
-        // Whether a rectangle over this thing means it. An order that acts at once leaves no mark, so over a rectangle
-        // only what it would still take counts: Claim says nothing of the colony's own walls.
+        // Whether a rectangle over this thing means it. The game gives a reason only for what the order is about, such as a
+        // mortar whose owners still fight, and refuses the rest without a word. An order that acts at once leaves no mark,
+        // so Claim says nothing of the colony's own walls.
         public bool Concerns(Thing thing)
         {
-            return Tool.CanDesignateThing(thing).Accepted || (Marks.Length > 0 && OrderMarks.Holds(this, thing)) || OrderReasons.Means(this, thing);
+            AcceptanceReport report = Tool.CanDesignateThing(thing);
+            return report.Accepted || !string.IsNullOrWhiteSpace(report.Reason) || (Marks.Length > 0 && OrderMarks.Holds(this, thing)) || OrderReasons.Means(this, thing);
         }
 
         // Refuses what this order cannot be given: things for a cell order, a def for cells, a rectangle where it is too wide.

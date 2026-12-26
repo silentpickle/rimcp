@@ -38,11 +38,12 @@ internal static partial class Program
     }
 
     // A map whose regions and rooms follow a drawing, north at the top: # is wall, D and L are doors, a dot is the
-    // outdoors, and every other letter is a room.
+    // outdoors, ~ is water nobody can cross at the map's edge, and every other letter is a room.
     private sealed class FloorPlan
     {
         private const char Wall = '#';
         private const char Outdoors = '.';
+        private const char Water = '~';
         private const string Doors = "DL";
         private readonly Dictionary<char, List<IntVec3>> cells = new Dictionary<char, List<IntVec3>>();
         private readonly Dictionary<char, Region> regions = new Dictionary<char, Region>();
@@ -99,12 +100,13 @@ internal static partial class Program
             List<IntVec3> filled = cells[name];
             Region region = Verse.Region.MakeNewUnfilled(filled[0], Map);
             region.extentsClose = CellRect.FromLimits(filled.Min(cell => cell.x), filled.Min(cell => cell.z), filled.Max(cell => cell.x), filled.Max(cell => cell.z));
-            region.touchesMapEdge = name == Outdoors;
+            region.touchesMapEdge = name == (cells.ContainsKey(Water) ? Water : Outdoors);
             region.door = Doors.IndexOf(name) >= 0 ? Blank<Building_Door>() : null;
-            region.type = region.door == null ? RegionType.Normal : RegionType.Portal;
+            region.type = region.door != null ? RegionType.Portal : name == Water ? RegionType.ImpassableFreeAirExchange : RegionType.Normal;
             filled.ForEach(cell => Map.regionGrid.SetRegionAt(cell, region));
             region.District = District.MakeNew(Map);
-            region.District.Room = Roofed(region.id);
+            // The game counts the water as part of the room beside it.
+            region.District.Room = name == Water ? regions[Outdoors].District.Room : Roofed(region.id);
             SetSightField(region.District.Room, "cachedOpenRoofCount", NoOpenRoof);
             return region;
         }

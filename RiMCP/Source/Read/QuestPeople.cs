@@ -57,6 +57,12 @@ namespace RiMCP.Read
             return parts[pawn].ToArray();
         }
 
+        // Whether a quest that names this pawn can still fail. A refugee walking out is named by one that is over.
+        public bool UnderWay(Pawn pawn)
+        {
+            return parts[pawn].Any(part => part.quest.State == QuestState.Ongoing);
+        }
+
         // The landed ship that waits for this pawn for a set time.
         public TransportShip ShipFor(Pawn pawn)
         {

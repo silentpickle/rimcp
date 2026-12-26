@@ -83,9 +83,9 @@ namespace RiMCP.Read
 
         private static Place Food(Thing thing)
         {
-            return !FoodSample.FreshHumanFood(thing) ? null : new Place
+            return !Edible(thing) ? null : new Place
             {
-                Thing = thing, Goal = thing, End = PathEndMode.ClosestTouch, Accepted = pawn => pawn.WillEat(thing)
+                Thing = thing, Goal = thing, End = PathEndMode.ClosestTouch, Accepted = pawn => Eats(pawn, thing)
             };
         }
 
@@ -93,7 +93,7 @@ namespace RiMCP.Read
         {
             return dispenser.Faction != Faction.OfPlayer || !dispenser.CanDispenseNow ? null : new Place
             {
-                Thing = dispenser, Goal = dispenser.InteractionCell, End = PathEndMode.OnCell, Accepted = pawn => pawn.WillEat(dispenser.DispensableDef)
+                Thing = dispenser, Goal = dispenser.InteractionCell, End = PathEndMode.OnCell, Accepted = pawn => pawn.WillEat(dispenser.DispensableDef, careIfNotAcceptableForTitle: false)
             };
         }
 
@@ -106,15 +106,29 @@ namespace RiMCP.Read
         private static IEnumerable<Place> Packed(Map map)
         {
             return map.mapPawns.SpawnedColonyAnimals.Where(animal => animal.inventory != null)
-                .SelectMany(animal => animal.inventory.innerContainer.Where(FoodSample.FreshHumanFood).Select(food => new Place
+                .SelectMany(animal => animal.inventory.innerContainer.Where(Edible).Select(food => new Place
                 {
-                    Thing = animal, Goal = animal, End = PathEndMode.OnCell, Accepted = pawn => pawn.WillEat(food)
+                    Thing = animal, Goal = animal, End = PathEndMode.OnCell, Accepted = pawn => Eats(pawn, food)
                 }));
         }
 
+        // In their pack, or in their hands on the way to a table.
         private static bool Carries(Pawn pawn)
         {
-            return pawn.inventory != null && pawn.inventory.innerContainer.Any(thing => FoodSample.FreshHumanFood(thing) && pawn.WillEat(thing));
+            IEnumerable<Thing> packed = pawn.inventory?.innerContainer ?? Enumerable.Empty<Thing>();
+            return packed.Append(pawn.carryTracker?.CarriedThing).Any(thing => thing != null && Edible(thing) && Eats(pawn, thing));
+        }
+
+        // What the game lets someone hungry make a meal of. Nobody eats beer to live.
+        private static bool Edible(Thing thing)
+        {
+            return FoodSample.FreshHumanFood(thing) && thing.def.ingestible.preferability >= FoodPreferability.RawBad;
+        }
+
+        // A title only spoils the taste: someone starving eats it, and the game has an alert of its own for that.
+        private static bool Eats(Pawn pawn, Thing food)
+        {
+            return pawn.WillEat(food, careIfNotAcceptableForTitle: false);
         }
 
         // A bed they would lie in if they stood beside it: their own, one that is free to them, or a medical bed for a patient.

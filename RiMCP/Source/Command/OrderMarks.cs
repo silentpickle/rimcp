@@ -31,6 +31,8 @@ namespace RiMCP.Command
         private static readonly Dictionary<Type, Func<MenuOrder, Thing, bool>> HoldsOnThing = new Dictionary<Type, Func<MenuOrder, Thing, bool>>
         {
             { typeof(Designator_PaintBuilding), BuildingPainted },
+            // Its mark is the one any building gets that is to come down.
+            { typeof(Designator_DeconstructConduit), (order, thing) => thing.def.building?.isPowerConduit == true && On(order, thing) != null },
             { typeof(Designator_Claim), (order, thing) => thing.Faction == Faction.OfPlayer },
             { typeof(Designator_Adopt), (order, thing) => thing.Faction == Faction.OfPlayer }
         };

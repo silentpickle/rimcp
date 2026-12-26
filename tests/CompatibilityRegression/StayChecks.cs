@@ -255,6 +255,7 @@ internal static partial class Program
             try
             {
                 Check(stay.Text() == "lodger|" + StayHomeName + "|12|leaving|" + StayNoTicks, "refugees on their way: " + stay.Text());
+                Check(!StayUnderWay(stay.Person), "no quest is left to fail, so joins may speak of them");
                 SetSightField(stay.Person, "factionInt", stay.Sight.Player);
                 Check(stay.Read() == null, "one who joined for good");
             }
@@ -263,6 +264,12 @@ internal static partial class Program
                 QuestScriptDefOf.Hospitality_Refugee = refugees;
             }
         });
+    }
+
+    private static bool StayUnderWay(Pawn pawn)
+    {
+        object quests = Invoke("RiMCP.Read.QuestPeople", "Now");
+        return (bool)quests.GetType().GetMethod("UnderWay").Invoke(quests, new object[] { pawn });
     }
 
     private static void CheckGuestsLeaving()

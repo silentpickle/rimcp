@@ -134,7 +134,7 @@ namespace RiMCP.Command
                 Dto.Field("rescuerId", ReadUtil.ThingId(rescuer)),
                 Dto.Field("patientId", ReadUtil.ThingId(patient)),
                 Dto.Field("patientAmbientTemperatureC", patient.AmbientTemperature),
-                Dto.Field("joins", PawnJoining.Describe(patient, PawnStay.Describe(patient, read.Request.Quests) != null)),
+                Dto.Field("joins", PawnJoining.Describe(patient, PawnStay.Describe(patient, read.Request.Quests) != null && read.Request.Quests.UnderWay(patient))),
                 Dto.Field("available", bed != null),
                 Dto.Field("reason", reason),
                 Dto.Field("rescueBed", BedSummary(bed)),

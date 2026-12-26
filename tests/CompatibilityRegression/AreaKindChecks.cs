@@ -85,6 +85,7 @@ internal static partial class Program
         Test("PA2_thick_roof", CheckThickRoof);
         Test("PA2_roof_support", CheckRoofSupport);
         Test("PA2_any_order", CheckReopenedRoom);
+        Test("PA2_closing_room", CheckClosingRoom);
         Test("PA2_fogged_cells", CheckFoggedCells);
         Test("PA3_paint_erase", CheckPaintErase);
         Test("PA3_both_lists", CheckBothLists);
@@ -315,7 +316,7 @@ internal static partial class Program
     {
         WithPaintGame(paint =>
         {
-            const string unsupported = "\"reason\":\"No completed or queued roof support in range.\"";
+            const string unsupported = "\"reason\":\"No finished or queued roof support that a roof here could reach. Cells in noRoof carry none.\"";
             Check(SetAreaReply(PaintBody("buildRoof", "add", PaintWallX - PaintReach)).Contains(unsupported), "no wall holds a roof yet");
             paint.Wall(Cell(PaintWallX));
             string reply = SetAreaReply(PaintBody("buildRoof", "add", PaintWallX - PaintReach - 1, 2));
@@ -339,6 +340,27 @@ internal static partial class Program
             }
             string reply = SetAreaReply(PaintBody("buildRoof", "add", PaintWallX - PaintReach - 1, PaintReach + 1));
             Check(reply.Contains("\"applied\":6,\"alreadySatisfied\":0,\"rejectedCount\":1,") && reply.Contains("\"takenFrom\":{\"noRoof\":6"), "all six in reach are taken over in one call: " + reply);
+        });
+    }
+
+    // build_roof and its preview count the cells of the request as roofed, so they take what set_area takes in one call.
+    private static void CheckClosingRoom()
+    {
+        WithPaintGame(paint =>
+        {
+            paint.Wall(Cell(PaintWallX));
+            var closing = new HashSet<IntVec3>(Enumerable.Range(0, PaintWallX).Select(Cell));
+            foreach (int x in Enumerable.Range(0, PaintMapSide))
+            {
+                for (int z = 0; z < PaintMapSide; z++) paint.Areas["noRoof"][new IntVec3(x, 0, z)] = true;
+            }
+            Func<int, HashSet<IntVec3>, bool> supported = (x, cells) => Invoke("RiMCP.Command.PlanEvaluation", "RoofSupportBlocker", paint.Map, Cell(x), false, cells) == null;
+            int last = PaintWallX - PaintReach;
+            Check(!supported(last, null) && supported(PaintWallX - 1, null), "with the rest kept open only the cell beside the wall");
+            Check(supported(last, closing), "with the row closing, all in reach");
+            Check(!supported(last - 1, closing), "and none past it");
+            closing.Remove(Cell(last + 1));
+            Check(!supported(last, closing), "a gap in the row carries nothing");
         });
     }
 

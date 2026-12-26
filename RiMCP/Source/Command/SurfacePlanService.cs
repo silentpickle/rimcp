@@ -42,7 +42,7 @@ namespace RiMCP.Command
                     throw new CommandException(HttpStatus.BadRequest, "Split plans larger than " + CommandCells.MaxCells + " cells.");
                 if (cells.Any(c => !taken.Add(c)))
                     throw new CommandException(HttpStatus.BadRequest, "Floor sections overlap. Choose one finish per cell.");
-                var section = new Section(mode, spec, cells, outside);
+                var section = new Section(mode, spec, cells, outside, context.Map);
                 plans.Add(section);
                 signature.Add(section.Kind);
                 signature.Add(spec.Def);
@@ -61,9 +61,11 @@ namespace RiMCP.Command
             public readonly int Outside;
             public readonly Designator Tool;
             public readonly TerrainDef Floor;
+            // For a roof: the cells kept open until now that this request takes in, or null when there are none.
+            public readonly HashSet<IntVec3> Closing;
             private readonly HashSet<TerrainDef> smoothFinishes;
 
-            public Section(Surface mode, SectionBody spec, List<IntVec3> cells, int outside)
+            public Section(Surface mode, SectionBody spec, List<IntVec3> cells, int outside, Map map)
             {
                 Cells = cells;
                 Outside = outside;
@@ -89,6 +91,7 @@ namespace RiMCP.Command
                         break;
                     default:
                         Tool = new Designator_AreaBuildRoof();
+                        Closing = KeptOpen(map, cells);
                         break;
                 }
             }
@@ -178,12 +181,18 @@ namespace RiMCP.Command
             return new CommandResult(outcomes.Applied > 0, data);
         }
 
+        private static HashSet<IntVec3> KeptOpen(Map map, List<IntVec3> cells)
+        {
+            var open = new HashSet<IntVec3>(cells.Where(cell => map.areaManager.NoRoof[cell] && !cell.Fogged(map)));
+            return open.Count == 0 ? null : open;
+        }
+
         private static string SurfaceBlocker(Map map, Section section, IntVec3 cell, out bool waiting)
         {
             waiting = false;
             if (cell.Fogged(map)) return "Unexplored cell.";
             if (!section.Tool.Visible) return "The architect menu does not offer this order.";
-            string unsupported = section.Kind == Surface.Roof ? PlanEvaluation.RoofSupportBlocker(map, cell, out waiting) : null;
+            string unsupported = section.Kind == Surface.Roof ? PlanEvaluation.RoofSupportBlocker(map, cell, out waiting, section.Closing) : null;
             if (unsupported != null) return unsupported;
             AcceptanceReport fit = section.Tool.CanDesignateCell(cell);
             return fit.Accepted ? null : string.IsNullOrEmpty(fit.Reason) ? "Cannot designate this cell." : fit.Reason.StripTags();

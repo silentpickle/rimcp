@@ -15,11 +15,13 @@ namespace RiMCP.Read
         private const string Owns = "owns";
         private const string Assign = "assign";
         private const string ByThemselves = "byThemselves";
+        private const string IfCaptured = "ifCaptured";
 
         // What is wrong with a bed as this pawn's place to sleep, though it is theirs or could be.
         private static readonly KeyValuePair<string, Func<Building_Bed, Pawn, bool>>[] BedProblems =
         {
             BedProblem("wrongType", (bed, pawn) => !BedRead.IsTypeFor(bed, pawn)),
+            BedProblem("notInPrisonCell", (bed, pawn) => BedRead.OutsideCell(bed)),
             BedProblem("burning", (bed, pawn) => bed.IsBurning()),
             BedProblem("noAir", (bed, pawn) => pawn.HarmedByVacuum && BedRead.Airless(bed)),
             BedProblem("ideoligionForbids", (bed, pawn) => bed.CompAssignableToPawn.IdeoligionForbids(pawn)),
@@ -100,7 +102,11 @@ namespace RiMCP.Read
             {
                 return Assign;
             }
-            return building is Building_Bed bed && BedRead.WouldUse(bed, pawn) ? ByThemselves : null;
+            if (!(building is Building_Bed bed) || !BedRead.WouldUse(bed, pawn))
+            {
+                return null;
+            }
+            return BedRead.OnlyByCapture(pawn) ? IfCaptured : ByThemselves;
         }
 
         private string[] Problems(Building building)
