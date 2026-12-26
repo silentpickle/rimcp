@@ -652,7 +652,8 @@ read at once, where a tool per question would each need its own.
   Players turn powers off by group, so a press under Pawn control must not give back what Orders or
   Administration withholds. `StandIns` names each with its tool, and the press is refused while that tool
   is off. A building's own toggles are left out: `set_building_toggle` presses those and is the tool for
-  them. Bestowing and psychic rituals have no tool of their own, so they go by `use_gizmo` alone.
+  them. Bestowing and psychic rituals have no tool of their own, so they go by `use_gizmo` alone. `set_area`
+  keeps the rule too: its roof areas go by `build_roof` ([painted areas](#painted-areas)).
 - **Piloting a gravship.** Its destination comes from the game's tile picker and the ship is then placed on
   the new map by hand. Neither is a window, a targeter or a designator button.
 - **Development buttons** are not part of play. They are told by their labels, which the game writes in
@@ -728,6 +729,32 @@ read at once, where a tool per question would each need its own.
   on the player's map.
 - **Left out of the default list.** Plans order nothing, so `list_zones` gives them only with
   `include: ["plans"]`.
+
+## Painted areas
+
+- **One tool and one table for every area.** The roof, snow and pollution areas are cells to add and remove, as
+  Home and the allowed areas are, with other rules. So each kind is a row in `AreaKinds`: its name, its rules, the
+  work it orders and its letter on the map. The reads use the same rows, so a name works wherever an area is read
+  or set. A `remove` flag on `build_roof` was turned down: it could mean "stop roofing" (out of `buildRoof`) or
+  "take the roof off" (into `noRoof`), and those are two orders.
+- **The mod writes the cells, not the game's tools.** Those act on the map on the screen and on the area the player
+  picked, and `set_area` takes any map. So the table repeats their rules: the roof areas leave unexplored cells
+  alone, a cell added to one roof area leaves the other, and the other areas take unexplored cells.
+- **A thick roof is refused here because nothing else refuses it.** The game checks it only in its own tool. Its
+  builders would take a mountain's roof off once the cell is painted.
+- **`buildRoof` asks what `build_roof` asks.** The game would accept a cell no support reaches and never roof it. Both
+  tools share one test, `PlanEvaluation.RoofSupportBlocker`. A cell kept open carries no roof on to the next, so
+  `set_area` tries the refused cells again while others leave `noRoof`. The order of the cells makes no difference.
+- **The roof areas go by `build_roof`'s switch** as well as `set_area`'s, by the rule in
+  [what stays refused](#what-stays-refused): that tool is an order, and a player who turned it off doesn't want
+  roofs ordered by another way. The price is that an agent with `build_roof` and without `set_area` can order a roof
+  and not take it back.
+- **`cellsLeft` counts explored cells only.** Snow and pollution areas can lie over unexplored ground, and a count of
+  every cell would tell what is there. It is the work left in one area, not a sign that a wall can go: a
+  thick roof is never in it, and roofs outside the area may hang on the same wall.
+- **An area of a mod's own kind is listed and never painted.** Its rules aren't known.
+- **The map draws one letter for a cell in several areas.** The roof areas come first: they exclude each other, so
+  their letters are always exact. `as: "cells"` names every area on the cell.
 
 ## What the screen shows
 

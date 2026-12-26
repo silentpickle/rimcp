@@ -31,6 +31,7 @@ namespace RiMCP.Read
     internal static class MapLayerRegistry
     {
         private const char Unmarked = '-';
+        private const char OtherArea = 'o';
         // When a cell has several orders, the first symbol in this list wins.
         private const string DesignationPrecedence = "dmchuo-";
 
@@ -67,8 +68,8 @@ namespace RiMCP.Read
             {
                 { Unmarked, "no zone" }, { 's', "stockpile" }, { 'g', "growing zone" }, { 'o', "other zone" }
             }, (cell, map) => map.zoneManager.ZoneAt(cell) is Zone zone ? ZoneReadService.ZoneId(map, zone) : null),
-            Flag("area", (cell, map) => Areas(cell, map).Any(), "in an area", "outside all areas",
-                (cell, map) => Areas(cell, map).Select(area => PawnReadService.AllowedAreaId(area, map)).ToArray()),
+            new MapLayer("area", AreaSymbol, Unmarked, AreaMeanings(),
+                (cell, map) => Areas(cell, map).Select(area => AreaKinds.Id(area, map)).ToArray()),
             Flag("room", (cell, map) => cell.GetRoom(map)?.PsychologicallyOutdoors == false, "indoors", "outdoors or no room",
                 (cell, map) => cell.GetRoom(map)?.ID),
             new MapLayer("temperature", Temperature, Unmarked, new Dictionary<char, string>
@@ -125,6 +126,22 @@ namespace RiMCP.Read
         private static IEnumerable<Area> Areas(IntVec3 cell, Map map)
         {
             return map.areaManager.AllAreas.Where(area => area[cell]);
+        }
+
+        // The first kind in AreaKinds' order that holds the cell.
+        private static char AreaSymbol(IntVec3 cell, Map map)
+        {
+            List<Area> areas = Areas(cell, map).ToList();
+            AreaKind kind = AreaKinds.All.FirstOrDefault(each => areas.Any(each.Is));
+            return kind != null ? kind.Symbol : areas.Count > 0 ? OtherArea : Unmarked;
+        }
+
+        private static Dictionary<char, string> AreaMeanings()
+        {
+            Dictionary<char, string> meanings = AreaKinds.All.ToDictionary(kind => kind.Symbol, kind => kind.Meaning);
+            meanings[OtherArea] = "an area from a mod";
+            meanings[Unmarked] = "no area";
+            return meanings;
         }
 
         private static char Terrain(IntVec3 cell, Map map)

@@ -102,7 +102,8 @@ A button or right-click option that does the work of a tool in another group is 
 off, and the lists give it as `unsupported`: loading or unloading pods (`commit_launch`), **Install** and
 **Reinstall** (`place_blueprint`), a hitching spot's caravan (`commit_caravan_draft`), forbidding an item
 (`designate`), a thermostat (`set_target_temperature`), copied storage settings (`set_storage`), and an
-ideoligion's rituals and speeches (`start_ritual`).
+ideoligion's rituals and speeches (`start_ritual`). In the same way `set_area` refuses `buildRoof` and `noRoof` while
+`build_roof` is off.
 
 Each proxy can narrow this further for one agent with `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS`. See
 [Several agents at once](#several-agents-at-once). The mod's settings always win: a proxy cannot
@@ -388,7 +389,8 @@ The game asks questions in windows. RimMCP shows them; it never answers one on i
 3. Layers: `roof`, `designations`, `terrain`, `fertility`, `passable`, `zone`, `area`, `room`,
    `temperature`, `building`, `blueprint`, `item`, `plant`, `pawn`, `effects` (a cooler's, lamp's or
    turret's overlay), `light`, `beauty`, `pathCost`, `snow`, `gas`, `pollution`, `filth`, `plan`
-   (the player's planning marks), and derived `soilPatch`, `ore`, `buildSite`, `reach` and `chokepoints`. Derived
+   (the player's planning marks), and derived `soilPatch`, `ore`, `buildSite`, `reach` and `chokepoints`. A cell in
+   several areas shows one letter, `N` (no roof) and `B` (build roof) first; `as: "cells"` names them all. Derived
    layers report `derivedTick`; pass `refreshDerived: true` after a change while paused.
    For what the game says of the cell under the mouse, read one cell: `as: "cells"`, `x`, `z`, and
    layers such as `terrain`, `roof`, `light`, `beauty`, `fertility` and `pathCost` (the ticks the cell
@@ -431,8 +433,17 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 - **Assign many:** `set_pawn_assignments` gives one setting to `pawnIds` or to everyone a
   `list_pawns` `filter` names, and says who was refused and why. To bring the colony indoors, set
   one `allowedArea` with `filter: "colonists"`, then again with `filter: "animals"`.
-- **Areas:** `set_area` paints the Home area or an allowed area, or creates, renames or deletes one.
-  Restrict every pawn you want kept safe, downed ones included, and keep food they will eat inside.
+- **Areas:** `set_area` adds cells to an area or removes them. `areaId` is `home`, `buildRoof`, `noRoof`,
+  `snowClear` (sand too), `pollutionClear`, or an allowed area's id. It also creates, renames and deletes allowed
+  areas. `list_zones` gives each area's `areaId`, and `cellsLeft` while explored cells are still to be roofed,
+  unroofed or cleared. Restrict every pawn you want kept safe, downed ones included, and keep food they will eat
+  inside. Clearing pollution makes wastepacks, which then need a place.
+- **Taking a roof off:** add the cells to `noRoof`. Builders take the roof off, and the place stays open even
+  when a new room is closed around it, so remove the cells again if you want a roof there later. That alone
+  doesn't roof them: add them to `buildRoof`. Removing cells from `buildRoof` only stops the roofing, and in a closed
+  room the game may add them again. A thick mountain roof can't be taken off. No `cellsLeft` means the work in
+  that area is done. It doesn't mean a wall can go: roofs outside the area may hang on it, and they fall on whoever
+  is below.
 - **Stalled work:** ask why before changing priorities. `get_construction` gives each site a verdict
   (`building`, `ready`, `needsMaterial`, `materialUnusable`, `clearing`, `blocked`, `forbidden`, `noBuilder`).
   A pawn's right-click menu (`list_pawn_actions`) gives the game's reason a job is refused.
@@ -448,7 +459,8 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
    the colony lacks once the stages before it are supplied. Then submit the same call with
    `preview: false` and a `requestId`. A `stuff` given for a building made of no material, such
    as a campfire, is ignored and said in `notes` (`note` in `check_placement`).
-4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way.
+4. Floors, roofs and smoothing: `place_floor`, `build_roof` and `smooth_walls`, previewed the same way. `set_area`
+   takes a roof off (`noRoof`).
 5. Follow progress with `advance_time` (`stopOn: ["built"]` and a `watch`) and `get_construction`.
    Check rooms with `get_environment`: a room with beds that has been opened to the outdoors shows
    `openToOutdoors: true` (it has merged with the outdoors, so it has no id).

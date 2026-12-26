@@ -28,10 +28,12 @@ namespace RiMCP.Read
             ReadContext context = ReadContext.FromMap(request);
             string id = route["id"];
 
-            ZoneRecord record = ZoneRecords(context.Map).Concat(PlanRecords(context.Map)).FirstOrDefault(zone => zone.Id == id);
+            Area named = AreaKinds.ByName(context.Map, id);
+            ZoneRecord record = ZoneRecords(context.Map).Concat(PlanRecords(context.Map))
+                .FirstOrDefault(zone => zone.Id == id || (named != null && zone.Area == named));
             if (record == null)
             {
-                return BridgeResponse.Error(HttpStatus.NotFound, "Zone not found.");
+                return BridgeResponse.Error(HttpStatus.NotFound, AreaKinds.Named(id)?.Missing ?? "Zone not found.");
             }
             return ReadEnvelope.Ok(context, SerializeZone(record, ReadDetail.Full));
         }
@@ -99,6 +101,8 @@ namespace RiMCP.Read
             if (record.Area != null)
             {
                 dto["area"] = Dto.Obj(
+                    Dto.Field("areaId", AreaKinds.Of(record.Area)?.Name),
+                    Dto.Field("cellsLeft", AreaKinds.CellsLeft(record.Area, record.Area.Map)),
                     Dto.Field("assignable", record.Area.AssignableAsAllowed()),
                     Dto.Field("color", ReadUtil.Color(record.Area.Color)));
             }

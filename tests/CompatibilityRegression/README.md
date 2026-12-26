@@ -304,6 +304,9 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `FoodFlowChecks.cs`: food eaten, cooked and harvested per day, pawns joining, and days to grow.
 - `AnomalyChecks.cs`: the edge of safe containment, and entities that can't escape.
 - `ReferenceCatalogChecks.cs`: a trait's degrees in the reference export.
+- `AreaKindChecks.cs`: every kind of area `set_area` paints: names, what each refuses, the two roof areas taking cells
+  from each other, work left, the map layer's letters, and `build_roof`'s switch. The game's snow, sand and pollution
+  under an area need a running game.
 - `CommsCallChecks.cs`: which orders open a window `answer_dialog` can drive, how a call is titled, and
   its closed options.
 - `MechGroupChecks.cs`: `set_mech_group`'s refusals, finding a group and a mech, group rows, and which

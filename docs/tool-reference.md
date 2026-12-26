@@ -34,7 +34,7 @@ something.
 | Observe | [`get_bill`](#get_bill) | One bill by id: state, blockers, and the usable ingredients it needs and has (allowed, unforbidden, in its radius, reachable). |
 | Observe | [`list_workshops`](#list_workshops) | Workbenches that take bills, with bill and recipe counts. |
 | Observe | [`get_workshop`](#get_workshop) | Get one workshop by ThingID or load id, including current bills and available recipes that can be added at that bench. |
-| Observe | [`list_zones`](#list_zones) | Stockpiles, growing zones, and allowed areas. |
+| Observe | [`list_zones`](#list_zones) | Stockpiles, growing zones, and areas. |
 | Observe | [`get_zone`](#get_zone) | Get full details for one zone or area by id. |
 | Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
@@ -104,7 +104,7 @@ something.
 | Administration | [`set_zone`](#set_zone) | Create (kind and add, with requestId), grow, shrink, rename, or delete (by zoneId) a stockpile or growing zone. |
 | Administration | [`set_storage`](#set_storage) | Set a stockpile's or storage building's priority and what it accepts. |
 | Administration | [`set_growing_zone`](#set_growing_zone) | Set a growing zone's crop (one the game's crop menu offers) and whether to sow it and cut other plants. |
-| Administration | [`set_area`](#set_area) | Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId). |
+| Administration | [`set_area`](#set_area) | Paint rectangles into or out of an area: Home, the roof areas, where to clear snow or pollution, or an allowed area. |
 | Administration | [`open_window`](#open_window) | Open one of the game's own windows and get it as a dialog of kind window. |
 | Orders | [`commit_caravan_draft`](#commit_caravan_draft) | Commit the previewed form or reform selection. |
 | Orders | [`set_caravan_route`](#set_caravan_route) | Order an existing caravan to enter a loaded map, visit a settlement or site, attack a settlement, bring gifts to a hostile one, hold peace talks, or just travel to a tile, on the same surface layer. |
@@ -431,7 +431,7 @@ Get one workshop by ThingID or load id, including current bills and available re
 
 *Observe · read-only*
 
-Stockpiles, growing zones, and allowed areas. Stockpiles show priority and accepts: the top-level categories taken fully (all), partly (some), or not at all (none), counting special filters that are off, and hit point and quality ranges when narrowed. include=["plans"] adds the planning marks on the map.
+Stockpiles, growing zones, and areas. An area's areaId is the name set_area takes (an allowed area goes by its id), and cellsLeft counts its explored cells still to roof, unroof or clear. Stockpiles show priority and accepts: the top-level categories taken fully (all), partly (some), or not at all (none), counting special filters that are off, and hit point and quality ranges when narrowed. include=["plans"] adds the planning marks on the map.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -451,7 +451,7 @@ Get full details for one zone or area by id.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `id` | string | yes | Zone id returned by list_zones. |
+| `id` | string | yes | Id from list_zones, or an area's name: home, buildRoof, noRoof, snowClear, pollutionClear. |
 | `mapId` | string |  | Defaults to the current map. |
 
 ### `get_environment`
@@ -1578,12 +1578,12 @@ Set a growing zone's crop (one the game's crop menu offers) and whether to sow i
 
 *Administration · changes the game, destructive*
 
-Paint rectangles into or out of the Home area (areaId home) or an allowed area, rename or delete an allowed area, or create one by leaving out areaId (with requestId).
+Paint rectangles into or out of an area: Home, the roof areas, where to clear snow or pollution, or an allowed area. Rename or delete an allowed area, or create one by leaving out areaId (with requestId). noRoof takes roofs off and keeps the place open, also against the automatic roofing of new rooms, so take the cells out again afterwards if a roof is wanted later. A cell added to noRoof leaves buildRoof, and the reverse (takenFrom).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `areaId` | string |  | "home" or an area id from list_zones. Omit to create an allowed area. |
+| `areaId` | string |  | home, buildRoof, noRoof, snowClear, pollutionClear, or an allowed area's id from list_zones. snowClear covers sand too. Omit to create an allowed area. |
 | `label` | string |  | Name for an allowed area. |
 | `add` | array of object; ≤ 20 items |  | Cells to add to the area. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
 | `add[].x` | integer; 0–1000 | yes | West edge. |
@@ -1755,7 +1755,7 @@ Smooth natural rock walls in rectangles with the game's Smooth Walls order. Prev
 
 *Orders · changes the game, retry-safe*
 
-Preview or designate a Build Roof area with completed or queued structural supports. Colonists perform the roofing. Use get_map_view with the roof layer to check completion.
+Preview or designate a Build Roof area with completed or queued structural supports. Colonists perform the roofing. Use get_map_view with the roof layer to check completion. set_area takes a roof off again (areaId noRoof, add) or stops the roofing (areaId buildRoof, remove).
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |

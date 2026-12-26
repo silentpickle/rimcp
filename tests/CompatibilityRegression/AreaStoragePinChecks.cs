@@ -77,7 +77,7 @@ internal static partial class Program
         yield return AreaCaseOf("{\"requestId\":\" \"}", "400 Field 'requestId' must be 1 to 100 characters. | about -");
         yield return AreaCaseOf("{\"mapId\":\"9\"}", "404 No map '9'; the maps are 7, 8. | about -");
         // set_area acts on any map, not only the one shown; map 8 has no Home area.
-        yield return AreaCaseOf("{\"mapId\":\"8\",\"areaId\":\"home\"}", "404 Area not found. Use \"home\" or an area id from list_zones. | about -");
+        yield return AreaCaseOf("{\"mapId\":\"8\",\"areaId\":\"home\"}", "404 Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones. | about -");
         yield return AreaCaseOf("{\"areaId\":\"home\",\"add\":[{\"x\":1}]}", "400 Field 'add[0]' needs x and z. | about -");
         yield return AreaCaseOf("{\"areaId\":\"home\",\"remove\":[null]}", "400 Field 'remove[0]' needs x and z. | about -");
         yield return AreaCaseOf("{\"areaId\":\"area:7:4\",\"delete\":true,\"add\":[]}", "400 Delete cannot be combined with other changes. | about -");
@@ -85,16 +85,15 @@ internal static partial class Program
         yield return AreaCaseOf("{\"areaId\":\"area:7:4\",\"delete\":true,\"label\":\"Pin new\"}", "400 Delete cannot be combined with other changes. | about -");
         // A blank label is no label, so this delete goes ahead and is refused for the area it names.
         yield return AreaCaseOf("{\"areaId\":\" home \",\"delete\":true,\"label\":\" \"}", "409 Only allowed areas can be deleted. | about Delete the Home area @ 5,5 6,5 48,49 49,49");
-        yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"delete\":true}", "404 Area not found. Use \"home\" or an area id from list_zones. | about -");
-        yield return AreaCaseOf("{\"areaId\":\"area:7:1\",\"delete\":true}", "409 Pin roof cannot be edited here: set_area edits only the Home area and allowed areas. | about -");
+        yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"delete\":true}", "404 Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones. | about -");
+        yield return AreaCaseOf("{\"areaId\":\"area:7:1\",\"delete\":true}", "409 Only allowed areas can be deleted. | about Delete 'Pin roof' @ ");
         yield return AreaCaseOf("{\"delete\":true}", "400 Field 'areaId' is required to delete an area or remove cells. | about -");
         yield return AreaCaseOf("{\"areaId\":\" \",\"delete\":true}", "400 Field 'areaId' is required to delete an area or remove cells. | about -");
         yield return AreaCaseOf("{\"remove\":[]}", "400 Field 'areaId' is required to delete an area or remove cells. | about -");
         yield return AreaCaseOf("{\"delete\":false,\"remove\":[{\"x\":1,\"z\":1}]}", "400 Field 'areaId' is required to delete an area or remove cells. | about -");
         yield return AreaCaseOf("{\"areaId\":\"home\",\"label\":\"Base\"}", "409 Only allowed areas can be renamed. | about -");
-        yield return AreaCaseOf("{\"areaId\":\"area:7:1\"}", "409 Pin roof cannot be edited here: set_area edits only the Home area and allowed areas. | about -");
-        yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"add\":[{\"x\":1,\"z\":1}]}", "404 Area not found. Use \"home\" or an area id from list_zones. | about -");
-        yield return AreaCaseOf("{\"areaId\":\"area:8:4\"}", "404 Area not found. Use \"home\" or an area id from list_zones. | about -");
+        yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"add\":[{\"x\":1,\"z\":1}]}", "404 Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones. | about -");
+        yield return AreaCaseOf("{\"areaId\":\"area:8:4\"}", "404 Area not found. Use home, buildRoof, noRoof, snowClear, pollutionClear or an area id from list_zones. | about -");
         yield return AreaCaseOf("{\"areaId\":\"4\",\"label\":\" Pin yard \"}", "409 Another area is already called 'Pin yard'. | about Change 'Pin pen' @ 12,12");
         yield return AreaCaseOf("{\"areaId\":\"area:7:5\",\"label\":\"Pin roof\"}", "409 Another area is already called 'Pin roof'. | about Change 'Pin yard' @ ");
         yield return AreaCaseOf("{\"label\":\"Pin home\",\"add\":[{\"x\":1,\"z\":1,\"width\":2}]}", "409 Another area is already called 'Pin home'. | about Create an allowed area @ 1,1 2,1");
@@ -108,7 +107,7 @@ internal static partial class Program
         yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"add\":[{}],\"remove\":[{}]}", "400 Field 'add[0]' needs x and z. | about -");
         yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"delete\":true,\"remove\":[{}]}", "400 Field 'remove[0]' needs x and z. | about -");
         yield return AreaCaseOf("{\"areaId\":\"area:7:9\",\"delete\":true,\"add\":[]}", "400 Delete cannot be combined with other changes. | about -");
-        yield return AreaCaseOf("{\"areaId\":\"area:7:1\",\"label\":\"Pin new\"}", "409 Pin roof cannot be edited here: set_area edits only the Home area and allowed areas. | about -");
+        yield return AreaCaseOf("{\"areaId\":\"area:7:1\",\"label\":\"Pin new\"}", "409 Only allowed areas can be renamed. | about -");
         yield return AreaCaseOf("{\"delete\":true,\"label\":\"Pin new\"}", "400 Field 'areaId' is required to delete an area or remove cells. | about -");
         // With no room for another allowed area, a create is refused for that before its label is looked at.
         yield return AreaCaseOf("{\"label\":\"Pin home\"}", "409 The map already has the maximum number of allowed areas. | about Create an allowed area @ ", AreaPinExtraToFill);
@@ -120,6 +119,7 @@ internal static partial class Program
         yield return AreaCaseOf("{\"areaId\":\" HOME \"}", "200 changed=False data={\"area\":{\"id\":\"home\",\"label\":\"Pin home\",\"cellCount\":4},\"created\":false | about Change the Home area @ 5,5 6,5 48,49 49,49 | log noChange: Change the Home area: nothing to do []");
         yield return AreaCaseOf("{\"areaId\":\"home\",\"add\":[{\"x\":5,\"z\":5,\"width\":2},{\"x\":48,\"z\":49,\"width\":4}],\"remove\":[{\"x\":1,\"z\":1}]}", "200 changed=False data={\"area\":{\"id\":\"home\",\"label\":\"Pin home\",\"cellCount\":4},\"created\":false,\"added\":{\"applied\":0,\"alreadySatisfied\":4,\"rejectedCount\":0,\"rejected\":[],\"outsideMap\":2},\"removed\":{\"applied\":0,\"alreadySatisfied\":1,\"rejectedCount\":0,\"rejected\":[] | about Change the Home area @ 5,5 6,5 48,49 49,49 | log noChange: Change the Home area: already so []");
         yield return AreaCaseOf("{\"areaId\":\"area:7:4\",\"add\":[{\"x\":12,\"z\":12}],\"remove\":[{\"x\":1,\"z\":1,\"width\":2}]}", "200 changed=False data={\"area\":{\"id\":\"area:7:4\",\"label\":\"Pin pen\",\"cellCount\":1},\"created\":false,\"added\":{\"applied\":0,\"alreadySatisfied\":1,\"rejectedCount\":0,\"rejected\":[]},\"removed\":{\"applied\":0,\"alreadySatisfied\":2,\"rejectedCount\":0,\"rejected\":[] | about Change 'Pin pen' @ 12,12 | log noChange: Change 'Pin pen': already so []");
+        yield return AreaCaseOf("{\"areaId\":\"area:7:1\"}", "200 changed=False data={\"area\":{\"id\":\"buildRoof\",\"label\":\"Pin roof\",\"cellCount\":0},\"created\":false | about Change 'Pin roof' @  | log noChange: Change 'Pin roof': nothing to do []");
         yield return AreaCaseOf("{\"areaId\":\"area:7:4\",\"add\":[]}", "200 changed=False data={\"area\":{\"id\":\"area:7:4\",\"label\":\"Pin pen\",\"cellCount\":1},\"created\":false,\"added\":{\"applied\":0,\"alreadySatisfied\":0,\"rejectedCount\":0,\"rejected\":[] | about Change 'Pin pen' @ 12,12 | log noChange: Change 'Pin pen': nothing to do []");
         yield return AreaCaseOf("{\"areaId\":\"area:7:4\",\"label\":\" Pin pen \"}", "200 changed=False data={\"area\":{\"id\":\"area:7:4\",\"label\":\"Pin pen\",\"cellCount\":1},\"created\":false | about Change 'Pin pen' @ 12,12 | log noChange: Change 'Pin pen': nothing to do []");
         yield return AreaCaseOf("{\"areaId\":\"area:7:5\",\"label\":\"Pin field\"}", "200 changed=True data={\"area\":{\"id\":\"area:7:5\",\"label\":\"Pin field\",\"cellCount\":0},\"created\":false | about Change 'Pin yard' @  | log done: Changed 'Pin field': renamed it []");

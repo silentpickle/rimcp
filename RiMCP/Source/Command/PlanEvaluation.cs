@@ -52,7 +52,14 @@ namespace RiMCP.Command
             }).ToArray();
         }
 
-        internal static bool HasQueuedRoofSupport(Map map, IntVec3 cell)
+        // Why no roof can hang over this cell, or null. waiting says its support is still to be built.
+        internal static string RoofSupportBlocker(Map map, IntVec3 cell, out bool waiting)
+        {
+            waiting = !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map, true);
+            return waiting && !HasQueuedRoofSupport(map, cell) ? "No completed or queued roof support in range." : null;
+        }
+
+        private static bool HasQueuedRoofSupport(Map map, IntVec3 cell)
         {
             for (int i = 0; i < RoofCollapseUtility.RoofSupportRadialCellsCount; i++)
             {

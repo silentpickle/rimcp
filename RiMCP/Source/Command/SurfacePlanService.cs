@@ -183,8 +183,8 @@ namespace RiMCP.Command
             waiting = false;
             if (cell.Fogged(map)) return "Unexplored cell.";
             if (!section.Tool.Visible) return "The architect menu does not offer this order.";
-            waiting = section.Kind == Surface.Roof && !RoofCollapseUtility.WithinRangeOfRoofHolder(cell, map, true);
-            if (waiting && !PlanEvaluation.HasQueuedRoofSupport(map, cell)) return "No completed or queued roof support in range.";
+            string unsupported = section.Kind == Surface.Roof ? PlanEvaluation.RoofSupportBlocker(map, cell, out waiting) : null;
+            if (unsupported != null) return unsupported;
             AcceptanceReport fit = section.Tool.CanDesignateCell(cell);
             return fit.Accepted ? null : string.IsNullOrEmpty(fit.Reason) ? "Cannot designate this cell." : fit.Reason.StripTags();
         }

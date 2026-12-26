@@ -167,6 +167,7 @@ internal static partial class Program
         RegisterAnomalyChecks();
         RegisterReferenceCatalogChecks();
         RegisterAreaStoragePinChecks();
+        RegisterAreaKindChecks();
         RegisterPrisonerModeChecks();
         RegisterPawnCriteriaChecks();
         RegisterCaravanArrivalChecks();

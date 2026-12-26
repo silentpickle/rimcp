@@ -5,6 +5,7 @@ using System.Runtime.Serialization;
 using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using RiMCP.Shared;
 using Verse;
 
 namespace RiMCP.Command
@@ -560,8 +561,8 @@ namespace RiMCP.Command
                 : crop.LabelCap + " cannot be sown on this map.";
         }
 
-        // The Home area and allowed areas. Other areas, such as the roof areas, have rules of their
-        // own that only their designators apply, so they are not editable here.
+        // Any area the game has, each by the rules of its kind (AreaKinds). Only allowed areas are made, renamed or
+        // deleted. Why: docs/DESIGN.md#painted-areas
         public static BridgeResponse SetArea(BridgeRequest request, RouteMatch route)
         {
             SetAreaBody body = CommandUtil.ReadBody<SetAreaBody>(request);
@@ -626,15 +627,17 @@ namespace RiMCP.Command
             bool labelChanged = RenameArea(edit.Area, edit.Label);
 
             Area area = edit.Area;
-            CellOutcomes added = SetCells(area, edit.AddCells, edit.AddOutside, true);
-            CellOutcomes removed = SetCells(area, edit.RemoveCells, edit.RemoveOutside, false);
-            ReportCells(AreaName(area), "allowed area", created, added, removed, 0, labelChanged && !created, AgentLog.Cells(edit.Map, area.ActiveCells));
+            AreaPaint added = new AreaPaint(edit.Map, area, edit.AddOutside);
+            added.Add(edit.AddCells);
+            AreaPaint removed = new AreaPaint(edit.Map, area, edit.RemoveOutside);
+            removed.Remove(edit.RemoveCells);
+            ReportCells(AreaName(area), "allowed area", created, added.Outcomes, removed.Outcomes, 0, labelChanged && !created, AgentLog.Cells(edit.Map, area.ActiveCells));
             Dictionary<string, object> data = Dto.Obj(
                 Dto.Field("area", SerializeArea(edit.Map, area)),
                 Dto.Field("created", created),
                 Dto.Field("added", edit.Body.Add == null ? null : added.ToDto()),
                 Dto.Field("removed", edit.Body.Remove == null ? null : removed.ToDto()));
-            return new CommandResult(created || labelChanged || added.Applied > 0 || removed.Applied > 0, data);
+            return new CommandResult(created || labelChanged || added.Outcomes.Applied > 0 || removed.Outcomes.Applied > 0, data);
         }
 
         // Room for a new allowed area, and a label no other area uses, as Dialog_RenameArea requires.
@@ -678,18 +681,30 @@ namespace RiMCP.Command
 
         private static Area FindArea(Map map, string areaId)
         {
-            Area area = string.Equals(areaId, "home", StringComparison.OrdinalIgnoreCase)
-                ? map.areaManager.Home
-                : map.areaManager.AllAreas.FirstOrDefault(candidate => PawnReadService.AllowedAreaId(candidate, map) == areaId || candidate.ID.ToString() == areaId);
+            Area area = AreaKinds.Find(map, areaId);
             if (area == null)
             {
-                throw new CommandException(HttpStatus.NotFound, "Area not found. Use \"home\" or an area id from list_zones.");
+                throw AreaNotFound(areaId);
             }
-            if (!(area is Area_Home) && !(area is Area_Allowed))
+            AreaKind kind = AreaKinds.Of(area);
+            if (kind == null)
             {
-                throw new CommandException(HttpStatus.Conflict, area.Label + " cannot be edited here: set_area edits only the Home area and allowed areas.");
+                throw new CommandException(HttpStatus.Conflict, area.Label + " cannot be edited here: a mod added it, and set_area edits only the game's own areas.");
+            }
+            string off = GameActions.SwitchedOff(kind.StandsFor, BridgeRuntime.Access);
+            if (off != null)
+            {
+                throw new CommandException(HttpStatus.Forbidden, off);
             }
             return area;
+        }
+
+        private static CommandException AreaNotFound(string areaId)
+        {
+            string missing = AreaKinds.Named(areaId)?.Missing;
+            return missing != null
+                ? new CommandException(HttpStatus.Conflict, missing)
+                : new CommandException(HttpStatus.NotFound, "Area not found. Use " + string.Join(", ", AreaShape.Names) + " or an area id from list_zones.");
         }
 
         private static CommandResult DeleteArea(Map map, string areaId)
@@ -763,7 +778,8 @@ namespace RiMCP.Command
                 : "Changed " + name + ": " + string.Join(", ", parts.ToArray());
             string asked = name == null ? "Create a " + kind : "Change " + name;
             int applied = (created ? 1 : 0) + (renamed ? 1 : 0) + added.Applied + removed.Applied;
-            AgentLog.Counted(done, asked, applied, added.AlreadySatisfied + removed.AlreadySatisfied, added.RejectedCount, added.Reasons, where);
+            string reasons = string.Join("; ", new[] { added.Reasons, removed.Reasons }.Where(each => !string.IsNullOrEmpty(each)).Distinct().ToArray());
+            AgentLog.Counted(done, asked, applied, added.AlreadySatisfied + removed.AlreadySatisfied, added.RejectedCount + removed.RejectedCount, reasons, where);
         }
 
         private static void ReportStorage(string priority, bool allowedAll, bool disallowedAll, List<object> entries)
@@ -794,24 +810,6 @@ namespace RiMCP.Command
             int rejected = results.Count(entry => (string)entry["outcome"] == "rejected");
             string reasons = string.Join("; ", results.Where(entry => (string)entry["outcome"] == "rejected" && entry.ContainsKey("reason")).Select(entry => (string)entry["name"] + ": " + (string)entry["reason"]).Take(3).ToArray());
             AgentLog.Counted("Changed the storage: " + string.Join(", ", parts.ToArray()), "Change the storage", parts.Count, results.Count(entry => (string)entry["outcome"] == "alreadySatisfied"), rejected, reasons);
-        }
-
-        private static CellOutcomes SetCells(Area area, List<IntVec3> cells, int outside, bool value)
-        {
-            CellOutcomes outcomes = new CellOutcomes { Outside = outside };
-            foreach (IntVec3 cell in cells)
-            {
-                if (area[cell] == value)
-                {
-                    outcomes.AlreadySatisfied++;
-                }
-                else
-                {
-                    area[cell] = value;
-                    outcomes.Applied++;
-                }
-            }
-            return outcomes;
         }
 
         // Like the game's zone tool, a zone only grows into cells that touch it.
@@ -869,9 +867,10 @@ namespace RiMCP.Command
         private static object SerializeArea(Map map, Area area)
         {
             return Dto.Obj(
-                Dto.Field("id", area is Area_Home ? "home" : PawnReadService.AllowedAreaId(area, map)),
+                Dto.Field("id", AreaKinds.Id(area, map)),
                 Dto.Field("label", area.Label),
-                Dto.Field("cellCount", area.TrueCount));
+                Dto.Field("cellCount", area.TrueCount),
+                Dto.Field("cellsLeft", AreaKinds.CellsLeft(area, map)));
         }
 
         // One set_zone call as it is worked out: the request, its map and kind, the zone (null until one is found or
