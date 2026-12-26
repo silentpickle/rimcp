@@ -25,6 +25,13 @@ namespace RiMCP.Read
         public int Cursor;
         public bool IdsOnly;
         public readonly Dictionary<string, string> Query = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private QuestPeople quests;
+
+        // Everyone the quests name, gathered the first time this read asks.
+        public QuestPeople Quests
+        {
+            get { return quests ?? (quests = QuestPeople.Now()); }
+        }
 
         public static ReadRequest FromUri(Uri uri)
         {

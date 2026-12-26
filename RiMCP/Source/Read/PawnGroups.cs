@@ -19,6 +19,7 @@ namespace RiMCP.Read
         private const string Hostile = "hostile";
         private const string Entity = "entity";
         private const string HeldFilter = "held";
+        private const string StayingFilter = "staying";
 
         // The first role that fits.
         private static readonly KeyValuePair<string, Func<Pawn, bool>>[] Roles =
@@ -66,7 +67,18 @@ namespace RiMCP.Read
             return CoreRoles.Contains(role);
         }
 
-        public static bool Matches(string filter, string role, Pawn pawn)
+        // A filter's test for one call, so the quests are gone through once for all of its pawns.
+        public static Func<string, Pawn, bool> Test(string filter)
+        {
+            if (!string.Equals(filter, StayingFilter, StringComparison.OrdinalIgnoreCase))
+            {
+                return (role, pawn) => Matches(filter, role, pawn);
+            }
+            QuestPeople quests = QuestPeople.Now();
+            return (role, pawn) => PawnStay.Describe(pawn, quests) != null;
+        }
+
+        private static bool Matches(string filter, string role, Pawn pawn)
         {
             Func<string, Pawn, bool> group;
             if (Groups.TryGetValue(filter, out group))

@@ -175,6 +175,11 @@ namespace RiMCP.Read
 
         private static void AddAccepted(Dictionary<string, object> dto, Quest quest)
         {
+            object[] timers = QuestFacts.Timers(quest);
+            if (timers != null)
+            {
+                dto["timers"] = timers;
+            }
             Pawn accepter = quest.AccepterPawn;
             if (accepter != null)
             {

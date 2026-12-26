@@ -432,6 +432,32 @@ read at once, where a tool per question would each need its own.
 - **There is no goal to set for resistance, will or suppression.** The game has none; it has modes that
   lower or raise them. The reads show how far along each is.
 
+## People here for a quest
+
+- **One fact on the pawn's row.** `stay` says what someone is to a quest, whose they are, what ends their stay
+  and when. Lodgers read as colonists, because the game puts them in the colony's faction, and nothing else
+  told them apart until an order was refused.
+- **The role stays `colonist`.** A role of their own would drop lodgers from `core`, `colony` and every
+  assignment given to many. `stay` is a field, and `staying` a filter.
+- **A time is given when the game tells the player anywhere:** a countdown in the Quests tab, an alert, the
+  inspect pane, or the quest's own text. A guest's visit and the wait of a landed ship are looked for in the
+  description and the letters, where the game writes every length of time as one marked phrase. A delay that
+  ends the stay and is told nowhere (helpers, a mutiny, an offer to betray) gives no `ticks`, and `ends`
+  says `questEnds`.
+- **A shuttle's arrival is not its arrival plus its wait.** The game calls the arrival itself the departure.
+  Once the ship has landed, `ends` turns to `shuttleLeaves`.
+- **Found by the parts a quest is made of, never by its name,** so a mod's quest works too. A table lists the
+  parts that name people. One snapshot of them is taken per call, and `stay`, `away` and the filter
+  all read it, so they can't disagree and a large map doesn't search the quests for each pawn.
+- **An attack to come is never told.** Raids belong to the same family of parts as visits. Attack parts,
+  hidden quests and people of a hostile faction make nobody a guest. A lodger's hidden quest is marked
+  `hidden`, without its name: that is a developer's, and one of them says what a stranger will turn into.
+- **Visitors and traders have no `stay`.** Nothing on screen says when they go.
+- **A colonist on loan is found by id only,** with `away` and who they are. The game opens no card of theirs, so
+  their health and needs are left out.
+- **`timers` repeats what the Quests tab draws,** by asking each part for its line as the tab does, instead of
+  working out what kind of quest it is.
+
 ## Attacks and war
 
 - **The game is not asked twice.** The game's own menu warns before an attack on a faction that is
