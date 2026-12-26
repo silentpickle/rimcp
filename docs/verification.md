@@ -100,7 +100,9 @@ harness can't: code that needs a loaded map.
 
 The suites use **Replay 1.7 - Tedshobrad 628831**, a copy of *Tedshobrad - heat wave prisoner* saved on
 RimWorld 1.7.5041 with the current mod list, so loading it asks no questions. The goldens were recorded on it
-on 24 December 2026, and eight again on 26 December. The game renumbers rocks and chunks as it loads, the same
+on 24 December 2026, and eight again on 26 December. All were run once more that day after the groom: 22 suites
+matched, and `gizmos` differed only in its guest-bed cases, which need Hospitality, and in two replies whose wording
+had changed earlier. The game renumbers rocks and chunks as it loads, the same
 way each time for one save, so a new save needs new rock ids in the `designate` suite. Turn on **Pause on
 load**: the game then runs one tick and pauses, which is why the suites expect tick 628834 for a save made at
 628833. The bridge address and token come from `RIMCP_URL` and `RIMCP_TOKEN`, or from the repository's `rimcp`
