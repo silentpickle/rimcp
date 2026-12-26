@@ -13,7 +13,6 @@ namespace RiMCP.Read
     {
         public const string Flag = "sweep";
         public const string WorkTypesArgument = "workTypes";
-        public const int HoursPerDay = 24;
         // A pawn's priority for work it is not assigned to.
         private const int Unassigned = 0;
 
@@ -124,7 +123,7 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            string[] hours = Enumerable.Range(0, HoursPerDay).Select(hour => pawn.timetable.GetAssignment(hour)?.defName).ToArray();
+            string[] hours = Enumerable.Range(0, GenDate.HoursPerDay).Select(hour => pawn.timetable.GetAssignment(hour)?.defName).ToArray();
             return Compress(hours).Select(block => (object)Dto.Obj(
                 Dto.Field("assignment", block.Assignment),
                 Dto.Field("from", block.From),

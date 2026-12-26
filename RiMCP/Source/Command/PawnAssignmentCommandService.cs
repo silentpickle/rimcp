@@ -243,9 +243,9 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'count'.");
             }
-            if (body.Count.Value < 0 || body.Count.Value > 3)
+            if (body.Count.Value < 0 || body.Count.Value > PawnReadService.MaxMedicineCarried)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Medicine carry count must be between 0 and 3.");
+                throw new CommandException(HttpStatus.BadRequest, "Medicine carry count must be between 0 and " + PawnReadService.MaxMedicineCarried + ".");
             }
 
             Pawn pawn = ResolveFor(context, pawnId, PawnSettingRules.CarryMedicine);
@@ -575,7 +575,7 @@ namespace RiMCP.Command
 
         private static ScheduleAssignment[] ParseScheduleAssignments(SetPawnScheduleAssignmentBody[] bodies)
         {
-            bool[] covered = new bool[24];
+            bool[] covered = new bool[GenDate.HoursPerDay];
             List<ScheduleAssignment> assignments = new List<ScheduleAssignment>();
             for (int i = 0; i < bodies.Length; i++)
             {
@@ -595,9 +595,9 @@ namespace RiMCP.Command
 
                 int start = body.StartHour.Value;
                 int end = body.EndHour.Value;
-                if (start < 0 || start >= 24 || end <= 0 || end > 24 || start >= end)
+                if (start < 0 || start >= GenDate.HoursPerDay || end <= 0 || end > GenDate.HoursPerDay || start >= end)
                 {
-                    throw new CommandException(HttpStatus.BadRequest, "Schedule assignment at index " + i + " must use a half-open hour range within 0..24.");
+                    throw new CommandException(HttpStatus.BadRequest, "Schedule assignment at index " + i + " must use a half-open hour range within 0.." + GenDate.HoursPerDay + ".");
                 }
                 for (int hour = start; hour < end; hour++)
                 {

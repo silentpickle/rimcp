@@ -9,6 +9,7 @@ using System.Xml.Linq;
 using RimWorld;
 using RiMCP.Bridge;
 using RiMCP.Read;
+using RiMCP.Util;
 using Verse;
 
 namespace RiMCP.Command
@@ -200,7 +201,7 @@ namespace RiMCP.Command
             double interval = ReadNumber(field);
             if (!GameSettingsReadService.AutosaveIntervals.Any(value => value == interval))
             {
-                throw new CommandException(HttpStatus.BadRequest, "autosaveIntervalDays must be 0.5, 1, 3, 7, or 14.");
+                throw new CommandException(HttpStatus.BadRequest, "autosaveIntervalDays must be " + GameText.AnyOf(GameSettingsReadService.AutosaveIntervals.Select(days => days.ToString(CultureInfo.InvariantCulture)).ToArray()) + ".");
             }
             return (float)interval;
         }

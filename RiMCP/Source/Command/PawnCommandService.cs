@@ -61,9 +61,9 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'priority'.");
             }
-            if (body.Priority.Value < 0 || body.Priority.Value > 4)
+            if (body.Priority.Value < 0 || body.Priority.Value > Pawn_WorkSettings.LowestPriority)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Priority must be between 0 and 4.");
+                throw new CommandException(HttpStatus.BadRequest, "Priority must be between 0 and " + Pawn_WorkSettings.LowestPriority + ".");
             }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
@@ -93,7 +93,7 @@ namespace RiMCP.Command
             int previous = pawn.workSettings.GetPriority(workType);
             int current = body.Priority.Value;
             bool manualPrioritiesChanged = Find.PlaySettings != null && !Find.PlaySettings.useWorkPriorities &&
-                                           pawn.RaceProps.Humanlike && current != 0 && current != 3;
+                                           pawn.RaceProps.Humanlike && current != 0 && current != Pawn_WorkSettings.DefaultPriority;
             if (manualPrioritiesChanged)
             {
                 EnableManualPriorities();

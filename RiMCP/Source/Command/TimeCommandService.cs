@@ -12,6 +12,8 @@ namespace RiMCP.Command
 {
     internal static class TimeCommandService
     {
+        private static readonly string[] SpeedNames = Enum.GetNames(typeof(TimeSpeed));
+
         // 25 ticks: short enough to follow a fight.
         private const float MinHours = 0.01f;
         private const float MaxHours = 24f;
@@ -261,9 +263,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'speed'.");
             }
-            string[] names = allowPaused
-                ? new[] { "Paused", "Normal", "Fast", "Superfast", "Ultrafast" }
-                : new[] { "Normal", "Fast", "Superfast", "Ultrafast" };
+            string[] names = allowPaused ? SpeedNames : SpeedNames.Where(each => each != nameof(TimeSpeed.Paused)).ToArray();
             string name = names.FirstOrDefault(candidate => string.Equals(candidate, value.Trim(), StringComparison.OrdinalIgnoreCase));
             if (name == null)
             {

@@ -15,6 +15,7 @@ namespace RiMCP.Command
     internal static partial class SetupCommandService
     {
         private const int MaxRerollAttempts = 500;
+        private const int DefaultRerollAttempts = 100;
 
         public static BridgeResponse SetStartingPawns(BridgeRequest request, RouteMatch route)
         {
@@ -37,7 +38,7 @@ namespace RiMCP.Command
                     {
                         Slot = entry.Slot.Value,
                         Criteria = Criteria(entry),
-                        MaxAttempts = Math.Max(1, Math.Min(MaxRerollAttempts, entry.MaxAttempts ?? 100))
+                        MaxAttempts = Math.Max(1, Math.Min(MaxRerollAttempts, entry.MaxAttempts ?? DefaultRerollAttempts))
                     });
                 }
                 foreach (NameEntry name in body.Names ?? new NameEntry[0])
@@ -296,9 +297,9 @@ namespace RiMCP.Command
             foreach (SkillEntry skill in entry.Skills ?? new SkillEntry[0])
             {
                 SkillDef def = skill == null ? null : DefDatabase<SkillDef>.GetNamedSilentFail((skill.Skill ?? "").Trim());
-                if (def == null || !skill.Min.HasValue || skill.Min.Value < 0 || skill.Min.Value > 20)
+                if (def == null || !skill.Min.HasValue || skill.Min.Value < 0 || skill.Min.Value > SkillRecord.MaxLevel)
                 {
-                    throw new CommandException(HttpStatus.BadRequest, "Each skill needs a SkillDef name, such as Cooking, and min from 0 to 20.");
+                    throw new CommandException(HttpStatus.BadRequest, "Each skill needs a SkillDef name, such as Cooking, and min from 0 to " + SkillRecord.MaxLevel + ".");
                 }
                 criteria.Skills.Add(new PawnCriteria.SkillNeed { Skill = def, Min = skill.Min.Value, Passion = (Passion)ParseEnum<Passion>(skill.Passion, "passion", Passion.None) });
             }

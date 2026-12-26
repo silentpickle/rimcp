@@ -14,6 +14,8 @@ namespace RiMCP.Read
     // temperature, and how it has changed lately.
     internal sealed class FoodSummary
     {
+        private const int MaxUnforbidIds = 10;
+
         // Alert_LowFood's threshold.
         public const float LowPerColonist = 4f;
 
@@ -112,8 +114,8 @@ namespace RiMCP.Read
                     Dto.Field("tool", "designate"),
                     Dto.Field("arguments", Dto.Obj(Dto.Field("kind", "unforbid"),
                         Dto.Field("mapId", map.uniqueID.ToString()),
-                        Dto.Field("thingIds", ForbiddenIds.Take(10).ToArray()))),
-                    Dto.Field("remainingStacks", Math.Max(0, ForbiddenIds.Count - 10)))),
+                        Dto.Field("thingIds", ForbiddenIds.Take(MaxUnforbidIds).ToArray()))),
+                    Dto.Field("remainingStacks", Math.Max(0, ForbiddenIds.Count - MaxUnforbidIds)))),
                 Dto.Field("eatenPerDay", Math.Round(EatenPerDay, 1)),
                 Dto.Field("drainNowPerDay", Math.Round(DrainNowPerDay, 1)),
                 Dto.Field("daysLeft", EatenPerDay <= 0f ? null : (object)Math.Round(Stored.Total / EatenPerDay, 1)),

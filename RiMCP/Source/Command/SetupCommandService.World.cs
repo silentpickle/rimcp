@@ -137,7 +137,7 @@ namespace RiMCP.Command
                     MaxSettlementDistance = body.MaxSettlementDistance,
                     SettlementRelations = body.SettlementRelations == null ? null : new HashSet<FactionRelationKind>(body.SettlementRelations.Select(name => RequiredEnum<FactionRelationKind>(name, "settlementRelations"))),
                     AvoidEncroaching = body.AvoidEncroaching == true,
-                    Limit = Math.Max(1, Math.Min(50, body.Limit ?? 10))
+                    Limit = Math.Max(1, Math.Min(SiteCriteria.MaxLimit, body.Limit ?? SiteCriteria.DefaultLimit))
                 };
                 if (criteria.MinSettlementDistance < 0 || criteria.MaxSettlementDistance < 0 || criteria.MinSettlementDistance > criteria.MaxSettlementDistance)
                 {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using RiMCP.Shared;
+using RiMCP.UI;
 using Verse;
 
 namespace RiMCP.Settings
@@ -31,7 +32,7 @@ namespace RiMCP.Settings
         // Mods' right-click options and buttons, which RimMCP cannot check before they run.
         public bool AllowModActions = true;
         // Which agent changes show in game: 0 none, 1 decisions and notes, 2 every change.
-        public int AgentMessages = 1;
+        public int AgentMessages = AgentActivity.DecisionsAndNotes;
         // The agent cursor and the flash where agents act.
         public bool ShowWhereAgentsAct = true;
         // spawn_test_incident fires raids, traders and fires for testing. Off by default, and the
@@ -57,7 +58,7 @@ namespace RiMCP.Settings
             Scribe_Values.Look(ref UnattendedSetup, "unattendedSetup", false);
             Scribe_Values.Look(ref UnattendedPlay, "unattendedPlay", false);
             Scribe_Values.Look(ref AllowModActions, "allowModActions", true);
-            Scribe_Values.Look(ref AgentMessages, "agentMessages", 1);
+            Scribe_Values.Look(ref AgentMessages, "agentMessages", AgentActivity.DecisionsAndNotes);
             Scribe_Values.Look(ref ShowWhereAgentsAct, "showWhereAgentsAct", true);
             Scribe_Values.Look(ref AllowTestIncidents, "allowTestIncidents", false);
         }

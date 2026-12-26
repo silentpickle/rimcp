@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Verse;
 
 namespace RiMCP.Util
@@ -10,6 +12,12 @@ namespace RiMCP.Util
         public static bool Mentions(string text, string query)
         {
             return text != null && text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // "a, b, or c".
+        public static string AnyOf(ICollection<string> names)
+        {
+            return string.Join(", ", names.Take(names.Count - 1).ToArray()) + ", or " + names.Last();
         }
 
         // Why the game greys out a button or option.

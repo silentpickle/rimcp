@@ -13,7 +13,6 @@ namespace RiMCP.Command
         private const float MinIngredientSearchRadius = 3f;
         private const float UnlimitedIngredientSearchRadius = 100f;
         // The highest skill level, the top of Dialog_BillConfig's skill range slider.
-        private const int MaxAllowedSkill = 20;
 
         public static BridgeResponse SetBill(BridgeRequest request, RouteMatch route)
         {
@@ -187,9 +186,9 @@ namespace RiMCP.Command
             }
             int min = body.AllowedSkillMin.Value;
             int max = body.AllowedSkillMax.Value;
-            if (min < 0 || min > MaxAllowedSkill || max < 0 || max > MaxAllowedSkill || min > max)
+            if (min < 0 || min > SkillRecord.MaxLevel || max < 0 || max > SkillRecord.MaxLevel || min > max)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Allowed skill range must be within 0..20 and min must be less than or equal to max.");
+                throw new CommandException(HttpStatus.BadRequest, "Allowed skill range must be within 0.." + SkillRecord.MaxLevel + " and min must be less than or equal to max.");
             }
             settings.HasAllowedSkillRange = true;
             settings.AllowedSkillMin = min;

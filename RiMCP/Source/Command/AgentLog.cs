@@ -94,6 +94,7 @@ namespace RiMCP.Command
     // command did not describe. Nothing here may fail a call. Main thread only.
     internal static class AgentLog
     {
+        private const int MaxPosted = 500;
         public const int MaxEntries = 200;
         public const int MaxCells = 20;
         // The router's statuses: a busy game, and where refusals and failures start.
@@ -512,7 +513,7 @@ namespace RiMCP.Command
             {
                 posted[loadId] = client ?? "an agent";
                 postedOrder.Enqueue(loadId);
-                while (postedOrder.Count > 500)
+                while (postedOrder.Count > MaxPosted)
                 {
                     posted.Remove(postedOrder.Dequeue());
                 }

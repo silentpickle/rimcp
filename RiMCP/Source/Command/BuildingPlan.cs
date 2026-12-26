@@ -44,7 +44,7 @@ namespace RiMCP.Command
         private static void RequireWithinExpansionLimit(int count)
         {
             if (count > MaxExpandedPlacements)
-                throw new CommandException(HttpStatus.BadRequest, "Split plans larger than 256 expanded placements.");
+                throw new CommandException(HttpStatus.BadRequest, "Split plans larger than " + MaxExpandedPlacements + " expanded placements.");
         }
 
         // Columns come last, so walls anywhere in the request (partitions given after the
@@ -132,11 +132,11 @@ namespace RiMCP.Command
             int x = entry.X.Value, z = entry.Z.Value;
             int width = entry.Width ?? 1, height = entry.Height ?? 1;
             if (x < 0 || x > MaxShapeOrigin || z < 0 || z > MaxShapeOrigin || width < 1 || width > MaxShapeSide || height < 1 || height > MaxShapeSide)
-                throw new CommandException(HttpStatus.BadRequest, "Shape origin must be 0–1000 and dimensions 1–60.");
+                throw new CommandException(HttpStatus.BadRequest, "Shape origin must be 0–" + MaxShapeOrigin + " and dimensions 1–" + MaxShapeSide + ".");
             bool shell = entry.Shape == "perimeter";
             if (shell ? width < MinPerimeterSide || height < MinPerimeterSide :
                 entry.Shape != "line" || (width > 1 && height > 1) || entry.Sides != null || entry.Columns)
-                throw new CommandException(HttpStatus.BadRequest, "A perimeter needs at least 3x3. A line needs width or height 1 and cannot have sides or columns.");
+                throw new CommandException(HttpStatus.BadRequest, "A perimeter needs at least " + MinPerimeterSide + "x" + MinPerimeterSide + ". A line needs width or height 1 and cannot have sides or columns.");
             return new CellRect(x, z, width, height);
         }
 

@@ -37,7 +37,7 @@ namespace RiMCP.Command
         public static BridgeResponse Ok(CommandContext context, bool changed, object data, ReadRequest budget = null, string detailSection = null, string[] priorityFields = null)
         {
             var envelope = Dto.Obj(
-                Dto.Field("schemaVersion", "1"),
+                Dto.Field("schemaVersion", ReadEnvelope.SchemaVersion),
                 Dto.Field("loadId", GameContext.LoadId),
                 Dto.Field("tick", context.Tick),
                 Dto.Field("mapId", context.Map == null ? null : context.Map.uniqueID.ToString()),

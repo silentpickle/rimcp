@@ -12,6 +12,8 @@ namespace RiMCP.Read
 {
     internal static class PawnReadService
     {
+        internal const int MaxMedicineCarried = 3;
+
         // A need below this level is one the pawn is looking to satisfy.
         private const float SeekingLevel = 0.35f;
 
@@ -679,7 +681,7 @@ namespace RiMCP.Read
                     .ToArray()),
                 Dto.Field("medicineCarry", Dto.Obj(
                     Dto.Field("minCount", 0),
-                    Dto.Field("maxCount", 3),
+                    Dto.Field("maxCount", MaxMedicineCarried),
                     Dto.Field("medicineOptions", medicineGroup == null || medicineGroup.thingDefs == null ? new object[0] : medicineGroup.thingDefs
                         .OrderBy(def => def.defName)
                         .Select(def => ReadUtil.Def(def))

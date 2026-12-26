@@ -16,6 +16,9 @@ namespace RiMCP.Command
     internal static partial class GizmoService
     {
         private const string StepperTool = "set_stepper";
+        private const decimal MaxTarget = 1000000000m;
+        // The search for presses that reach a target gives up after this many different totals.
+        private const int MaxOffsetsTried = 12000;
         private static readonly Regex NumberAndUnit = new Regex(
             @"^([+\-−]?\s*\d{1,9}(?:[.,]\d{1,6})?)\s*([^\d]*)$", RegexOptions.CultureInvariant);
 
@@ -166,9 +169,9 @@ namespace RiMCP.Command
             StepperBody body = CommandUtil.ReadBody<StepperBody>(request);
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
             if (string.IsNullOrWhiteSpace(body.Revision) || string.IsNullOrWhiteSpace(body.Stepper) || !body.Target.HasValue ||
-                Math.Abs(body.Target.Value) > 1000000000m)
+                Math.Abs(body.Target.Value) > MaxTarget)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Give revision and stepper from list_gizmos, and a numeric target within ±1000000000.");
+                throw new CommandException(HttpStatus.BadRequest, "Give revision and stepper from list_gizmos, and a numeric target within ±" + MaxTarget + ".");
             }
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
@@ -279,7 +282,7 @@ namespace RiMCP.Command
                     {
                         continue;
                     }
-                    if (trace.Count >= 12000)
+                    if (trace.Count >= MaxOffsetsTried)
                     {
                         return null;
                     }

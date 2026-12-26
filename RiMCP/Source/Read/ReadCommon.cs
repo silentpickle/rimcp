@@ -216,7 +216,7 @@ namespace RiMCP.Read
 
     internal sealed class ReadEnvelope
     {
-        public string SchemaVersion = "1";
+        public const string SchemaVersion = "1";
         public int Tick;
         public string MapId;
         public bool Truncated;

@@ -8,6 +8,8 @@ namespace RiMCP.Read
 {
     internal static class ZoneReadService
     {
+        private const int MaxCells = 200;
+
         public static BridgeResponse ListZones(BridgeRequest request, RouteMatch route)
         {
             ReadContext context = ReadContext.FromMap(request);
@@ -113,8 +115,8 @@ namespace RiMCP.Read
 
             if (detail == ReadDetail.Full)
             {
-                dto["cells"] = record.Cells.Take(200).Select(ReadUtil.Cell).ToArray();
-                dto["cellsTruncated"] = record.CellCount > 200;
+                dto["cells"] = record.Cells.Take(MaxCells).Select(ReadUtil.Cell).ToArray();
+                dto["cellsTruncated"] = record.CellCount > MaxCells;
             }
             return dto;
         }

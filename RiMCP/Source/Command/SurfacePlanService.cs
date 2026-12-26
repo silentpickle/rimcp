@@ -10,6 +10,11 @@ namespace RiMCP.Command
 {
     internal static class SurfacePlanService
     {
+        private const int MaxSections = 50;
+        private const int MaxOrigin = 1000;
+        private const int MaxAwaitingExamples = 12;
+        private const int MaxVerdicts = 256;
+
         private enum Surface { Floor, SmoothFloor, SmoothWall, Roof }
 
         public static BridgeResponse PlaceFloor(BridgeRequest request, RouteMatch route) => Plan(request, Surface.Floor, "place_floor");
@@ -25,8 +30,8 @@ namespace RiMCP.Command
             if (body.Sections != null && (mode != Surface.Floor || body.Def != null || body.Smooth || body.Rects != null))
                 throw new CommandException(HttpStatus.BadRequest, "Use sections for a mixed floor, without top-level def, smooth or rects.");
             SectionBody[] specs = body.Sections ?? new SectionBody[] { body };
-            if (specs.Length == 0 || specs.Length > 50)
-                throw new CommandException(HttpStatus.BadRequest, "Give 1 to 50 floor sections.");
+            if (specs.Length == 0 || specs.Length > MaxSections)
+                throw new CommandException(HttpStatus.BadRequest, "Give 1 to " + MaxSections + " floor sections.");
             var taken = new HashSet<IntVec3>();
             var plans = new List<Section>();
             var signature = new List<object>();
@@ -34,8 +39,8 @@ namespace RiMCP.Command
             foreach (var spec in specs)
             {
                 if (spec?.Rects == null || spec.Rects.Length == 0 || spec.Rects.Any(r => r == null ||
-                    !(r.X >= 0 && r.X <= 1000 && r.Z >= 0 && r.Z <= 1000)))
-                    throw new CommandException(HttpStatus.BadRequest, "Give rectangles with x and z between 0 and 1000.");
+                    !(r.X >= 0 && r.X <= MaxOrigin && r.Z >= 0 && r.Z <= MaxOrigin)))
+                    throw new CommandException(HttpStatus.BadRequest, "Give rectangles with x and z between 0 and " + MaxOrigin + ".");
                 List<IntVec3> cells = CommandCells.FromRects(spec.Rects, context.Map, "rects", out int outside);
                 total += cells.Count + outside;
                 if (total > CommandCells.MaxCells)
@@ -145,7 +150,7 @@ namespace RiMCP.Command
                     {
                         sectionReady++;
                         Record(cell, waiting ? "awaitingSupport" : "ready");
-                        if (waiting && awaitingSupports.Count < 12)
+                        if (waiting && awaitingSupports.Count < MaxAwaitingExamples)
                             awaitingSupports.Add(PlanEvaluation.Verdict(index, cell, "awaitingSupport"));
                         continue;
                     }
@@ -156,7 +161,7 @@ namespace RiMCP.Command
                 void Record(IntVec3 cell, string status, string reason = null)
                 {
                     if (verdicts == null) return;
-                    if (verdicts.Count == 256) omittedVerdicts++;
+                    if (verdicts.Count == MaxVerdicts) omittedVerdicts++;
                     else verdicts.Add(PlanEvaluation.Verdict(index, cell, status, reason));
                 }
                 ready += sectionReady;

@@ -330,7 +330,7 @@ namespace RiMCP.Command
             string name = StoragePriorities.FirstOrDefault(candidate => string.Equals(candidate, requested.Trim(), StringComparison.OrdinalIgnoreCase));
             if (name == null)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'priority' must be Low, Normal, Preferred, Important, or Critical.");
+                throw new CommandException(HttpStatus.BadRequest, "Field 'priority' must be " + GameText.AnyOf(StoragePriorities) + ".");
             }
             settings.Priority = (StoragePriority)Enum.Parse(typeof(StoragePriority), name);
         }

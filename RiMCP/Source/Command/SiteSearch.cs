@@ -15,6 +15,9 @@ namespace RiMCP.Command
     // shows. Only the surface layer is searched, by each tile's primary biome.
     internal sealed class SiteCriteria
     {
+        public const int DefaultLimit = 10;
+        public const int MaxLimit = 50;
+
         public HashSet<string> Biomes;
         public HashSet<string> Hilliness;
         public bool? River;
@@ -32,7 +35,7 @@ namespace RiMCP.Command
         public HashSet<FactionRelationKind> SettlementRelations;
         // No settlement that would lose goodwill over the colony, as the game's settle warning checks.
         public bool AvoidEncroaching;
-        public int Limit = 10;
+        public int Limit = DefaultLimit;
 
         public bool NeedsSettlements
         {

@@ -271,7 +271,7 @@ namespace RiMCP.Command
         // preview_fight's shot row for a refused attack, or null for anything else.
         private static object RefusedShot(PawnOrder order, Pawn pawn, LocalTargetInfo target, string outcome)
         {
-            if (order.Name != "attack" || outcome != "rejected" || !target.HasThing || !pawn.Spawned || !target.Thing.Spawned || pawn.Map != target.Thing.Map)
+            if (order.Name != "attack" || outcome != RejectedOutcome || !target.HasThing || !pawn.Spawned || !target.Thing.Spawned || pawn.Map != target.Thing.Map)
             {
                 return null;
             }
@@ -356,7 +356,7 @@ namespace RiMCP.Command
             reason = MenuRefusal(order, pawn, target, map, out option);
             if (reason != null)
             {
-                return "rejected";
+                return RejectedOutcome;
             }
             string question = order.Question(pawn, target.Thing);
             if (queue)
@@ -364,7 +364,7 @@ namespace RiMCP.Command
                 reason = Enqueue(order, pawn, target, question);
                 if (reason != null)
                 {
-                    return "rejected";
+                    return RejectedOutcome;
                 }
             }
             else
@@ -475,7 +475,7 @@ namespace RiMCP.Command
                 return "jobIssued";
             }
             reason = "The pawn did not take the job.";
-            return "rejected";
+            return RejectedOutcome;
         }
 
         // The options the menu would show for this click, gathered with the order's provider as the

@@ -615,7 +615,7 @@ namespace RiMCP.Command
             bool settled = !LongEventHandler.AnyEventNowOrWaiting && !OperationRunner.ReplacingGame && Current.ProgramState != ProgramState.MapInitializing;
             Game game = settled ? Current.Game : null;
             Dictionary<string, object> envelope = Dto.Obj(
-                Dto.Field("schemaVersion", "1"),
+                Dto.Field("schemaVersion", ReadEnvelope.SchemaVersion),
                 Dto.Field("loadId", game == null ? null : GameContext.LoadId),
                 Dto.Field("tick", game != null && Current.ProgramState == ProgramState.Playing ? (object)Find.TickManager.TicksGame : null),
                 Dto.Field("programState", Current.ProgramState.ToString()),
