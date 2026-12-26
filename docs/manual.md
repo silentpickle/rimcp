@@ -425,6 +425,19 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `ideoligionId` to convert to. `slaveInteraction` sets a slave's: `NoInteraction`, `Suppress`, `Imprison`
   (which needs a prisoner bed), `Emancipate` or `Execute`. Killing one is refused until `accept: true`. `get_pawn`
   shows a prisoner's `resistance` and `will`, and a slave's `suppressionPercent` and `rebellionMtbDays`.
+- **Beds and owners:** `list_buildings` with `category: "bed"` tells of each bed who owns it (`ownership`) and who it is
+  for (`bed`: `colonist`, `slave`, `prisoner` or `animal`, and `medical`, `babies` or `occupants` where they apply).
+  `ownership.freeSlots` is how many owners `assign_owner` can add; `bed.free` is how many more would lie down there
+  without an order. An unowned double bed has two free slots, but only one newcomer takes it by themselves.
+  `freeFor` lists only places with room. Give it a kind: `colonist` (a healthy newcomer), `slave`, `prisoner`, `baby`,
+  `animal`, or `patient` for someone who needs a medical bed. Or give it a pawn's id, which finds thrones, graves and
+  other owned buildings too. Each row then has `freeFor.how`: `owns` (already theirs), `assign` (`assign_owner` can give
+  it to them) or `byThemselves` (they would use it, though `assign_owner` can't give it to them). `freeFor.problems` says
+  what is wrong with it: `outsideAllowedArea`, `sharedWithNonPartner`, `ideoligionForbids`, `wrongType`, `burning` or
+  `noAir`. A kind can't weigh body size, partners or ideoligion, so check with the id once you know who it is. For who
+  has no bed, call `list_pawns` with `fields: ["id","name","owns"]`: `owns` holds the ids of a pawn's `bed`, `throne`,
+  `grave`, `meditationSpot` and `deathrestCasket`. The game's own alert for missing beds stops after day 30, so look
+  after someone joins.
 - **Babies:** `babyFeeder` with `feederId` and `mode` says who feeds a baby: `Never`, as `Childcare` work, or
   `Urgent`, at once. `babyFood` with `foodDefName` and `enabled` allows a food or not. `get_pawn` with
   `include: ["assignments"]` lists under `feeding` who differs from `Childcare` and which foods are off.
@@ -672,7 +685,7 @@ pick the patient with `answer_dialog`.
 `set_zone` creates, grows, shrinks, renames or deletes a stockpile or growing zone. `set_storage` sets
 a stockpile's or shelf's priority and what it accepts. `set_growing_zone` chooses the crop and reports
 why nothing grows (night rest, season, no grower). `list_zones`, `get_zone` and `list_resources` read
-them. `assign_owner` assigns beds, thrones and other owned buildings.
+them. `assign_owner` assigns [beds, thrones and other owned buildings](#work-schedules-and-areas).
 
 `set_zone` with `kind: "plan"` draws planning marks, which order nothing: they show the player where
 something is meant to go. `list_zones` with `include: ["plans"]` lists the marks on the map, the
