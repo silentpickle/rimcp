@@ -18,6 +18,15 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
   commit. Small.
 
+### The fire watch throws once each time a game closes
+
+- **Where:** `RiMCP/Source/Read/FireStages.cs`, `FireHistory.Update`.
+- **What:** on the frame after `leave_game`, the program state is still `Playing` but `Current.Game` is null, so its own guard,
+  `Find.TickManager == null`, throws a `NullReferenceException`. Seen twice on 26 December 2026, once for each return to the main menu.
+- **Why it matters:** the rest of that frame's updates are skipped, waiting requests among them, and `Player.log` gets an
+  error with our name on it. Nothing else was seen to go wrong.
+- **Fix:** check `Current.Game == null` instead. Small.
+
 ## Not doable yet
 
 ### Piloting a gravship
