@@ -75,6 +75,7 @@ namespace RiMCP.Read
             Page<BuildableDef> page = new Page<BuildableDef>(ArchitectMenu.Offered(category).Where(def => MatchesQuery(def, query)), context.Request);
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("architect", category),
+                Dto.Field("orders", context.Request.Cursor == 0 ? ArchitectOrders.Rows(category, query) : null),
                 Dto.Field("defs", page.Items.Select(ArchitectMenu.Row).ToArray())), page.Truncated, page.NextCursor, "defs");
         }
 

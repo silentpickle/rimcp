@@ -65,7 +65,7 @@ namespace RiMCP.Command
             string given = view?.GiveBackTool();
             if (given != null)
             {
-                data["toolPutAway"] = "This gave the player's mouse the tool '" + given + "', which agents cannot use, so it was put away again. set_area paints areas; set_zone, designate and place_blueprint cover the rest.";
+                data["toolPutAway"] = "This gave the player's mouse the tool '" + given + "', which agents cannot use, so it was put away again. set_area paints areas, set_zone draws zones and plans, place_blueprint and place_floor build, and designate gives any other order of the Architect menu.";
             }
         }
 

@@ -9,10 +9,13 @@ using Verse;
 
 namespace RiMCP.Command
 {
-    // Map orders on things, through the game's own designators so their checks apply.
+    // Map orders on things and cells, through the game's own designators so their checks apply. The kinds in the table
+    // here have short names, rules and replies of their own; any other order of the game's menu goes by its class.
+    // Why: docs/DESIGN.md#any-order-of-the-architect-menu
     internal static class DesignationCommandService
     {
         private const int MaxTargets = 300;
+        private const string InCareReason = "The colony's own people and animals, its guests and its prisoners are taken by thingIds only.";
 
         private static readonly DesignationKind[] Kinds =
         {
@@ -125,36 +128,66 @@ namespace RiMCP.Command
         public static BridgeResponse Designate(BridgeRequest request, RouteMatch route)
         {
             DesignateBody body = CommandUtil.ReadBody<DesignateBody>(request);
-            DesignationKind kind = RequireKind(body.Kind);
+            string name = OrderNames.Require(body.Kind);
+            DesignationKind kind = Kinds.FirstOrDefault(candidate => candidate.Name == name);
             bool byIds = RequireOneTargetList(body);
+            if (kind != null)
+            {
+                MenuOrder.RefuseColor(body.Color);
+            }
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireCurrentMap(context);
-            ThingDef defFilter = string.IsNullOrWhiteSpace(body.DefName) ? null : CommandUtil.ResolveDef<ThingDef>(body.DefName, "defName", "Thing");
-            DesignationRun run = new DesignationRun(kind, kind.Designator(), context.Map, defFilter);
-
-            AgentLog.About(Designated(kind.Name, null, false));
-            if (byIds)
-            {
-                run.ByIds(body.ThingIds);
-            }
-            else
-            {
-                run.InRects(body.Rects);
-            }
-            run.Log();
-            return run.Reply(context);
+            return kind == null ? GiveMenuOrder(context, name, body, byIds) : GiveKind(context, kind, body, byIds);
         }
 
-        private static DesignationKind RequireKind(string name)
+        private static BridgeResponse GiveKind(CommandContext context, DesignationKind kind, DesignateBody body, bool byIds)
         {
-            string wanted = name == null ? null : name.Trim();
-            DesignationKind kind = Kinds.FirstOrDefault(candidate => string.Equals(candidate.Name, wanted, StringComparison.OrdinalIgnoreCase));
-            if (kind == null)
+            DesignationRun run = new DesignationRun(kind, kind.Designator(), context.Map, DefFilter(body));
+            AgentLog.About(kind.Asked(null));
+            run.Mark(body, byIds);
+            run.Log();
+            return run.Reply(context, new Dictionary<string, object>());
+        }
+
+        // An order that goes by its class. Over rectangles it marks cells or the things in them, as its tool does.
+        private static BridgeResponse GiveMenuOrder(CommandContext context, string name, DesignateBody body, bool byIds)
+        {
+            MenuOrder order = ArchitectOrders.Require(name);
+            AgentLog.About(order.Label);
+            order.RequireTargets(byIds, body.DefName);
+            order.SetColor(body.Color);
+            if (!byIds && order.TakesCells)
             {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'kind' must be one of: " + string.Join(", ", Kinds.Select(candidate => candidate.Name).ToArray()) + ".");
+                CellOrderRun cells = new CellOrderRun(order, context.Map);
+                Dictionary<string, object> besides = order.Give(() => cells.InRects(body.Rects), () => cells.Unfinished);
+                cells.Log();
+                return cells.Reply(context, besides);
             }
-            return kind;
+            DesignationRun things = new DesignationRun(KindOf(order), order.Tool, context.Map, DefFilter(body));
+            Dictionary<string, object> more = order.Give(() => things.Mark(body, byIds), () => things.Applied > 0);
+            things.Log();
+            return things.Reply(context, more);
+        }
+
+        // Unlike cancel's, its marks can be there already, and the game refuses an order it has.
+        private static DesignationKind KindOf(MenuOrder order)
+        {
+            return new DesignationKind
+            {
+                Name = order.Name,
+                Order = order,
+                Targets = ThingRequestGroup.Everything,
+                IsCandidate = (thing, tool) => order.Concerns(thing),
+                IsSatisfied = (thing, tool) => OrderMarks.Holds(order, thing),
+                Refusal = thing => OrderReasons.Of(order, thing) ?? OrderReasons.Unsaid,
+                TakesDown = order.TakesDown
+            };
+        }
+
+        private static ThingDef DefFilter(DesignateBody body)
+        {
+            return string.IsNullOrWhiteSpace(body.DefName) ? null : CommandUtil.ResolveDef<ThingDef>(body.DefName, "defName", "Thing");
         }
 
         // True when the request names things by id, false when it gives rectangles; an empty list counts as not given.
@@ -206,6 +239,12 @@ namespace RiMCP.Command
             }
             designator.DesignateThing(thing);
             return "applied";
+        }
+
+        private static bool InColonyCare(Thing thing)
+        {
+            Pawn pawn = thing as Pawn;
+            return pawn != null && !pawn.Dead && (pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer);
         }
 
         private static bool Forbiddable(Thing thing)
@@ -302,7 +341,7 @@ namespace RiMCP.Command
             private readonly List<string> refusals = new List<string>();
             // Cells whose own orders, on the floor or on unexplored rock, were taken back.
             private List<IntVec3> cleared = new List<IntVec3>();
-            private int applied, satisfied, rejected, outside, skipped;
+            private int applied, satisfied, rejected, outside, skipped, leftOut;
 
             public DesignationRun(DesignationKind kind, Designator designator, Map map, ThingDef defFilter)
             {
@@ -313,8 +352,23 @@ namespace RiMCP.Command
                 power = kind.TakesDown ? new PowerRemoval(map) : null;
             }
 
+            public int Applied
+            {
+                get { return applied; }
+            }
+
+            public void Mark(DesignateBody body, bool byIds)
+            {
+                if (byIds)
+                {
+                    ByIds(body.ThingIds);
+                    return;
+                }
+                InRects(body.Rects);
+            }
+
             // Each distinct id once, in the order given; ids not found among the kind's visible targets are rejected.
-            public void ByIds(string[] thingIds)
+            private void ByIds(string[] thingIds)
             {
                 List<string> ids = thingIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
                 if (ids.Count > MaxTargets)
@@ -381,7 +435,16 @@ namespace RiMCP.Command
 
             private bool IsRectTarget(Thing thing)
             {
-                return thing.Spawned && kind.IsCandidate(thing, designator) && OtherDef(thing.def, defFilter) == null;
+                return thing.Spawned && kind.IsCandidate(thing, designator) && OtherDef(thing.def, defFilter) == null && (kind.Order == null || Free(thing));
+            }
+
+            // Whether a rectangle may take it for an order of the menu. After a fight one to strip the enemy covers the
+            // colony's own wounded too, whom the game's tool takes as well.
+            private bool Free(Thing thing)
+            {
+                bool cared = InColonyCare(thing);
+                leftOut += cared ? 1 : 0;
+                return !cared && PlayerSight.Sees(map, thing);
             }
 
             private void Record(string id, Thing thing)
@@ -433,7 +496,7 @@ namespace RiMCP.Command
             public void Log()
             {
                 string asked = considered.Count == 0 ? null : AgentLog.Count(considered, TargetNoun(kind));
-                AgentLog.Counted(Designated(kind.Name, Ordered(), true), Designated(kind.Name, asked, false), applied + cleared.Count, satisfied, rejected,
+                AgentLog.Counted(kind.Did(Ordered()), kind.Asked(asked), applied + cleared.Count, satisfied, rejected,
                     string.Join("; ", refusals.ToArray()), designated, AgentLog.Cells(map, cleared));
             }
 
@@ -449,25 +512,32 @@ namespace RiMCP.Command
                 return designated.Count == 0 ? cells : things + " and " + cells;
             }
 
-            public BridgeResponse Reply(CommandContext context)
+            // more is what giving the order added to the reply, such as the game's messages.
+            public BridgeResponse Reply(CommandContext context, Dictionary<string, object> more)
             {
                 Dictionary<string, object> warning = power?.Warning(ordered);
-                return CommandEnvelope.Ok(context, applied + cleared.Count > 0, Dto.Obj(
+                Dictionary<string, object> data = Dto.Obj(
                     Dto.Field("kind", kind.Name),
+                    Dto.Field("label", kind.Order?.Label),
                     Dto.Field("applied", applied),
                     Dto.Field("alreadySatisfied", satisfied),
                     Dto.Field("rejectedCount", rejected),
                     Dto.Field("results", results.ToArray()),
                     Dto.Field("cells", cleared.Count > 0 ? Dto.Obj(Dto.Field("applied", cleared.Count)) : null),
                     Dto.Field("notProcessed", skipped > 0 ? (object)skipped : null),
+                    Dto.Field("leftOut", leftOut > 0 ? Dto.Obj(Dto.Field("count", leftOut), Dto.Field("reason", InCareReason)) : null),
                     Dto.Field("outsideMap", outside > 0 ? (object)outside : null),
-                    Dto.Field("warnings", warning == null ? null : new object[] { warning })));
+                    Dto.Field("warnings", warning == null ? null : new object[] { warning }));
+                more.ToList().ForEach(each => data[each.Key] = each.Value);
+                return CommandEnvelope.Ok(context, applied + cleared.Count > 0, data);
             }
         }
 
         private sealed class DesignationKind
         {
             public string Name;
+            // For an order that goes by its class; null for the kinds with a short name.
+            public MenuOrder Order;
             public ThingRequestGroup Targets;
             public Func<Designator> Designator;
             public Func<Thing, Designator, bool> IsCandidate;
@@ -477,6 +547,17 @@ namespace RiMCP.Command
             public bool TakesDown;
             // Over rectangles it also takes back the orders on the cells themselves.
             public bool TakesCellMarks;
+
+            // The agent log's line for what was asked, things being null when none were found.
+            public string Asked(string things)
+            {
+                return Order == null ? Designated(Name, things, false) : things == null ? Order.Label : Order.Label + ": " + things;
+            }
+
+            public string Did(string things)
+            {
+                return Order == null ? Designated(Name, things, true) : Order.Label + ": " + things;
+            }
         }
 
         [DataContract]
@@ -496,6 +577,9 @@ namespace RiMCP.Command
 
             [DataMember(Name = "defName")]
             public string DefName { get; set; }
+
+            [DataMember(Name = "color")]
+            public string Color { get; set; }
         }
     }
 }

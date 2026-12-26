@@ -20,7 +20,8 @@ internal static partial class Program
         { "Mine", TargetType.Cell }, { "MineVein", TargetType.Cell }, { "SmoothWall", TargetType.Cell }, { "SmoothFloor", TargetType.Cell },
         { "RemoveFloor", TargetType.Cell }, { "RemoveFoundation", TargetType.Cell }, { "PaintFloor", TargetType.Cell }, { "RemovePaintFloor", TargetType.Cell },
         { "PaintBuilding", TargetType.Thing }, { "RemovePaintBuilding", TargetType.Thing }, { "Strip", TargetType.Thing }, { "Uninstall", TargetType.Thing },
-        { "Deconstruct", TargetType.Thing }, { "Haul", TargetType.Thing }
+        { "Deconstruct", TargetType.Thing }, { "Haul", TargetType.Thing }, { "Hunt", TargetType.Thing }, { "Tame", TargetType.Thing }, { "Open", TargetType.Thing },
+        { "EjectFuel", TargetType.Thing }, { "ExtractTree", TargetType.Thing }, { "ExtractSkull", TargetType.Thing }, { "FillIn", TargetType.Thing }
     };
 
     private static void RegisterCellMarkChecks()
@@ -66,7 +67,11 @@ internal static partial class Program
     // PlaceMap with room for marks, on its cells and on its things.
     private static Map MarkMap()
     {
-        Map map = PlaceMap();
+        return AddMarks(PlaceMap());
+    }
+
+    private static Map AddMarks(Map map)
+    {
         DesignationManager marks = (DesignationManager)FormatterServices.GetUninitializedObject(typeof(DesignationManager));
         SetHidden(marks, typeof(DesignationManager), "map", map);
         SetHidden(marks, typeof(DesignationManager), "designationsAtCell", new List<Designation>[PlaceMapSide * PlaceMapSide]);
@@ -92,11 +97,11 @@ internal static partial class Program
     {
         var mark = new Designation(thing, def, color) { designationManager = map.designationManager };
         var things = (Dictionary<Thing, List<Designation>>)Hidden(map.designationManager, "thingDesignations");
-        if (!things.ContainsKey(thing))
+        if (!things.TryGetValue(thing, out List<Designation> marks))
         {
-            things[thing] = new List<Designation>();
+            things[thing] = marks = new List<Designation>();
         }
-        things[thing].Add(mark);
+        marks.Add(mark);
         map.designationManager.designationsByDef[def].Add(mark);
         return mark;
     }
@@ -146,9 +151,9 @@ internal static partial class Program
         run.GetType().GetMethod("InRects").Invoke(run, new object[] { Strip(width) });
         run.GetType().GetMethod("Log").Invoke(run, null);
         object context = FormatterServices.GetUninitializedObject(mod.GetType("RiMCP.Command.CommandContext", true));
-        object response = run.GetType().GetMethod("Reply").Invoke(run, new[] { context });
+        object response = run.GetType().GetMethod("Reply").Invoke(run, new object[] { context, new Dictionary<string, object>() });
         EndCall(Ok, null, Field<bool>(response, "Changed"));
-        var envelope = Json.Deserialize<Dictionary<string, object>>(Field<string>(response, "Body"));
+        var envelope = Envelope(response);
         object entry = LogEntries().Single();
         return "changed=" + envelope["changed"] + " " + Json.Serialize(envelope["data"]) + " log=" + Field<string>(entry, "Outcome") + "|" + Field<string>(entry, "Line");
     }

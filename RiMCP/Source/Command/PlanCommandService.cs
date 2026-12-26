@@ -72,13 +72,8 @@ namespace RiMCP.Command
 
         private static ColorDef ColorNamed(string name)
         {
-            List<ColorDef> colors = Designator_Plan_Add.Colors.ToList();
-            ColorDef color = name == null ? colors.FirstOrDefault() : colors.FirstOrDefault(each => string.Equals(each.defName, name.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (color == null)
-            {
-                throw new CommandException(HttpStatus.BadRequest, "Field 'color' must be one of " + string.Join(", ", colors.Select(each => each.defName).ToArray()) + ".");
-            }
-            return color;
+            ColorDef usual = name == null ? Designator_Plan_Add.Colors.FirstOrDefault() : null;
+            return usual ?? CommandUtil.RequireColor(name, Designator_Plan_Add.Colors);
         }
 
         private static Plan Require(Map map, string id)

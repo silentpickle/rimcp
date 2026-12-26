@@ -274,7 +274,7 @@ namespace RiMCP.Command
                 origin.Unsupported = origin.AsksTarget ? null
                     : command is Designator_Build || command is Designator_Dropdown
                         ? "It starts placing a building on the player's screen; place it with place_blueprint."
-                        : "A designator button: use designate.";
+                        : OrderNames.ButtonRefusal(command.GetType());
                 return origin;
             }
             string reason;
