@@ -91,7 +91,7 @@ off. Agents see only the tools that are on, and their tool list updates when you
 | Diagnostics | `diagnostics` | Read loaded mods, the game log, and game options; export reference data; with **Test incidents** on, fire test incidents. |
 | Time | `time` | Pause, set the speed, and advance time. |
 | Administration | `administration` | Work priorities, assignments, policies, bills, zones, storage, areas, owners, building toggles and thermostats, research, animal training, starting rituals. |
-| Orders | `orders` | Forbid, haul, cut, harvest, mine, deconstruct, cancel; animal designations; blueprints, floors, roofs; caravan departure and routes; trading. |
+| Orders | `orders` | Forbid, haul, cut, harvest, mine, deconstruct, cancel and the Architect menu's other orders; animal designations; blueprints, floors, roofs; caravan departure and routes; trading. |
 | Pawn control | `pawnControl` | Draft pawns and give direct orders; right-click options; pressing buttons and steppers. |
 | Decisions | `decisions` | Answer letters and quest offers; tell the player things. |
 | Game settings | `gameSettings` | Storyteller, difficulty, and global game options. |
@@ -480,8 +480,29 @@ outer wall during a heat wave or cold snap.
 
 - `designate` forbids, unforbids, hauls, cuts, harvests, chops, mines, deconstructs, uninstalls or cancels, by
   thing IDs or by rectangles (optionally one def). Unexplored cells are never mined.
+- `designate` also gives every other order of the Architect menu, and those the game shows on a selected thing, mods'
+  included. `kind` is the order's name: `{"kind": "RemoveFloor", "rects": [{"x": 40, "z": 52, "width": 6, "height": 4}]}`.
+  `search_defs` with `architect: "Floors"` lists the orders of that page under `orders`, and `architect: "Orders"` adds
+  those shown only on a selected thing. Each row says what it `takes` (`rects`, `thingIds`), whether it `needs` a `color`,
+  and in `reverse` what undoes it: `cancel` until it is done, and then the others named. `useInstead` names the tool to
+  use for areas, zones, plans, roofs, and slaughtering or releasing animals.
+  - An order on cells answers with counts, and with `refusals`: each reason, how many cells, and the first ten.
+  - `RemoveFloor` takes up a laid floor. Take back a planned floor with `cancel`. To change a floor, lay the new one
+    over it with `place_floor`: the builders take up the old one.
+  - `RemoveFoundation` takes up a bridge, with any floor laid on it. No tool builds a bridge yet.
+  - `PaintFloor` and `PaintBuilding` need a `color`, such as `Structure_BlueSky`, and dye in stock. A floor marked to be
+    painted can't be ordered bare until that is cancelled.
+  - `Claim` acts at once. If the game makes the home area by itself, it grows around each claimed building.
+  - `Strip`, and any other order here on things, passes over the colony's own people and animals, its guests and its
+    prisoners in a rectangle, and counts them in `leftOut`. Name them by `thingIds`.
+  - `Open` and `Adopt` take `thingIds` only. Adopting a baby that has no name yet brings a letter, given in `letters`:
+    name the baby with `answer_letter` before it runs out.
+  - `gameSays` has the game's own warnings, such as that nobody is set to hunt. A mod's order may open a window, which
+    comes back in `dialogs`.
+- `cancel` over rectangles also takes back orders on the cells themselves (floors to take up, smooth or paint) and counts
+  those cells in `cells`. Leave out `defName` for that.
 - Conduits, generators, batteries and power switches carry power to whatever is beyond them, and a
-  generator does even while switched off. `designate` with `deconstruct` or `uninstall` warns
+  generator does even while switched off. `designate` with `deconstruct`, `uninstall` or `DeconstructConduit` warns
   (`cutsPower`) when taking something down splits a grid or leaves other buildings with no power, only batteries, or too
   little, and lists them. The order is already given: lay a conduit around it before colonists get
   there, or `cancel` it.
@@ -956,7 +977,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
 - `search_defs` and `get_def` read loaded definitions, mods' included. `get_info` reads info-card
   stats for a def or a live thing; `include: ["explanations"]` adds the game's stat reports.
 - `search_defs` with `architect: "Furniture"` lists what that category of the Architect menu offers to
-  build now, each with its fixed `cost`, and `material` for how much of a material of choice. `variants`
+  build now, each with its fixed `cost`, and `material` for how much of a material of choice, and the page's orders for
+  `designate` in `orders`. `variants`
   names the versions the colony's ideoligions have as their own; `place_blueprint` takes one by `ideoligion`.
 - `export_reference` writes the building catalog, the research tree with what each project unlocks,
   setup lists, trait degrees, work types and xenotypes as JSON under the game's save-data folder.
