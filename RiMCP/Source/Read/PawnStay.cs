@@ -19,6 +19,7 @@ namespace RiMCP.Read
         private const string Held = "heldForQuest";
         private const string Guest = "questGuest";
         private const string GuestsDepart = "guestsDepart";
+        private const string ShuttleArrives = "shuttleArrives";
         private static readonly FieldInfo WaitStarted = typeof(ShipJob_WaitTime).GetField("startTick", BindingFlags.Instance | BindingFlags.NonPublic);
 
         // The first kind that one of the quest's parts makes them.
@@ -31,7 +32,7 @@ namespace RiMCP.Read
         };
 
         // What ends the stay, first match first.
-        private static readonly Func<Visit, End>[] Ends = { ShipLeaves, WalksOut, ShipArrives, TimeIsUp };
+        private static readonly Func<Visit, End>[] Ends = { ShipLeaves, WalksOut, ShipLands, ShipArrives, TimeIsUp };
 
         // Every step of the game's visits that takes people off the map.
         private static readonly Type[] WaysOut =
@@ -129,7 +130,13 @@ namespace RiMCP.Read
 
         private static End ShipLeaves(Visit visit)
         {
-            return visit.Ship == null ? null : new End("shuttleLeaves", visit.Quest, ShipTicks(visit.Ship, visit.Quest));
+            return visit.Ship == null || !QuestPeople.IsWaiting(visit.Ship) ? null : new End("shuttleLeaves", visit.Quest, ShipTicks(visit.Ship, visit.Quest));
+        }
+
+        // The countdown to its arrival ends when it comes into sight, a moment before it is down.
+        private static End ShipLands(Visit visit)
+        {
+            return visit.Ship == null || !QuestPeople.IsLanding(visit.Ship) ? null : new End(ShuttleArrives, visit.Quest, null);
         }
 
         // How long a landed ship still waits: an alert counts it down, or a letter said how long it would.
@@ -167,7 +174,7 @@ namespace RiMCP.Read
         private static End ShipArrives(Visit visit)
         {
             QuestPart_ShuttleDelay shuttle = visit.Parts.OfType<QuestPart_ShuttleDelay>().FirstOrDefault(part => part.State == QuestPartState.Enabled);
-            return shuttle == null ? null : new End("shuttleArrives", shuttle.quest, shuttle.TicksLeft);
+            return shuttle == null ? null : new End(ShuttleArrives, shuttle.quest, shuttle.TicksLeft);
         }
 
         private static End TimeIsUp(Visit visit)

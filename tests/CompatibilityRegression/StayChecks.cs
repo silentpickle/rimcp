@@ -23,6 +23,7 @@ internal static partial class Program
     private const int GuestVisitTicks = 60000;
     private const int LoanTicks = 480000;
     private const int StrangerLimit = 30000;
+    private const sbyte ThingOffMap = -1;
     private const float QuestMood = 0.35f;
     private const float LowerMood = 0.25f;
     private const double QuestMoodShown = 0.35;
@@ -58,6 +59,7 @@ internal static partial class Program
         Test("LO17_mood_floor", CheckMoodFloor);
         Test("LO18_hidden_quest", CheckHiddenQuest);
         Test("LO19_waiting_stranger", CheckWaitingStranger);
+        Test("LO20_shuttle_landing", CheckShuttleLanding);
     }
 
     // The quest's own delay, whose end sends them away and which the Quests tab counts down.
@@ -122,6 +124,23 @@ internal static partial class Program
             Check(stay.Ends() == "shuttleLeaves" + StayNoTicks, "a wait that has not begun");
             ship.curJob = Blank<ShipJob_WaitForever>();
             Check(stay.Ends() == "shuttleArrives" + StayTicks, "a ship that waits for ever is no deadline: " + stay.Ends());
+        });
+    }
+
+    // On its way down the ship is no building yet, and the countdown to its arrival is over.
+    private static void CheckShuttleLanding()
+    {
+        WithStayGame(stay =>
+        {
+            stay.Keep(ExtraFactionType.HomeFaction);
+            TransportShip ship = stay.Ship(ShipWaitTicks, ShipWaited, stay.Person);
+            ship.curJob = Blank<ShipJob_Arrive>();
+            SetSightField(ship.shipThing, "mapIndexOrState", ThingOffMap);
+            Check(stay.Ends() == "shuttleArrives" + StayNoTicks, "a ship coming down: " + stay.Ends());
+            ship.ShuttleComp.requiredPawns.Clear();
+            Check(stay.Ends() == "questEnds" + StayNoTicks, "someone else's ship: " + stay.Ends());
+            ship.shipThing = null;
+            Check(stay.Ends() == "questEnds" + StayNoTicks, "a ship with nothing to land: " + stay.Ends());
         });
     }
 

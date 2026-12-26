@@ -22,13 +22,13 @@ namespace RiMCP.Read
         };
 
         private readonly ILookup<Pawn, QuestPart> parts;
-        private readonly TransportShip[] waiting;
+        private readonly TransportShip[] ships;
 
         private QuestPeople(IEnumerable<QuestPart> parts, IEnumerable<TransportShip> ships)
         {
             this.parts = parts.SelectMany(part => Named(part).Select(pawn => new KeyValuePair<Pawn, QuestPart>(pawn, part)))
                 .ToLookup(pair => pair.Key, pair => pair.Value);
-            waiting = ships.Where(ship => ship.ShipExistsAndIsSpawned && ship.curJob is ShipJob_WaitTime && ship.ShuttleComp != null).ToArray();
+            this.ships = ships.Where(ship => (IsWaiting(ship) || IsLanding(ship)) && ship.ShuttleComp != null).ToArray();
         }
 
         public static QuestPeople Now()
@@ -63,10 +63,20 @@ namespace RiMCP.Read
             return parts[pawn].Any(part => part.quest.State == QuestState.Ongoing);
         }
 
-        // The landed ship that waits for this pawn for a set time.
+        // The ship that has come for this pawn: landed and waiting for a set time, or on its way down.
         public TransportShip ShipFor(Pawn pawn)
         {
-            return waiting.FirstOrDefault(ship => ship.ShuttleComp.requiredPawns.Contains(pawn));
+            return ships.FirstOrDefault(ship => ship.ShuttleComp.requiredPawns.Contains(pawn));
+        }
+
+        public static bool IsWaiting(TransportShip ship)
+        {
+            return ship.ShipExistsAndIsSpawned && ship.curJob is ShipJob_WaitTime;
+        }
+
+        public static bool IsLanding(TransportShip ship)
+        {
+            return ship.shipThing != null && ship.curJob is ShipJob_Arrive;
         }
 
         public QuestPart_LendColonistsToFaction LoanOf(Pawn pawn)
