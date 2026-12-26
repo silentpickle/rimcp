@@ -6,6 +6,21 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- `designate` takes any order the Architect menu or a selected thing offers, a mod's included, by its class name: `RemoveFloor`, `RemoveFoundation` (bridges), `SmoothSurface`, `PaintFloor` and `PaintBuilding` (with `color`), `RemovePaint`, `Claim`, `Strip`, `Open`, `Hunt`, `Tame`, `MineVein`, `EjectFuel`, `ExtractTree` and more. Orders on cells answer with counts and the refusals grouped by reason.
+- `search_defs` with `architect` lists each page's orders under `orders`: what each takes, whether it needs a color, what undoes it, and which tool to use instead where another one gives it. The Orders page adds the orders the game shows only on a selected thing.
+- `designate` gives the game's own warnings for these orders in `gameSays`, such as that nobody is set to hunt, and any letter they bring in `letters`.
+- `set_area` paints every area the game has. `areaId` takes `home`, `buildRoof`, `noRoof`, `snowClear` (sand too) and `pollutionClear`, beside the ids of allowed areas. `noRoof` takes roofs off and keeps the place open; removing cells from `buildRoof` stops the roofing. A cell added to one roof area leaves the other, and `takenFrom` counts those.
+- `list_zones` gives each of the game's areas its `areaId`, the name `set_area` takes, and `cellsLeft`: explored cells still to roof, unroof or clear. `set_area` answers with `cellsLeft` too, and `get_zone` finds an area by its name.
+- `list_pawns` and `get_pawn` give `stay` for anyone here only for a quest: `as` (`lodger`, `helper`, `heldForQuest` or `questGuest`), the `faction` they belong to, the `quest`, what `ends` the stay (`guestsDepart`, `shuttleArrives`, `shuttleLeaves`, `questEnds` or `leaving`), `ticks` when the game tells the player how long, and `minMood` when the quest fails if their mood stays under it. `filter: "staying"` lists them all; their `role` is unchanged.
+- `list_pawns`, `get_pawn` and `preview_rescue` give `joins` for an outsider: whether they would join `ifHelped`, `ifTalkedTo`, `ifRescued`, `ifRecruited` (with the game's reason in `because` when not), `ifTamed`, `ifFreed` or `ifAdopted`, each `yes`, `maybe` or `no`, and `captureAngers` when taking them makes an enemy of their faction. Someone held or visiting for a quest has none.
+- `list_quests` gives an accepted quest's `timers`: the countdowns the Quests tab draws, with `ticks`, and `urgent` when the quest runs out with one.
+- `get_pawn` finds a colonist lent to a faction: who they are, and `away` with `lentTo`, the quest and `returnsInTicks`.
+- `list_buildings` and `get_building` tell who owns a bed, throne, grave, meditation spot, deathrest casket or a mod's owned building (`ownership`: owners, slots, free slots), and who a bed is for (`bed`: colonist, slave, prisoner or animal, medical, for babies, who lies in it, and how many more would lie down there without an order).
+- `list_buildings` takes `freeFor`: a kind of sleeper (`colonist`, `slave`, `prisoner`, `baby`, `animal`, `patient`) or a pawn's id. It lists only places with room. For a pawn, each row says whether it is already theirs, `assign_owner` can give it, or they would use it by themselves, and what is wrong with it, such as being outside their allowed area.
+- `get_pawn` and `list_pawns` give `owns`: the ids of a pawn's bed, throne, grave, meditation spot and deathrest casket. `list_pawns` with `fields: ["id","name","owns"]` shows who has no bed.
+- `advance_time` stop `cutOff`: a colonist has no way to any food, is shut in away from the others, or is hungry while an order keeps them from food. **On by default**, once each time someone's level becomes major.
+- `get_environment` gives each closed room `bounds`, the cells inside it, so other reads can be aimed at the room. Its walls and doors stand one cell outside.
+- `list_buildings` and `get_building` say whether a door is `open` and `heldOpen`, at `detail: "normal"` or by `fields`.
 - `clear_notifications` (Decisions) clears the player's screen in one call: every letter that asks nothing, and the learning helper's lessons on show, marked learned. Letters that wait for an answer stay and are listed. `keepHours` leaves recent letters, `what` picks one kind, and `preview` only counts.
 - An `uncomfortableBeds` danger names whose bed is hotter or colder than they sleep well in, by the game's own rule, and `indoorCoolers`, the running coolers that blow their heat into a closed room.
 - `preview_fire` (Observe) plans the answer to a fire: its `stage` (`inside`, `atBase`, `near` or `far`), how fast the fires grow, the rooms on fire with the people in them, the patches to add to the home area so colonists fight what burns at the base, who can fight it and what keeps the others from it, and with `include: ["firebreak"]`, the plants to cut in front of the walls. It reports; what to do is up to whoever plays.
@@ -19,7 +34,7 @@ All notable changes to this project are documented in this file.
   - `hostilesPresent` and `animalThreats` name each group with its `cellsFromBase`, `stage` and `trend` (`closing`, `holding` or `leaving`), and are extreme once one is in a colony room.
   - `illness`: whether immunity or death comes first at today's pace, in days, for each ill person.
   - `inMentalBreak`: who is in a mental break now, and whether it is a violent one.
-  - `cutOff`: colonists walled off from the others.
+  - `cutOff` names each colonist on a home map who can't get to food, a bed or the way out. `cannotReach` says why for each (`outsideAllowedArea`, `forbidden`, `forbiddenDoor`, `foodPolicy`, `lockedDoor` or `unreachable`), and `thing` names the food, bed or door that an order would open. It is minor or major by what happens next.
   - `downedCorePawns`, `hungryPawns` and `unsafeTemperature` name the people, with whether they lie in a bed and how far from the base, their food, or the temperature where they stand.
   - A `hostileSite` has `inReach`: the colonists its awake turrets can hit where they stand.
 - `get_turn_digest` has `onScreen`, the game's own urgent alerts and conditions as the player reads them, and `risks.closest`, the threat nearest the base. When the digest is too long, `risks` is now among the last sections to go.
@@ -27,6 +42,15 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- `designate`: `kind` is no longer a closed list. A missing one is refused with how to list the orders, and an unknown one with the names on offer now. An order that belongs to another tool is refused with how to ask that tool.
+- In a rectangle, the menu's orders on things pass over the colony's own people and animals, its guests and its prisoners, and count them in `leftOut`; name them by `thingIds`. `Open` and `Adopt` take `thingIds` only.
+- A button that hands over an order's tool is refused with the tool that gives that order, such as `set_zone` for a zone's Expand button.
+- The `area` layer of `get_map_view` draws a letter for the kind of area (`N` no roof, `B` build roof, `p` pollution, `s` snow, `h` home, `a` allowed, `o` from a mod) instead of one `+`. With `as: "cells"` it lists areas by the names `set_area` takes.
+- `set_area` refuses `buildRoof` and `noRoof` while `build_roof` is off in RimMCP's settings.
+- `set_area`'s "Area not found" lists the names it takes.
+- `order_pawn` `rescue` and `preview_rescue` say so when the game offers **Offer help** or **Free prisoner** in place of Rescue, and name the tools that choose it. Someone waiting to be helped no longer counts as rescued because they lie in a bed.
+- `assign_owner` refuses with who the building really takes: titled colonists for a throne, colonists and dead colonists for a grave, and whoever its window lists for a mod's building.
+- `get_map_view` layer `room` gives, as its exact value, the room id that `get_environment` gives and `area.room` takes, instead of the game's own number. It is null outdoors and in doorways.
 - The `homeFire` stop covers a fire within 10 cells of a colony building too, not only one in the home area.
 - The `fires` danger covers a fire inside the base (extreme), at it or in the home area (major), near it (minor, major while it grows) and one growing far away (minor), with its worst blazes and the `change` over the last hours. Until now only fires in the home area counted.
 - `get_environment` blazes have a `stage`, and the 8 worst are listed instead of 20, so a wildfire no longer pushes `hazards` out of a default reply.
@@ -34,6 +58,13 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `designate` `cancel` over rectangles takes back orders kept on cells: floors to take up, smooth or paint, and mining on unexplored rock. Before, an agent could order them and not take them back. `cells` counts them.
+- `place_blueprint` with `stages: true` no longer counts cells the player keeps open (the no-roof area) as roofing left.
+- A prisoner's `resistance` and `will` read as the Prisoner tab shows them: no resistance for someone loyal or wild, at least 0.1 while any is left, and `will` only with Ideology and never for a wild person.
+- `fields` takes `prisoner` and `slave`, which were on every row but refused by name.
+- `assign_owner` said a pawn had moved from their bed when they were given a throne, grave, meditation spot or deathrest casket, though they still owned the bed.
+- `assign_owner` answered "Pawn not found." for people a building does take: a titled colonist on another map or in a caravan for a throne, and a dead colonist for a grave.
+- `cutOff` no longer names the wrong people when more colonists are shut in than are outside.
 - A building an ideoligion has as its own, such as an altar or a named ideogram, is placed as that one. RimMCP placed the plain version, which never counted for the believers, so their "desired" alert could not be answered. `place_blueprint` takes `ideoligion` to say whose; `search_defs` with `architect` lists the `variants`.
 - `commit_trade` takes a packed building, such as a sculpture, by the id `preview_trade` gives. When several of one kind were on sale, none could be bought.
 - A death letter no longer counts as waiting for an answer: its **Read more** only shows the body's log. It was listed under `letters: "waiting"` and stopped `advance_time` as a `choiceLetter`.
