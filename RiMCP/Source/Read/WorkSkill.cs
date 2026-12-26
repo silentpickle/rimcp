@@ -13,6 +13,7 @@ namespace RiMCP.Read
         // suggesting. RimMCP's choice, not a game number: four levels is a clear step in work
         // speed and quality, and smaller gaps change with a few days of practice.
         public const float BetterBy = 4f;
+        private const int LastCoveringPriority = 2;
 
         public static float Level(Pawn pawn, WorkTypeDef work)
         {
@@ -35,6 +36,13 @@ namespace RiMCP.Read
                 .ThenByDescending(pawn => Passion(pawn, work))
                 .ThenBy(pawn => pawn.thingIDNumber)
                 .FirstOrDefault();
+        }
+
+        // Whether someone with the work at this priority does it soon enough to count. While manual
+        // priorities are off, the game gives every active work the same number.
+        public static bool Covers(int priority, bool manual)
+        {
+            return priority > 0 && (!manual || priority <= LastCoveringPriority);
         }
 
         // Why to give the work to the best capable pawn, or null: nobody covers it, or the best

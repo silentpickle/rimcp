@@ -28,6 +28,10 @@ internal static partial class Program
     // The game's English text for Frame.FailConstruction's message.
     private const string ConstructionTemplate = "{WORKER_labelShort} failed while constructing a {0}. Some resources have been wasted.";
 
+    private const int LastCoveringPriority = 2;
+    // What Pawn_WorkSettings.GetPriority says of any active work while manual priorities are off.
+    private const int UnnumberedPriority = 3;
+
     private static void RegisterDangerProbeChecks()
     {
         Test("R1_medicine_days", CheckMedicineDays);
@@ -268,6 +272,10 @@ internal static partial class Program
         Check((string)reason(new object[] { false, 1, Skilled, FarBetter }) == "betterSkilled", "four levels better is worth a suggestion");
         Check(reason(new object[] { false, 1, Skilled, NearlyFarBetter }) == null, "under four levels better is not");
         Check(reason(new object[] { true, 1, FarBetter, FarBetter }) == null, "the best already doing it needs nothing");
+        Func<int, bool, bool> covers = (priority, manual) => (bool)Invoke("RiMCP.Read.WorkSkill", "Covers", priority, manual);
+        Check(covers(LastCoveringPriority, true) && !covers(LastCoveringPriority + 1, true), "with manual priorities only the first two cover the work");
+        Check(covers(UnnumberedPriority, false), "without them the game gives every active work the same number, and it covers");
+        Check(!covers(0, false) && !covers(0, true), "work that is off never covers");
     }
 
     private static void CheckBillSkillFloor()

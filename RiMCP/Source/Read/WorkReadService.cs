@@ -27,7 +27,7 @@ namespace RiMCP.Read
 
             object suggestions = context.Request.Wants("suggestions") ? Suggestions(context.Map) : null;
             return ReadEnvelope.Ok(context, Dto.Obj(
-                Dto.Field("manualPriorities", Find.PlaySettings == null ? false : Find.PlaySettings.useWorkPriorities),
+                Dto.Field("manualPriorities", ManualPriorities),
                 Dto.Field("suggestedEntries", suggestions),
                 Dto.Field("workTypes", DefDatabase<WorkTypeDef>.AllDefsListForReading
                     .OrderBy(def => def.naturalPriority)
@@ -61,7 +61,7 @@ namespace RiMCP.Read
             {
                 return null;
             }
-            Pawn[] covering = workers.Where(pawn => !pawn.WorkTypeIsDisabled(work) && IsPriorityCoverage(pawn.workSettings.GetPriority(work))).ToArray();
+            Pawn[] covering = workers.Where(pawn => !pawn.WorkTypeIsDisabled(work) && WorkSkill.Covers(pawn.workSettings.GetPriority(work), ManualPriorities)).ToArray();
             float coveringLevel = covering.Length == 0 ? 0f : covering.Max(pawn => WorkSkill.Level(pawn, work));
             float bestLevel = WorkSkill.Level(best, work);
             string reason = WorkSkill.SuggestionReason(covering.Contains(best), covering.Length, coveringLevel, bestLevel);
@@ -76,7 +76,10 @@ namespace RiMCP.Read
                 Dto.Field("bestCoveringLevel", covering.Length == 0 ? null : (object)System.Math.Round(coveringLevel, LevelDigits)));
         }
 
-        private static bool IsPriorityCoverage(int priority) => priority > 0 && priority <= 2;
+        private static bool ManualPriorities
+        {
+            get { return Find.PlaySettings != null && Find.PlaySettings.useWorkPriorities; }
+        }
 
         private static object SerializeWorkPawn(Pawn pawn, string role, ReadRequest request)
         {
