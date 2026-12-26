@@ -59,6 +59,16 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- `preview_launch`, `preview_caravan_draft`, and `set_operation` and `clear_notifications` with `preview: true` work in a Multiplayer session and while a save is held, as other previews do. They were refused as changes.
+- `list_work` with `suggestions` counts every active job as covered while manual priorities are off. It called work uncovered that colonists already did.
+- `get_screen` keeps ghouls, mechs and entities ahead of wild animals when more creatures are in view than it lists.
+- `get_colony_status` lists in `recentEvents` only the letters the player sees, without the game's text markup.
+- A `save_game`, `advance_time` or other call that waited and then met a full request queue keeps its `operationId` or `runId` instead of answering that RimMCP is busy.
+- A read refuses `limit`, `cursor` and `idsOnly` when it has no pages or IDs-only form. It used to ignore them and answer in full.
+- **Read only** access never includes `spawn_test_incident`, even with **Test incidents** on.
+- `set_building_toggles` gives the new building's `on` when a mod replaces the one it pressed, whatever case the toggle's label was given in.
+- Closing a game no longer logs an error from RimMCP's fire and threat watches.
+- When a mod's code fails while a value is read, the reply still leaves the value out, and the game log now says why, once.
 - `designate` `cancel` over rectangles takes back orders kept on cells: floors to take up, smooth or paint, and mining on unexplored rock. Before, an agent could order them and not take them back. `cells` counts them.
 - `place_blueprint` with `stages: true` no longer counts cells the player keeps open (the no-roof area) as roofing left.
 - A prisoner's `resistance` and `will` read as the Prisoner tab shows them: no resistance for someone loyal or wild, at least 0.1 while any is left, and `will` only with Ideology and never for a wild person.
