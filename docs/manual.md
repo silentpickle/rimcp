@@ -556,7 +556,7 @@ outer wall during a heat wave or cold snap.
   - An order on cells answers with counts, and with `refusals`: each reason, how many cells, and the first ten.
   - `RemoveFloor` takes up a laid floor. Take back a planned floor with `cancel`. To change a floor, lay the new one
     over it with `place_floor`: the builders take up the old one.
-  - `RemoveFoundation` takes up a bridge, with any floor laid on it. No tool builds a bridge yet.
+  - `RemoveFoundation` takes up a bridge, with any floor laid on it. `place_floor` with `def: "Bridge"` builds one.
   - `PaintFloor` and `PaintBuilding` need a `color`, such as `Structure_BlueSky`, and dye in stock. A floor marked to be
     painted can't be ordered bare until that is cancelled.
   - `Claim` acts at once. If the game makes the home area by itself, it grows around each claimed building.

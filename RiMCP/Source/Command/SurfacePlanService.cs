@@ -78,8 +78,8 @@ namespace RiMCP.Command
                 {
                     case Surface.Floor:
                         Floor = string.IsNullOrWhiteSpace(spec.Def) ? null : DefDatabase<TerrainDef>.GetNamedSilentFail(spec.Def);
-                        if (Floor == null || Floor.designationCategory != DesignationCategoryDefOf.Floors)
-                            throw new CommandException(HttpStatus.BadRequest, "Give a buildable Floors TerrainDef or smooth:true for natural stone.");
+                        if (Floor?.designationCategory == null)
+                            throw new CommandException(HttpStatus.BadRequest, "Give a floor or bridge the Architect menu builds, such as WoodPlankFloor or Bridge, or smooth:true for natural stone.");
                         Tool = new Designator_Build(Floor);
                         break;
                     case Surface.SmoothFloor:
@@ -101,7 +101,8 @@ namespace RiMCP.Command
                 switch (Kind)
                 {
                     case Surface.Floor:
-                        return cell.GetTerrain(map) == Floor || cell.GetThingList(map).Any(t => t.def.entityDefToBuild == Floor);
+                        // A bridge may have a floor on it.
+                        return cell.GetTerrain(map) == Floor || map.terrainGrid.FoundationAt(cell) == Floor || cell.GetThingList(map).Any(t => t.def.entityDefToBuild == Floor);
                     case Surface.SmoothFloor:
                         return smoothFinishes.Contains(cell.GetTerrain(map)) || map.designationManager.DesignationAt(cell, DesignationDefOf.SmoothFloor) != null;
                     case Surface.SmoothWall:

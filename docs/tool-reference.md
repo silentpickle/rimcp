@@ -114,7 +114,7 @@ something.
 | Orders | [`designate`](#designate) | Order things by thingIds or by cell rectangles, optionally of one defName: forbid, unforbid, haul, cut, harvest, chopWood, mine, deconstruct, uninstall (pack a building up to move or sell), or cancel. |
 | Orders | [`smooth_walls`](#smooth_walls) | Smooth natural rock walls in rectangles with the game's Smooth Walls order. |
 | Orders | [`build_roof`](#build_roof) | Preview or designate a Build Roof area with completed or queued structural supports. |
-| Orders | [`place_floor`](#place_floor) | Lay floors, smooth natural stone, or mix finishes in a single request using sections. |
+| Orders | [`place_floor`](#place_floor) | Lay floors, build bridges, smooth natural stone, or mix finishes in a single request using sections. |
 | Orders | [`place_blueprint`](#place_blueprint) | Preview or place up to 50 entries (individual buildings, straight lines or rectangular perimeters), up to 256 expanded placements, with the game's build tool, so research and placement rules apply. |
 | Orders | [`drop_caravan_cargo`](#drop_caravan_cargo) | Drop cargo from a caravan on the world map to lighten it. |
 | Orders | [`order_caravan`](#order_caravan) | Give a caravan on the world map one of its other orders. |
@@ -1777,15 +1777,15 @@ Preview or designate a Build Roof area with completed or queued structural suppo
 
 *Orders · changes the game, retry-safe*
 
-Lay floors, smooth natural stone, or mix finishes in a single request using sections. Reports new cells, existing floors or plans, and refusals.
+Lay floors, build bridges, smooth natural stone, or mix finishes in a single request using sections. Reports new cells, existing floors or plans, and refusals.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `mapId` | string |  | Defaults to the current map. |
-| `def` | string |  | Buildable floor TerrainDef such as WoodPlankFloor. Supply def or smooth:true. |
+| `def` | string |  | Floor or bridge TerrainDef such as WoodPlankFloor or Bridge. Supply def or smooth:true. |
 | `smooth` | boolean |  | Smooth exposed natural stone in place. |
 | `sections` | array of object; 1–50 items |  | For mixed floors, use non-overlapping sections instead of top-level def, smooth and rects. |
-| `sections[].def` | string |  | Buildable floor TerrainDef such as WoodPlankFloor. Supply def or smooth:true. |
+| `sections[].def` | string |  | Floor or bridge TerrainDef such as WoodPlankFloor or Bridge. Supply def or smooth:true. |
 | `sections[].smooth` | boolean |  | Smooth exposed natural stone in place. |
 | `sections[].rects` | array of object; ≤ 20 items | yes | Cells receiving this finish. Each starts at its south-west corner (x, z) and extends east by width, north by height. |
 | `sections[].rects[].x` | integer; 0–1000 | yes | West edge. |

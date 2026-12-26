@@ -25,6 +25,7 @@ namespace RiMCP.Read
             { typeof(Designator_Forbid), new[] { "unforbid" } },
             { typeof(Designator_Unforbid), new[] { "forbid" } },
             { typeof(Designator_RemoveFloor), new[] { "place_floor" } },
+            { typeof(Designator_RemoveFoundation), new[] { "place_floor" } },
             { typeof(Designator_PaintFloor), new[] { "RemoveFloorPaint" } },
             { typeof(Designator_RemoveFloorPaint), new[] { "PaintFloor" } },
             { typeof(Designator_PaintBuilding), new[] { "RemovePaint" } },

@@ -47,7 +47,7 @@ internal static partial class Program
         + " | PaintFloor takes=rects needs=color reverse=cancel,RemoveFloorPaint"
         + " | RemoveFloor takes=rects reverse=cancel,place_floor"
         + " | RemoveFloorPaint takes=rects reverse=cancel,PaintFloor"
-        + " | RemoveFoundation takes=rects reverse=cancel"
+        + " | RemoveFoundation takes=rects reverse=cancel,place_floor"
         + " | RemovePaint takes=rects,thingIds reverse=cancel,PaintBuilding,PaintFloor"
         + " | SmoothSurface takes=rects reverse=cancel"
         + " | Strip takes=rects,thingIds reverse=cancel"
