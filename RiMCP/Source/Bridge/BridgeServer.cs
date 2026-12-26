@@ -190,57 +190,69 @@ namespace RiMCP.Bridge
             {
                 LastRequestUtc = DateTime.UtcNow;
             }
-            BridgeResponse response;
+            BridgeResponse response = Answer(context.Request);
+            WriteResponse(context, response);
+            if (!poll || response.StatusCode != HttpStatus.Ok)
+            {
+                LogRequest(context.Request, response);
+            }
+        }
+
+        // The reply, whatever goes wrong while making it.
+        private BridgeResponse Answer(HttpListenerRequest request)
+        {
             try
             {
-                bool originAllowed = IsOriginAllowed(context.Request.Headers["Origin"]);
-                bool authorized = originAllowed && IsAuthorized(context.Request);
-                if (authorized)
-                {
-                    Seen(context.Request);
-                }
-                if (!originAllowed)
-                {
-                    response = BridgeResponse.Error(HttpStatus.Forbidden, "Origin is not allowed.");
-                }
-                else if (!authorized)
-                {
-                    response = BridgeResponse.Error(HttpStatus.Unauthorized, "Missing or invalid bearer token.");
-                }
-                else if (context.Request.HttpMethod == "GET" && context.Request.Url.AbsolutePath == "/health")
-                {
-                    AccessState current = access();
-                    response = BridgeResponse.Json(HttpStatus.Ok, Json.Object(
-                        Json.Prop("status", Json.String("ok")),
-                        Json.Prop("readOnly", Json.Bool(!current.AllowsChanges)),
-                        Json.Prop("commands", Json.Bool(current.AllowsChanges)),
-                        Json.Prop("accessPreset", Json.String(current.Preset)),
-                        Json.Prop("port", Json.Number(Port))));
-                }
-                else
-                {
-                    response = dispatch(new BridgeRequest(context.Request.HttpMethod, context.Request.Url, ReadBody(context.Request),
-                        AgentClients.Describe(context.Request.Headers["X-RimMCP-Client"], context.Request.Headers["X-RimMCP-Session"],
-                            context.Request.Headers["X-RimMCP-Role"])));
-                }
+                return Refusal(request) ?? Respond(request);
             }
             catch (RequestBodyTooLargeException ex)
             {
-                response = BridgeResponse.Error(HttpStatus.PayloadTooLarge, ex.Message);
+                return BridgeResponse.Error(HttpStatus.PayloadTooLarge, ex.Message);
             }
             catch (Exception ex)
             {
-                response = BridgeResponse.Error(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message);
+                return BridgeResponse.Error(HttpStatus.InternalServerError, ex.GetType().Name + ": " + ex.Message);
             }
+        }
 
-            WriteResponse(context, response);
+        // Null for a caller that may ask.
+        private BridgeResponse Refusal(HttpListenerRequest request)
+        {
+            if (!IsOriginAllowed(request.Headers["Origin"]))
+            {
+                return BridgeResponse.Error(HttpStatus.Forbidden, "Origin is not allowed.");
+            }
+            return IsAuthorized(request) ? null : BridgeResponse.Error(HttpStatus.Unauthorized, "Missing or invalid bearer token.");
+        }
+
+        private BridgeResponse Respond(HttpListenerRequest request)
+        {
+            Seen(request);
+            if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/health")
+            {
+                return Health();
+            }
+            return dispatch(new BridgeRequest(request.HttpMethod, request.Url, ReadBody(request),
+                AgentClients.Describe(request.Headers["X-RimMCP-Client"], request.Headers["X-RimMCP-Session"], request.Headers["X-RimMCP-Role"])));
+        }
+
+        private BridgeResponse Health()
+        {
+            AccessState current = access();
+            return BridgeResponse.Json(HttpStatus.Ok, Json.Object(
+                Json.Prop("status", Json.String("ok")),
+                Json.Prop("readOnly", Json.Bool(!current.AllowsChanges)),
+                Json.Prop("commands", Json.Bool(current.AllowsChanges)),
+                Json.Prop("accessPreset", Json.String(current.Preset)),
+                Json.Prop("port", Json.Number(Port))));
+        }
+
+        private void LogRequest(HttpListenerRequest request, BridgeResponse response)
+        {
             string timing = response.MainThreadMs.HasValue
                 ? " (" + response.MainThreadMs.Value.ToString("0.0", CultureInfo.InvariantCulture) + " ms)"
                 : "";
-            if (!poll || response.StatusCode != HttpStatus.Ok)
-            {
-                log.Add(context.Request.HttpMethod + " " + context.Request.Url.PathAndQuery + " -> " + response.StatusCode + timing);
-            }
+            log.Add(request.HttpMethod + " " + request.Url.PathAndQuery + " -> " + response.StatusCode + timing);
         }
 
         private static string ReadBody(HttpListenerRequest request)
