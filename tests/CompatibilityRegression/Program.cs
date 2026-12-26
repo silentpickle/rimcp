@@ -260,6 +260,7 @@ internal static partial class Program
         RegisterPlayerSightChecks();
         RegisterAimedPressChecks();
         RegisterPressRuleChecks();
+        RegisterOwnerChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
