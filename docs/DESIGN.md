@@ -513,6 +513,19 @@ read at once, where a tool per question would each need its own.
 - **Shown when asked.** Owners come at `detail: "normal"`, by `fields`, and in the summary rows of a call that is about
   them (`category: "bed"` or `freeFor`). Every other summary stays as short as it was.
 
+## Rooms
+
+- **No `list_rooms` tool.** `get_environment` lists the rooms. What a separate tool would add is already one call of
+  an existing one: light, roof, floor, dirt and beauty are map layers, and buildings and items take a room as their
+  area. What was missing was where a room is, so its row has `bounds`, and the calls can be aimed.
+- **`bounds` holds the cells inside.** To the game a wall is in no room and a doorway is one of its own, so both stand
+  one cell beyond. A read of a room's doors takes a rectangle one cell larger on each side. Putting walls into
+  `area.room` would flood every other question about the room with them.
+- **A cell leads to its room.** The `room` layer's exact value is the id that `get_environment` gives and `area.room`
+  takes. It used to be the game's own number, which nothing else accepted.
+- **Doors say `open` and `heldOpen`.** A door held open lets far more heat through than the walls around it. It was
+  only to be found door by door in `list_gizmos`. `set_building_toggles` changes it.
+
 ## Mech recharging
 
 - **One reason per mech, taken in the order a player fixes them.** The game only answers whether a

@@ -36,7 +36,7 @@ something.
 | Observe | [`get_workshop`](#get_workshop) | Get one workshop by ThingID or load id, including current bills and available recipes that can be added at that bench. |
 | Observe | [`list_zones`](#list_zones) | Stockpiles, growing zones, and allowed areas. |
 | Observe | [`get_zone`](#get_zone) | Get full details for one zone or area by id. |
-| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. |
+| Observe | [`get_environment`](#get_environment) | Weather, season, conditions, hazards, and rooms with role, size, bounds (of the cells inside; the walls and doors stand one cell outside), unroofed cells, temperature, openToOutdoors and roofed. |
 | Observe | [`get_power`](#get_power) | Get power grid, stored energy, generation/consumption, and powered component context. |
 | Observe | [`list_threats`](#list_threats) | Active threats (hostiles, manhunters, predators hunting the colony's people or animals, hostile sites, and fires in the home area, as the game's alert counts them; summary.firesMapWide counts every visible fire; fogged ones are hidden), and dangers: every danger to the colony worst first, with severity, examples (examplesOmitted when a small maxBytes leaves no room; the least severe go first) and what to read next. |
 | Observe | [`get_research`](#get_research) | Current research, what stops it (noProject, missingResearchBench, or noResearcher), and the projects that can start now, each a short row. |
@@ -54,7 +54,7 @@ something.
 | Observe | [`get_anomaly`](#get_anomaly) | With the Anomaly expansion: the void monolith's level, what the next one needs and whether it can be activated; the entities discovered; dark research; and on this map each holding platform with what it holds, its containment, escape risk and study, and other things that can be studied. |
 | Observe | [`get_events`](#get_events) | What the game is telling the player: alerts (with culprits: the pawns, things, or places they concern, up to 10 of culpritCount), letters waiting (text, expiry, quest, and a choice letter's options), and the History tab's letters and messages. |
 | Observe | [`list_buildings`](#list_buildings) | Colony buildings by default. |
-| Observe | [`get_building`](#get_building) | One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition. |
+| Observe | [`get_building`](#get_building) | One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, whether a door is open and heldOpen, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition. |
 | Observe | [`preview_rescue`](#preview_rescue) | Preview the game's rescue option for a rescuer and patient on the shown map, including the bed and its ambient temperature. |
 | Observe | [`list_plants`](#list_plants) | Visible plants with cell, growth, harvestability, yield availability, base yield and designations. |
 | Observe | [`list_world`](#list_world) | List factions and world objects. |
@@ -458,7 +458,7 @@ Get full details for one zone or area by id.
 
 *Observe · read-only*
 
-Weather, season, conditions, hazards, and rooms with role, size, unroofed cells, temperature, openToOutdoors and roofed. hazards gives pollution and every visible fire on the map grouped into blazes, worst first: stage (inside, atBase, near or far, as in preview_fire), fires, homeFires (those in the home area, which colonists fight), bounds and nearestColonyBuilding with its distance. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed. include=["roomStats"] adds how the game rates each room (impressiveness, wealth, space, beauty, cleanliness) and whose bedroom it is.
+Weather, season, conditions, hazards, and rooms with role, size, bounds (of the cells inside; the walls and doors stand one cell outside), unroofed cells, temperature, openToOutdoors and roofed. hazards gives pollution and every visible fire on the map grouped into blazes, worst first: stage (inside, atBase, near or far, as in preview_fire), fires, homeFires (those in the home area, which colonists fight), bounds and nearestColonyBuilding with its distance. The outdoors is listed only where colony beds stand (openToOutdoors true, with beds and roofedCells and no id), so a bedroom or barracks opened to the outdoors is reported rather than dropped; summary.roomsOpenToOutdoors counts these. Rooms under fog are not listed. include=["roomStats"] adds how the game rates each room (impressiveness, wealth, space, beauty, cleanliness) and whose bedroom it is.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -696,7 +696,7 @@ What the game is telling the player: alerts (with culprits: the pawns, things, o
 
 *Observe · read-only*
 
-Colony buildings by default. scope=map includes visible map buildings and exposed ore; detail=normal adds size, passability, power, battery, fuel, and billGiver. category filters by production, power, bed, storage, or a defName substring; include=["contents"] adds storage contents. category=bed and freeFor add who owns each (ownership) and who a bed is for (bed), as detail=normal does.
+Colony buildings by default. scope=map includes visible map buildings and exposed ore; detail=normal adds size, passability, power, battery, fuel, billGiver, and whether a door is open and heldOpen (set_building_toggles changes that). category filters by production, power, bed, storage, or a defName substring; include=["contents"] adds storage contents. category=bed and freeFor add who owns each (ownership) and who a bed is for (bed), as detail=normal does.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -728,7 +728,7 @@ Colony buildings by default. scope=map includes visible map buildings and expose
 | `filter.excludeDefs` | array of string |  |  |
 | `filter.freeFor` | string |  | Only the colony's places with room for someone. A kind (colonist, slave, prisoner, baby, animal, patient) finds beds they would take without an order, and bed.free says how many more would; patient means a medical bed. A pawn's id finds any building it owns, can be assigned or would use, and freeFor in the row says how and what is wrong. |
 | `filter.def` | array of string; ≤ 50 items |  | Exact defNames to include. Matches any of these. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`, and 2 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 | `trackRevision` | boolean |  | Return a revision for this complete reply if it fits the byte budget. |
 | `since` | string |  | Previous revision from this same read with the same arguments. Returns only changes where available. |
 
@@ -736,7 +736,7 @@ Colony buildings by default. scope=map includes visible map buildings and expose
 
 *Observe · read-only*
 
-One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition.
+One building by ThingID or load id: size, passability, rotation, power, fuel, bills, storage contents, its owners and who a bed is for, whether a door is open and heldOpen, a thermostat's target with a cooler's cooled and exhaust cells, and a pen marker's enclosure and nutrition.
 
 Pass one of these argument sets: `id`; or `ids`.
 
@@ -748,7 +748,7 @@ Pass one of these argument sets: `id`; or `ids`.
 | `ids` | array of string; 1–32 items |  | Read several IDs in input order. Use this or id. Missing IDs return per-entry errors. |
 | `limit` | integer; 1–200 |  | Page size; defaults to 50. |
 | `cursor` | integer; ≥ 0 |  | nextCursor from the previous page. |
-| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
+| `fields` | array of string; one of `id`, `def`, `cell`, `ids`, `position`, `label`, `hitPoints`, `maxHitPoints`, `faction`, `stuff`, `size`, `passability`, `power`, `battery`, `fuel`, `billGiver`, `rotation`, `temperatureControl`, `contents`, `pen`, `inspectText`, `ownership`, `bed`, `freeFor`, and 2 more; ≥ 1 items |  | Return these fields only. id, def and cell are compact. Other fields follow detail and include. |
 
 ### `preview_rescue`
 

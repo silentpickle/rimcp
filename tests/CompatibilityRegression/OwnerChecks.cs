@@ -502,7 +502,7 @@ internal static partial class Program
             Func<string, string, object, bool> asks = (named, category, found) =>
             {
                 object request = Invoke("RiMCP.Read.ReadRequest", "FromUri", new Uri("http://localhost/v1/buildings?" + named));
-                return (bool)Invoke("RiMCP.Read." + BuildingReads, "AsksOwners", Invoke("RiMCP.Read.ReadProjection", "Parse", request, fields), category, found);
+                return (bool)Invoke("RiMCP.Read." + BuildingReads, "AsksExtras", Invoke("RiMCP.Read.ReadProjection", "Parse", request, fields), category, found);
             };
             Check(!asks("", null, null) && !asks("fields=id", "production", null), "a plain call");
             Check(asks("fields=id,ownership", null, null) && asks("fields=bed", null, null), "asked by name");

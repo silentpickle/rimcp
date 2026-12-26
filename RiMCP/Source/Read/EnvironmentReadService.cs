@@ -111,6 +111,7 @@ namespace RiMCP.Read
                 Dto.Field("id", open ? null : RoomId(map, room, role)),
                 Dto.Field("role", role == null ? null : role.defName),
                 Dto.Field("cellCount", room.CellCount),
+                Dto.Field("bounds", open ? null : CellGroups.Bounds(room.Cells.ToList())),
                 Dto.Field("openRoofCells", room.OpenRoofCount),
                 Dto.Field("temperatureC", room.Temperature),
                 Dto.Field("usesOutdoorTemperature", room.UsesOutdoorTemperature),
@@ -163,6 +164,13 @@ namespace RiMCP.Read
             return region == null ? null : ReadUtil.StableSessionId("room", map.uniqueID, region.AnyCell, role?.defName);
         }
 
+        // The id of the room a cell is in, or null outdoors and in a doorway, which aren't listed.
+        internal static string RoomIdAt(IntVec3 cell, Map map)
+        {
+            Room room = cell.GetRoom(map);
+            return Listed(room) ? RoomId(map, room, room.Role) : null;
+        }
+
         internal static Room FindRoom(Map map, string id)
         {
             return Rooms(map).FirstOrDefault(room => RoomId(map, room, room.Role) == id);
@@ -186,17 +194,12 @@ namespace RiMCP.Read
         // left out too, as the player cannot see it.
         internal static IEnumerable<Room> Rooms(Map map)
         {
-            if (map == null || map.regionGrid == null)
-            {
-                yield break;
-            }
-            foreach (Room room in map.regionGrid.AllRooms)
-            {
-                if (room != null && !room.IsDoorway && !room.TouchesMapEdge && !room.Fogged)
-                {
-                    yield return room;
-                }
-            }
+            return map?.regionGrid == null ? Enumerable.Empty<Room>() : map.regionGrid.AllRooms.Where(Listed);
+        }
+
+        private static bool Listed(Room room)
+        {
+            return room != null && !room.IsDoorway && !room.TouchesMapEdge && !room.Fogged;
         }
     }
 }
