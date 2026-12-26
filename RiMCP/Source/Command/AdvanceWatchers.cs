@@ -74,6 +74,7 @@ namespace RiMCP.Command
             Pawn("mentalBreak", "a mental break", (before, now) => !now.Dead && now.MentalState != null && before.MentalState == null, now => now.MentalState),
             Pawn("breakRisk", "an extreme mental break risk", (before, now) => !now.Dead && Reached(now.BreakRisk, before.BreakRisk, DangerLevel.Extreme), now => "extreme break risk"),
             Pawn("temperature", "serious heatstroke or hypothermia", (before, now) => !now.Dead && Reached(now.Temperature, before.Temperature, DangerLevel.Major), now => now.TemperatureDetail),
+            Pawn("cutOff", "a colonist cut off from food or the way out", (before, now) => !now.Dead && Reached(now.CutOff, before.CutOff, DangerLevel.Major), now => now.CutOffDetail),
             Appeared("hostiles", "hostiles", Threats, observation => observation.Threat),
             new Watcher(Assault, "an attack starting", Groups, AdvanceGroups.Detect),
             new Watcher(HostilesNear, "hostiles close to the base", Near, AdvanceApproach.Detect),

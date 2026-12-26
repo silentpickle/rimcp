@@ -518,6 +518,7 @@ read at once, where a tool per question would each need its own.
   game doesn't call high danger, and `hostiles` is silent while another fight goes on.
 - **A hostile in the air still counts.** The game takes a leaping or thrown pawn off the map until it
   lands, so a fleshbeast that splits would read as the last threat gone.
+- **Being cut off is asked with the stored food, not every frame.** See [Cut off](#cut-off).
 
 ## Bills and what buildings hold
 
@@ -529,6 +530,86 @@ read at once, where a tool per question would each need its own.
 - **Time left in the game's words.** Vats, pods, scanners and extractors each keep their timer in a
   private field, and there is no shared interface for it. Their inspector text gives it, so `status`
   carries that text. Only autonomous workbenches get numbers, because a bill's blockers depend on them.
+
+## Owners and beds
+
+- **One mechanism for everything with owners.** Beds, thrones, graves, meditation spots, deathrest caskets and mods'
+  buildings share one part in the game (`CompAssignableToPawn`), so `ownership` reads it once, `freeFor` searches it and
+  `assign_owner` sets it. `OwnerRead` holds the rule for who a building takes. The command refuses by it and the
+  search filters by it, so a place that `freeFor` marks `assign` is one `assign_owner` accepts.
+- **Two numbers, because two questions.** `ownership.freeSlots` is what an order can fill. `bed.free` is how many more
+  would lie down by themselves. They differ: an unowned double bed has two free slots and takes one stranger, because
+  lying down makes the bed theirs and only a partner joins an owner. A medical bed has no owners at all and still has
+  room. One merged number is wrong for one of the two questions.
+- **A kind is a set of plain rules; a pawn's id asks the game.** `BedRead` has one small rule per kind of sleeper, on
+  facts about the bed. It can't weigh body size, partners or ideoligion, because a kind has none. For an id the answer
+  is the owner window's checks and then `RestUtility.CanUseBedNow`.
+- **`colonist` means a healthy newcomer, and `patient` a medical bed for the free.** Someone downed is taken to a medical
+  bed first, so an ordinary bed says nothing about them. A medical bed for prisoners, slaves, animals or babies is found
+  by no kind, because none of them can stand in for another. A pawn's id finds it.
+- **A match says how and what is wrong.** Assigned is not the same as used: a bed outside the pawn's allowed area can be
+  assigned, and the pawn sleeps elsewhere and gives it up. Such places are listed with their `problems` rather than left
+  out, since an order can fix most of them. A place the pawn owns already is listed too, or an empty answer would
+  read as "nowhere to sleep".
+- **The route is not asked.** `freeFor` doesn't promise a way there. A reader that does ask for one takes the beds of
+  a person's own type from `BedRead.IsTypeFor`, so which beds suit whom is decided in one place.
+- **Only what the player can see.** The game shows owners on the colony's buildings, and on others only when an owner is
+  the colony's. The reads ask the same test (`PlayerCanSeeAssignments`), so `scope: "map"` tells nothing of an enemy's
+  beds. `freeFor` keeps to the colony's own, because `assign_owner` can set no other.
+- **Shown when asked.** Owners come at `detail: "normal"`, by `fields`, and in the summary rows of a call that is about
+  them (`category: "bed"` or `freeFor`). Every other summary stays as short as it was.
+
+## Cut off
+
+- **One rule for each colonist, not a comparison between them.** `cutOff` asks whether each colonist on a home map can
+  get to food, a bed and the way out. It used to group colonists who could meet and name everyone outside the biggest
+  group. That missed someone alone, a group shut in together and everyone behind a forbidden door, and named the wrong
+  person when more were shut in than out.
+- **Three needs, judged one by one.** A colonist walled into their own bedroom has a bed and still starves, so having
+  one never excuses the lack of another.
+- **The reason is the least change that would open it.** In order: `outsideAllowedArea`, `forbidden`, `forbiddenDoor`,
+  `foodPolicy`, `lockedDoor`, `unreachable`. A place counts by its hardest fault and the person by their easiest
+  place, so the word is what is left to do. The first four are one order away, and `thing` names what the order is for
+  (only someone whose title or faith bars the food has to be fed something else). A locked door (hostile, jammed or
+  not yet hacked) is opened by no order, so it counts as a wall does. The words are those a mech without a recharger
+  gets, where they fit.
+- **How bad it is follows from what happens next.** No way to food is major at once. Food that an order would open is
+  minor until the colonist is hungry: hunger is the clock, so nothing has to be counted between reads. A missing bed
+  is always minor, because people then sleep on the ground. No way out is major while someone else is outside, or when
+  those inside have no food. Everyone shut in together with food is minor, because a base can be sealed on purpose. A
+  forbidden door on the way out is minor too, as it is an order somebody gave.
+- **Nothing of a kind on the map says nothing.** No food at all is `lowFood`'s to tell. Food that exists and is barred
+  is not, so a policy that bars everything has its own word.
+- **What counts is what the game would let them use.** Food is fresh, seen by the player and not in a prison cell. A
+  paste dispenser that can dispense and what the colony's animals carry count too. Raw food counts, although people
+  wait until they are very hungry to eat it. A meal in the colonist's own pack means food is at hand. A bed must be of
+  their own type (`BedRead.IsTypeFor`) and theirs, free to them, or medical for a patient. A bed someone else owns is
+  no bed for them.
+- **Babies, patients and the downed are only asked for a way that nobody could walk.** Others bring them food and
+  carry them, so an area or a forbidden mark doesn't matter. What a baby eats is left out. Someone who needs no food
+  or no rest isn't asked about it. Prisoners are out of it: they eat only what is in their own cell.
+- **The game's functions answer the walk, and not its search for a meal.** `CanReach` says who gets where. The game's
+  own search for food or a bed also fails for reservations and food quality, and `IsForbidden(pawn)` also says yes for
+  what a ritual holds. Those would be false alarms. Only the door's name comes from RimMCP's own walk over the game's
+  regions, because the game says whether there is a way and not which door is on it.
+- **The map's edge is the way out.** Where no room in sight touches the edge, as underground or in space, the biggest
+  room stands in for it. The biggest room alone would call a colony on the smaller bank of a river cut off for good.
+- **It is also a default stop, when someone's level becomes major.** The check needs every food on the map, so it runs
+  every 250 ticks with the stored food and the answer is kept between. The danger row and the stop ask the same
+  `ColonistAccess`.
+
+## Rooms
+
+- **No `list_rooms` tool.** `get_environment` lists the rooms. What a separate tool would add is already one call of
+  an existing one: light, roof, floor, dirt and beauty are map layers, and buildings and items take a room as their
+  area. What was missing was where a room is, so its row has `bounds`, and the calls can be aimed.
+- **`bounds` holds the cells inside.** To the game a wall is in no room and a doorway is one of its own, so both stand
+  one cell beyond. A read of a room's doors takes a rectangle one cell larger on each side. Putting walls into
+  `area.room` would flood every other question about the room with them.
+- **A cell leads to its room.** The `room` layer's exact value is the id that `get_environment` gives and `area.room`
+  takes. It used to be the game's own number, which nothing else accepted.
+- **Doors say `open` and `heldOpen`.** A door held open lets far more heat through than the walls around it. It was
+  only to be found door by door in `list_gizmos`. `set_building_toggles` changes it.
 
 ## Mech recharging
 
@@ -628,8 +709,6 @@ read at once, where a tool per question would each need its own.
   rates do, for as long as tending and rest stay as they are.
 - **The game's alerts are passed on as they read.** RimMCP can't name every danger, above all a mod's.
   The digest repeats what stands at the edge of the screen, the high and critical ones only.
-- **Cut off means no way even through doors.** A forbidden door or an allowed area can be changed by an
-  order; a wall can't. The biggest group that can meet counts as the colony.
 
 ## Options that ask for a target
 

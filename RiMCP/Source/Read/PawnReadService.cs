@@ -198,6 +198,10 @@ namespace RiMCP.Read
 
             AddCondition(dto, pawn, detail, request);
             AddCharacter(dto, pawn, detail, request);
+            if (detail != ReadDetail.Summary || (fields != null && fields.Includes("owns")))
+            {
+                dto["owns"] = OwnerRead.Owned(pawn);
+            }
             AddProjectedFields(dto, pawn, fields);
             AddWork(dto, pawn, detail, request);
             AddBelongings(dto, pawn, detail, request);

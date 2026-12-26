@@ -71,7 +71,7 @@ namespace RiMCP.Read
             new MapLayer("area", AreaSymbol, Unmarked, AreaMeanings(),
                 (cell, map) => Areas(cell, map).Select(area => AreaKinds.Id(area, map)).ToArray()),
             Flag("room", (cell, map) => cell.GetRoom(map)?.PsychologicallyOutdoors == false, "indoors", "outdoors or no room",
-                (cell, map) => cell.GetRoom(map)?.ID),
+                EnvironmentReadService.RoomIdAt),
             new MapLayer("temperature", Temperature, Unmarked, new Dictionary<char, string>
             {
                 { 'f', "below 0 C" }, { 'c', "0 to under 10 C" }, { 'm', "10 to under 30 C" }, { 'h', "30 C or higher" }

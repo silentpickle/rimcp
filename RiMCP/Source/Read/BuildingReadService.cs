@@ -11,8 +11,11 @@ namespace RiMCP.Read
 {
     internal static class BuildingReadService
     {
-        private static readonly string[] FilterKeys = { "category", "def", "excludeDefs" };
-        private static readonly string[] FlatFilterKeys = { "category", "defNames", "excludeDefs" };
+        private const string BedCategory = "bed";
+        // What a summary row leaves out unless the call asks for it.
+        private static readonly string[] OnRequest = { "ownership", "bed", "open", "heldOpen" };
+        private static readonly string[] FilterKeys = { "category", "def", "excludeDefs", "freeFor" };
+        private static readonly string[] FlatFilterKeys = { "category", "defNames", "excludeDefs", "freeFor" };
 
         public static BridgeResponse ListBuildings(BridgeRequest request, RouteMatch route)
         {
@@ -28,21 +31,30 @@ namespace RiMCP.Read
             var excluded = new HashSet<ThingDef>((filter ?? query).DefList<ThingDef>("excludeDefs"));
             ReadArea area = ReadArea.Parse(context, LegacyArea.Buildings);
             ReadProjection fields = ReadProjection.Parse(query, ReadShape.BuildingFields);
+            FreeFor freeFor = FreeFor.Parse(context.Map, (filter ?? query).Get("freeFor"));
+            bool extras = AsksExtras(fields, normalizedCategory, freeFor);
             // Ordinal and numeric sort keys avoid culture-aware string comparison across every
             // colony building, walls and conduits included, on each page.
             IEnumerable<Building> source = (whole ? MapBuildings(context.Map) : context.Map.listerBuildings.allBuildingsColonist)
                 .Where(building => (included.Count == 0 || included.Contains(building.def)) && !excluded.Contains(building.def))
                 .Where(building => area.Contains(building.Position))
                 .Where(building => MatchesCategory(building, normalizedCategory))
+                .Where(building => freeFor == null || freeFor.Takes(building))
                 .OrderBy(building => building.def.defName, StringComparer.Ordinal)
                 .ThenBy(building => building.thingIDNumber);
             Page<Building> page = new Page<Building>(source, context.Request);
             bool includeContents = context.Request.Wants("contents");
+            Func<Building, object> describe = building =>
+            {
+                Dictionary<string, object> row = SerializeBuilding(building, query.Detail, includeContents && (!whole || building.Faction == Faction.OfPlayer), query.Wants("inspectText"), extras);
+                freeFor?.AddTo(row, building);
+                return row;
+            };
 
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("category", category),
                 Dto.Field("scope", scope),
-                Dto.Field("buildings", page.Items.Select(building => ReadProjection.Serialize(fields, building, () => SerializeBuilding(building, query.Detail, includeContents && (!whole || building.Faction == Faction.OfPlayer), query.Wants("inspectText")))).ToArray())),
+                Dto.Field("buildings", page.Items.Select(building => ReadProjection.Serialize(fields, building, () => describe(building))).ToArray())),
                 page.Truncated,
                 page.NextCursor, "buildings", revisionScope: "buildings", rowIds: page.Items.Select(ReadUtil.ThingId));
         }
@@ -73,7 +85,7 @@ namespace RiMCP.Read
             Building building = map.listerThings.AllThings.OfType<Building>()
                 .FirstOrDefault(candidate => MatchesId(candidate, id) && SurveyNotable.VisibleBuilding(candidate, map));
             return building == null ? null :
-                ReadProjection.Serialize(fields, building, () => SerializeBuilding(building, ReadDetail.Summary, false, inspect));
+                ReadProjection.Serialize(fields, building, () => SerializeBuilding(building, ReadDetail.Summary, false, inspect, AsksExtras(fields)));
         }
 
         private static object DescribeBuilding(Building building, bool inspect)
@@ -109,6 +121,12 @@ namespace RiMCP.Read
             }
             return map.listerBuildings.allBuildingsColonist
                 .FirstOrDefault(building => MatchesId(building, id));
+        }
+
+        // A summary row stays short, so it tells of owners and doors only when the call is about them.
+        private static bool AsksExtras(ReadProjection fields, string category = null, FreeFor freeFor = null)
+        {
+            return freeFor != null || category == BedCategory || (fields != null && OnRequest.Any(fields.Includes));
         }
 
         private static bool IsMapScope(string scope)
@@ -150,7 +168,7 @@ namespace RiMCP.Read
                        building.TryGetComp<CompPowerBattery>() != null ||
                        building.TryGetComp<CompRefuelable>() != null;
             }
-            if (normalized == "bed")
+            if (normalized == BedCategory)
             {
                 return building is Building_Bed;
             }
@@ -161,7 +179,7 @@ namespace RiMCP.Read
             return building.def.defName.IndexOf(normalized, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
-        private static Dictionary<string, object> SerializeBuilding(Building building, ReadDetail detail, bool includeContents, bool inspect = false)
+        private static Dictionary<string, object> SerializeBuilding(Building building, ReadDetail detail, bool includeContents, bool inspect, bool extras = false)
         {
             Dictionary<string, object> dto = SummaryDto.ThingWithPosition(building);
             dto["hitPoints"] = building.HitPoints;
@@ -192,11 +210,26 @@ namespace RiMCP.Read
                 dto["rotation"] = building.def.rotatable ? RiMCP.Command.BuildPlacement.RotationName(building.Rotation) : null;
                 dto["temperatureControl"] = TemperatureControlRead.Describe(building);
             }
+            if (extras || detail != ReadDetail.Summary)
+            {
+                OwnerRead.AddTo(dto, building);
+                AddDoor(dto, building);
+            }
             if (includeContents)
             {
                 dto["contents"] = SerializeContents(building);
             }
             return dto;
+        }
+
+        // Whether a door stands open now, and whether it is set to stay so.
+        private static void AddDoor(Dictionary<string, object> row, Building building)
+        {
+            if (building is Building_Door door)
+            {
+                row["open"] = door.Open;
+                row["heldOpen"] = door.HoldOpen;
+            }
         }
 
         private static object SerializeContents(Building building)

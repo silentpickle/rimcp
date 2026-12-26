@@ -161,35 +161,14 @@ namespace RiMCP.Read
         }
     }
 
-    // Colonists with no way, doors included, to where most of the others are, as when a wall closes a
-    // room's only way out.
+    // Colonists who can't get to food, a bed or the way out, and what stops each. Why: docs/DESIGN.md#cut-off
     internal sealed class CutOffProbe : DangerProbe
     {
-        public List<Pawn> Found = new List<Pawn>();
+        public List<Access> Found = new List<Access>();
 
         public override void Read(Map map, IList<Pawn> core, FoodSummary food)
         {
-            if (map.IsPlayerHome)
-            {
-                Found = Apart(map.mapPawns.FreeColonistsSpawned.ToList(), (one, other) =>
-                    map.reachability.CanReach(one.Position, other.Position, Verse.AI.PathEndMode.OnCell, TraverseMode.PassDoors, Danger.Deadly));
-            }
-        }
-
-        // Everyone outside the biggest set of people who can reach each other.
-        internal static List<T> Apart<T>(IEnumerable<T> people, Func<T, T, bool> reaches)
-        {
-            var parts = new List<List<T>>();
-            foreach (T person in people)
-            {
-                List<T> part = parts.FirstOrDefault(known => reaches(person, known[0]));
-                if (part == null)
-                {
-                    parts.Add(part = new List<T>());
-                }
-                part.Add(person);
-            }
-            return parts.OrderByDescending(part => part.Count).Skip(1).SelectMany(part => part).ToList();
+            Found = ColonistAccess.Of(map);
         }
 
         public override void AddRows(List<Dictionary<string, object>> rows)
@@ -198,8 +177,10 @@ namespace RiMCP.Read
             {
                 return;
             }
-            rows.Add(DangerSnapshot.Row("access", "cutOff", DangerLevel.Major, "Colonists have no way to where the others are, even through doors.",
-                Found.Count, "get_map_view", Found.Take(MaxExamples).Select(pawn => DangerSnapshot.PawnExample(pawn, Dto.Field("position", MentalStateProbe.Where(pawn))))));
+            List<Access> worstFirst = Found.OrderByDescending(access => access.Level).ToList();
+            rows.Add(DangerSnapshot.Row("access", "cutOff", worstFirst[0].Level,
+                "Colonists can't get to food, a bed or the way out: cannotReach says why, and thing is what an order would open. lockedDoor and unreachable need a way made.",
+                Found.Count, "get_map_view", worstFirst.Take(MaxExamples).Select(access => access.Describe())));
         }
     }
 }

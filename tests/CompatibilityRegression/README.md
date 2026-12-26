@@ -289,7 +289,10 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `PawnOrderChecks.cs`: who a batch refused and why, danger warnings and when they apply, options that
   ask for a target, why an order waits, and light, execution and melee chances.
 - `FirePlanChecks.cs`: how near a fire is and how bad that makes it, whether fires grow, and the patches for the home area.
-- `GlanceChecks.cs`: which way threats move, the race with an illness, who is walled off, and the stop for hostiles that come close.
+- `GlanceChecks.cs`: which way threats move, the race with an illness, and the stop for hostiles that come close.
+- `AccessChecks.cs`: who is cut off from food, a bed or the way out: the least change that opens it, how bad it is, the
+  row and the stop, and which door is on the way, on the game's own regions laid out by hand.
+- `RoomReadChecks.cs`: a room's bounds, the room a cell is in, and whether a door is open or held open.
 - `FaithBuildingChecks.cs`: whose altar or ideogram a placement is, and what the reply says of it.
 - `NotificationChecks.cs`: which letters `clear_notifications` leaves for an answer, and its arguments.
 - `RescueRaceChecks.cs`: whether a rescue beats bleeding out, and its edges.
