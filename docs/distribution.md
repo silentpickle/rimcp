@@ -10,7 +10,7 @@ one can be on. Never upload over the original's Workshop item (3809698070).
 
 ## Make a release
 
-1. **Set the version** in all four places. The packager refuses to build if they differ.
+1. **Set the version** in all four places. The packager stops if they don't match.
    - `modVersion` in `RiMCP/About/About.xml`
    - `version` in `McpProxy/Cargo.toml`, then `cargo update --manifest-path McpProxy/Cargo.toml -p rimcp-proxy` for the
      lock file
@@ -19,7 +19,7 @@ one can be on. Never upload over the original's Workshop item (3809698070).
 
    Then run `python3 scripts/tool-reference.py`.
 2. **Check it:** `scripts/check-rimcp.sh`, and the [live checks](verification.md) for what changed.
-3. **Build the four helpers** from the commit you will release:
+3. **Build the four helpers** from the commit you will release. In a new fork, turn Actions on in its **Actions** tab first.
 
    ```sh
    gh workflow run "Build MCP helpers" --ref <branch>
@@ -30,8 +30,9 @@ one can be on. Never upload over the original's Workshop item (3809698070).
 4. **Build the DLL:** `dotnet build RiMCP/Source/RiMCP.csproj -c Release -p:RimWorldManagedPath=...`.
 5. **Package it:** `python3 scripts/package-release.py --proxy-root <that folder> --output-dir <new folder>`. It writes the
    mod folder, the zip and its SHA-256.
-6. **GitHub:** tag the commit `v<version>`, and attach the zip and its `.sha256` to the release.
-7. **Workshop:** the next section.
+6. **Merge to `main` first,** and check the links there. The Workshop text and the plugin install both read `main`.
+7. **GitHub:** tag the commit `v<version>`, and attach the zip and its `.sha256` to the release.
+8. **Workshop:** the next section.
 
 ## Upload to the Workshop
 

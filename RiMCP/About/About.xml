@@ -12,6 +12,9 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
+  <incompatibleWith>
+    <li>rakanssh.rimcp</li>
+  </incompatibleWith>
   <description>Agentic intelligence for the Rim.
 
 RimMCP connects your colony to any AI agent with MCP support. Your agent can see and do almost anything in the game, from one question about your raiders to playing a whole colony.
@@ -34,7 +37,7 @@ What can agents do?
 
 What does the fork add?
 
-• 133 tools, where the original has 80.
+• More than 130 tools, where the original has 81.
 • Dangers as a player would notice them, with how near they are and which way they go.
 • An agent kit in the mod's Agents folder: rules of play, skills, and five helpers for the main agent. It is also a Claude Code plugin.
 • Several agents at once, each with its own tools and its own name in the log.
@@ -60,7 +63,7 @@ Requirements
 
 • RimWorld 1.6 or 1.7. No expansion needed.
 • An AI client that supports local (stdio) MCP servers, such as Claude Code, Codex or OpenCode.
-• Optional: Harmony, for one map layer.
+• Recommended: Harmony (https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077). Without it, agents can't read or answer most of the game's windows.
 
 Played at length on a Mac with Apple silicon. The Windows, Linux and Intel Mac helpers are built and tested automatically, but new to real games. Please report how it goes.
 

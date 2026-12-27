@@ -21,7 +21,7 @@ tools fit together. The [tool reference](tool-reference.md) lists every tool and
   [production](#production), [surgery](#surgery-and-other-operations), [zones](#zones-storage-and-crops), [animals](#animals),
   [research](#research), [quests](#quests), [rituals](#ideology-rituals), [caravans](#caravans),
   [trading](#trading), [saves](#saves-loads-and-leaving), [new games](#new-games), [reference](#reference-and-diagnostics),
-  [camera](#camera)
+  [camera](#camera-and-screen)
 - [Several agents at once](#several-agents-at-once)
 - [Troubleshooting](#troubleshooting)
 
@@ -50,15 +50,16 @@ the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
 2. On the **Connection** tab, click **Copy MCP config**. It copies the proxy command, the bridge URL
    and the token. Keep the token private.
 3. Add that configuration to your MCP client. Most agents can configure themselves from it.
-4. Turn on RimWorld's **Run in background** option. Without it, calls time out while the game window
-   is unfocused or minimized.
+4. Turn on RimWorld's **Run in background** option. Without it, calls are refused while the game
+   isn't in front.
 5. In the client, call `get_game_context`. It reports whether the game is at the main menu, in
    new-game setup, or playing, plus the shown map, the load ID, and the mod and proxy builds.
 
 **Agents on**, at the top of the mod settings, is the master switch. Off stops the bridge and keeps
 your access choices. In game, the RimMCP button on the bottom bar shows whether agents are working.
-Click it to open the **Agent log**, which lists every change agents made this session, in plain
-words, with its outcome and which client made it. Click an entry to jump to what it acted on.
+Click it for a menu: the **Agent log**, pausing agents, the access level and the settings. The log lists
+every change agents made this session, in plain words, with its outcome and which client made it. Click an
+entry to jump to what it acted on.
 
 The settings' other tabs:
 
@@ -71,7 +72,8 @@ The settings' other tabs:
   agents use what mods add to right-click menus and buttons, which RimMCP cannot check in advance),
   and **Test incidents** (off by default; lets agents fire test raids, traders, fires and solar
   flares with `spawn_test_incident`, and only while the game's development mode is on. While it is
-  off the tool is hidden from agents).
+  off the tool is hidden from agents). It also holds **RimMCP button in game** (on by default). In a
+  Multiplayer session agents can read, but never change the game or run time.
 
 ## Access: what agents may do
 
@@ -151,6 +153,7 @@ for the agent: read it before retrying. Behind it is an HTTP status:
 | 409 | The game is in the wrong state: another save is loaded, the menu or setup changed, a run is already going. |
 | 429 | Too many: `tell_player`'s note and letter limits, or too many requests queued for the game. |
 | 501 | This game version doesn't expose what RimMCP needs for that screen or data; finish it in game. |
+| 504 | The game was too busy to start the request in time. It did not run; try again. |
 | 503 | The game can't take requests now: it is loading, saving or changing games (follow `get_operation`), or it is unfocused with **Run in background** off. |
 
 Batch commands (`designate`, `place_blueprint`, `set_work_priorities`, `order_pawns`, `set_storage`
@@ -251,7 +254,7 @@ Prisoners are not covered. `cutOff` is also a default stop of `advance_time`.
 
 | Control | Effect |
 | --- | --- |
-| `mapId` | Read a map other than the shown one. Commands marked "acts on the map shown in game" ignore it. |
+| `mapId` | Read a map other than the shown one. Commands marked "acts on the map shown in game" refuse any other map. |
 | `detail` | `summary` (default), `normal`, or `full`, which adds every `include` section. |
 | `include` | Add named heavier sections without going to `full`, such as `thoughts` on `get_pawn`. |
 | `fields` | Return only these fields. `["id","def","cell"]` gives compact rows. |
@@ -337,7 +340,8 @@ exists won't stop the run.
   "speed": "Normal",
   "digest": true,
   "stopOn": ["death", "downed", "kidnapping", "injured", "mentalBreak", "breakRisk", "temperature",
-             "cutOff", "hostiles", "assault", "homeFire", "lowFood", "threatLetter", "built"],
+             "cutOff", "hostiles", "hostilesNear", "assault", "fireNear", "homeFire", "fireInside",
+             "lowFood", "threatLetter", "choiceLetter", "built"],
   "watch": {"blueprintIds": ["<id from place_blueprint results[].id>"]},
   "requestId": "wait-for-cooler-1",
   "waitSeconds": 60
@@ -435,7 +439,7 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
 ### Work, schedules and areas
 
 - **Review:** `list_work` with `sweep: true` gives each pawn's job, priorities and schedule in about
-  1 KB. `patient` marks a pawn in bed rest, who does no work. `include: ["suggestions"]` ranks
+  1 KB. `patient` marks a pawn in bed rest, who does no work. In a call without `sweep`, `include: ["suggestions"]` ranks
   entries by skill and passion in the shape `set_work_priorities` takes; it changes nothing.
 - **Set priorities:** `set_work_priorities` sets up to 100 entries (pawn, work type, priority 0–4).
   `set_pawn_work_priority` sets one. Manual priorities turn on once roles differ.
@@ -463,6 +467,7 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   `allowedArea` answers `respectedNow: false` with a `note` when the pawn ignores the area for now,
   as it does for the whole of a mental break.
   A schedule reads as blocks of hours: `from` 22 `to` 6 crosses midnight, and 0 to 0 is the whole day.
+  To set one that crosses midnight, split it: `startHour` 22 to `endHour` 24, and 0 to 6.
 - **Prisoners and slaves:** `prisonerInteraction` sets what wardens do with a prisoner: the main mode, or
   with `enabled` a mode that runs beside it (`Bloodfeed`, `HemogenFarm`); `Convert` takes the
   `ideoligionId` to convert to. `slaveInteraction` sets a slave's: `NoInteraction`, `Suppress`, `Imprison`
@@ -596,7 +601,7 @@ outer wall during a heat wave or cold snap.
   `rescueBeatsBleedOut: false` means send a doctor to tend in place first. The walk leaves out
   tending time.
 - Before a fight, `preview_fight` plans where to stand. For each colonist (default: the drafted
-  ones) it gives the weapon's `range`, `minRange` and `warmupSec`, and `outrangedBy`, the targets
+  ones, or everyone able to fight if nobody is) it gives the weapon's `range`, `minRange` and `warmupSec`, and `outrangedBy`, the targets
   whose weapon reaches farther. Under `from`, the pawn's own cell and each candidate cell (`cells`,
   as `"x:z"`, up to 6) list one shot per target: `hitPercent` with cover, or the `reason` it can't
   be taken (`outOfRange`, `tooClose`, `noLineOfSight` with `blockedBy`, `apparelBlocks`,
@@ -607,7 +612,8 @@ outer wall during a heat wave or cold snap.
   so a wildfire at the wall burns on until that ground is taken in: `homeArea.add` has the patches for
   `set_area` (`areaId: "home"`). `burningRooms` names who to get out first, and `firefighters.notReady`
   says why someone stays away (`drafted`, `inCeremony`, `firefightingOff`, `bedRest`, `allowedArea`,
-  `downed`, `mentalBreak`). `include: ["firebreak"]` lists the plants to `cut` in front of the walls, crops left out.
+  `downed`, `mentalBreak`). `include: ["firebreak"]` lists what grows near the walls to `cut`
+  or `chopWood`; crops, healroot and berries are left out.
 - A refused `attack` order adds the same reason to the game's label, with the numbers or the wall
   that blocks the line, and a `shot` row like `preview_fight`'s.
 
@@ -796,8 +802,8 @@ skill it needs.
 `list_mech_groups` gives each mechanitor's bandwidth and control groups: the `group` number, its
 `workMode` and its mechs, plus every `workModes` name the game has. `cannotControl` says why a
 mechanitor can't change them now. `set_mech_group` sets a group's `workMode`, moves up to 50 mechs
-into it with `mechIds`, or both; the reply gives `previousWorkMode` and `moved`. Only mechs in a
-group set to Escort leave with their mechanitor's caravan.
+into it with `mechIds`, or both; the reply gives `previousWorkMode` and `moved`. A caravan
+takes the mechs named in its draft's `pawnIds`, whatever their work mode.
 
 A mech low on energy has `notRecharging`: `why` names what stops it and `rechargers` counts those for its
 kind by what stops each. `fullOfWastepacks` means that the packs have to be hauled out before the
@@ -862,7 +868,8 @@ right-click option on the pawn or building, with or without Ideology. So can an 
    `spectatorIds`, or both. The reply has the new page.
 4. `answer_dialog` with option `begin` starts it, and `cancel: true` closes the window with nothing done.
 
-A gravship launch opens the same window. Its checkboxes (visitors leave, animals board, mechs board) are on
+Agents can't start a gravship launch. When the player starts one, it opens the same window, and agents can
+answer it. Its checkboxes (visitors leave, animals board, mechs board) are on
 when it opens and only the player can change them; `warnings` says what each one still on will do.
 
 ### Caravans
@@ -1057,7 +1064,8 @@ on; only then can agents answer setup questions with `answer_confirmation`. `lis
   setup lists, trait degrees, work types and xenotypes as JSON under the game's save-data folder.
 - `spawn_test_incident` fires an orbital trader, trader caravan, raid, kidnapping raid, fire or solar
   flare now, any other incident by its `incidentDef` (on the map or on a caravan), or a mental break
-  or a bleeding wound on one pawn, for setting up a test on a disposable save. It needs **Test incidents** on the Safety
+  or a bleeding wound on one pawn, for setting up a test on a disposable save. It can also put in a
+  building or stack, a colonist, a quest, a birthday, honor, a title, a need level or a health condition. It needs **Test incidents** on the Safety
   tab and the game's development mode, and answers the new letter ids and, for a ship, its
   `traderId`.
 - `list_mods`, `get_mod` and `get_game_log` help when something misbehaves. `get_game_settings` and
@@ -1164,7 +1172,7 @@ describes each role's duties.
 | Symptom | Check |
 | --- | --- |
 | Tools missing from the client | The tool's group or the tool is off on the **Access** tab, or the proxy's `RIMCP_TOOL_GROUPS`/`RIMCP_TOOLS` leaves it out. Restart the client session after changing a proxy's settings. |
-| Calls time out or return 503 | The game is unfocused without **Run in background**, it is mid-load or mid-save, or a long `waitSeconds` exceeds the client's timeout. |
+| Calls time out, or return 503 or 504 | The game is unfocused without **Run in background**, it is mid-load or mid-save, or a long `waitSeconds` exceeds the client's timeout. |
 | "another save was loaded" | Read `get_game_context` for the new `loadId`; recheck evidence before acting. |
 | `advance_time` returns at once | A blocking window is open (`blockedBy`), or a run is already going (`get_advance`). |
 | A dialog answer is refused | The player answered, or the page changed. Read the dialog again. |

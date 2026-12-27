@@ -92,6 +92,7 @@ All notable changes to this project are documented in this file.
 - `get_map_view` shows a burning cell as `!`. It used to look like an item.
 - `play_tour` says why it refuses a shot that only closes a tab: it closes the tabs it opens by itself.
 - Loading a save while an agent had a window or an inspect tab open threw an error for one frame. Open dialogs and camera tours now wait until the load is over, and `load_game` and `leave_game` close an open tab first, because the game reads freed memory when it draws one during a load.
+- `list_world` leaves out hidden factions, as the game's Factions tab does. It used to name them.
 
 ## [2.1.0] - 2026-12-24
 
@@ -567,7 +568,7 @@ All notable changes to this project are documented in this file.
 - Detail, include, pagination, map selection, and ids-only controls for supported read tools.
 - RimWorld mod settings flow for copying MCP client configuration.
 
-[2.0.0]: https://github.com/silentpickle/rimcp/releases/tag/v2.0.0
+[2.2.0]: https://github.com/silentpickle/rimcp/releases/tag/v2.2.0
 [1.2.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.2.0
 [1.1.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.1.0
 [1.0.0]: https://github.com/rakanssh/rimcp/releases/tag/v1.0.0

@@ -68,8 +68,14 @@ namespace RiMCP.Read
 
             return ReadEnvelope.Ok(context, Dto.Obj(
                 Dto.Field("playerFaction", factions == null ? null : SerializeFaction(Faction.OfPlayer, false)),
-                Dto.Field("factions", factions == null ? new object[0] : factions.AllFactionsListForReading.Select(faction => SerializeFaction(faction, ties && !faction.Hidden)).ToArray()),
+                Dto.Field("factions", factions == null ? new object[0] : Shown(factions.AllFactionsListForReading).Select(faction => SerializeFaction(faction, ties)).ToArray()),
                 Dto.Field("worldObjects", SerializeWorldObjects(context.Request))), pageField: "worldObjects");
+        }
+
+        // The Factions tab leaves hidden factions out, so a read must not give them away.
+        internal static IEnumerable<Faction> Shown(IEnumerable<Faction> factions)
+        {
+            return factions.Where(faction => !faction.Hidden);
         }
 
         private static object SerializeQuest(Quest quest, ReadDetail detail)

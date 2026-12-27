@@ -31,7 +31,7 @@ Use `list_buildings` with `scope: "map"` to include visible map buildings and ex
 
 Survey tiles use a separate 32-cell lattice anchored at the southwest map corner. For example, `get_map_view` with `{"tile":"x4z2"}` opens the tile at `(128,64)`. Edge tiles crop at the map boundary. Pass `tile` in place of `x`, `z`, `width`, and `height`.
 
-Use `as: "counts"` for exact counts of the underlying symbols, including `?` for unexplored cells. Counts views omit grid rows and can cover up to 400×400 cells. The optional roof and designation layers support both projections and keep `markedCells` in game cells at every scale.
+Use `as: "counts"` for exact counts of the underlying symbols, including `?` for unexplored cells. Counts views omit grid rows and can cover up to 400×400 cells. `layers` adds roofs, designations, terrain, rooms and more to grids and counts alike, with `markedCells` in game cells at every scale. `as: "cells"` gives exact values for up to 64 cells.
 
 ## Keep replies small
 

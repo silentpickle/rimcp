@@ -58,6 +58,16 @@ internal static partial class Program
         Test("VS16_packed_art", CheckPackedArt);
         Test("VS17_faction_ties", CheckFactionTies);
         Test("VS18_parted_plan", CheckPartedPlan);
+        Test("VS19_hidden_factions", CheckHiddenFactions);
+    }
+
+    // list_world names the factions the Factions tab shows and no others.
+    private static void CheckHiddenFactions()
+    {
+        var open = new Faction { def = new FactionDef { hidden = false } };
+        var secret = new Faction { def = new FactionDef { hidden = true } };
+        var shown = (IEnumerable<Faction>)InvokeOverload("RiMCP.Read.QuestWorldReadService", "Shown", new Type[] { typeof(IEnumerable<Faction>) }, (object)new[] { secret, open });
+        Check(shown.SequenceEqual(new[] { open }), "a hidden faction is left out");
     }
 
     private static void CheckPathSymbols()

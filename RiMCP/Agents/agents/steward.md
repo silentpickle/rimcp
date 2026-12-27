@@ -19,7 +19,8 @@ Main's brief gives the load ID, map ID, tick, what changed, and anything to leav
 1. Call `get_game_context`. If the load ID isn't the one in the brief, stop and say so.
 2. Call `list_threats`. If hostiles are on the map or the home area burns, change nothing: say what you would change, and
    stop.
-3. Call `list_work` with `sweep: true` and `include: ["suggestions"]`. Then read only what the brief calls for. **About six
+3. Call `list_work` with `sweep: true`, then once more with `include: ["suggestions"]` and no `sweep`: a sweep leaves the
+   suggestions out. Then read only what the brief calls for. **About six
    reads in all.**
    - who should do a job: `list_pawns` with `filter: "colonist"` and `include: ["skills", "health"]`;
    - a stalled build: `get_construction`;

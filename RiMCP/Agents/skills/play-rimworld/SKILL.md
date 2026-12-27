@@ -11,7 +11,7 @@ You are **main**: you run the clock and give the orders. If the `rimcp` tools ar
 ## 1. Look
 
 1. `get_game_context`: which map, which load, paused or not. Keep the `loadId`, and pass it as `expectedLoadId` on changes.
-2. Read the resource `rimcp://guide/getting-started` once per session.
+2. Once per session, read the [rules of play](../../AGENTS.md) and the resource `rimcp://guide/getting-started`.
 3. `get_colony_status`, then `list_threats`. Deal with anything major or extreme before you do anything else.
 4. If the colony has a notes folder, read its `README.md` and newest handoff. Recheck what they say in the live game.
 
@@ -64,7 +64,7 @@ map ID, tick, the question, and what you already know.
 When the answer comes back, drop it if it is from another load. Otherwise recheck the one fact the action depends on.
 Preview the land advisor's plan once more, then submit it with `preview: false` and a `requestId`.
 
-`AGENTS.md` in this kit lists who to send when.
+The [rules of play](../../AGENTS.md#who-does-what) list who to send when, and when to send nobody.
 
 ## 6. Stop
 

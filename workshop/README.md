@@ -1,8 +1,8 @@
 # Workshop assets
 
-Title: **RimMCP Campaign Fork - AI Agents for RimWorld (MCP)**
+Title: **RimMCP Campaign Fork**. The game sends the name in `About.xml` as the title at every upload, so change it there.
 
-This fork has no Workshop item yet. The first upload creates a new one and writes its ID to `RiMCP/About/PublishedFileId.txt`; commit that file then. Never reuse the original mod's ID (3809698070).
+How to upload is in [Releasing](../docs/distribution.md#upload-to-the-workshop). `About.xml` has the same description as plain text: change both together.
 
 - [Description](description.bbcode)
 - [Preview](../RiMCP/About/Preview.png) — 1280 × 720
@@ -10,7 +10,7 @@ This fork has no Workshop item yet. The first upload creates a new one and write
 
 To change the preview, edit `artwork/preview.py`, then regenerate the SVG and render it at 1280 × 720, for example with headless Chrome:
 
-```
-python workshop/artwork/preview.py workshop/artwork/preview.svg
+```sh
+python3 workshop/artwork/preview.py workshop/artwork/preview.svg
 chrome --headless=new --hide-scrollbars --window-size=1280,720 --screenshot=RiMCP/About/Preview.png file:///<absolute path to>/workshop/artwork/preview.svg
 ```

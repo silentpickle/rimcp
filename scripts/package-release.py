@@ -15,6 +15,9 @@ import zipfile
 
 
 AGENT_KIT = "RiMCP/Agents"
+PAGES = "https://github.com/silentpickle/rimcp/blob/main/"
+PICTURES = "https://raw.githubusercontent.com/silentpickle/rimcp/main/"
+LINKED_PAGES = ("README.md", "CHANGELOG.md")
 
 
 def stated_versions(root: Path) -> dict[str, str]:
@@ -29,10 +32,38 @@ def stated_versions(root: Path) -> dict[str, str]:
     }
 
 
+def with_web_links(page: str) -> str:
+    """Point a page's links at GitHub: the mod folder has neither docs/ nor the repository's layout."""
+    page = re.sub(r"\]\((?!https?:|#)", f"]({PAGES}", page)
+    return page.replace('src="RiMCP/', f'src="{PICTURES}RiMCP/')
+
+
 def agent_kit_files(root: Path) -> dict[str, str]:
     """Return every file of the agent kit, with its place in the mod folder."""
     kit = sorted(path for path in (root / AGENT_KIT).rglob("*") if path.is_file() and path.name != ".DS_Store")
     return {str(path.relative_to(root)): str(path.relative_to(root / "RiMCP")) for path in kit}
+
+
+def release_version(root: Path) -> str:
+    """Return the version to release, once every file that states it agrees."""
+    versions = stated_versions(root)
+    version = versions["RiMCP/About/About.xml"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", version):
+        raise ValueError("About.xml must contain a valid modVersion")  # noqa: EM101, TRY003
+    if f"## [{version}] - " not in (root / "CHANGELOG.md").read_text(encoding="utf-8"):
+        raise ValueError(f"CHANGELOG.md has no dated heading for {version}")  # noqa: EM102, TRY003
+    if len(set(versions.values())) > 1:
+        raise ValueError(f"These versions must match: {versions}")  # noqa: EM102, TRY003
+    return version
+
+
+def copy_release_file(source: Path, destination: Path, relative: str) -> None:
+    """Copy one file into the mod folder, with web links in the pages that link to the repository."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if relative in LINKED_PAGES:
+        destination.write_text(with_web_links(source.read_text(encoding="utf-8")), encoding="utf-8")
+    else:
+        shutil.copyfile(source, destination)
 
 
 def main():  # noqa: ANN201, D103
@@ -41,14 +72,8 @@ def main():  # noqa: ANN201, D103
     parser.add_argument("--proxy-root", type=Path, help="directory containing the four published helpers")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    versions = stated_versions(root)
-    version = versions["RiMCP/About/About.xml"]
+    version = release_version(root)
     proxy_root = (args.proxy_root or root / "RiMCP/Tools/McpProxy").resolve()
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", version):
-        raise ValueError("About.xml must contain a valid modVersion")  # noqa: EM101, TRY003
-    if len(set(versions.values())) > 1:
-        raise ValueError(f"These versions must match: {versions}")  # noqa: EM102, TRY003
-
     files = {
         "RiMCP/About/About.xml": "About/About.xml",
         "RiMCP/About/Preview.png": "About/Preview.png",
@@ -87,8 +112,7 @@ def main():  # noqa: ANN201, D103
     with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED, compresslevel=6) as package:
         for source, relative in files.items():
             destination = staging / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(root / source, destination)
+            copy_release_file(root / source, destination, relative)
             mode = 0o755 if destination.name in ("rimcp-proxy", "RiMCP.McpProxy") else 0o644
             destination.chmod(mode)
             modified = datetime.fromtimestamp((root / source).stat().st_mtime).timetuple()[:6]  # noqa: DTZ006

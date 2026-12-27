@@ -15,7 +15,8 @@ description: Connects an MCP client to a running RimWorld game through the RimMC
    under `[mcp_servers.rimcp]`. Put it in the user's private settings, never in a file that gets committed or shared, and
    don't repeat the token in chat.
 4. Restart the client, or start a new chat, so that it loads the tools.
-5. The player turns on RimWorld's **Run in background** option. Without it, calls time out while another window is in front.
+5. The player turns on RimWorld's **Run in background** option. Without it, calls are refused while another window is in front.
+   Suggest the Harmony mod too: without it, agents can't read most of the game's windows.
 6. Call `get_game_context`. It says whether the game is at the main menu, in new-game setup, or playing.
 
 ## When it doesn't work
@@ -25,8 +26,9 @@ description: Connects an MCP client to a running RimWorld game through the RimMC
 | No `rimcp` tools at all | The client hasn't loaded the server. Check the entry, then start a new chat. On macOS and Linux the helper must be executable |
 | macOS blocks the helper | It was downloaded with a browser. The player can clear the mark with `xattr -dr com.apple.quarantine "<mod folder>"` |
 | Tools are listed but every call fails | RimWorld isn't running, the mod is off, or **Agents on** is off at the top of its settings |
-| "unauthorized" | The token changed. Copy the config again |
-| Calls time out | **Run in background** is off, or the game is loading or saving |
+| "Missing or invalid bearer token" | The token changed. Copy the config again |
+| Calls time out, or fail with 503 or 504 | **Run in background** is off, or the game is loading, saving or busy |
+| "needs the Harmony mod" | The player adds Harmony above RimMCP in the mod list and restarts the game |
 | A tool is missing | It is off on the mod's **Access** tab, or `RIMCP_TOOL_GROUPS` or `RIMCP_TOOLS` on this connection leaves it out |
 | A tool is refused in Multiplayer | Changes are refused in a Multiplayer session. Reads work |
 

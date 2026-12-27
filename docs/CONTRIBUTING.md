@@ -14,9 +14,14 @@ without stepping on anyone's toes, and how to send a change back here.
    | --- | --- |
    | Package ID, name and author | `packageId`, `name` and `author` in [`RiMCP/About/About.xml`](../RiMCP/About/About.xml) |
    | Workshop item | Delete `RiMCP/About/PublishedFileId.txt` if it is there. The first upload writes your own |
-   | Links | The description in `About.xml`, [`workshop/description.bbcode`](../workshop/description.bbcode), the README, and the guide links in [`getting-started.md`](getting-started.md) |
-   | Agent kit | `name` and `repository` in [`plugin.json`](../RiMCP/Agents/.claude-plugin/plugin.json), and [`marketplace.json`](../.claude-plugin/marketplace.json) |
+   | Folder name | Players' copies go in a `RiMCP` folder, as the original's do. `package-release.py` sets it |
+   | Links | `url` and the description in `About.xml`, [`workshop/description.bbcode`](../workshop/description.bbcode), the README, and the guide links in [`getting-started.md`](getting-started.md) |
+   | Agent kit | The names and links in [`plugin.json`](../RiMCP/Agents/.claude-plugin/plugin.json), [`marketplace.json`](../.claude-plugin/marketplace.json) and the kit's own texts, with the `/plugin` lines in the README and the Workshop text |
+   | Harmony IDs | `silentpickle.rimcp...` in [`DrawPatches.cs`](../RiMCP/Source/Command/DrawPatches.cs) and [`EffectCapture.cs`](../RiMCP/Source/Read/Effects/EffectCapture.cs) |
+   | Picture | [`workshop/artwork/preview.py`](../workshop/artwork/preview.py) draws "Campaign Fork" on it |
    | Zip name | `RimMCP-Campaign-Fork` in [`package-release.py`](../scripts/package-release.py) |
+
+   `rg -n --hidden 'silentpickle|Campaign Fork'` finds what is left.
 
 4. **Keep the license.** [`LICENSE`](../LICENSE) names rakanssh, who wrote the original, and silentpickle. Add your own line
    and leave theirs. A credit in your Workshop text is good manners too.
