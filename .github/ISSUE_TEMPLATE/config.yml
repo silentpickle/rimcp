@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Usage manual
+    url: https://github.com/silentpickle/rimcp/blob/main/docs/manual.md#troubleshooting
+    about: Connection trouble is usually answered here.

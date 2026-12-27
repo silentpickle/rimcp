@@ -16,6 +16,7 @@ W, H = 1280, 720
 BG = "#0f1a1e"
 CREAM = "#edf3ea"
 MINT = "#9fe2bf"
+SAND = "#c9a45c"
 MONO = "Consolas, 'Cascadia Mono', Menlo, monospace"
 COLS, ROWS, CW, CH, X0, Y0 = 97, 30, 13.2, 24, 8, 22
 
@@ -198,6 +199,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 {robot(250, 345, 0.95)}
 </g>
 <text x="80" y="636" font-family="{MONO}" font-size="84" font-weight="bold" fill="{CREAM}">RimMCP</text>
+<text x="404" y="636" font-family="{MONO}" font-size="40" font-weight="bold" fill="{SAND}">Campaign Fork</text>
 <text x="84" y="682" font-family="{MONO}" font-size="28" fill="{MINT}">Agentic intelligence for the Rim</text>
 </svg>
 '''  # noqa: E501, Q001

@@ -45,7 +45,8 @@ Rebuild the proxy as well as the DLL whenever the manifest changes.
 ## Static analysis
 
 [`scripts/static-checks.sh`](../scripts/static-checks.sh) is the first step of `scripts/check-rimcp.sh`, which is
-the gate: run it before landing work. It is also a CI job, but CI is not enabled on this fork. The pre-commit hook
+the gate: run it before landing work. CI runs the static checks, the build and the helper's tests on every push, but
+not the compatibility harness, which needs the game. The pre-commit hook
 (`git config core.hooksPath .githooks`) runs the same checks as advice: it reports problems and commits anyway.
 
 Claude Code agents get the complexity ratchet as they work: a `PostToolUse` hook in
@@ -238,7 +239,7 @@ Run the checks for the areas a change touches, on a disposable save.
 | Options with a target | On a disposable save with a colonist in a hospital bed and spare trousers on the floor: `list_pawn_actions` for a doctor on the trousers gives "Force target to wear" with `asksTarget`; choosing it without an aim is refused with what it takes; with `aimId` of a wild animal it is refused; with the patient's id the doctor's `job` is `ForceTargetWear` and the patient ends up wearing them; with apparel for a missing body part the refusal is the game's message, and again on a second try at once. With Anomaly: **Transfer** an entity to another platform by `aimId`. Run on 24 December 2026 (RimWorld 1.7.5041): dressing a patient only. |
 | Waiting orders | On a disposable save, order a pawn in a job the player can't interrupt (vomiting, or deathresting in its last stage): `order_pawn` returns `jobIssued` with `waitsBehind` naming that job and the reason, and the order starts when it ends. The same order to a working pawn, and one given with `queue: true`, have no `waitsBehind`. *Run on 24 December 2026 (RimWorld 1.7.5041): passed with a vomiting colonist; a queued order and one to a worker had no waitsBehind.* |
 | Fight chances | In the **Fight** setup: give one candidate cell and note its `hitPercent`, move the colonist there with the game paused as soon as they arrive, and `preview_fight` again: `here` gives the same `hitPercent` for a target that hasn't moved, in the open, at night, and with a smoke launcher's cloud between them (`smoke: true` both times). A colonist with a melee weapon has `melee` rows; they match Melee Hit Chance times (1 − the target's Melee Dodge Chance) from the info cards, and 100 for a downed target. Run on 24 December 2026 (RimWorld 1.7.5041): with nobody in range only. |
-| Roles | Follow [Verify a role](wave-5-roles.md#verify-a-role). |
+| Roles | Follow [Verify a role](roles.md#verify-a-role). |
 | Attack starting | With `spawn_test_incident` `raid` until one stages (or on a save with a siege): `advance_time` with default `stopOn` past the letter ends with `assault`, whose detail goes from `Stage` to an attack stage, the one `get_map_survey` movers' `stage` then shows after `LordToil_`. The next run doesn't stop for the same group. *Run on 24 December 2026 (RimWorld 1.7.5041): passed, with a raid that staged first.* |
 | Hostile losses | On a save with a raid in sight and armed colonists: `advance_time` through the fight lists `hostileDown`, `hostileDied` and `hostileFled` events with names, and the `summary` counts match what the game shows. `stopOn: ["hostileDown"]` ends the run at the first raider down or dead; `["hostilesCleared"]` ends it when the last one is dead, down or running. A raider captured alive is in none of them. *Run on 24 December 2026 (RimWorld 1.7.5041): passed for hostileDied, hostileFled and hostilesCleared.* |
 | The dead | `get_pawn` with the id of a raider a run's `hostileDied` event named gives `dead: true` and a `corpse` at the cell the game shows; after the body is buried, `corpse.in` names the grave; in a batch with a living pawn, both rows have data; an id that never existed is still "Pawn not found." *Run on 24 December 2026 (RimWorld 1.7.5041): passed, buried as well.* |
@@ -313,4 +314,5 @@ Dated results from the November 26–27 waves are kept in git history:
 [Wave 4](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/wave-4-campaign.md#recorded-live-verification),
 [survey](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/survey-workflow.md), and the
 [roadmap's package log](https://github.com/silentpickle/rimcp/blob/c2b4896/docs/roadmap-detail.md#progress).
-The role connections were tried on November 27, 2026: see [the results](wave-5-roles.md#november-27-verification).
+The role connections were tried on November 27, 2026:
+[results](https://github.com/silentpickle/rimcp/blob/0a1185a/docs/wave-5-roles.md#november-27-verification).

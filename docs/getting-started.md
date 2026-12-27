@@ -49,9 +49,11 @@ Prefer one run with stops and shared evidence over each agent polling the whole 
 ## References
 
 - [Usage manual: how the tools fit together](https://github.com/silentpickle/rimcp/blob/main/docs/manual.md)
+- [Examples: map reads and room plans](https://github.com/silentpickle/rimcp/blob/main/docs/examples.md)
 - [Tool reference: every tool and parameter](https://github.com/silentpickle/rimcp/blob/main/docs/tool-reference.md)
 - [Install and connect RimMCP](https://github.com/silentpickle/rimcp#using-the-mod)
-- [Set up separate role connections](https://github.com/silentpickle/rimcp/blob/main/docs/wave-5-roles.md)
+- [Ready-made agents and skills for longer games](https://github.com/silentpickle/rimcp/blob/main/RiMCP/Agents/README.md), also in the mod's `Agents` folder
+- [Set up separate role connections](https://github.com/silentpickle/rimcp/blob/main/docs/roles.md)
 - [Verify a build](https://github.com/silentpickle/rimcp/blob/main/docs/verification.md)
 - [Research versioned game code and definitions with RimSage](https://github.com/silentpickle/rimcp/blob/main/docs/source-research.md)
 - [RimWorld Wiki](https://rimworldwiki.com/wiki/Main_Page) for general mechanics and [RimWorld](https://rimworldgame.com/) for official game information. If your workspace provides Rimdex Reference, it can search an offline wiki snapshot.

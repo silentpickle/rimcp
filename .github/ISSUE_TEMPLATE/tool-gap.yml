@@ -1,0 +1,19 @@
+name: Something an agent can't do
+description: A player can do or see it, and an agent can't
+body:
+  - type: textarea
+    id: gap
+    attributes:
+      label: What a player does or sees
+      description: Which button, menu, tab or thing on screen, and where.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What the agent tried
+      description: The tools it called, and what they said.
+  - type: input
+    id: mod
+    attributes:
+      label: RimWorld version, and the mod or expansion it comes from

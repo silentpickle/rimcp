@@ -45,8 +45,8 @@ the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
 
 ## Install and connect
 
-1. Install the mod: from source for this fork ([Install this fork](../README.md#install-this-fork)), then enable it
-   and open its settings page in RimWorld.
+1. Install the mod ([three ways](../README.md#install-this-fork)), enable it, and open its settings page in
+   RimWorld.
 2. On the **Connection** tab, click **Copy MCP config**. It copies the proxy command, the bridge URL
    and the token. Keep the token private.
 3. Add that configuration to your MCP client. Most agents can configure themselves from it.
@@ -1154,8 +1154,9 @@ reaches the game.
 
 One agent, **main**, owns the clock, dialogs and saves. Others read from main's evidence and change
 the game only for assigned actions. Pass the load ID, map ID and evidence ticks with every
-assignment and report. [Role connections](wave-5-roles.md) has suggested scopes for each role and
-client configuration examples; the [getting-started guide](getting-started.md#keep-the-game-moving)
+assignment and report. [Role connections](roles.md) has suggested scopes for each role and
+client configuration examples; the [agent kit](../RiMCP/Agents/README.md) has ready-made instructions for main
+and each helper; the [getting-started guide](getting-started.md#keep-the-game-moving)
 describes each role's duties.
 
 ## Troubleshooting

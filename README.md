@@ -1,24 +1,88 @@
 # RimMCP Campaign Fork
 
-<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070"><img src="RiMCP/About/Preview.png" alt="RimMCP: agentic intelligence for the Rim" width="640"></a>
+<img src="RiMCP/About/Preview.png" alt="RimMCP Campaign Fork: agentic intelligence for the Rim" width="640">
 
-[Original RimMCP on the Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070) (the upstream mod; this fork isn't on the Workshop yet, so [install it from source](#install-this-fork))
+RimMCP lets an AI agent play your RimWorld colony. It is a RimWorld mod with an [MCP](https://modelcontextprotocol.io) server: your agent reads the colony, gives orders, runs the clock and answers the game's questions, all through the game's own rules. It works with Claude Code, Codex, OpenCode and any other client that supports local (stdio) MCP servers.
 
-RimMCP is a RimWorld mod that connects MCP-compatible clients to a live colony. The mod runs inside RimWorld and hosts a token-protected HTTP endpoint on `127.0.0.1`. MCP clients can then use the bundled stdio proxy.
+The mod serves a token-protected address on `127.0.0.1`, and the MCP helper that comes with it connects your client to that. One DLL runs on RimWorld 1.6 and 1.7.
 
-Supports RimWorld 1.6 and 1.7 unstable using the same mod DLL. The 1.7 engine's compatibility layer loads the assembly built against the 1.6 API; future unstable updates may require further testing.
+**Start:** [Install](#install-this-fork) · [Connect your agent](#using-the-mod) · [Agents and skills](#agents-and-skills) · [Fork it](#fork-it)<br>
+**Read:** [Usage manual](docs/manual.md) · [Tool reference](docs/tool-reference.md) · [Getting started](docs/getting-started.md) · [Examples](docs/examples.md) · [Role connections](docs/roles.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp)<br>
+**Work on it:** [Contributing](docs/CONTRIBUTING.md) · [Build](#building-from-source) · [Design](docs/DESIGN.md) · [Verifying a build](docs/verification.md) · [Releasing](docs/distribution.md) · [Backlog](docs/backlog.md) · [Changelog](CHANGELOG.md)
+
+## Install this fork
+
+Get the mod one of three ways:
+
+- **Steam Workshop:** subscribe to **RimMCP Campaign Fork** by silentpickle. Steam keeps it up to date.
+- **Release zip:** download it from [Releases](https://github.com/silentpickle/rimcp/releases) and unzip it into RimWorld's `Mods` folder.
+- **From source:** [build it](#building-from-source), then copy the repo's `RiMCP` folder into the `Mods` folder.
+
+The Workshop page and the first release zip arrive with version 2.2.0. Until you see them, build from source.
+
+| Platform (Steam) | `Mods` folder |
+| --- | --- |
+| Windows | `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\` |
+| Linux | `~/.steam/steam/steamapps/common/RimWorld/Mods/` |
+| macOS, RimWorld 1.6 | `~/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Mods/` |
+| macOS, RimWorld 1.7 | `~/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Mods/` |
+
+Then start RimWorld through Steam. In **Mods**, turn on **RimMCP Campaign Fork** and turn off the original **RimMCP** if you have it. They use the same port, so only one can run.
+
+**On a Mac, with the zip:** the helper isn't notarized by Apple, so macOS blocks it after a browser download. Clear the mark once: `xattr -dr com.apple.quarantine "<Mods folder>/RiMCP"`. The Workshop copy shouldn't need this.
+
+Only macOS on Apple silicon has been played on so far. The helpers for Windows, Linux and Intel Macs are built and tested by GitHub, but not yet in a game. [Tell us](https://github.com/silentpickle/rimcp/issues) how it goes.
+
+The optional `effects` map layer needs the [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) mod. Everything else works without it.
+
+## Using the mod
+
+1. Open **Options → Mod settings → RimMCP**.
+2. On the **Connection** tab, click **Copy MCP config**. It holds the helper's command, the address and your token, so keep it private.
+3. Add it to your client's MCP settings, or paste it to your agent and ask it to add it.
+4. Turn on RimWorld's **Run in background** option. Without it, calls time out while the game isn't in front.
+5. Choose what agents may do on the **Access** tab. New installs start with **Full control**. Pick **Control** (everything but game settings and game setup), **Administration** (reads, colony settings and time control), or **Read only**. To go further, turn whole groups on or off (Observe, Diagnostics, Time, Administration, Orders, Pawn control, Decisions, Game settings, Game setup and Presentation), or open a group and switch single tools; search finds a tool by name or description. Agents see only the tools that are on, and their tool list updates when you change it. Settings from earlier versions carry over: Allow changes on becomes Full control, and off becomes Read only.
+
+**Agents on** at the top of the settings is the master switch: off stops the bridge, and your access choices are kept for when you turn it back on. In game, the RimMCP button on the bottom bar shows whether agents are on and working, and its tooltip the latest things they did; click it to open the **Agent log**, pause agents, change the access level, or open the settings. The agent log lists every change agents made this session, in plain words, with whether it was done, partly done, refused and why, or is still in progress, and which client made it; click an entry to jump to what it acted on. A cursor named for the agent glides over the map to where it acts, and what agents say and decide shows in bubbles above the RimMCP button: click one to jump to what it is about, or right-click to dismiss it. The **Activity** tab chooses which agent changes show (off, decisions and notes, or every change), turns the cursor off, counts each tool's calls, and lists recent requests. On the **Safety** tab, **Unattended game setup** lets agents answer the game's questions during setup and start the colony without asking you; it is off by default. **Mods' menu options and buttons**, on by default, lets agents use what mods add to right-click menus and buttons; RimMCP cannot check those before they run, so they run as your click would, with a target checked against the mod's own rules.
+
+Each MCP tool is one HTTP route on the bridge (`/v1/...`); the proxy turns tool calls into those requests. [The tool reference](docs/tool-reference.md) documents every tool and its parameters, and `Shared/ToolManifest.cs`, which it is generated from, gives each tool's method and path.
+
+Then ask your agent something:
+
+- "Anyone worth trying to recruit from the injured raiders?"
+- "Make a corn field on the rich soil, queue up meals."
+- "Set up a new colony with a doctor and two shooters, and play the first three days."
+
+## Agents and skills
+
+An agent needs nothing but the connection. The helper sends it a short guide when it connects, and `rimcp://guide/getting-started` has the longer one, even while the game is closed.
+
+For longer games the mod also carries an [agent kit](RiMCP/Agents/README.md), in its `Agents` folder: rules of play, a skill for starting, checking on and stopping a colony, and five helpers that take a question off the main agent's hands (steward, tactician, land advisor, researcher and scribe).
+
+In Claude Code it is a plugin:
+
+```text
+/plugin marketplace add silentpickle/rimcp
+/plugin install rimmcp@rimmcp
+```
+
+For Codex and other clients, copy the folder's contents into the folder you play from. Its `AGENTS.md` is the starting point.
+
+An agent that will change RimMCP itself reads the [AGENTS.md](AGENTS.md) at the top of this repository.
+
+## Fork it
+
+**[Fork this repository](https://github.com/silentpickle/rimcp/fork)**, change what you like, and publish your own version if you want to. It is MIT licensed. [Fork it, change it, send it back](docs/CONTRIBUTING.md) lists what to rename so that your mod and this one can live side by side on the Workshop, and how to send a change back.
+
+This repository is a fork itself. rakanssh wrote the original [RimMCP](https://github.com/rakanssh/rimcp) ([on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070)): the in-game bridge, the native controls and the helper all began there. Thank you, rakanssh.
 
 ## Why this fork
-
-This fork builds on rakanssh's RimMCP, which provides the in-game bridge, native controls, and stdio proxy. Thanks to rakanssh for making that foundation available. [Upstream RimMCP](https://github.com/rakanssh/rimcp)
 
 I want an agent to play a RimWorld colony across many sessions and eventually manage expeditions from departure through return. That means seeing the whole map, finding the detail that matters, and knowing when to let the game run. The fork already adds a whole-map survey with named tiles, visible mover groups and landmarks, plus bounded replies and more ways to read or act in batches.
 
 Advance runs can keep the game moving between turns and stop for events, such as a blueprint finishing or a caravan arriving. The fork adds construction planning, live reference exports, and caravan workflows from packing through return. Each role can now use a separate proxy connection with its own tool scope and activity label.
 
-**[Usage manual](docs/manual.md)** · [Tool reference](docs/tool-reference.md) · [Getting started](docs/getting-started.md) · [Role connections](docs/wave-5-roles.md) · [Design](docs/DESIGN.md) · [Verifying a build](docs/verification.md) · [RimSage setup](docs/source-research.md#use-rimsage-with-rimmcp) · [Backlog](docs/backlog.md) · [Build this fork](#building-from-source)
-
-## Current MCP tools
+## What agents can do
 
 | Area | Tools | Use these for |
 | --- | --- | --- |
@@ -52,133 +116,9 @@ Advance runs can keep the game moving between turns and stop for events, such as
 | Sessions | `list_saves`, `save_game`, `load_game`, `leave_game`, `get_operation`, `cancel_operation` | List saves, and save, load, or return to the main menu. Each runs as an operation that keeps reporting through loads. A save counts only once verified, and replacing a loaded colony always asks for a save first or an explicit discard. |
 | New games | `list_scenarios`, `preview_scenario`, `get_setup`, `start_setup`, `set_setup_storyteller`, `generate_world`, `find_starting_sites`, `choose_starting_site`, `set_setup_ideoligion`, `edit_setup_ideoligion`, `set_starting_pawns`, `start_game`, `setup_back`, `cancel_setup`, `answer_confirmation` | Read a scenario's starting pawns, supplies and animals, and set up a new colony through the game's own screens, in view: scenario, storyteller and difficulty (a preset or custom), world, starting site (searched by biome, terrain, water, climate, growing period and distance to other factions), ideoligion (classic, a preset, a saved one, or a custom fixed or fluid one, with its memes, precepts, rituals, roles, buildings and the rest edited under the screen's rules), and colonists arranged, given age and xenotype preferences, and rerolled until they meet skill, trait, work, xenotype and age criteria. Each change takes the setup revision the agent last read, a change by the player stops the agent's next step, and the player approves the start. Screens RimMCP does not drive are left to the player. |
 
-The [usage manual](docs/manual.md) explains how these fit together, and the [tool reference](docs/tool-reference.md) lists every tool's parameters.
+The [usage manual](docs/manual.md) explains how these fit together, the [tool reference](docs/tool-reference.md) lists every tool's parameters, and the [examples](docs/examples.md) show map reads and room plans.
 
-Most tools accept the same optional read controls:
-
-- `mapId`: select a specific loaded map; defaults to the current map.
-- `detail`: `summary`, `normal`, or `full`; defaults to compact `summary`.
-- `include`: request specific heavier sections without switching to full detail, such as animal `training`.
-- `limit` and `cursor`: page large lists deterministically.
-- `idsOnly`: return identifiers only. A list that can't refuses it.
-
-`list_buildings`, `find_things`, and `list_plants` accept an `area` object and a `filter` object. For example, use `area: {"x":132,"z":90,"radius":8}` and `filter: {"def":["Steel","WoodLog"],"forbidden":false}` with `find_things`. Areas can also be rectangles, `{"map":true}`, or a room or zone ID from the corresponding read. `check_placement` accepts a rectangle or single cell in `area`. Use the flat arguments or the corresponding object on a given call.
-
-The building, thing, plant, and pawn lists accept `fields`. Select `["id","def","cell"]` for a compact row with the ID, defName and `{x,z}` cell. Other projected fields follow each tool's `detail` and `include`. `get_pawn`, `get_building`, and `list_gizmos` accept a single ID or up to 32 `ids`. Batch replies preserve input order and return missing IDs as per-row errors.
-
-Map views take `scale` from 1 to 16. Width, height, and origin are still in game cells. At scale 1 the grid is at most 40×40. A scaled grid has at most 48 tiles on either side, with each tile showing the most common visible or unexplored symbol. Tiles are anchored at the southwest origin, partial tiles are included, and rows still run north to south. For example, `{"x":0,"z":0,"width":225,"height":225,"scale":5}` gives a 45×45 grid on a map of that size.
-
-`get_map_survey` gives a whole-map overview up to 45 tiles on either side. It gives priority to visible colonists, hostiles, and structures. Each overview row has a corresponding south coordinate in `rowZ`. The survey also reports the largest connected region per class and names a visible majority class as background. Use `regionsPerClass` from 0 to 3 to control the detail. Region `bounds` are `[x,z,width,height]` and `center` is `[x,z]`.
-
-`get_map_survey` accepts `include: ["movers", "notable"]`. Use `overview: false` to read those sections on their own. These requests show four ranked groups per section by default. `moverLimit` and `notableLimit` accept 0–12, and each section reports how many groups were omitted. A survey with either section uses a smaller overview and defaults to zero terrain regions.
-
-Movers group visible parties by the game's Lord and nearby animals by kind. Pack animals, predators, large wildlife, explosive animals, and tameable producers can get their own groups. Heading comes from visible active path destinations. `nearEdge` describes where an observed group is now. `walkHours` is a straight-line estimate to the nearest visible colonist. Notable groups include visible non-colony landmarks, unclaimed walls and doors, exposed ore, and usable items outside Home and storage. `sampleId` identifies a representative thing.
-
-Use `list_buildings` with `scope: "map"` to include visible map buildings and exposed ore under the same area and def filters. `get_building` can inspect those IDs. Map-wide building reads leave out ordinary rock and non-colony storage contents.
-
-Survey tiles use a separate 32-cell lattice anchored at the southwest map corner. For example, `get_map_view` with `{"tile":"x4z2"}` opens the tile at `(128,64)`. Edge tiles crop at the map boundary. Pass `tile` in place of `x`, `z`, `width`, and `height`.
-
-Use `as: "counts"` for exact counts of the underlying symbols, including `?` for unexplored cells. Counts views omit grid rows and can cover up to 400×400 cells. The optional roof and designation layers support both projections and keep `markedCells` in game cells at every scale.
-
-Tool payloads default to 4,096 UTF-8 bytes. Set `maxBytes` from 1,024 to 32,768 to change the budget. Capped reads report `truncated: true` and a `budget` with the omitted fields or row count. If `nextCursor` appears, continue with the same filters and the returned cursor. For an omitted section or a page whose first row did not fit, retry using the original query with a larger budget, less detail, or narrower filters. For event history, keep the original `since` when the history section was omitted.
-
-The stdio proxy enforces a 64 KiB ceiling on bridge reply bodies and a 128 KiB ceiling on the MCP tool result, which can contain both text and structured JSON. A capped command payload keeps its success status and available receipt details. To recover more detail, reuse the original `requestId` with a larger budget where the tool supports safe retries. Otherwise, read back the game or operation state before repeating a command.
-
-Tool responses use a shared envelope:
-
-```json
-{
-  "schemaVersion": "1",
-  "loadId": "…",
-  "tick": 12345,
-  "mapId": "1",
-  "changed": true,
-  "truncated": false,
-  "data": {}
-}
-```
-
-The MCP proxy mirrors the structuredContent JSON in text content for clients that do not read structured tool results yet (**cough, cough** opencode).
-
-### Caravan travel
-
-`get_caravan_candidates`, `preview_caravan_draft` and `commit_caravan_draft` choose the party and supplies and start
-packing, or reform a caravan after an encounter. `preview_caravan_route` and `set_caravan_route` send it on its way.
-Attacking a faction that is not hostile starts a war, so `set_caravan_route` needs `declareWar: true` for it.
-
-While it travels, include `caravanRouteEnded` alongside the desired hazard stops in `advance_time.stopOn`. A route ending
-can mean arrival, cancellation, or removal from the world map, so read the map and party after the stop. The
-[usage manual](docs/manual.md#caravans) has the rest, trade at a visited settlement included.
-
-## Plan and furnish a room
-
-Send this to `place_blueprint` with the current `expectedLoadId`. Preview first. For submission, remove `preview` and add a fresh `requestId`.
-
-```json
-{
-  "preview": true,
-  "placements": [
-    {
-      "shape": "perimeter", "def": "Wall", "stuff": "WoodLog",
-      "x": 100, "z": 100, "width": 20, "height": 20,
-      "sides": [{"edge": "north", "stuff": "BlocksGranite"}],
-      "openings": [{"x": 110, "z": 100}], "columns": true
-    },
-    {"def": "Door", "stuff": "WoodLog", "x": 110, "z": 100},
-    {"def": "Bed", "stuff": "WoodLog", "x": 105, "z": 110}
-  ]
-}
-```
-
-Dimensions are outside dimensions. This example encloses 18×18 cells. Each side may override its building definition and material. North and south overrides take precedence at corners. For a shorter accent segment, reserve its cells as openings and add a line with its own def, material, origin and width or height. A straight conduit uses the same line shape. A request can contain 50 entries and 256 expanded placements. A compact submission reports individual refusals and aggregate outcomes. Placement can succeed partially.
-
-A single-cell door needs two opposite walkable approaches. The check includes existing obstacles, blueprints, frames, and impassable footprints in the request. The roof report counts interior cells outside the game’s support radius and shows example coordinates. Optional columns use a regular grid. Hand-place columns for a different layout. Once the supports are built, call `build_roof` with `{"rects":[{"x":100,"z":100,"width":20,"height":20}]}`. This orders colonists to build the roof, including over the perimeter. Large rooms can require this explicit order. Check `get_map_view(layers=["roof"])` for actual coverage.
-
-Use `place_floor` for a single finish (`def` and `rects`) or a mixed floor plan. Each section in the example below is independent. Change the coordinates to suit the map. Smoothing uses the exposed rock already on the selected cells. The preview gives the material estimate for new construction and reasons for unsuitable cells.
-
-```json
-{
-  "preview": true,
-  "sections": [
-    {"def": "WoodPlankFloor", "rects": [{"x": 101, "z": 101, "width": 8, "height": 6}]},
-    {"def": "PavedTile", "rects": [{"x": 109, "z": 101, "width": 2, "height": 6}]},
-    {"smooth": true, "rects": [{"x": 111, "z": 101, "width": 3, "height": 6}]}
-  ]
-}
-```
-
-Use `smooth_walls` with rectangles for exposed natural rock walls. Use `list_buildings` with `defNames:["Bed"]` and `x,z,width,height` to get finished beds anchored inside the room. `excludeDefs:["Wall"]` omits walls before pagination.
-
-## Install this fork
-
-This fork has no prebuilt release yet, so build it once and copy it into RimWorld. These steps have not yet been tried on a clean machine; the [distribution notes](docs/distribution.md) list what is untested and what to change.
-
-1. Build the mod DLL and the MCP proxy for your platform, as in [Building from source](#building-from-source): `dotnet build RiMCP/Source/RiMCP.csproj -c Release -p:RimWorldManagedPath=...`, then `python scripts/publish-mcp-proxy.py`.
-2. Quit RimWorld and copy the repo's `RiMCP` folder into RimWorld's `Mods` folder. It must contain `About/About.xml`, `Assemblies/RiMCP.dll` and `Tools/McpProxy/<platform>/`.
-   - macOS (Steam): `~/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Mods/`
-   - Windows (Steam): `C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\`
-   - Linux (Steam): `~/.steam/steam/steamapps/common/RimWorld/Mods/`
-3. Start RimWorld through Steam (on macOS, opening the app directly skips Workshop mods). In **Mods**, enable **RimMCP Campaign Fork** (`silentpickle.rimcp`) and disable the original Workshop **RimMCP** (`rakanssh.rimcp`) if you have it: they are the same bridge and would compete for its port.
-4. Follow [Using the mod](#using-the-mod) to connect a client. `get_game_context` reports the loaded DLL's SHA-256 in `data.build.modSha256`; compare it with `shasum -a 256 RiMCP/Assemblies/RiMCP.dll` to confirm the game runs your build.
-
-After pulling changes, rebuild both and copy the folder again. Read the [usage manual](docs/manual.md) next.
-
-## Using The Mod
-
-The proxy sends a short operating guide when the MCP client connects. Clients that support MCP resources can open `rimcp://guide/getting-started` even while the game is offline. The same [getting-started guide](docs/getting-started.md) is available here.
-
-1. Open the RimMCP mod settings page.
-2. On the **Connection** tab, click **Copy MCP config** to copy the MCP configuration including the URL and token.
-3. Configure your preferred Agentic client with MCP support. (Most agents can configure themselves given the MCP config info)
-4. Choose what agents may do on the **Access** tab. New installs start with **Full control**. Pick **Control** (everything but game settings and game setup), **Administration** (reads, colony settings and time control), or **Read only**. To go further, turn whole groups on or off (Observe, Diagnostics, Time, Administration, Orders, Pawn control, Decisions, Game settings, Game setup and Presentation), or open a group and switch single tools; search finds a tool by name or description. Agents see only the tools that are on, and their tool list updates when you change it. Settings from earlier versions carry over: Allow changes on becomes Full control, and off becomes Read only.
-
-**Agents on** at the top of the settings is the master switch: off stops the bridge, and your access choices are kept for when you turn it back on. In game, the RimMCP button on the bottom bar shows whether agents are on and working, and its tooltip the latest things they did; click it to open the **Agent log**, pause agents, change the access level, or open the settings. The agent log lists every change agents made this session, in plain words, with whether it was done, partly done, refused and why, or is still in progress, and which client made it; click an entry to jump to what it acted on. A cursor named for the agent glides over the map to where it acts, and what agents say and decide shows in bubbles above the RimMCP button: click one to jump to what it is about, or right-click to dismiss it. The **Activity** tab chooses which agent changes show (off, decisions and notes, or every change), turns the cursor off, counts each tool's calls, and lists recent requests. On the **Safety** tab, **Unattended game setup** lets agents answer the game's questions during setup and start the colony without asking you; it is off by default. **Mods' menu options and buttons**, on by default, lets agents use what mods add to right-click menus and buttons; RimMCP cannot check those before they run, so they run as your click would, with a target checked against the mod's own rules.
-
-If you want MCP to work while RimWorld is alt-tabbed or minimized, enable RimWorld's **Run in background** setting. Otherwise requests will timeout when the game is not in focus.
-
-Each MCP tool is one HTTP route on the bridge (`/v1/...`); the proxy turns tool calls into those requests. [The tool reference](docs/tool-reference.md) documents every tool and its parameters, and `Shared/ToolManifest.cs`, which it is generated from, gives each tool's method and path.
-
-## Building From Source
+## Building from source
 
 Requirements:
 
@@ -233,7 +173,7 @@ Build and publish the MCP proxy for the current platform:
 python scripts/publish-mcp-proxy.py
 ```
 
-The **Build MCP helpers** workflow builds all four platforms on native runners. Mac helpers are signed and notarized. Published executables are at:
+The **Build MCP helpers** workflow builds all four platforms on native runners. It signs and notarizes the Mac helpers when the repository has Apple's signing secrets, and gives them an ad hoc signature otherwise. [Releasing](docs/distribution.md) says how the pieces become a release. The executables go to:
 
 - `RiMCP/Tools/McpProxy/win-x64/RiMCP.McpProxy.exe`
 - `RiMCP/Tools/McpProxy/linux-x64/RiMCP.McpProxy`

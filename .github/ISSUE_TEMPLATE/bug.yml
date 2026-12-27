@@ -1,0 +1,39 @@
+name: Bug report
+description: Something RimMCP did wrong, or refused when it shouldn't have
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you or your agent asked for, what came back, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: call
+    attributes:
+      label: The tool call and its reply
+      description: Copy it from your client, or describe the line in the in-game Agent log. Remove your token.
+      render: text
+  - type: input
+    id: rimmcp
+    attributes:
+      label: RimMCP version
+      placeholder: 2.2.0, from the Workshop
+    validations:
+      required: true
+  - type: input
+    id: rimworld
+    attributes:
+      label: RimWorld version, expansions and platform
+      placeholder: 1.6.4871, Royalty and Biotech, Windows
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client and model
+      placeholder: Claude Code, Codex, OpenCode
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods, and any red errors in the game log

@@ -55,5 +55,6 @@
 <rect x="218.7" y="377.3" width="62.7" height="9.5" rx="4.8" fill="#edf3ea"/>
 </g>
 <text x="80" y="636" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="84" font-weight="bold" fill="#edf3ea">RimMCP</text>
+<text x="404" y="636" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="40" font-weight="bold" fill="#c9a45c">Campaign Fork</text>
 <text x="84" y="682" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="28" fill="#9fe2bf">Agentic intelligence for the Rim</text>
 </svg>
