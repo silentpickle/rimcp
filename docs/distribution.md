@@ -34,6 +34,17 @@ one can be on. Never upload over the original's Workshop item (3809698070).
 7. **GitHub:** tag the commit `v<version>`, and attach the zip and its `.sha256` to the release.
 8. **Workshop:** the next section.
 
+## Before the first Workshop upload
+
+- **Ludeon's rules** ([EULA](https://rimworldgame.com/eula/), "Mods" and "Things you create"): the mod stays free, holds no ads and
+  no request for donations, and shows Ludeon's disclaimer. The README, `About.xml` and the Workshop text have it word for word,
+  so keep it there.
+- **Rights:** Steam asks the uploader to have the rights to everything in the item. The MIT license gives them for rakanssh's
+  part, as long as `LICENSE` ships with the mod. The packager puts it in.
+- **AI:** Steam's AI disclosure is part of the survey for games, and says nothing about Workshop items. The Workshop text has a
+  short **Made with AI** section all the same. Nexus Mods and some RimWorld communities do require one.
+- **Pictures:** `About/Preview.png` is the thumbnail and must be under 1 MB. Add screenshots by hand on the item's page.
+
 ## Upload to the Workshop
 
 RimWorld uploads the mod itself, from the Steam account that is signed in. That account must own the item to update it.
@@ -50,7 +61,7 @@ RimWorld uploads the mod itself, from the Steam account that is signed in. That 
    - set the visibility to Public.
 5. **After the first upload,** the game has written `About/PublishedFileId.txt` in the installed copy. Copy it to
    `RiMCP/About/` and commit it. Without it the next upload makes a second item. Then put the item's link in the README's
-   install section, and make it the repository's website on GitHub.
+   install section, which says the mod isn't on the Workshop yet, and make it the repository's website on GitHub.
 6. Write the change note on the item's **Change Notes** tab.
 
 Later uploads change the files, title, preview and tags. Edit the description on Steam by hand.
@@ -62,7 +73,7 @@ Later uploads change the files, title, preview and tags. Edit the description on
 | Playing, macOS on Apple silicon, RimWorld 1.7 | Tried, at length |
 | The harness on RimWorld 1.7's code | Passes, on macOS |
 | Helpers for all four platforms | Built and tested by GitHub on each platform. Only the Apple silicon one has played a game |
-| Installing from the zip or the Workshop on a clean machine | **Not tried**, on any platform |
+| Installing from the zip on a clean machine | **Not tried**, on any platform |
 | `check-rimcp.sh` on Linux and Windows (Git Bash) | **Not tried.** Linux runs the harness under Mono. On Windows the three checks that need Unity may fail |
 | Notarized macOS helpers | **None.** The repository has no `APPLE_*` secrets, so the helpers have an ad hoc signature. That is enough for a Steam download. A zip from a browser needs the `xattr` step in the [README](../README.md#install-this-fork) |
 

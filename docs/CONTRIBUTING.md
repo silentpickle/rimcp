@@ -25,8 +25,10 @@ without stepping on anyone's toes, and how to send a change back here.
 
 4. **Keep the license.** [`LICENSE`](../LICENSE) names rakanssh, who wrote the original, and silentpickle. Add your own line
    and leave theirs. A credit in your Workshop text is good manners too.
-5. **Tell players to enable only one.** Every fork listens on the same port, so two at once compete for it.
-6. **Release it:** [distribution.md](distribution.md).
+5. **Keep Ludeon's disclaimer** in your README and Workshop text, and keep the mod free. Their [EULA](https://rimworldgame.com/eula/) asks
+   for both.
+6. **Tell players to enable only one.** Every fork listens on the same port, so two at once compete for it.
+7. **Release it:** [distribution.md](distribution.md).
 
 To follow this fork, add it as a remote: `git remote add upstream https://github.com/silentpickle/rimcp.git`. The original
 is <https://github.com/rakanssh/rimcp>.

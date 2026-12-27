@@ -12,13 +12,10 @@ The mod serves a token-protected address on `127.0.0.1`, and the MCP helper that
 
 ## Install this fork
 
-Get the mod one of three ways:
+Get the mod one of two ways. It isn't on the Steam Workshop yet.
 
-- **Steam Workshop:** subscribe to **RimMCP Campaign Fork** by silentpickle. Steam keeps it up to date.
-- **Release zip:** download it from [Releases](https://github.com/silentpickle/rimcp/releases) and unzip it into RimWorld's `Mods` folder.
+- **Release zip:** download it from [Releases](https://github.com/silentpickle/rimcp/releases/latest) and unzip it into RimWorld's `Mods` folder.
 - **From source:** [build it](#building-from-source), then copy the repo's `RiMCP` folder into the `Mods` folder.
-
-The Workshop page and the first release zip arrive with version 2.2.0. Until you see them, build from source.
 
 | Platform (Steam) | `Mods` folder |
 | --- | --- |
@@ -31,7 +28,7 @@ The zip and the source copy make a folder named `RiMCP`, and so does the origina
 
 Then start RimWorld through Steam. In **Mods**, turn on **RimMCP Campaign Fork** and turn off the original **RimMCP** if you have it. They use the same port, so only one can run.
 
-**On a Mac, with the zip:** the helper isn't notarized by Apple, so macOS blocks it after a browser download. Clear the mark once: `xattr -dr com.apple.quarantine "<Mods folder>/RiMCP"`. The Workshop copy shouldn't need this.
+**On a Mac, with the zip:** the helper isn't notarized by Apple, so macOS blocks it after a browser download. Clear the mark once: `xattr -dr com.apple.quarantine "<Mods folder>/RiMCP"`.
 
 Only macOS on Apple silicon has been played on so far. The helpers for Windows, Linux and Intel Macs are built and tested by GitHub, but not yet in a game. [Tell us](https://github.com/silentpickle/rimcp/issues) how it goes.
 
@@ -182,8 +179,12 @@ The **Build MCP helpers** workflow builds all four platforms on native runners. 
 - `RiMCP/Tools/McpProxy/osx-x64/RiMCP.McpProxy`
 - `RiMCP/Tools/McpProxy/osx-arm64/RiMCP.McpProxy`
 
+## Made with AI
+
+Much of this fork's code and documentation was written with AI coding agents, then checked by automated tests and in live games. The mod has no AI in it and sends nothing out by itself: you connect the agent you choose.
+
 ## License
 
 RimMCP's original code and assets are licensed under the MIT License. See [LICENSE](LICENSE).
 
-RimWorld, Ludeon Studios, and related names and assets are owned by Ludeon Studios. RimMCP is an unofficial community mod and is not endorsed by Ludeon Studios. Distribution and use as a RimWorld mod remains subject to the RimWorld EULA and any platform terms that apply, such as Steam Workshop terms.
+RimWorld, Ludeon Studios, and related names and assets are owned by Ludeon Studios. Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon. Distribution and use as a RimWorld mod remains subject to the RimWorld EULA and any platform terms that apply, such as Steam Workshop terms.

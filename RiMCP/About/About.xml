@@ -94,6 +94,11 @@ Multiplayer mod? Reading works. Anything that changes the game or the clock is r
 
 Privacy? The mod only answers on your own computer. If your client uses a cloud model, colony data goes to that provider.
 
+Made with AI
+Much of this fork's code and documentation was written with AI coding agents, then checked by automated tests and in live games. The mod has no AI in it and sends nothing out by itself: you connect the agent you choose.
+
 Credits
-rakanssh wrote the original RimMCP: source (https://github.com/rakanssh/rimcp), Workshop (https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070). Bugs in this fork go here (https://github.com/silentpickle/rimcp/issues), not to rakanssh.</description>
+rakanssh wrote the original RimMCP: source (https://github.com/rakanssh/rimcp), Workshop (https://steamcommunity.com/sharedfiles/filedetails/?id=3809698070). Bugs in this fork go here (https://github.com/silentpickle/rimcp/issues), not to rakanssh.
+
+Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.</description>
 </ModMetaData>

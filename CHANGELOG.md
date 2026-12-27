@@ -9,7 +9,7 @@ All notable changes to this project are documented in this file.
 ### For players
 
 - **An agent kit** comes with the mod, in its `Agents` folder: rules of play, a skill for starting, checking on and stopping a colony, a skill for connecting a client, and five helpers (steward, tactician, land advisor, researcher and scribe). In Claude Code it is a plugin: `/plugin marketplace add silentpickle/rimcp`.
-- The first version with a Workshop page and a ready-to-use zip, with helpers for Windows, Linux and both kinds of Mac.
+- The first version with a ready-to-use zip, with helpers for Windows, Linux and both kinds of Mac.
 - The README starts with installing and connecting. [Examples](docs/examples.md) and [forking and contributing](docs/CONTRIBUTING.md) have pages of their own.
 
 ### Added

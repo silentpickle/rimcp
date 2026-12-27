@@ -45,7 +45,7 @@ the getting-started guide as the MCP resource `rimcp://guide/getting-started`.
 
 ## Install and connect
 
-1. Install the mod ([three ways](../README.md#install-this-fork)), enable it, and open its settings page in
+1. Install the mod ([two ways](../README.md#install-this-fork)), enable it, and open its settings page in
    RimWorld.
 2. On the **Connection** tab, click **Copy MCP config**. It copies the proxy command, the bridge URL
    and the token. Keep the token private.
