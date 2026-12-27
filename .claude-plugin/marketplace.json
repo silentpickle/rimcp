@@ -1,0 +1,12 @@
+{
+  "name": "rimmcp",
+  "owner": { "name": "silentpickle" },
+  "description": "Agents and skills for playing RimWorld through RimMCP.",
+  "plugins": [
+    {
+      "name": "rimmcp",
+      "source": "./RiMCP/Agents",
+      "description": "Plays RimWorld through the RimMCP mod: a play skill, a connection skill and five specialist agents."
+    }
+  ]
+}

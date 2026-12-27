@@ -1,0 +1,10 @@
+{
+  "name": "rimmcp",
+  "version": "2.2.0",
+  "description": "Plays RimWorld through the RimMCP mod: a play skill, a connection skill and five specialist agents.",
+  "author": { "name": "silentpickle" },
+  "homepage": "https://github.com/silentpickle/rimcp",
+  "repository": "https://github.com/silentpickle/rimcp",
+  "license": "MIT",
+  "keywords": ["rimworld", "mcp", "game"]
+}
