@@ -38,7 +38,7 @@ main() {
     local checkout=${1:-$repo} game managed mod log home verdict=0
     checkout=$(cd -- "$checkout" && pwd)
     game=$(rimworld_game_dir)
-    managed=$(rimworld_managed_dir)
+    managed=$(rimworld_managed_dir "")
     dotnet build "$host/GameRuntimeHost.csproj" -c Release
     dotnet build "$checkout/RiMCP/Source/RiMCP.csproj" -c Release "-p:RimWorldManagedPath=$managed"
     dotnet build "$checkout/tests/CompatibilityRegression/CompatibilityRegression.csproj" -c Release "-p:RimWorldManagedPath=$managed"

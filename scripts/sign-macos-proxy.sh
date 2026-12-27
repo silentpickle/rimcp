@@ -134,9 +134,11 @@ submission_id=$(cat "$work_dir/id")
 status=$(cat "$work_dir/status")
 if [[ $submit_exit != 0 || $status != Accepted ]]; then
   if [[ -n $submission_id ]]; then
-    xcrun notarytool log "$submission_id" \
+    if xcrun notarytool log "$submission_id" \
       --keychain-profile "$MACOS_NOTARY_PROFILE" --keychain "$MACOS_KEYCHAIN_PATH" \
-      "$work_dir/notary-log.json" && cat "$work_dir/notary-log.json" || true
+      "$work_dir/notary-log.json"; then
+      cat "$work_dir/notary-log.json"
+    fi
   fi
   echo "Notarization did not succeed (status: $status, exit: $submit_exit)." >&2
   exit 1
