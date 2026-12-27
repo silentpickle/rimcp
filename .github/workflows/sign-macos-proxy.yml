@@ -29,6 +29,8 @@ jobs:
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       MACOS_NOTARY_PROFILE: rimcp-notary
+      # Without the APPLE_* secrets the macOS helpers get an ad hoc signature: they run, but aren't notarized.
+      HAS_APPLE_SECRETS: ${{ secrets.APPLE_CERTIFICATE != '' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,7 +55,7 @@ jobs:
         run: python scripts/publish-mcp-proxy.py --rid '${{ matrix.rid }}' --output-root "$RUNNER_TEMP/publish"
 
       - name: Import signing credentials
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && env.HAS_APPLE_SECRETS == 'true'
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -94,11 +96,19 @@ jobs:
             --keychain "$MACOS_KEYCHAIN_PATH"
 
       - name: Sign, verify, and notarize
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && env.HAS_APPLE_SECRETS == 'true'
         run: bash scripts/sign-macos-proxy.sh "$RUNNER_TEMP/publish/${{ matrix.rid }}"
 
+      - name: Sign ad hoc
+        if: runner.os == 'macOS' && env.HAS_APPLE_SECRETS != 'true'
+        run: |
+          helper="$RUNNER_TEMP/publish/${{ matrix.rid }}/RiMCP.McpProxy"
+          codesign --force --sign - "$helper"
+          codesign --verify --strict "$helper"
+          echo "::warning::Signed ad hoc, not notarized: the APPLE_* secrets are not set."
+
       - name: Package helper
-        if: runner.os != 'macOS'
+        if: runner.os != 'macOS' || env.HAS_APPLE_SECRETS != 'true'
         run: |
           python - "$RUNNER_TEMP/publish/${{ matrix.rid }}" <<'PY'
           from pathlib import Path
@@ -120,7 +130,7 @@ jobs:
           compression-level: 0
 
       - name: Remove signing credentials
-        if: always() && runner.os == 'macOS'
+        if: always() && runner.os == 'macOS' && env.HAS_APPLE_SECRETS == 'true'
         run: |
           cleanup_status=0
           if [ -f "$RUNNER_TEMP/rimcp-signing.keychain-db" ]; then
