@@ -11,6 +11,8 @@
     <OutputPath>../Assemblies/</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- The DLL and its stack traces name files from the repository's root, not from the builder's home folder. -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))=rimcp</PathMap>
   </PropertyGroup>
 
   <Target Name="ReadModVersion" BeforeTargets="GetAssemblyVersion">

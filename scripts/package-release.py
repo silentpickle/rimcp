@@ -4,12 +4,35 @@
 import argparse  # noqa: I001
 from datetime import datetime
 import hashlib
+import json
 from pathlib import Path
 import re
 import shutil
 import stat
+import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
+
+
+AGENT_KIT = "RiMCP/Agents"
+
+
+def stated_versions(root: Path) -> dict[str, str]:
+    """Return the version each released file states, by file."""
+    about = ET.parse(root / "RiMCP/About/About.xml").findtext("modVersion", "").strip()  # noqa: S314
+    cargo = tomllib.loads((root / "McpProxy/Cargo.toml").read_text(encoding="utf-8"))
+    plugin = json.loads((root / AGENT_KIT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    return {
+        "RiMCP/About/About.xml": about,
+        "McpProxy/Cargo.toml": cargo["package"]["version"],
+        f"{AGENT_KIT}/.claude-plugin/plugin.json": plugin["version"],
+    }
+
+
+def agent_kit_files(root: Path) -> dict[str, str]:
+    """Return every file of the agent kit, with its place in the mod folder."""
+    kit = sorted(path for path in (root / AGENT_KIT).rglob("*") if path.is_file() and path.name != ".DS_Store")
+    return {str(path.relative_to(root)): str(path.relative_to(root / "RiMCP")) for path in kit}
 
 
 def main():  # noqa: ANN201, D103
@@ -18,10 +41,13 @@ def main():  # noqa: ANN201, D103
     parser.add_argument("--proxy-root", type=Path, help="directory containing the four published helpers")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
-    version = ET.parse(root / "RiMCP/About/About.xml").findtext("modVersion", "").strip()  # noqa: S314
+    versions = stated_versions(root)
+    version = versions["RiMCP/About/About.xml"]
     proxy_root = (args.proxy_root or root / "RiMCP/Tools/McpProxy").resolve()
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?", version):
         raise ValueError("About.xml must contain a valid modVersion")  # noqa: EM101, TRY003
+    if len(set(versions.values())) > 1:
+        raise ValueError(f"These versions must match: {versions}")  # noqa: EM102, TRY003
 
     files = {
         "RiMCP/About/About.xml": "About/About.xml",
@@ -34,6 +60,7 @@ def main():  # noqa: ANN201, D103
         "LICENSE": "LICENSE",
         "README.md": "README.md",
         "CHANGELOG.md": "CHANGELOG.md",
+        **agent_kit_files(root),
     }
     for rid in ("win-x64", "linux-x64", "osx-x64", "osx-arm64"):
         executable = "RiMCP.McpProxy.exe" if rid == "win-x64" else "RiMCP.McpProxy"
@@ -46,6 +73,9 @@ def main():  # noqa: ANN201, D103
     for source in files:
         if not (root / source).is_file():
             raise FileNotFoundError(f"Missing release file: {source}. Build the mod and publish all proxies first.")  # noqa: EM102, TRY003
+
+    if str(root).encode() in (root / "RiMCP/Assemblies/RiMCP.dll").read_bytes():
+        raise ValueError("RiMCP.dll names this folder. Rebuild it, so that it doesn't show where it was built.")  # noqa: EM101, TRY003
 
     output = args.output_dir or root / ".dotnet-home/releases" / f"v{version}"
     output = output.resolve()
