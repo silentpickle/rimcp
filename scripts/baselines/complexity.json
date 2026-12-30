@@ -1,17 +1,17 @@
 {
- "McpProxy/src/main.rs::append_query": [
+ "McpProxy/src/bridge.rs::append_query": [
   [
    7,
    3
   ]
  ],
- "McpProxy/src/main.rs::build_path": [
+ "McpProxy/src/bridge.rs::build_path": [
   [
    12,
    3
   ]
  ],
- "McpProxy/src/main.rs::path_value": [
+ "McpProxy/src/bridge.rs::path_value": [
   [
    8,
    3

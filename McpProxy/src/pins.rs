@@ -3,6 +3,7 @@
 //! must leave this file and the golden unchanged.
 
 use super::*;
+use crate::bridge::MAX_HEADER_TEXT;
 use std::net::TcpListener;
 
 const GOLDEN: &str = include_str!("pins_golden.json");
