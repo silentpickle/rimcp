@@ -545,28 +545,28 @@
    3
   ]
  ],
- "tests/CompatibilityRegression/BuildingPlanChecks.cs::Program::CheckPlanRefusals": [
+ "tests/CompatibilityRegression/AdvanceRunChecks.cs::Program::CheckDeferredDispatch": [
   [
-   19,
-   0
+   6,
+   3
   ]
  ],
- "tests/CompatibilityRegression/Program.cs::Program::CheckAgentLogEntries": [
+ "tests/CompatibilityRegression/AgentLogChecks.cs::Program::CheckAgentLogEntries": [
   [
    19,
    2
   ]
  ],
- "tests/CompatibilityRegression/Program.cs::Program::CheckAgentLogPending": [
+ "tests/CompatibilityRegression/AgentLogChecks.cs::Program::CheckAgentLogPending": [
   [
    16,
    2
   ]
  ],
- "tests/CompatibilityRegression/Program.cs::Program::CheckDeferredDispatch": [
+ "tests/CompatibilityRegression/BuildingPlanChecks.cs::Program::CheckPlanRefusals": [
   [
-   6,
-   3
+   19,
+   0
   ]
  ]
 }

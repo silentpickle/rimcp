@@ -59,17 +59,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 
 ## Tests
 
-### Test codes R0–R3 and B1–B4 are each used for two different things
-
-- **Where:** `tests/CompatibilityRegression/`.
-  - R0–R3: `DangerRowChecks.cs` and `DangerProbeChecks.cs` (danger rows and probes), and `RescueRaceChecks.cs` (rescue
-    races).
-  - B1–B4: `ErrorClarityChecks.cs` (error wording), and `ConstructionChecks.cs` and `BuildingPlanChecks.cs` (building).
-- **What:** for example `B1_save_limit` and `B1_cooler_sides` share a code, as do `R2_not_bleeding` and
-  `R2_unarmed_fighter`. The full names differ, so nothing breaks, but the code alone no longer identifies a check.
-- **Fix:** give one family of each pair a new free letter, and rename it in every place the code appears (`Test(...)`
-  name, docs, baselines). Pure renames. Small.
-
 ### Six replay cases stop before what they are named for
 
 - **Where:** `tests/Replay/suites/`, and the golden of the same name for each.

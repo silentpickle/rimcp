@@ -17,7 +17,7 @@ work, see the [usage manual](manual.md).
 The tool list lives in the [shared manifest](../Shared/ToolManifest.cs), its schemas in
 [`Shared/Manifest/`](../Shared/Manifest/), routes in the
 [bridge router](../RiMCP/Source/Bridge/BridgeRouter.cs), and compatibility checks in the
-[harness](../tests/CompatibilityRegression/Program.cs).
+[harness](../tests/CompatibilityRegression/README.md).
 
 ## Automated checks
 

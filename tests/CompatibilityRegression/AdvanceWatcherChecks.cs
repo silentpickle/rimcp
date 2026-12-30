@@ -13,6 +13,13 @@ internal static partial class Program
     private const int ExistingLetterId = 9;
     private const int AdvanceEventLimit = 50;
 
+    private static void RegisterAdvanceWatcherChecks()
+    {
+        Test("W1B_watch_priority", CheckAdvanceWatcherPriority);
+        Test("W1B_watch_limit", CheckAdvanceWatcherLimit);
+        Test("W2_advance_summary", CheckAdvanceSummary);
+    }
+
     private static void CheckAdvanceWatcherPriority()
     {
         object game = new object();

@@ -80,8 +80,10 @@ $env:NUGET_PACKAGES = Join-Path $PWD '.nuget/packages'
 dotnet restore tests/CompatibilityRegression/CompatibilityRegression.csproj --source $env:NUGET_PACKAGES "-p:RimWorldManagedPath=$managed"
 ```
 
-The checks in `Program.cs`, `AdvanceWatcherChecks.cs`, `MapProjectionChecks.cs`,
-`MapSurveyChecks.cs` and `SurveyFeatureChecks.cs` cover:
+`Program.cs` is the runner: `Run` calls every `Register...Checks()` in order, since some checks
+depend on state that earlier ones leave, and the helpers all of them use follow it. The checks sit
+in one `*Checks.cs` file per subject. The oldest, such as `MainMenuChecks.cs`, `DialogChecks.cs`,
+`AdvanceRunChecks.cs`, `OperationChecks.cs` and `MapSurveyChecks.cs`, cover:
 
 - Survey group clustering at the distance boundary and heading relative to the colony.
 - Survey tile routing and edge clipping, overview priority, and connected
@@ -259,7 +261,7 @@ The checks in `Program.cs`, `AdvanceWatcherChecks.cs`, `MapProjectionChecks.cs`,
   lengths and characters, and precept defs sorted into the custom ideoligion screen's
   sections by class.
 
-Each newer area has its own `*Checks.cs` file (this list has some of them), registered from `Run` in `Program.cs` (the danger rows
+The newer files (this list has some of them) are registered from `Run` too (the danger rows
 and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<word>`:
 
 - `AdvanceChoiceChecks.cs`: advance stopping on choice letters, threat choices, the default

@@ -16,10 +16,10 @@ internal static partial class Program
 
     private static void RegisterRescueRaceChecks()
     {
-        Test("R1_rescue_wins", CheckRescueWins);
-        Test("R1_race_edges", CheckRaceEdges);
-        Test("R2_not_bleeding", CheckNotBleeding);
-        Test("R3_no_path", CheckNoRescuePath);
+        Test("RR1_rescue_wins", CheckRescueWins);
+        Test("RR1_race_edges", CheckRaceEdges);
+        Test("RR2_not_bleeding", CheckNotBleeding);
+        Test("RR3_no_path", CheckNoRescuePath);
     }
 
     private static IDictionary RescueRace(int? bleed, int? walk)
