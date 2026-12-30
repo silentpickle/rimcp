@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- For programs that call the bridge directly: a command whose JSON body has a key the tool doesn't take is refused with 400, naming the key and those it takes. It used to be ignored, so a misspelled `preview` could make the change. An array as the body is refused too. The helper already refused such arguments, so MCP clients see no difference.
+
 ### Fixed
 
 - `set_game_settings` takes `expectedLoadId`, as its schema says. It refused it as an unknown setting.

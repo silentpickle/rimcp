@@ -311,6 +311,7 @@ namespace RiMCP.Bridge
             RefuseWhileChangingGames,
             RefuseInMultiplayer,
             ReadChangeGuard,
+            RefuseUnknownKeys,
             RefuseWhileHeld,
             RefuseOtherLoad,
         };
@@ -406,6 +407,27 @@ namespace RiMCP.Bridge
             call.Retried = retried != null && retried.Tool == call.Route.Spec.Name ? retried : null;
             return null;
         }
+
+        // A key the tool doesn't have is refused, not ignored, as the helper does for its callers.
+        // Why: docs/DESIGN.md#arguments-a-tool-does-not-have
+        private static BridgeResponse RefuseUnknownKeys(DispatchCall call)
+        {
+            if (!call.IsChange)
+            {
+                return null;
+            }
+            ToolSpec spec = call.Route.Spec;
+            string[] unknown = call.Request.Envelope.Keys.Except(spec.BodyKeys).Except(EnvelopeKeys).ToArray();
+            if (unknown.Length == 0)
+            {
+                return null;
+            }
+            string takes = spec.BodyKeys.Length == 0 ? "nothing in its body" : string.Join(", ", spec.BodyKeys);
+            return BridgeResponse.Error(HttpStatus.BadRequest, spec.Name + " has no body field " + string.Join(", ", unknown) + "; it takes " + takes + ".");
+        }
+
+        // Read here for every change, so a tool need not list them.
+        private static readonly string[] EnvelopeKeys = { RequestEnvelope.ExpectedLoadIdKey, RequestEnvelope.RequestIdKey };
 
         private static BridgeResponse RefuseWhileHeld(DispatchCall call)
         {
