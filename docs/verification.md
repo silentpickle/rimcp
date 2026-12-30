@@ -14,7 +14,8 @@ work, see the [usage manual](manual.md).
 - When changing a read, compare UTF-8 payload sizes for the same call under the same conditions,
   with the game paused.
 
-Tool schemas live in the [shared manifest](../Shared/ToolManifest.cs), routes in the
+The tool list lives in the [shared manifest](../Shared/ToolManifest.cs), its schemas in
+[`Shared/Manifest/`](../Shared/Manifest/), routes in the
 [bridge router](../RiMCP/Source/Bridge/BridgeRouter.cs), and compatibility checks in the
 [harness](../tests/CompatibilityRegression/Program.cs).
 

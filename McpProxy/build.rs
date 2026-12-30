@@ -2,7 +2,7 @@ use std::{env, path::PathBuf, process::Command};
 
 fn main() {
     for path in [
-        "../Shared/ToolManifest.cs",
+        "../Shared",
         "../RiMCP/About/About.xml",
         "Manifest/Export.csproj",
         "Manifest/Program.cs",

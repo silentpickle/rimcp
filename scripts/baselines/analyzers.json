@@ -368,9 +368,28 @@
   "CA1064": 1,
   "CA1305": 1
  },
+ "Shared/Manifest/ToolManifest.Caravans.cs": {
+  "CA1861": 2
+ },
+ "Shared/Manifest/ToolManifest.GameSettings.cs": {
+  "CA1861": 1
+ },
+ "Shared/Manifest/ToolManifest.Observe.cs": {
+  "CA1825": 1
+ },
+ "Shared/Manifest/ToolManifest.ReadShapes.cs": {
+  "CA1825": 2,
+  "CA1861": 1
+ },
+ "Shared/Manifest/ToolManifest.Schema.cs": {
+  "CA1825": 1
+ },
+ "Shared/Manifest/ToolSpec.cs": {
+  "CA1825": 2
+ },
  "Shared/ToolManifest.cs": {
-  "CA1825": 11,
-  "CA1861": 12
+  "CA1825": 5,
+  "CA1861": 8
  },
  "tests/CompatibilityRegression/AdvanceChoiceChecks.cs": {
   "CA1825": 2,
