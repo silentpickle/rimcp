@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- `set_game_settings` takes `expectedLoadId`, as its schema says. It refused it as an unknown setting.
+- A token made with **Regenerate token** counts at once, on every thread that checks one.
+
 ## [2.2.0] - 2026-12-26
 
 ### For players
