@@ -7,6 +7,7 @@ mod pins;
 mod play_metrics;
 mod protocol;
 mod reply_budget;
+mod settings;
 mod stdio;
 #[cfg(test)]
 mod tests;
@@ -20,6 +21,7 @@ use protocol::{
 };
 use reply_budget::{MAX_BRIDGE_REPLY_BYTES, MAX_TOOL_RESULT_BYTES};
 use serde_json::{json, Map, Value};
+use settings::{access_poll_from_env, optional_env, role_from_env};
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::error::Error;
@@ -38,10 +40,6 @@ const MAX_TOOL_LIST_BYTES: u64 = 4 * BYTES_PER_MIB;
 const DEFAULT_BRIDGE_URL: &str = "http://127.0.0.1:39571";
 // A tool call's whole HTTP exchange, above the bridge's longest wait (advance waits up to 90 s).
 const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(100);
-// Longest RIMCP_ROLE.
-const MAX_ROLE_LENGTH: usize = 32;
-// How often the proxy asks RimMCP whether the tools that are on changed, by default.
-const ACCESS_POLL_SECONDS: u64 = 5;
 // Newest first: a client asking for one of these gets it, any other the newest.
 const PROTOCOL_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -579,52 +577,6 @@ fn negotiate_version(asked: Option<&str>) -> &'static str {
         .iter()
         .find(|version| Some(**version) == asked)
         .unwrap_or(&PROTOCOL_VERSIONS[0])
-}
-
-fn optional_env(name: &str) -> Result<Option<String>, ProxyError> {
-    match env::var(name) {
-        Ok(value) => Ok(Some(value)),
-        Err(env::VarError::NotPresent) => Ok(None),
-        Err(_) => Err(format!("{name} must be valid UTF-8.").into()),
-    }
-}
-
-/// Seconds between access checks from `RIMCP_ACCESS_POLL_SECONDS` (0 turns them off), or the default.
-fn access_poll_seconds(value: Option<String>) -> Result<u64, ProxyError> {
-    let Some(value) = value else {
-        return Ok(ACCESS_POLL_SECONDS);
-    };
-    value.trim().parse::<u64>().map_err(|_| {
-        "RIMCP_ACCESS_POLL_SECONDS must be a whole number of seconds (0 turns access checks off)."
-            .into()
-    })
-}
-
-fn access_poll_from_env() -> Result<u64, ProxyError> {
-    access_poll_seconds(optional_env("RIMCP_ACCESS_POLL_SECONDS")?)
-}
-
-fn role_from_env() -> Result<Option<String>, ProxyError> {
-    role_from(optional_env("RIMCP_ROLE")?)
-}
-
-/// `RIMCP_ROLE`, when it is set and valid.
-fn role_from(value: Option<String>) -> Result<Option<String>, ProxyError> {
-    if value.as_deref().is_some_and(|role| !valid_role(role)) {
-        return Err(format!(
-            "RIMCP_ROLE must be 1–{MAX_ROLE_LENGTH} ASCII letters, digits, underscores, or hyphens."
-        )
-        .into());
-    }
-    Ok(value)
-}
-
-fn valid_role(role: &str) -> bool {
-    !role.is_empty()
-        && role.len() <= MAX_ROLE_LENGTH
-        && role
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || b"_-".contains(&byte))
 }
 
 fn summarize(name: &str, value: &Value, success: bool) -> String {

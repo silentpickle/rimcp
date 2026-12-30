@@ -12,6 +12,7 @@
 use super::*;
 use crate::instructions::{GUIDE, GUIDE_URI};
 use crate::protocol::RESOURCE_NOT_FOUND;
+use crate::settings::{access_poll_seconds, valid_role, ACCESS_POLL_SECONDS};
 use crate::stdio::WORKERS;
 use std::io::{BufRead, Write};
 use std::thread;
