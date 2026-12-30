@@ -1080,3 +1080,19 @@ read at once, where a tool per question would each need its own.
   forgotten. It is not a window: windows take clicks, and some stop the clock.
 - **The hidden interface always comes back.** An agent that hides it can lose its connection a second
   later, so the game's side holds the timer, and anything the player might need ends it early.
+
+## The replay fixture
+
+- **It is made with the tools an agent has,** through the helper, so anyone with the game can make it, and no save file
+  goes into the repository. It uses no tool made for it.
+- **An executioner is any colonist who does Warden work and can fight.** The game has no such pawn to spawn, so the
+  script rerolls a starter who can do both and turns the work on.
+- **The prisoner is one of the colonists, sedated and arrested.** The test tool only makes pawns of the colony's own, and
+  a raider would have to be fought. An arrest can be resisted, but never by someone who is down, so nothing is left to
+  chance.
+- **The rituals are held outdoors in a mild place,** rather than in a heated room, which would need fuel, a roof and
+  hours to warm up. The script asks the game whether both rituals could start, so a day that is too hot or cold stops it.
+- **Lost Tribe,** because five people start, standing on the map: enough to watch once one is a prisoner. Crashlanded
+  starts three, in drop pods.
+- **The facts go to a file, not into the suite.** Ids and the tick differ for each save made, so the suite names them and
+  the golden holds the names.
