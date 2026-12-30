@@ -45,9 +45,9 @@ namespace RiMCP.Settings
         {
             Scribe_Values.Look(ref BridgeEnabled, "bridgeEnabled", true);
             Scribe_Values.Look(ref AccessPreset, "accessPreset");
-            Scribe_Collections.Look(ref CustomGroups, "customGroups", LookMode.Value);
-            Scribe_Collections.Look(ref ToolsOn, "toolsOn", LookMode.Value);
-            Scribe_Collections.Look(ref ToolsOff, "toolsOff", LookMode.Value);
+            LookList(ref CustomGroups, "customGroups");
+            LookList(ref ToolsOn, "toolsOn");
+            LookList(ref ToolsOff, "toolsOff");
             Scribe_Values.Look(ref ShowQuickControl, "showQuickControl", true);
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
@@ -61,6 +61,14 @@ namespace RiMCP.Settings
             Scribe_Values.Look(ref AgentMessages, "agentMessages", AgentActivity.DecisionsAndNotes);
             Scribe_Values.Look(ref ShowWhereAgentsAct, "showWhereAgentsAct", true);
             Scribe_Values.Look(ref AllowTestIncidents, "allowTestIncidents", false);
+        }
+
+        // The game loads a list that was never saved as null; here it is empty.
+        private static void LookList(ref List<string> list, string label)
+        {
+            List<string> saved = list;
+            Scribe_Collections.Look(ref saved, label, LookMode.Value);
+            list = saved ?? new List<string>();
         }
 
         internal string[] EnabledGroups
@@ -99,18 +107,6 @@ namespace RiMCP.Settings
         public void EnsureAccess()
         {
             AccessPreset = AccessPresets.Migrate(AccessPreset, legacyAllowChanges);
-            if (CustomGroups == null)
-            {
-                CustomGroups = new List<string>();
-            }
-            if (ToolsOn == null)
-            {
-                ToolsOn = new List<string>();
-            }
-            if (ToolsOff == null)
-            {
-                ToolsOff = new List<string>();
-            }
         }
 
         // A named preset is its groups, with no tool exceptions.
