@@ -57,12 +57,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
   in the cell or a warden can walk to it.
 - **Fix:** a second set of targets for prisoners. Small.
 
-### `assign_owner` names owners in the longer form
-
-- **Where:** `RiMCP/Source/Command/OwnerCommandService.cs`, `Result`.
-- **What:** its reply gives owners as full id objects and has no `freeSlots`, while the reads use `{id, name}`.
-- **Fix:** use `OwnerRead`'s row. It changes the `assign_owner` replay goldens. Small.
-
 ## Tests
 
 ### Test codes R0–R3 and B1–B4 are each used for two different things

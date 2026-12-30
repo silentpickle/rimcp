@@ -477,6 +477,7 @@ Fogged cells return only coordinates. Nothing reveals what the player can't see.
   for (`bed`: `colonist`, `slave`, `prisoner` or `animal`, and `medical`, `babies` or `occupants` where they apply).
   `ownership.freeSlots` is how many owners `assign_owner` can add; `bed.free` is how many more would lie down there
   without an order. An unowned double bed has two free slots, but only one newcomer takes it by themselves.
+  `assign_owner` answers with the same `ownership`, and with `unassigned` when someone lost their place.
   `freeFor` lists only places with room. Give it a kind: `colonist` (a healthy newcomer), `slave`, `prisoner`, `baby`,
   `animal`, or `patient` for someone who needs a medical bed. Or give it a pawn's id, which finds thrones, graves and
   other owned buildings too. Each row then has `freeFor.how`: `owns` (already theirs), `assign` (`assign_owner` can give

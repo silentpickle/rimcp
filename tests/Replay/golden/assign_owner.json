@@ -15,16 +15,16 @@
      },
      "label": "Sleeping spot"
     },
-    "owners": [
-     {
-      "ids": {
-       "id": "Human634"
-      },
-      "label": "Unay",
-      "name": "Venus 'Unay' David"
-     }
-    ],
-    "slots": 1
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human634",
+       "name": "Venus 'Unay' David"
+      }
+     ],
+     "slots": 1
+    }
    },
    "mapId": "0",
    "schemaVersion": "1"
@@ -52,16 +52,16 @@
      },
      "label": "Wooden bed (poor)"
     },
-    "owners": [
-     {
-      "ids": {
-       "id": "Human625"
-      },
-      "label": "Miriam",
-      "name": "Miriam Randolph"
-     }
-    ],
-    "slots": 1
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human625",
+       "name": "Miriam Randolph"
+      }
+     ],
+     "slots": 1
+    }
    },
    "mapId": "0",
    "schemaVersion": "1"
@@ -82,16 +82,16 @@
      },
      "label": "Wooden bed (poor)"
     },
-    "owners": [
-     {
-      "ids": {
-       "id": "Human625"
-      },
-      "label": "Miriam",
-      "name": "Miriam Randolph"
-     }
-    ],
-    "slots": 1
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human625",
+       "name": "Miriam Randolph"
+      }
+     ],
+     "slots": 1
+    }
    },
    "mapId": "0",
    "schemaVersion": "1"
@@ -113,16 +113,16 @@
      "label": "Wooden bed (poor)"
     },
     "movedFromBed": "SleepingSpot37722",
-    "owners": [
-     {
-      "ids": {
-       "id": "Human634"
-      },
-      "label": "Unay",
-      "name": "Venus 'Unay' David"
-     }
-    ],
-    "slots": 1
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human634",
+       "name": "Venus 'Unay' David"
+      }
+     ],
+     "slots": 1
+    }
    },
    "mapId": "0",
    "schemaVersion": "1"
@@ -143,22 +143,19 @@
      },
      "label": "Sleeping spot"
     },
-    "owners": [
-     {
-      "ids": {
-       "id": "Human625"
-      },
-      "label": "Miriam",
-      "name": "Miriam Randolph"
-     }
-    ],
-    "slots": 1,
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human625",
+       "name": "Miriam Randolph"
+      }
+     ],
+     "slots": 1
+    },
     "unassigned": [
      {
-      "ids": {
-       "id": "Human634"
-      },
-      "label": "Unay",
+      "id": "Human634",
       "name": "Venus 'Unay' David"
      }
     ]
@@ -189,16 +186,16 @@
      },
      "label": "Sleeping spot"
     },
-    "owners": [
-     {
-      "ids": {
-       "id": "Human634"
-      },
-      "label": "Unay",
-      "name": "Venus 'Unay' David"
-     }
-    ],
-    "slots": 1
+    "ownership": {
+     "freeSlots": 0,
+     "owners": [
+      {
+       "id": "Human634",
+       "name": "Venus 'Unay' David"
+      }
+     ],
+     "slots": 1
+    }
    },
    "mapId": "0",
    "schemaVersion": "1"
@@ -277,14 +274,13 @@
      },
      "label": "Wooden bed (poor)"
     },
-    "owners": [],
-    "slots": 1,
+    "ownership": {
+     "freeSlots": 1,
+     "slots": 1
+    },
     "unassigned": [
      {
-      "ids": {
-       "id": "Human625"
-      },
-      "label": "Miriam",
+      "id": "Human625",
       "name": "Miriam Randolph"
      }
     ]
@@ -308,14 +304,13 @@
      },
      "label": "Sleeping spot"
     },
-    "owners": [],
-    "slots": 1,
+    "ownership": {
+     "freeSlots": 1,
+     "slots": 1
+    },
     "unassigned": [
      {
-      "ids": {
-       "id": "Human643"
-      },
-      "label": "Garrison",
+      "id": "Human643",
       "name": "Satsuki Garrison"
      }
     ]

@@ -537,7 +537,8 @@ read at once, where a tool per question would each need its own.
 - **One mechanism for everything with owners.** Beds, thrones, graves, meditation spots, deathrest caskets and mods'
   buildings share one part in the game (`CompAssignableToPawn`), so `ownership` reads it once, `freeFor` searches it and
   `assign_owner` sets it. `OwnerRead` holds the rule for who a building takes. The command refuses by it and the
-  search filters by it, so a place that `freeFor` marks `assign` is one `assign_owner` accepts.
+  search filters by it, so a place that `freeFor` marks `assign` is one `assign_owner` accepts. Its reply gives the same
+  `ownership` as the reads, so a client reads one shape.
 - **Two numbers, because two questions.** `ownership.freeSlots` is what an order can fill. `bed.free` is how many more
   would lie down by themselves. They differ: an unowned double bed has two free slots and takes one stranger, because
   lying down makes the bed theirs and only a partner joins an owner. A medical bed has no owners at all and still has
