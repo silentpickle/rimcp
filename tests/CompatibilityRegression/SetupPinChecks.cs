@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -6,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -24,6 +26,12 @@ internal static partial class Program
     private static readonly char[] GoldenColumn = { '\t' };
     private const string SetupService = "RiMCP.Command.SetupCommandService";
     private const string BlankOnly = "Made with Blank, without its constructor.";
+    private const string AdaRerolled = "{\"slot\":0,\"minAge\":20}";
+    private const string AdaNamed = "{\"slot\":0,\"first\":\"Ada\",\"last\":\"Setup\"}";
+    private static readonly string[] SetupPawnNames = { "Ada", "Ben", "Cid", "Dot" };
+    private static readonly string[] StartingPawnWork = { "order", "preferences", "rerolls", "names" };
+    private static readonly string[] OneOrder = { "\"order\":[0]" };
+    private const string PawnsRequest = "\"requestId\":\"sp-repeat\"";
     private const string Biotech = "biotechActive";
     private const string Anomaly = "anomalyActive";
     private const int SetupPlace = 7;
@@ -41,6 +49,7 @@ internal static partial class Program
         Test("SP0_mod_list", LoadEmptyModList);
         Test("SP1_page_fingerprints", () => ComparePins("fingerprint ", FingerprintCases()));
         Test("SP2_custom_difficulty", () => ComparePins("difficulty ", WithDifficulties(DifficultyCases)));
+        Test("SP3_starting_pawns", () => ComparePins("pawns ", StartingPawnCases()));
     }
 
     // ModsConfig and the mod list load from an empty folder with only the core mod, as if no expansion were installed.
@@ -405,5 +414,159 @@ internal static partial class Program
         // In the panel's order, whatever order they were given in: one can make another available, and refusals follow it.
         cases["ordered"] = DifficultySet("{\"setting\":\"fixedWealthTimeFactor\",\"value\":6},{\"setting\":\"fixedWealthMode\",\"enabled\":true},{\"setting\":\"cropYieldFactor\",\"value\":2}");
         cases["ordered refusals"] = DifficultySet("{\"setting\":\"allowTraps\",\"value\":1},{\"setting\":\"threatScale\",\"value\":-1}");
+    }
+
+    // ---- SetupCommandService.SetStartingPawns ----
+
+    // Calls in turn on the colonist screen, with four colonists of whom two start: each reply or refusal, and the work
+    // handed to the operation it started.
+    private static string StartingPawns(bool biotech, params string[] calls)
+    {
+        var init = new GameInitData { startingPawnCount = 2 };
+        init.startingAndOptionalPawns.AddRange(SetupPawnNames.Select((name, slot) => SetupPawn(SetupFirstPawn + slot, name)));
+        return OnPawnScreen(Blank<Page_ConfigureStartingPawns>(), biotech, init, calls);
+    }
+
+    private static string OnPawnScreen(Page page, bool biotech, GameInitData init, string[] calls)
+    {
+        PawnGenerationRequest request = SlotRequest(DevelopmentalStage.Adult, null, null);
+        Action[] held =
+        {
+            Hold(typeof(StartingPawnUtility), "StartingAndOptionalPawnGenerationRequests", init.startingAndOptionalPawns.Select(pawn => request).ToList()),
+            Hold(typeof(ModsConfig), Biotech, biotech)
+        };
+        Runner().GetMethod("Reset", Static).Invoke(null, null);
+        try
+        {
+            return OnSetupPage(page, init, () => string.Join(" || ", calls.Select(StartingPawnsCall).ToArray()));
+        }
+        finally
+        {
+            Runner().GetMethod("Reset", Static).Invoke(null, null);
+            held.ToList().ForEach(restore => restore());
+        }
+    }
+
+    // The setup's revision, the load id, operation numbers and times differ per run, so none is compared. "stale" and
+    // "unread" stand for a call at an old revision and one that gives none.
+    private static string StartingPawnsCall(string fields)
+    {
+        int revision = SetupRevision();
+        string expected = fields == "unread" ? "" : "\"expectedRevision\":" + (fields == "stale" ? revision + 1 : revision);
+        string rest = fields == "unread" || fields == "stale" ? "" : fields;
+        string body = "{" + expected + (expected.Length > 0 && rest.Length > 0 ? "," : "") + rest + "}";
+        string reply = Outcome(() =>
+        {
+            object response = Invoke(SetupService, "SetStartingPawns", Request("/v1/setup/pawns", "POST", body), Route());
+            return Field<int>(response, "StatusCode") + " " + Field<string>(response, "Body") + " " + StartedWork(revision);
+        });
+        reply = Regex.Replace(reply, "op-[0-9]+", "op-#");
+        reply = Regex.Replace(reply, "\"elapsedSeconds\":[0-9.]+", "\"elapsedSeconds\":#");
+        reply = Regex.Replace(reply, "revision [0-9]+", "revision #");
+        reply = Regex.Replace(reply, "current revision \\([0-9]+\\)", "current revision (#)");
+        return Regex.Replace(reply, "\"loadId\":\"[^\"]*\"", "\"loadId\":#");
+    }
+
+    // The arguments the operation's steps were made with.
+    private static string StartedWork(int revision)
+    {
+        object operation = Runner().GetProperty("Active", Static).GetValue(null);
+        object steps = operation.GetType().GetField("Steps", Instance).GetValue(operation);
+        Func<string, object> argument = name => steps.GetType().GetField(name, Instance).GetValue(steps);
+        Check((int)argument("own") == revision, "the operation goes on from the revision the call was checked at");
+        return string.Join(" ", StartingPawnWork.Select(name => name + "=" + Dump(argument(name))).ToArray());
+    }
+
+    // A value's public fields and properties, and theirs.
+    private static string Dump(object value)
+    {
+        if (value == null)
+        {
+            return "-";
+        }
+        if (value is Def def)
+        {
+            return def.defName;
+        }
+        if (value is IConvertible)
+        {
+            return Convert.ToString(value, CultureInfo.InvariantCulture);
+        }
+        if (value is IEnumerable items)
+        {
+            return "[" + string.Join(",", items.Cast<object>().Select(Dump).ToArray()) + "]";
+        }
+        const BindingFlags Shown = BindingFlags.Instance | BindingFlags.Public;
+        IEnumerable<string> fields = value.GetType().GetFields(Shown).Select(field => field.Name + ":" + Dump(field.GetValue(value)));
+        IEnumerable<string> properties = value.GetType().GetProperties(Shown).Select(property => property.Name + ":" + Dump(property.GetValue(value)));
+        return "{" + string.Join(" ", fields.Concat(properties).ToArray()) + "}";
+    }
+
+    private static string Rerolling(string entries)
+    {
+        return StartingPawns(false, "\"rerolls\":[" + entries + "]");
+    }
+
+    private static string Naming(string entries)
+    {
+        return StartingPawns(false, "\"names\":[" + entries + "]");
+    }
+
+    private static Dictionary<string, string> StartingPawnCases()
+    {
+        var cases = new Dictionary<string, string>
+        {
+            { "other screen", OnPawnScreen(Blank<Page_SelectScenario>(), false, new GameInitData(), OneOrder) },
+            { "revision missing", StartingPawns(false, "unread") },
+            { "revision stale", StartingPawns(false, "stale") },
+            { "nothing", StartingPawns(false, "") },
+            { "nothing listed", StartingPawns(false, "\"names\":[],\"rerolls\":[],\"preferences\":[]") },
+            { "repeated", StartingPawns(false, PawnsRequest + ",\"order\":[1,0,2,3]", PawnsRequest + ",\"order\":[1,0,2,3]", PawnsRequest + ",\"order\":[0,1,2,3]") },
+            { "while busy", StartingPawns(false, "\"names\":[" + AdaNamed + "]", "\"names\":[" + AdaNamed + "]") },
+            // Rerolls are checked first, then names, the order and preferences.
+            { "checked first", StartingPawns(false, "\"rerolls\":[null],\"names\":[null],\"order\":[],\"preferences\":[null]") },
+            { "checked second", StartingPawns(false, "\"names\":[null],\"order\":[],\"preferences\":[null]") },
+            { "checked third", StartingPawns(false, "\"order\":[],\"preferences\":[null]") },
+            { "everything", StartingPawns(true, "\"order\":[3,2,1,0],\"preferences\":[{\"slot\":1,\"stage\":\"adult\"}],\"rerolls\":[" + AdaRerolled + "],\"names\":[" + AdaNamed + "]") }
+        };
+        AddRerollCases(cases);
+        AddNameCases(cases);
+        AddOrderCases(cases);
+        return cases;
+    }
+
+    private static void AddRerollCases(Dictionary<string, string> cases)
+    {
+        cases["reroll null"] = Rerolling(AdaRerolled + ",null");
+        cases["reroll no slot"] = Rerolling("{\"minAge\":20}");
+        cases["reroll slot below"] = Rerolling("{\"slot\":-1,\"minAge\":20}");
+        cases["reroll slot above"] = Rerolling("{\"slot\":4,\"minAge\":20}");
+        cases["reroll slot edges"] = Rerolling(AdaRerolled + ",{\"slot\":3,\"maxAge\":30}");
+        cases["reroll no criteria"] = Rerolling("{\"slot\":0}");
+        cases["reroll attempts low"] = Rerolling("{\"slot\":0,\"minAge\":20,\"maxAttempts\":0},{\"slot\":0,\"minAge\":20,\"maxAttempts\":1},{\"slot\":0,\"minAge\":20,\"maxAttempts\":2}");
+        cases["reroll attempts high"] = Rerolling("{\"slot\":0,\"minAge\":20,\"maxAttempts\":499},{\"slot\":0,\"minAge\":20,\"maxAttempts\":500},{\"slot\":0,\"minAge\":20,\"maxAttempts\":501}");
+    }
+
+    private static void AddNameCases(Dictionary<string, string> cases)
+    {
+        cases["name no slot"] = Naming("{\"first\":\"Ada\",\"last\":\"Setup\"}");
+        cases["name slot below"] = Naming("{\"slot\":-1,\"first\":\"Ada\",\"last\":\"Setup\"}");
+        cases["name slot above"] = Naming(AdaNamed + ",{\"slot\":4,\"first\":\"Ada\",\"last\":\"Setup\"}");
+        cases["name slot edges"] = Naming(AdaNamed + ",{\"slot\":3,\"first\":\" Dee \",\"nick\":\"D\",\"last\":\"Setup\"}");
+        cases["name no first"] = Naming("{\"slot\":0,\"first\":\" \",\"last\":\"Setup\"}");
+        cases["name no last"] = Naming("{\"slot\":0,\"first\":\"Ada\"}");
+    }
+
+    private static void AddOrderCases(Dictionary<string, string> cases)
+    {
+        cases["order set"] = StartingPawns(false, "\"order\":[3,0,1,2]");
+        cases["order short"] = StartingPawns(false, "\"order\":[0,1,2]");
+        cases["order long"] = StartingPawns(false, "\"order\":[0,1,2,3,3]");
+        cases["order twice"] = StartingPawns(false, "\"order\":[0,1,2,2]");
+        cases["order below"] = StartingPawns(false, "\"order\":[0,1,2,-1]");
+        cases["order above"] = StartingPawns(false, "\"order\":[0,1,2,4]");
+        cases["preference refused"] = StartingPawns(false, "\"preferences\":[{\"slot\":0,\"stage\":\"Adult\"}]");
+        cases["preference slot above"] = StartingPawns(true, "\"preferences\":[{\"slot\":4,\"stage\":\"Adult\"}]");
+        cases["preferences set"] = StartingPawns(true, "\"preferences\":[{\"slot\":3,\"stage\":\"Adult\"},{\"slot\":0,\"xenotype\":\"anyNonArchite\"}]");
     }
 }

@@ -53,3 +53,37 @@ fingerprint world no factions	world|#|sp seed|1|High|LittleBitColder|AlmostNone|
 fingerprint world set	world|#|sp seed|1|High|LittleBitColder|AlmostNone|Sparse|0|SPSecond,SPFirst,SPSecond
 fingerprint world unreadable	world|#|sp seed|1|High|unreadable
 fingerprint world unset factions	world|#|sp seed|1|High|LittleBitColder|AlmostNone|Sparse|0|-
+pawns checked first	refused 400: Each reroll needs a slot from 0 to 3.
+pawns checked second	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns checked third	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns everything	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=[3,2,1,0] preferences=[{Slot:1 Stage:Adult Xenotype:- AnyNonArchite:False}] rerolls=[{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:100 Attempts:0 Matched:False Unmet:[]}] names=[{Slot:0 First:Ada Nick:- Last:Setup}]
+pawns name no first	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns name no last	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns name no slot	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns name slot above	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns name slot below	refused 400: Each name needs a slot from 0 to 3, first, and last.
+pawns name slot edges	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[] rerolls=[] names=[{Slot:0 First:Ada Nick:- Last:Setup},{Slot:3 First: Dee  Nick:D Last:Setup}]
+pawns nothing	refused 400: Give order, preferences, rerolls, or names.
+pawns nothing listed	refused 400: Give order, preferences, rerolls, or names.
+pawns order above	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns order below	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns order long	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns order set	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=[3,0,1,2] preferences=[] rerolls=[] names=[]
+pawns order short	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns order twice	refused 400: Field 'order' lists every slot from 0 to 3 once, in the new order; the first 2 start.
+pawns other screen	refused 409: Setup is at the scenario screen, not pawns. get_setup shows where it is.
+pawns preference refused	refused 409: The colonist screen offers age and xenotype choices only with Biotech.
+pawns preference slot above	refused 400: Each preference needs a slot from 0 to 3.
+pawns preferences set	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[{Slot:3 Stage:Adult Xenotype:- AnyNonArchite:False},{Slot:0 Stage:- Xenotype:- AnyNonArchite:True}] rerolls=[] names=[]
+pawns repeated	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"requestId":"sp-repeat","elapsedSeconds":#}} order=[1,0,2,3] preferences=[] rerolls=[] names=[] || 200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":false,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"requestId":"sp-repeat","elapsedSeconds":#}} order=[1,0,2,3] preferences=[] rerolls=[] names=[] || refused 409: requestId 'sp-repeat' was already used for a different set_starting_pawns call (operation op-#).
+pawns reroll attempts high	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[] rerolls=[{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:499 Attempts:0 Matched:False Unmet:[]},{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:500 Attempts:0 Matched:False Unmet:[]},{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:500 Attempts:0 Matched:False Unmet:[]}] names=[]
+pawns reroll attempts low	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[] rerolls=[{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:1 Attempts:0 Matched:False Unmet:[]},{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:1 Attempts:0 Matched:False Unmet:[]},{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:2 Attempts:0 Matched:False Unmet:[]}] names=[]
+pawns reroll no criteria	refused 400: A reroll needs at least one criterion: skills, traits, excludeTraits, canDo, xenotypes, minAge, or maxAge.
+pawns reroll no slot	refused 400: Each reroll needs a slot from 0 to 3.
+pawns reroll null	refused 400: Each reroll needs a slot from 0 to 3.
+pawns reroll slot above	refused 400: Each reroll needs a slot from 0 to 3.
+pawns reroll slot below	refused 400: Each reroll needs a slot from 0 to 3.
+pawns reroll slot edges	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[] rerolls=[{Slot:0 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:20 MaxAge:- Empty:False} MaxAttempts:100 Attempts:0 Matched:False Unmet:[]},{Slot:3 Criteria:{Skills:[] Traits:[] ExcludeTraits:[] CanDo:[] Xenotypes:[] MinAge:- MaxAge:30 Empty:False} MaxAttempts:100 Attempts:0 Matched:False Unmet:[]}] names=[]
+pawns revision missing	refused 400: Field 'expectedRevision' is required; get_setup gives the current revision (#).
+pawns revision stale	refused 409: The setup changed since revision #, outside this agent (such as by the player); it is now at revision #. Read get_setup and try again.
+pawns while busy	200 {"schemaVersion":"1","loadId":#,"programState":"Entry","changed":true,"data":{"operationId":"op-#","tool":"set_starting_pawns","state":"queued","done":false,"elapsedSeconds":#}} order=- preferences=[] rerolls=[] names=[{Slot:0 First:Ada Nick:- Last:Setup}] || refused 409: Operation op-# (set_starting_pawns) is still queued. Wait for it with get_operation, or stop it with cancel_operation.
