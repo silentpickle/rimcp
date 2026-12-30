@@ -7,9 +7,11 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 // What set_game_settings does with each body: the whole reply or refusal, its log entry, and the game afterwards.
+// What respond_to_quest does when it accepts a quest, asks the game's question first, or refuses.
 // What an operation waiting for the game's question offers, does with an answer, and leaves when it ends.
 // Golden/DecisionPins.txt keeps today's output, one "case<TAB>output" line each; RIMCP_RECORD_DP=1 rewrites it.
 internal static partial class Program
@@ -26,6 +28,11 @@ internal static partial class Program
     private const float PinThreatNow = 1.5f;
     private const float PinThreatNext = 2.5f;
     private const float PinOddFraction = 0.77f;
+    private const string QuestService = "RiMCP.Command.DecisionCommandService";
+    private const int PinQuestId = 31;
+    private const int PinColonistId = 4101;
+    private const int PinGuestId = 4102;
+    private const int PinGoodwill = 12;
 
     private static void RegisterDecisionPinChecks()
     {
@@ -37,6 +44,10 @@ internal static partial class Program
         Test("DP6_buttons_pressed", () => ComparePins("button pressed", QuestionPins(ButtonsPressed())));
         Test("DP7_waits_ended", () => ComparePins("wait ended", QuestionPins(WaitsEnded())));
         Test("DP8_questions_counted", CheckQuestionsCounted);
+        Test("DP9_quest_refused", () => ComparePins("quest refused", QuestPins(QuestsRefused())));
+        Test("DP10_quest_accepted", () => ComparePins("quest accepted", QuestPins(QuestsAccepted())));
+        Test("DP11_favor_asked", () => ComparePins("favor asked", QuestPins(FavorsAsked())));
+        Test("DP12_quest_rule", CheckQuestRule);
     }
 
     // Each case of a family must read as its line of the golden does, and the golden has no other line of that family.
@@ -507,5 +518,255 @@ internal static partial class Program
             MessageTypeDefOf.RejectInput = rejected;
             MessageTypeDefOf.TaskCompletion = completed;
         }
+    }
+
+    // A requirement of the quest's own, which can change its mind.
+    private sealed class PinRequirement : QuestPart_RequirementsToAccept
+    {
+        public Func<AcceptanceReport> Report = () => true;
+        public Func<Pawn, bool> Takes = _ => true;
+
+        public override AcceptanceReport CanAccept()
+        {
+            return Report();
+        }
+
+        public override bool CanPawnAccept(Pawn p)
+        {
+            return Takes(p);
+        }
+    }
+
+    // A quest on offer in a colony with a colonist and a guest on the road. The colonist can do no
+    // social work, which is what the game warns of before it gives them royal favor.
+    private sealed class PinOffer
+    {
+        public readonly Quest Quest = Blank<Quest>();
+        public readonly PinRequirement Requirement = new PinRequirement();
+        public readonly QuestPart_GiveRoyalFavor Favor = new QuestPart_GiveRoyalFavor { giveToAccepter = true };
+        public readonly Pawn Colonist;
+
+        public PinOffer(SightGame sight)
+        {
+            Game game = sight.Game;
+            game.signalManager = new SignalManager();
+            game.uniqueIDsManager = new UniqueIDsManager();
+            Colonist = Person(PinColonistId, "Ada", sight.Player);
+            Favor.faction = Blank<Faction>();
+            Favor.faction.Name = "Empire";
+            var caravan = Blank<Caravan>();
+            caravan.pawns = new ThingOwner<Pawn>();
+            caravan.pawns.InnerListForReading.AddRange(new[] { Person(PinGuestId, "Bo", null), Colonist });
+            World world = game.World;
+            world.worldObjects = Blank<WorldObjectsHolder>();
+            SetSightField(world.worldObjects, "caravans", new List<Caravan> { caravan });
+            SetSightField(world.worldObjects, "travellingTransporters", new List<TravellingTransporters>());
+            world.worldPawns = new WorldPawns();
+            // What the window stack needs to open a dialog, and the world view, which hears of it.
+            world.UI = Blank<WorldInterface>();
+            world.UI.selector = new WorldSelector();
+            SetSightField(Find.WindowStack, "removeWindowsOfTypeTmpList", new List<Window>());
+            Quest.id = PinQuestId;
+            Quest.name = "Lost Travelers";
+            Quest.acceptanceTick = -1;
+            Quest.acceptanceExpireTick = -1;
+            Quest.dismissed = true;
+            SetSightField(Quest, "parts", new List<QuestPart>());
+            Add(Requirement);
+            game.questManager.QuestsListForReading.Add(Quest);
+        }
+
+        private static Pawn Person(int id, string name, Faction faction)
+        {
+            Pawn person = HealthPawn();
+            person.def.defName = "Human";
+            person.def.race.intelligence = Intelligence.Humanlike;
+            person.thingIDNumber = id;
+            person.Name = new NameSingle(name);
+            person.skills = Blank<Pawn_SkillTracker>();
+            var social = Blank<SkillRecord>();
+            SetSightField(social, "cachedTotallyDisabled", BoolUnknown.True);
+            SetSightField(social, "cachedPermanentlyDisabled", BoolUnknown.False);
+            person.skills.skills = new List<SkillRecord> { social };
+            SetSightField(person, "factionInt", faction);
+            return person;
+        }
+
+        public T Add<T>(T part) where T : QuestPart
+        {
+            return StayGame.Add(part, Quest);
+        }
+
+        // Three choices: goodwill, one with nothing in it, and goodwill with these parts of the quest.
+        public void OfferRewards(params QuestPart[] withLast)
+        {
+            var choice = Add(new QuestPart_Choice());
+            choice.choices.Add(new QuestPart_Choice.Choice { rewards = { new Reward_Goodwill { amount = PinGoodwill, faction = Favor.faction } } });
+            choice.choices.Add(new QuestPart_Choice.Choice());
+            choice.choices.Add(new QuestPart_Choice.Choice { rewards = { new Reward_Goodwill { amount = -PinGoodwill, faction = Favor.faction } }, questParts = withLast.ToList() });
+            withLast.ToList().ForEach(part => Add(part));
+        }
+
+        public override string ToString()
+        {
+            string choices = string.Join(",", Quest.PartsListForReading.OfType<QuestPart_Choice>().Select(choice => choice.choices.Count.ToString(CultureInfo.InvariantCulture)).ToArray());
+            return Quest.State + " by " + (Quest.AccepterPawn?.LabelShort ?? "nobody") + (Quest.dismissed ? " dismissed" : "") + " parts " + string.Join(",", Quest.PartsListForReading.Select(part => part.GetType().Name).ToArray()) + " choices [" + choices + "]"
+                + " windows [" + string.Join(" ", Find.WindowStack.Windows.OfType<Dialog_MessageBox>().Select(box => box.text.ToString()).ToArray()) + "]";
+        }
+    }
+
+    private sealed class QuestCase
+    {
+        public string Name;
+        public string Body = "{}";
+        public Action<PinOffer> Arrange = _ => { };
+        // What comes between the game's question and the player's yes, or null when nobody answers.
+        public Action<PinOffer> Confirm;
+    }
+
+    private static string AcceptedBy(int id)
+    {
+        return "{\"accepter\":\"Human" + id.ToString(CultureInfo.InvariantCulture) + "\"}";
+    }
+
+    private static IEnumerable<QuestCase> QuestsRefused()
+    {
+        Action<PinOffer> favor = offer => offer.Add(offer.Favor);
+        Action<PinOffer> rewards = offer => offer.OfferRewards();
+        yield return new QuestCase { Name = "under way", Arrange = offer => offer.Quest.acceptanceTick = 1 };
+        yield return new QuestCase { Name = "expired", Arrange = offer => offer.Quest.acceptanceExpireTick = 1 };
+        yield return new QuestCase { Name = "a requirement with a reason", Arrange = offer => offer.Requirement.Report = () => "Needs a <b>throne</b> room" };
+        yield return new QuestCase { Name = "a requirement with no reason", Arrange = offer => offer.Requirement.Report = () => false };
+        yield return new QuestCase { Name = "no reward chosen", Arrange = rewards };
+        yield return new QuestCase { Name = "reward below the first", Body = "{\"reward\":-1}", Arrange = rewards };
+        yield return new QuestCase { Name = "reward past the last", Body = "{\"reward\":3}", Arrange = rewards };
+        yield return new QuestCase { Name = "reward with nothing in it", Body = "{\"reward\":1}", Arrange = rewards };
+        yield return new QuestCase { Name = "reward for a quest without choices", Body = "{\"reward\":0}" };
+        yield return new QuestCase { Name = "no accepter named", Arrange = favor };
+        yield return new QuestCase { Name = "no accepter named for the reward", Body = "{\"reward\":2}", Arrange = offer => offer.OfferRewards(offer.Favor) };
+        yield return new QuestCase { Name = "accepter unknown", Body = "{\"accepter\":\"Human1\"}", Arrange = favor };
+        yield return new QuestCase { Name = "accepter no colonist", Body = AcceptedBy(PinGuestId), Arrange = favor };
+        yield return new QuestCase { Name = "accepter not taken", Body = AcceptedBy(PinColonistId), Arrange = favor + (offer => offer.Requirement.Takes = pawn => pawn != offer.Colonist) };
+        yield return new QuestCase { Name = "accepter not needed", Body = AcceptedBy(PinColonistId) };
+        yield return new QuestCase { Name = "accepter not needed for the reward", Body = "{\"reward\":0,\"accepter\":\"Human4101\"}", Arrange = offer => offer.OfferRewards(offer.Favor) };
+    }
+
+    private static IEnumerable<QuestCase> QuestsAccepted()
+    {
+        Action<PinOffer> social = offer => SetSightField(offer.Colonist.skills.skills[0], "cachedTotallyDisabled", BoolUnknown.False);
+        yield return new QuestCase { Name = "plainly" };
+        yield return new QuestCase { Name = "for the first reward", Body = "{\"reward\":0}", Arrange = offer => offer.OfferRewards(offer.Favor) };
+        yield return new QuestCase { Name = "for the last reward", Body = "{\"reward\":2}", Arrange = offer => offer.OfferRewards() };
+        yield return new QuestCase { Name = "by a colonist", Body = AcceptedBy(PinColonistId), Arrange = social + (offer => offer.Add(offer.Favor)) };
+        yield return new QuestCase { Name = "by a colonist's full id", Body = "{\"accepter\":\"Thing_Human4101\"}", Arrange = social + (offer => offer.Add(offer.Favor)) };
+        yield return new QuestCase { Name = "by a colonist for the last reward", Body = "{\"reward\":2,\"accepter\":\"Human4101\"}", Arrange = social + (offer => offer.OfferRewards(offer.Favor)) };
+        yield return new QuestCase { Name = "no more, once checked", Arrange = offer => offer.Requirement.Report = Once() };
+    }
+
+    // Yes the first time, and no from then on.
+    private static Func<AcceptanceReport> Once()
+    {
+        int asked = 0;
+        return () => asked++ == 0;
+    }
+
+    private static IEnumerable<QuestCase> FavorsAsked()
+    {
+        Action<PinOffer> favor = offer => offer.Add(offer.Favor);
+        string ada = AcceptedBy(PinColonistId);
+        yield return new QuestCase { Name = "not answered", Body = ada, Arrange = favor };
+        yield return new QuestCase { Name = "for a reward, not answered", Body = "{\"reward\":2,\"accepter\":\"Human4101\"}", Arrange = offer => offer.OfferRewards(offer.Favor) };
+        yield return new QuestCase { Name = "yes", Body = ada, Arrange = favor, Confirm = _ => { } };
+        yield return new QuestCase { Name = "yes for a reward", Body = "{\"reward\":2,\"accepter\":\"Human4101\"}", Arrange = offer => offer.OfferRewards(offer.Favor), Confirm = _ => { } };
+        yield return new QuestCase { Name = "yes once under way", Body = ada, Arrange = favor, Confirm = offer => offer.Quest.acceptanceTick = 1 };
+        yield return new QuestCase { Name = "yes once it can't be accepted", Body = ada, Arrange = favor, Confirm = offer => offer.Requirement.Report = () => false };
+        yield return new QuestCase { Name = "yes once the colonist isn't taken", Body = ada, Arrange = favor, Confirm = offer => offer.Requirement.Takes = _ => false };
+    }
+
+    private static Dictionary<string, string> QuestPins(IEnumerable<QuestCase> cases)
+    {
+        return cases.ToDictionary(each => each.Name, QuestPin);
+    }
+
+    private static string QuestPin(QuestCase each)
+    {
+        string result = null;
+        FieldInfo check = mod.GetType(QuestService, true).GetField("CanAccept", Static);
+        object game = check.GetValue(null);
+        LoadedLanguage spoken = LanguageDatabase.activeLanguage;
+        LanguageDatabase.activeLanguage = QuestLanguage();
+        try
+        {
+            OnIdeoScreen<object>(null, () =>
+            {
+                WithSightGame(sight =>
+                {
+                    var offer = new PinOffer(sight);
+                    check.SetValue(null, (Func<Quest, AcceptanceReport>)(_ => offer.Requirement.CanAccept()));
+                    result = WithMessages(() => AcceptOffer(each, offer));
+                });
+                return null;
+            });
+        }
+        finally
+        {
+            LanguageDatabase.activeLanguage = spoken;
+            check.SetValue(null, game);
+            Interactions().GetMethod("Reset", Static).Invoke(null, null);
+        }
+        // Dialogs and their pages are counted for the whole process.
+        return Regex.Replace(Regex.Replace(result, "dialog-[0-9]+", "dialog-#"), "\"page\":[0-9]+", "\"page\":#");
+    }
+
+    // The game's words for what these cases make it say.
+    private static LoadedLanguage QuestLanguage()
+    {
+        LoadedLanguage language = PlainLanguage();
+        var words = new Dictionary<string, string>
+        {
+            { "MessageCannotAcceptQuest", "That quest can't be accepted." },
+            { "MessageQuestAccepted", "{0} accepted {1}." },
+            { "QuestGivesRoyalFavor", "The quest gives favor." },
+            { "RoyalIncapableOfSocial", "They can't do social work." },
+            { "WantToContinue", "Continue?" },
+            { "Confirm", "Confirm" },
+            { "GoBack", "Go back" },
+        };
+        foreach (KeyValuePair<string, string> word in words)
+        {
+            language.keyedReplacements.Add(word.Key, new LoadedLanguage.KeyedReplacement { key = word.Key, value = word.Value });
+        }
+        return language;
+    }
+
+    // The checks above answer for the game whether the quest can be accepted, so this one says that it is asked otherwise.
+    private static void CheckQuestRule()
+    {
+        var rule = (Func<Quest, AcceptanceReport>)mod.GetType(QuestService, true).GetField("CanAccept", Static).GetValue(null);
+        Check(rule.Method == typeof(QuestUtility).GetMethod("CanAcceptQuest", Static), "whether a quest can be accepted is the game's own QuestUtility.CanAcceptQuest");
+    }
+
+    private static Type Interactions()
+    {
+        return mod.GetType("RiMCP.Command.Interactions", true);
+    }
+
+    private static string AcceptOffer(QuestCase each, PinOffer offer)
+    {
+        each.Arrange(offer);
+        object body = VisibleBody(QuestService + "+RespondToQuestBody", each.Body);
+        MethodInfo respond = mod.GetType(QuestService, true).GetMethods(Static).Single(method => method.Name == "RespondToQuest" && method.GetParameters()[0].ParameterType == typeof(int));
+        string reply = LoggedCall("respond_to_quest", () =>
+        {
+            object done = respond.Invoke(null, new[] { PinQuestId, "accept", body });
+            return "changed=" + Field<bool>(done, "Changed") + " " + (string)Invoke("RiMCP.Util.Json", "Serialize", Field<object>(done, "Data"));
+        }) + " || " + offer;
+        if (each.Confirm == null)
+        {
+            return reply;
+        }
+        each.Confirm(offer);
+        Find.WindowStack.Windows.OfType<Dialog_MessageBox>().Single().buttonAAction();
+        return reply + " || confirmed: " + offer;
     }
 }

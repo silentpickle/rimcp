@@ -14,6 +14,9 @@ namespace RiMCP.Command
     // Answers are ordinary play, so they need no approval.
     internal static class DecisionCommandService
     {
+        // The harness puts its own in: the game's asks whether a gravship's scene plays, which needs its textures.
+        internal static Func<Quest, AcceptanceReport> CanAccept = QuestUtility.CanAcceptQuest;
+
         public static BridgeResponse AnswerLetter(BridgeRequest request, RouteMatch route)
         {
             AnswerLetterBody body = CommandUtil.ReadBody<AnswerLetterBody>(request);
@@ -305,7 +308,7 @@ namespace RiMCP.Command
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' is not on offer: it is " + quest.State + ".");
             }
-            AcceptanceReport report = QuestUtility.CanAcceptQuest(quest);
+            AcceptanceReport report = CanAccept(quest);
             if (!report.Accepted)
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' cannot be accepted" + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
@@ -362,7 +365,7 @@ namespace RiMCP.Command
             Func<bool> accept = () =>
             {
                 // Checked again when the player confirms the game's question, in case the offer moved on.
-                if (quest.State != QuestState.NotYetAccepted || !QuestUtility.CanAcceptQuest(quest) || by != null && !QuestUtility.CanPawnAcceptQuest(by, quest))
+                if (quest.State != QuestState.NotYetAccepted || !CanAccept(quest) || by != null && !QuestUtility.CanPawnAcceptQuest(by, quest))
                 {
                     Messages.Message("MessageCannotAcceptQuest".Translate(), MessageTypeDefOf.RejectInput, false);
                     return false;
