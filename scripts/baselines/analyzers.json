@@ -378,7 +378,6 @@
  },
  "tests/CompatibilityRegression/AdvanceRunChecks.cs": {
   "CA1310": 1,
-  "CA1825": 3,
   "CA1861": 1,
   "CA2322": 2
  },
@@ -386,11 +385,9 @@
   "CA1861": 2
  },
  "tests/CompatibilityRegression/AgentLogChecks.cs": {
-  "CA1825": 3,
   "CA2322": 1
  },
  "tests/CompatibilityRegression/CallChecks.cs": {
-  "CA1825": 2,
   "CA2322": 1
  },
  "tests/CompatibilityRegression/ColonyReadChecks.cs": {
@@ -435,7 +432,6 @@
  },
  "tests/CompatibilityRegression/OperationChecks.cs": {
   "CA1310": 1,
-  "CA1825": 1,
   "CA1861": 4,
   "CA2322": 1
  },
@@ -471,7 +467,6 @@
   "CA2322": 1
  },
  "tests/CompatibilityRegression/ToolAccessChecks.cs": {
-  "CA1825": 2,
   "CA1861": 6,
   "CA2322": 2
  },

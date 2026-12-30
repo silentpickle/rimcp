@@ -40,7 +40,7 @@ internal static partial class Program
 
     private static void CheckAgentLogEntries()
     {
-        object[] none = new object[0];
+        object[] none = Array.Empty<object>();
         LogCall("Reset");
         try
         {
@@ -112,7 +112,7 @@ internal static partial class Program
 
     private static void CheckAgentLogPending()
     {
-        object[] none = new object[0];
+        object[] none = Array.Empty<object>();
         LogCall("Reset");
         Runner().GetMethod("Reset", Static).Invoke(null, null);
         Type interactions = mod.GetType("RiMCP.Command.Interactions", true);
@@ -259,7 +259,7 @@ internal static partial class Program
             Check(refusal("load-a", 3, false, later) == null, "a plain note still is not");
             Check(refusal("load-a", 4, true, later) == null && refusal("load-b", 3, true, later) == null, "the next in-game day, or another loaded game, has its own allowance");
 
-            object[] none = new object[0];
+            object[] none = Array.Empty<object>();
             LogCall("Begin", "tell_player", "Codex 3f2a");
             LogCall("About", "Tell the player: \"Building a freezer\"", none);
             LogCall("Note", "Building a freezer", false, none);

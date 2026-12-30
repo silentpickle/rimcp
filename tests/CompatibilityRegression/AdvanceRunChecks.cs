@@ -141,7 +141,7 @@ internal static partial class Program
     {
         // The game pauses itself for threat letters, and the target can be reached in the same frame.
         object game = new object();
-        object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast, null, new[] { Colonist("A") }, new object[0]), null);
+        object run = AdvanceRun(game, Observation(game, 100, TimeSpeed.Superfast, null, new[] { Colonist("A") }, Array.Empty<object>()), null);
         Step(run, Observation(game, 300, TimeSpeed.Paused, "Raider", new[] { Colonist("A", downed: true) }, new[] { Letter(7, "Raid", true) }));
         Check(Field<string>(run, "Status") == "stopped" && Field<string>(Field<object>(run, "StoppedBy"), "Kind") == "downed", "the downed colonist must be reported as the cause");
         Check(Events(run).SequenceEqual(new[] { "downed", "hostiles", "threatLetter" }), "every change must be recorded in severity order: " + string.Join(", ", Events(run)));
@@ -257,9 +257,9 @@ internal static partial class Program
     {
         object observation = New("AdvanceObservation", "Game", game, "Playing", true, "Tick", tick, "Speed", speed, "Threat", threat);
         IDictionary colonistsById = Field<IDictionary>(observation, "Colonists");
-        foreach (object colonist in colonists ?? new object[0]) colonistsById[Field<string>(colonist, "Id")] = colonist;
+        foreach (object colonist in colonists ?? Array.Empty<object>()) colonistsById[Field<string>(colonist, "Id")] = colonist;
         IDictionary lettersById = Field<IDictionary>(observation, "Letters");
-        foreach (object letter in letters ?? new object[0]) lettersById[Field<int>(letter, "Id")] = letter;
+        foreach (object letter in letters ?? Array.Empty<object>()) lettersById[Field<int>(letter, "Id")] = letter;
         return observation;
     }
 

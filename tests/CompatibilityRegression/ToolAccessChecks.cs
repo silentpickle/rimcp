@@ -101,7 +101,7 @@ internal static partial class Program
             Check(status(speed) == 403 && body(speed).Contains("set_game_speed is disabled: the Time group is off") && body(speed).Contains("Read only"), "a disabled tool must say which setting enables it: " + body(speed));
             Check(status(send("GET", "/v1/research")) == 200, "enabled groups must keep working");
 
-            SetAccess("custom", new string[0]);
+            SetAccess("custom", Array.Empty<string>());
             Check(status(send("GET", "/v1/research")) == 403, "reads are gated too");
             object tools = send("GET", "/v1/tools");
             Check(status(tools) == 200, "the access endpoint must stay reachable with every group off");
@@ -168,7 +168,7 @@ internal static partial class Program
         MethodInfo apply = mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetMethod("ApplyAccess", Static, null, new[] { typeof(string), typeof(IEnumerable<string>), typeof(IEnumerable<string>), typeof(IEnumerable<string>) }, null);
         try
         {
-            apply.Invoke(null, new object[] { "custom", AllGroups(), new string[0], new[] { "designate" } });
+            apply.Invoke(null, new object[] { "custom", AllGroups(), Array.Empty<string>(), new[] { "designate" } });
             object access = mod.GetType("RiMCP.Bridge.BridgeRuntime", true).GetProperty("Access", Static).GetValue(null);
             object response = Invoke("RiMCP.Read.ToolReadService", "GetAccess", access);
             var data = Json.Deserialize<Dictionary<string, object>>((string)response.GetType().GetField("Body").GetValue(response));

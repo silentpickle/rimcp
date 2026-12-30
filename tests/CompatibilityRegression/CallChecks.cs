@@ -162,12 +162,12 @@ internal static partial class Program
         Check(runs == 1 && outcomeOf(retry) == "alreadySatisfied" && !(bool)retry["changed"], "a retry must return the first outcome without acting again");
         run(key("order_pawn", "attack-1", first, new object[] { "Human1", "attack" }), "rejected");
         Check(outcomeOf(run(key("order_pawn", "attack-1", first, new object[] { "Human1", "attack" }), "jobIssued")) == "rejected" && runs == 2, "a rejected outcome is kept too");
-        Check(outcomeOf(run(key("place_blueprint", "move-1", first, new object[0]), "applied")) == "applied" && runs == 3, "receipts are per tool");
+        Check(outcomeOf(run(key("place_blueprint", "move-1", first, Array.Empty<object>()), "applied")) == "applied" && runs == 3, "receipts are per tool");
 
         // A request that failed changed nothing and keeps nothing, so trying it again runs it.
         ExpectCommandError(409, () => run(key("order_pawn", "tend-1", first, new object[] { "Human1", "tend" }), null));
         Check(outcomeOf(run(key("order_pawn", "tend-1", first, new object[] { "Human1", "tend" }), "jobIssued")) == "jobIssued" && runs == 5, "a failed request must not be kept");
-        Check(key("order_pawn", null, first, new object[0]) == null, "no requestId means no key");
+        Check(key("order_pawn", null, first, Array.Empty<object>()) == null, "no requestId means no key");
         run(null, "jobIssued");
         run(null, "jobIssued");
         Check(runs == 7, "without a requestId the command runs every time");

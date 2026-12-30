@@ -220,7 +220,7 @@ internal static partial class Program
             SetAccess("full", AllGroups());
 
             MethodInfo apply = runtime.GetMethod("ApplyAccess", Static, null, new[] { typeof(string), typeof(IEnumerable<string>), typeof(IEnumerable<string>), typeof(IEnumerable<string>) }, null);
-            apply.Invoke(null, new object[] { "custom", AllGroups().Where(group => group != "gameSetup").ToArray(), new[] { "save_game" }, new string[0] });
+            apply.Invoke(null, new object[] { "custom", AllGroups().Where(group => group != "gameSetup").ToArray(), new[] { "save_game" }, Array.Empty<string>() });
             object saving = StartOperation("save_game", "gameSetup", null, null, _ => TwoSteps(log));
             object stopped = handle.Invoke(null, new[] { Request("/v1/operations/" + OperationId(saving) + "/cancel", "POST", "{}") });
             Check(status(stopped) == 200 && OperationState(saving) == "cancelled", "a tool turned on by itself can be stopped, though its group is off");
