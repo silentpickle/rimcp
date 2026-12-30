@@ -1,37 +1,19 @@
 {
- "McpProxy/src/main.rs::append_query": [
+ "McpProxy/src/bridge.rs::append_query": [
   [
    7,
    3
   ]
  ],
- "McpProxy/src/main.rs::build_path": [
+ "McpProxy/src/bridge.rs::build_path": [
   [
    12,
    3
   ]
  ],
- "McpProxy/src/main.rs::every_path_argument_of_its_schema_type_fills_the_path": [
+ "McpProxy/src/bridge.rs::path_value": [
   [
    8,
-   3
-  ]
- ],
- "McpProxy/src/main.rs::fake_bridge_with_access": [
-  [
-   9,
-   4
-  ]
- ],
- "McpProxy/src/main.rs::path_value": [
-  [
-   8,
-   3
-  ]
- ],
- "McpProxy/src/main.rs::serve": [
-  [
-   14,
    3
   ]
  ],
@@ -51,6 +33,24 @@
   [
    7,
    3
+  ]
+ ],
+ "McpProxy/src/stdio.rs::serve": [
+  [
+   14,
+   3
+  ]
+ ],
+ "McpProxy/src/tests.rs::every_path_argument_of_its_schema_type_fills_the_path": [
+  [
+   8,
+   3
+  ]
+ ],
+ "McpProxy/src/tests.rs::fake_bridge_with_access": [
+  [
+   9,
+   4
   ]
  ],
  "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Handle": [

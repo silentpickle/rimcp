@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 
 - `assign_owner` answers with `ownership`, as `list_buildings` and `get_building` give it: `owners` as `{id, name}`, `slots` and `freeSlots`. It had `owners` and `slots` at the top of its reply, with longer owner rows. `unassigned` lists `{id, name}` too.
 
+### Fixed
+
+- Helpers running side by side no longer risk sharing an id in the agent log: a helper's id there is eight characters, up from four.
+
 ## [2.2.0] - 2026-12-26
 
 ### For players
