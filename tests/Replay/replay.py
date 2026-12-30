@@ -13,8 +13,12 @@ and once more at the end, so each case starts from the save and the game is left
 unsaved changes, so the runner does that only with --load; without it, a suite that needs a load stops and says
 which save to load. A button's revision changes on every load, so a use_gizmo or set_building_toggle case gives
 "$revision" for it, and "$gizmo:LABEL" for the id of the button with that label; the runner reads them from
-list_gizmos for the case's thingId just before the call. The bridge address and token come from RIMCP_URL and
-RIMCP_TOKEN, or else from the `rimcp` MCP server for this repository in ~/.claude.json.
+list_gizmos for the case's thingId just before the call. A suite marked "fixture" runs on the save that
+make_fixture.py builds: "$fixture:NAME" stands for an id or cell of that save, which fixture.json holds for this
+machine, and an id a reply quotes is put back as "$fixture:NAME", so a golden doesn't depend on the save's ids.
+
+The bridge address and token come from RIMCP_URL and RIMCP_TOKEN, or else from the `rimcp` MCP server for this
+repository in ~/.claude.json.
 """
 
 from __future__ import annotations
@@ -22,17 +26,20 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, Protocol
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SUITES = HERE / "suites"
 GOLDEN = HERE / "golden"
+# What make_fixture.py wrote about the save it made on this machine; not committed.
+FIXTURE = HERE / "fixture.json"
 DEFAULT_PROXY = ROOT / "McpProxy" / "target" / "release" / "rimcp-proxy"
 CLAUDE_CONFIG = Path.home() / ".claude.json"
 PROTOCOL = "2025-06-18"
@@ -46,6 +53,7 @@ FRESH_TAGGED = "$fresh:"
 REVISION = "$revision"
 GIZMO_LABEL = "$gizmo:"
 BUTTONS_BYTES = 32768
+FACT = re.compile(r"\$fixture:([a-z_]+)")
 FINISHED = {"succeeded", "failed", "declined", "cancelled", "revoked", "interruptedByChange", "unverified"}
 # A question in game, such as a mod list mismatch: only the player can answer it, so waiting longer cannot help.
 ASKING = "awaitingConfirmation"
@@ -79,9 +87,11 @@ class Suite:
 
     name: str
     save: str
-    tick: int
+    # None for a fixture suite when this machine has no fixture yet.
+    tick: int | None
     cases: tuple[Case, ...]
     volatile: frozenset[str] = field(default=VOLATILE)
+    facts: dict[str, Json] = field(default_factory=dict)
 
     @property
     def mutates(self) -> bool:
@@ -106,7 +116,24 @@ def load_suite(name: str) -> Suite:
     if len(set(names)) != len(names):
         message = f"suite {name} repeats a case name"
         raise ReplayError(message)
-    return Suite(name, raw["save"], int(raw["tick"]), cases, VOLATILE | frozenset(raw.get("volatile", [])))
+    made: dict[str, Json] = read_fixture() if raw.get("fixture") else {"tick": int(raw["tick"]), "facts": {}}
+    volatile = VOLATILE | frozenset(raw.get("volatile", []))
+    return Suite(name, raw["save"], made["tick"], cases, volatile, made["facts"])
+
+
+def read_fixture() -> dict[str, Json]:
+    """Return the tick and facts of the fixture save made on this machine, or no tick when there is none."""
+    if not FIXTURE.exists():
+        return {"tick": None, "facts": {}}
+    made: dict[str, Json] = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    return made
+
+
+class Helper(Protocol):
+    """Anything that answers tool calls as the helper does; the offline checks have a fake one."""
+
+    def tool(self, name: str, arguments: dict[str, Json]) -> dict[str, Json]:
+        """Call a tool and return its result: isError and the reply body."""
 
 
 class Proxy:
@@ -229,12 +256,50 @@ def fresh_ids(arguments: dict[str, Json], run_id: str) -> dict[str, Json]:
     return {key: fresh_id(key, value, run_id) for key, value in arguments.items()}
 
 
+def with_facts(value: Json, facts: dict[str, Json]) -> Json:
+    """Fill "$fixture:NAME" from the fixture: a value that is only that keeps the fact's type."""
+    if isinstance(value, dict):
+        return {key: with_facts(item, facts) for key, item in value.items()}
+    if isinstance(value, list):
+        return [with_facts(item, facts) for item in value]
+    if not isinstance(value, str):
+        return value
+    whole = FACT.fullmatch(value)
+    return fact(whole, facts) if whole else FACT.sub(lambda match: str(fact(match, facts)), value)
+
+
+def fact(match: re.Match[str], facts: dict[str, Json]) -> Json:
+    """Return the fact a "$fixture:NAME" names."""
+    if match[1] not in facts:
+        message = f"the fixture has no {match[1]!r}; make it again with make_fixture.py"
+        raise ReplayError(message)
+    return facts[match[1]]
+
+
+def without_facts(value: Json, facts: dict[str, Json]) -> Json:
+    """Put "$fixture:NAME" back wherever a reply quotes one of the fixture's ids. Cells are numbers and stay."""
+    names = {item: name for name, item in facts.items() if isinstance(item, str)}
+    if not names:
+        return value
+    ids = re.compile(rf"(?<![A-Za-z0-9])(?:{'|'.join(re.escape(item) for item in names)})(?![A-Za-z0-9])")
+    return replaced(value, ids, names)
+
+
+def replaced(value: Json, ids: re.Pattern[str], names: dict[str, str]) -> Json:
+    """Replace each id in every string of a reply with the fact it is."""
+    if isinstance(value, dict):
+        return {key: replaced(item, ids, names) for key, item in value.items()}
+    if isinstance(value, list):
+        return [replaced(item, ids, names) for item in value]
+    return ids.sub(lambda match: f"$fixture:{names[match[0]]}", value) if isinstance(value, str) else value
+
+
 def wants_buttons(value: Json) -> bool:
     """Say whether an argument value is filled from the thing's buttons."""
     return isinstance(value, str) and (value == REVISION or value.startswith(GIZMO_LABEL))
 
 
-def read_buttons(proxy: Proxy, thing_id: Json) -> dict[str, Json]:
+def read_buttons(proxy: Helper, thing_id: Json) -> dict[str, Json]:
     """Return list_gizmos' data for the thing: its revision and buttons as they are now."""
     arguments = {"thingId": thing_id, "fields": ["revision", "gizmos"], "maxBytes": BUTTONS_BYTES}
     result = proxy.tool("list_gizmos", arguments)
@@ -260,7 +325,7 @@ def button_value(value: Json, buttons: dict[str, Json]) -> Json:
     return ids[0]
 
 
-def with_buttons(proxy: Proxy, arguments: dict[str, Json]) -> dict[str, Json]:
+def with_buttons(proxy: Helper, arguments: dict[str, Json]) -> dict[str, Json]:
     """Fill "$revision" and "$gizmo:LABEL" values from the case's thing, read now since they change on load."""
     if not any(wants_buttons(value) for value in arguments.values()):
         return arguments
@@ -279,7 +344,7 @@ def unfresh(value: Json, run_id: str) -> Json:
     return value
 
 
-def current_tick(proxy: Proxy) -> int | None:
+def current_tick(proxy: Helper) -> int | None:
     """Return the loaded game's tick, or None at the main menu or when the game does not say."""
     result = proxy.tool("get_game_context", {})
     reply = result["reply"]
@@ -300,17 +365,22 @@ def operation_state(reply: Json) -> tuple[str | None, str | None]:
     return operation.get("operationId", operation.get("id")), operation.get("state")
 
 
-def load_save(proxy: Proxy, suite: Suite) -> None:
-    """Load the suite's save, discarding unsaved changes, and check it opened at the suite's tick."""
-    arguments = {"name": suite.save, "discardUnsaved": True, "waitSeconds": LOAD_WAIT_SECONDS}
-    arguments["requestId"] = f"replay-load-{uuid.uuid4().hex}"
-    reply = proxy.tool("load_game", arguments)
+def settled(proxy: Helper, reply: dict[str, Json], polls: int = LOAD_POLLS) -> tuple[dict[str, Json], str | None]:
+    """Follow an operation until it ends, asks the player something or runs out of polls; return the last reply."""
     operation, state = operation_state(reply["reply"])
-    for _ in range(LOAD_POLLS):
+    for _ in range(polls):
         if state in FINISHED or state == ASKING or operation is None:
             break
         reply = proxy.tool("get_operation", {"operationId": operation, "waitSeconds": LOAD_WAIT_SECONDS})
         operation, state = operation_state(reply["reply"])
+    return reply, state
+
+
+def load_save(proxy: Helper, suite: Suite) -> None:
+    """Load the suite's save, discarding unsaved changes, and check it opened at the suite's tick."""
+    arguments = {"name": suite.save, "discardUnsaved": True, "waitSeconds": LOAD_WAIT_SECONDS}
+    arguments["requestId"] = f"replay-load-{uuid.uuid4().hex}"
+    reply, state = settled(proxy, proxy.tool("load_game", arguments))
     if state == ASKING:
         message = (
             f"loading {suite.save!r} waits for the player to answer a question in game "
@@ -323,7 +393,7 @@ def load_save(proxy: Proxy, suite: Suite) -> None:
     require_tick(proxy, suite, "after loading it")
 
 
-def require_tick(proxy: Proxy, suite: Suite, when: str) -> None:
+def require_tick(proxy: Helper, suite: Suite, when: str) -> None:
     """Stop unless the game is at the suite's tick; a game that runs after loading needs Pause on load."""
     tick = current_tick(proxy)
     if tick != suite.tick:
@@ -334,8 +404,11 @@ def require_tick(proxy: Proxy, suite: Suite, when: str) -> None:
         raise ReplayError(message)
 
 
-def ready(proxy: Proxy, suite: Suite, *, may_load: bool) -> None:
+def ready(proxy: Helper, suite: Suite, *, may_load: bool) -> None:
     """Make sure the suite's save is loaded at its tick, loading it only when allowed."""
+    if suite.tick is None:
+        message = f"{suite.name} runs on a save this machine doesn't have yet; make it with make_fixture.py"
+        raise ReplayError(message)
     if suite.mutates and not may_load:
         message = f"{suite.name} changes the game between cases, so it reloads {suite.save!r}; pass --load"
         raise ReplayError(message)
@@ -346,7 +419,7 @@ def ready(proxy: Proxy, suite: Suite, *, may_load: bool) -> None:
     load_save(proxy, suite)
 
 
-def play(proxy: Proxy, suite: Suite) -> dict[str, Json]:
+def play(proxy: Helper, suite: Suite) -> dict[str, Json]:
     """Run every case from the save, or from the case before when it continues, and return the stable replies."""
     run_id = uuid.uuid4().hex[:12]
     replies: dict[str, Json] = {}
@@ -355,8 +428,9 @@ def play(proxy: Proxy, suite: Suite) -> dict[str, Json]:
         if dirty and not case.continues:
             load_save(proxy, suite)
             dirty = False
-        result = proxy.tool(case.tool, with_buttons(proxy, fresh_ids(case.arguments, run_id)))
-        replies[case.name] = unfresh(stable(result, suite.volatile), run_id)
+        arguments = with_facts(case.arguments, suite.facts)
+        result = proxy.tool(case.tool, with_buttons(proxy, fresh_ids(arguments, run_id)))
+        replies[case.name] = without_facts(unfresh(stable(result, suite.volatile), run_id), suite.facts)
         dirty = dirty or case.mutates
     if dirty:
         load_save(proxy, suite)
@@ -428,7 +502,8 @@ def list_suites() -> int:
     for path in sorted(SUITES.glob("*.json")):
         suite = load_suite(path.stem)
         changes = ", changes the game" if suite.mutates else ""
-        print(f"{suite.name}: {len(suite.cases)} cases on {suite.save!r} at tick {suite.tick}{changes}")
+        where = "not made on this machine yet" if suite.tick is None else f"at tick {suite.tick}"
+        print(f"{suite.name}: {len(suite.cases)} cases on {suite.save!r} {where}{changes}")
     return 0
 
 

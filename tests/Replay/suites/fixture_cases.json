@@ -1,0 +1,92 @@
+{
+ "description": "The six cases that stop at an early refusal in rituals, place_blueprint and selectors, on the save make_fixture.py builds: an execution cast with an executioner and a prisoner, one pawn given both roles, a role change's arguments on an execution, a role change that starts, a wall and a door already there, and a door searched for over a rectangle with a material. The two doors give no rotation, since a door can't be turned. \"$fixture:NAME\" is filled from fixture.json. tick is volatile as in the other suites, and activeId because it counts every group the game has made.",
+ "save": "RimMCP replay fixture",
+ "fixture": true,
+ "volatile": [
+  "tick",
+  "activeId"
+ ],
+ "cases": [
+  {
+   "name": "M4_execution_cast",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "$fixture:execution",
+    "targetId": "$fixture:ritual_spot",
+    "rolePawns": [
+     "executioner=$fixture:executioner",
+     "prisoner=$fixture:prisoner"
+    ],
+    "maxBytes": 32768
+   }
+  },
+  {
+   "name": "M4_execution_twice",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "$fixture:execution",
+    "targetId": "$fixture:ritual_spot",
+    "rolePawns": [
+     "executioner=$fixture:executioner",
+     "prisoner=$fixture:executioner"
+    ]
+   }
+  },
+  {
+   "name": "M4_execution_args",
+   "tool": "preview_ritual",
+   "arguments": {
+    "ritualId": "$fixture:execution",
+    "targetId": "$fixture:ritual_spot",
+    "pawnId": "$fixture:speaker"
+   }
+  },
+  {
+   "name": "W1A_placement_rectangle",
+   "tool": "check_placement",
+   "arguments": {
+    "def": "Door",
+    "stuff": "WoodLog",
+    "x": "$fixture:search_x",
+    "z": "$fixture:search_z",
+    "width": 4,
+    "height": 4
+   }
+  },
+  {
+   "name": "M4_start_role",
+   "tool": "start_ritual",
+   "arguments": {
+    "ritualId": "$fixture:role_change",
+    "targetId": "$fixture:ritual_spot",
+    "pawnId": "$fixture:speaker",
+    "roleId": "$fixture:leader",
+    "requestId": "$fresh",
+    "maxBytes": 32768
+   },
+   "mutates": true
+  },
+  {
+   "name": "M8_satisfied_existing",
+   "tool": "place_blueprint",
+   "arguments": {
+    "placements": [
+     {
+      "def": "Wall",
+      "stuff": "WoodLog",
+      "x": "$fixture:wall_x",
+      "z": "$fixture:wall_z"
+     },
+     {
+      "def": "Door",
+      "stuff": "WoodLog",
+      "x": "$fixture:door_x",
+      "z": "$fixture:door_z"
+     }
+    ],
+    "requestId": "$fresh"
+   },
+   "mutates": true
+  }
+ ]
+}

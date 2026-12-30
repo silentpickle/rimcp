@@ -98,3 +98,7 @@ jobs:
       # docs/tool-reference.md is generated from Shared/ToolManifest.cs; a stale copy fails here.
       - name: Tool reference
         run: python3 scripts/tool-reference.py --check
+
+      # The live replays need the game; this checks their scripts and the fixture suite's calls against a fake one.
+      - name: Replay tools
+        run: python3 tests/Replay/check_offline.py

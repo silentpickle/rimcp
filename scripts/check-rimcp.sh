@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Run the static checks, build the mod, test the proxy, check the tool reference, and run the compatibility harness.
+# Run the static checks, build the mod, test the proxy, check the tool reference and the replay tools, and run the
+# compatibility harness.
 # Runs on macOS, Linux and Windows (Git Bash). Pass RimWorld 1.6's Data/Managed folder, or set
 # RimWorldManagedPath; otherwise the platform's default Steam location is used. With RimWorld 1.7 installed on macOS,
 # or named in RimWorldGamePath, the harness runs on that game's assemblies (game-harness.sh); otherwise natively on
@@ -64,6 +65,7 @@ main() {
     dotnet build RiMCP/Source/RiMCP.csproj -c Release "-p:RimWorldManagedPath=$managed"
     cargo test --locked --manifest-path McpProxy/Cargo.toml
     python3 scripts/tool-reference.py --check
+    python3 tests/Replay/check_offline.py
     dotnet build tests/CompatibilityRegression/CompatibilityRegression.csproj -c Release "-p:RimWorldManagedPath=$managed"
     run_harness "$managed"
 }
