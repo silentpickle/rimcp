@@ -22,6 +22,7 @@ internal static partial class Program
     private const string SetupGoldenFile = "SetupPins.txt";
     private const string SetupControllerType = "RiMCP.Command.SetupController";
     private static readonly char[] GoldenColumn = { '\t' };
+    private const string SetupService = "RiMCP.Command.SetupCommandService";
     private const string BlankOnly = "Made with Blank, without its constructor.";
     private const string Biotech = "biotechActive";
     private const string Anomaly = "anomalyActive";
@@ -39,6 +40,7 @@ internal static partial class Program
         }
         Test("SP0_mod_list", LoadEmptyModList);
         Test("SP1_page_fingerprints", () => ComparePins("fingerprint ", FingerprintCases()));
+        Test("SP2_custom_difficulty", () => ComparePins("difficulty ", WithDifficulties(DifficultyCases)));
     }
 
     // ModsConfig and the mod list load from an empty folder with only the core mod, as if no expansion were installed.
@@ -308,5 +310,100 @@ internal static partial class Program
         {
             restore();
         }
+    }
+
+    // ---- SetupCommandService.CustomDifficulty ----
+
+    // The difficulties the screen lists: two presets and the custom one, with a value each that shows which was copied.
+    private static Dictionary<string, string> WithDifficulties(Func<Dictionary<string, string>> run)
+    {
+        var rough = new DifficultyDef { defName = "SPRough", tradePriceFactorLoss = 0.25f };
+        var defs = new[] { rough, new DifficultyDef { defName = "SPPeaceful", threatScale = 0.5f, allowBigThreats = false }, new DifficultyDef { defName = "SPCustom", isCustom = true, threatScale = 4f } };
+        Action restore = Hold(typeof(DifficultyDefOf), "Rough", rough);
+        defs.ToList().ForEach(DefDatabase<DifficultyDef>.Add);
+        try
+        {
+            return run();
+        }
+        finally
+        {
+            MethodInfo remove = typeof(DefDatabase<DifficultyDef>).GetMethod("Remove", Static);
+            defs.ToList().ForEach(def => remove.Invoke(null, new object[] { def }));
+            restore();
+        }
+    }
+
+    // What the values are set to beyond the game's defaults, or the refusal.
+    private static string Difficulty(string custom, string shown = null, Difficulty values = null)
+    {
+        Page_SelectStoryteller page = Blank<Page_SelectStoryteller>();
+        SetSightField(page, "difficulty", shown == null ? null : DefDatabase<DifficultyDef>.GetNamed(shown));
+        SetSightField(page, "difficultyValues", values);
+        object body = custom == null ? null : VisibleBody(SetupService + "+CustomBody", custom);
+        return Outcome(() =>
+        {
+            var given = (Difficulty)Invoke(SetupService, "CustomDifficulty", page, body);
+            Check(!ReferenceEquals(given, values), "the screen's own values are copied, not changed");
+            return DifficultyDump(given);
+        });
+    }
+
+    private static string DifficultyDump(Difficulty values)
+    {
+        var plain = new Difficulty();
+        return string.Join(" ", typeof(Difficulty).GetFields(Instance)
+            .Where(field => field.FieldType == typeof(bool) || field.FieldType == typeof(float) || field.FieldType == typeof(float?))
+            .Where(field => !Equals(field.GetValue(values), field.GetValue(plain)))
+            .Select(field => field.Name + "=" + Convert.ToString(field.GetValue(values), CultureInfo.InvariantCulture)).ToArray());
+    }
+
+    private static string DifficultySet(string entries)
+    {
+        return Difficulty("{\"base\":\"SPRough\",\"settings\":[" + entries + "]}");
+    }
+
+    private static Dictionary<string, string> DifficultyCases()
+    {
+        var shown = new Difficulty { threatScale = 3f, classicMortars = true };
+        var cases = new Dictionary<string, string>
+        {
+            // Where the values start: the base asked for, else what the custom panel shows, else Rough.
+            { "nothing given", Difficulty(null) },
+            { "preset shown", Difficulty(null, "SPPeaceful", shown) },
+            { "custom shown", Difficulty(null, "SPCustom", shown) },
+            { "custom changed", Difficulty("{\"settings\":[{\"setting\":\"threatScale\",\"value\":2}]}", "SPCustom", shown) },
+            { "custom shown untouched", DifficultyDump(shown) },
+            { "base given", Difficulty("{\"base\":\" sppeaceful \"}", "SPCustom", shown) },
+            { "base blank", Difficulty("{\"base\":\"  \"}", "SPCustom", shown) },
+            { "base unknown", Difficulty("{\"base\":\"SPNothing\",\"settings\":[null]}") },
+            { "base custom", Difficulty("{\"base\":\"SPCustom\"}") },
+            { "settings none", DifficultySet("") },
+            { "settings null", DifficultySet("null,{\"setting\":\"SPNothing\"}") },
+            { "settings twice", DifficultySet("{\"setting\":\"threatScale\",\"value\":1},{\"setting\":\" THREATSCALE \",\"value\":2}") },
+            { "settings unnamed twice", DifficultySet("{\"value\":1},{\"setting\":\" \"}") },
+            { "settings unnamed", DifficultySet("{\"value\":1}") },
+            { "settings unknown", DifficultySet("{\"setting\":\"threatScale\",\"value\":99},{\"setting\":\"SPNothing\"}") }
+        };
+        AddDifficultyValues(cases);
+        return cases;
+    }
+
+    private static void AddDifficultyValues(Dictionary<string, string> cases)
+    {
+        cases["value lowest"] = DifficultySet("{\"setting\":\" MaintenanceCostFactor \",\"value\":0.01}");
+        cases["value below"] = DifficultySet("{\"setting\":\"maintenanceCostFactor\",\"value\":0.0099}");
+        cases["value highest"] = DifficultySet("{\"setting\":\"threatScale\",\"value\":5}");
+        cases["value above"] = DifficultySet("{\"setting\":\"threatScale\",\"value\":5.001}");
+        cases["value missing"] = DifficultySet("{\"setting\":\"threatScale\"}");
+        cases["value nan"] = DifficultySet("{\"setting\":\"threatScale\",\"value\":\"NaN\"}");
+        cases["value and enabled"] = DifficultySet("{\"setting\":\"threatScale\",\"value\":1,\"enabled\":true}");
+        cases["toggle set"] = DifficultySet("{\"setting\":\"allowTraps\",\"enabled\":false}");
+        cases["toggle missing"] = DifficultySet("{\"setting\":\"allowTraps\"}");
+        cases["toggle and value"] = DifficultySet("{\"setting\":\"allowTraps\",\"enabled\":true,\"value\":1}");
+        cases["unavailable"] = DifficultySet("{\"setting\":\"wastepackInfestationChanceFactor\",\"value\":99}");
+        cases["unavailable off"] = DifficultySet("{\"setting\":\"fixedWealthTimeFactor\",\"value\":6}");
+        // In the panel's order, whatever order they were given in: one can make another available, and refusals follow it.
+        cases["ordered"] = DifficultySet("{\"setting\":\"fixedWealthTimeFactor\",\"value\":6},{\"setting\":\"fixedWealthMode\",\"enabled\":true},{\"setting\":\"cropYieldFactor\",\"value\":2}");
+        cases["ordered refusals"] = DifficultySet("{\"setting\":\"allowTraps\",\"value\":1},{\"setting\":\"threatScale\",\"value\":-1}");
     }
 }

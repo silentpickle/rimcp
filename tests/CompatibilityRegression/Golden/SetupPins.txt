@@ -1,3 +1,32 @@
+difficulty base blank	threatScale=3 classicMortars=True
+difficulty base custom	refused 400: Field 'custom.base' must be a preset: SPRough, SPPeaceful.
+difficulty base given	threatScale=0.5 allowBigThreats=False minThreatPointsRangeCeiling=70
+difficulty base unknown	refused 400: Field 'custom.base' must be a preset: SPRough, SPPeaceful.
+difficulty custom changed	threatScale=2 classicMortars=True
+difficulty custom shown	threatScale=3 classicMortars=True
+difficulty custom shown untouched	threatScale=3 classicMortars=True
+difficulty nothing given	tradePriceFactorLoss=0.25 minThreatPointsRangeCeiling=70
+difficulty ordered	tradePriceFactorLoss=0.25 cropYieldFactor=2 fixedWealthMode=True fixedWealthTimeFactor=2 minThreatPointsRangeCeiling=70
+difficulty ordered refusals	refused 400: threatScale is a slider; give value from 0 to 5 in steps of 0.01.
+difficulty preset shown	tradePriceFactorLoss=0.25 minThreatPointsRangeCeiling=70
+difficulty settings none	tradePriceFactorLoss=0.25 minThreatPointsRangeCeiling=70
+difficulty settings null	refused 400: Field 'custom.settings' names each setting once.
+difficulty settings twice	refused 400: Field 'custom.settings' names each setting once.
+difficulty settings unknown	refused 400: Field 'custom.settings' has an unknown setting: SPNothing; get_setup lists them.
+difficulty settings unnamed	refused 400: Field 'custom.settings' has an unknown setting: ; get_setup lists them.
+difficulty settings unnamed twice	refused 400: Field 'custom.settings' names each setting once.
+difficulty toggle and value	refused 400: allowTraps is a checkbox; give enabled: true or false.
+difficulty toggle missing	refused 400: allowTraps is a checkbox; give enabled: true or false.
+difficulty toggle set	tradePriceFactorLoss=0.25 allowTraps=False minThreatPointsRangeCeiling=70
+difficulty unavailable	refused 409: The custom difficulty panel does not offer wastepackInfestationChanceFactor now: needs Biotech.
+difficulty unavailable off	refused 409: The custom difficulty panel does not offer fixedWealthTimeFactor now: needs fixedWealthMode.
+difficulty value above	refused 400: threatScale is a slider; give value from 0 to 5 in steps of 0.01.
+difficulty value and enabled	refused 400: threatScale is a slider; give value from 0 to 5 in steps of 0.01.
+difficulty value below	refused 400: maintenanceCostFactor is a slider; give value from 0.01 to 1 in steps of 0.01.
+difficulty value highest	threatScale=5 tradePriceFactorLoss=0.25 minThreatPointsRangeCeiling=70
+difficulty value lowest	tradePriceFactorLoss=0.25 maintenanceCostFactor=0.01 minThreatPointsRangeCeiling=70
+difficulty value missing	refused 400: threatScale is a slider; give value from 0 to 5 in steps of 0.01.
+difficulty value nan	refused 400: threatScale is a slider; give value from 0 to 5 in steps of 0.01.
 fingerprint custom memes open	customIdeoligion|#|#|Probe|Probic|Prober|False|M1Culture|M1Structure,M1Normal|M1StyleA|102:M1Custom:Old name:-,101:M1IssueOne:M1 issue:-,103:M1Required:M1 multi issue:-|True
 fingerprint custom set	customIdeoligion|#|#|Probe|Probic|Prober|False|M1Culture|M1Structure,M1Normal|M1StyleA|102:M1Custom:Old name:-,101:M1IssueOne:M1 issue:-,103:M1Required:M1 multi issue:-|False
 fingerprint custom unset	customIdeoligion|#|-|False
