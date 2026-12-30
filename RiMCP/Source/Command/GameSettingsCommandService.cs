@@ -28,50 +28,16 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.Conflict, "No colony storyteller is loaded.");
             }
 
-            StorytellerDef storytellerDef = null;
-            if (body.StorytellerDefName != null)
-            {
-                storytellerDef = GameSettingsReadService.SelectableStorytellers().FirstOrDefault(def => def.defName == body.StorytellerDefName);
-                if (storytellerDef == null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Unknown or unavailable storytellerDefName. Read get_game_settings for available choices.");
-                }
-            }
-            DifficultyDef difficultyDef = null;
-            if (body.DifficultyDefName != null)
-            {
-                difficultyDef = GameSettingsReadService.DifficultyPresets().FirstOrDefault(def => def.defName == body.DifficultyDefName);
-                if (difficultyDef == null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Unknown or custom difficultyDefName. Choose a preset from get_game_settings.");
-                }
-            }
+            StorytellerDef storytellerDef = FindStoryteller(body.StorytellerDefName);
+            DifficultyDef difficultyDef = FindDifficulty(body.DifficultyDefName);
 
             CommandContext context = CommandUtil.ContextFor(null);
             object previous = GameSettingsReadService.Snapshot();
             bool storytellerChanged = storytellerDef != null && storyteller.def != storytellerDef;
-            // Anomaly options can differ from the named preset without switching to Custom.
-            bool difficultyChanged = difficultyDef != null && (storyteller.difficultyDef != difficultyDef ||
-                storyteller.difficulty == null ||
-                storyteller.difficulty.anomalyThreatsInactiveFraction != difficultyDef.anomalyThreatsInactiveFraction ||
-                storyteller.difficulty.anomalyThreatsActiveFraction != difficultyDef.anomalyThreatsActiveFraction ||
-                storyteller.difficulty.studyEfficiencyFactor != difficultyDef.studyEfficiencyFactor);
+            bool difficultyChanged = difficultyDef != null && Differs(storyteller, difficultyDef);
             if (difficultyChanged)
             {
-                if (storyteller.difficulty == null)
-                {
-                    storyteller.difficulty = new Difficulty(difficultyDef);
-                }
-                else
-                {
-                    storyteller.difficulty.CopyFrom(difficultyDef);
-                }
-                storyteller.difficultyDef = difficultyDef;
-                foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs.Where(def => def.costListForDifficulty != null))
-                {
-                    def.costListForDifficulty.RecacheApplies();
-                }
-                RecipeDefGenerator.ResetRecipeIngredientsForDifficulty();
+                ApplyDifficulty(storyteller, difficultyDef);
             }
             if (storytellerChanged)
             {
@@ -84,30 +50,91 @@ namespace RiMCP.Command
             {
                 SavePreferences();
             }
-            List<string> settingChanges = new List<string>();
-            if (storytellerChanged)
-            {
-                settingChanges.Add("storyteller " + storytellerDef.label);
-            }
-            if (difficultyChanged)
-            {
-                settingChanges.Add("difficulty " + difficultyDef.label);
-            }
-            if (preferencesChanged)
-            {
-                settingChanges.Add("game options");
-            }
-            if (settingChanges.Count > 0)
-            {
-                AgentLog.Done("Changed " + string.Join(", ", settingChanges.ToArray()));
-            }
-            else
-            {
-                AgentLog.NoChange("The game settings were already so");
-            }
+            LogChanges(storytellerChanged ? storytellerDef : null, difficultyChanged ? difficultyDef : null, preferencesChanged);
             return CommandEnvelope.Ok(context, storytellerChanged || difficultyChanged || preferencesChanged, Dto.Obj(
                 Dto.Field("previous", previous),
                 Dto.Field("current", GameSettingsReadService.Snapshot())));
+        }
+
+        // Null when the body names none; so too for the difficulty.
+        private static StorytellerDef FindStoryteller(string defName)
+        {
+            if (defName == null)
+            {
+                return null;
+            }
+            StorytellerDef found = GameSettingsReadService.SelectableStorytellers().FirstOrDefault(def => def.defName == defName);
+            if (found == null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Unknown or unavailable storytellerDefName. Read get_game_settings for available choices.");
+            }
+            return found;
+        }
+
+        private static DifficultyDef FindDifficulty(string defName)
+        {
+            if (defName == null)
+            {
+                return null;
+            }
+            DifficultyDef found = GameSettingsReadService.DifficultyPresets().FirstOrDefault(def => def.defName == defName);
+            if (found == null)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Unknown or custom difficultyDefName. Choose a preset from get_game_settings.");
+            }
+            return found;
+        }
+
+        // Anomaly options can differ from the named preset without switching to Custom.
+        private static bool Differs(Storyteller storyteller, DifficultyDef preset)
+        {
+            return storyteller.difficultyDef != preset ||
+                storyteller.difficulty == null ||
+                storyteller.difficulty.anomalyThreatsInactiveFraction != preset.anomalyThreatsInactiveFraction ||
+                storyteller.difficulty.anomalyThreatsActiveFraction != preset.anomalyThreatsActiveFraction ||
+                storyteller.difficulty.studyEfficiencyFactor != preset.studyEfficiencyFactor;
+        }
+
+        private static void ApplyDifficulty(Storyteller storyteller, DifficultyDef preset)
+        {
+            if (storyteller.difficulty == null)
+            {
+                storyteller.difficulty = new Difficulty(preset);
+            }
+            else
+            {
+                storyteller.difficulty.CopyFrom(preset);
+            }
+            storyteller.difficultyDef = preset;
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs.Where(def => def.costListForDifficulty != null))
+            {
+                def.costListForDifficulty.RecacheApplies();
+            }
+            RecipeDefGenerator.ResetRecipeIngredientsForDifficulty();
+        }
+
+        // Null for a storyteller or a difficulty that stayed as it was.
+        private static void LogChanges(StorytellerDef storyteller, DifficultyDef difficulty, bool preferences)
+        {
+            List<string> changes = new List<string>();
+            if (storyteller != null)
+            {
+                changes.Add("storyteller " + storyteller.label);
+            }
+            if (difficulty != null)
+            {
+                changes.Add("difficulty " + difficulty.label);
+            }
+            if (preferences)
+            {
+                changes.Add("game options");
+            }
+            if (changes.Count == 0)
+            {
+                AgentLog.NoChange("The game settings were already so");
+                return;
+            }
+            AgentLog.Done("Changed " + string.Join(", ", changes.ToArray()));
         }
 
         // Each option the body names is set when it differs from the game's; true when any changed.

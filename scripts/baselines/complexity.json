@@ -173,12 +173,6 @@
    3
   ]
  ],
- "RiMCP/Source/Command/GameSettingsCommandService.cs::GameSettingsCommandService::SetSettings": [
-  [
-   25,
-   2
-  ]
- ],
  "RiMCP/Source/Command/GizmoStepper.cs::GizmoService::PlanSteps": [
   [
    7,
