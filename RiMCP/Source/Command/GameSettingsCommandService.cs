@@ -16,6 +16,9 @@ namespace RiMCP.Command
 {
     internal static class GameSettingsCommandService
     {
+        // The harness puts its own in, so a check never writes the player's options file.
+        internal static Action SavePreferences = Prefs.Save;
+
         public static BridgeResponse SetSettings(BridgeRequest request, RouteMatch route)
         {
             SettingsBody body = ReadBody(request);
@@ -79,7 +82,7 @@ namespace RiMCP.Command
             bool preferencesChanged = ApplyPreferences(body);
             if (preferencesChanged)
             {
-                Prefs.Save();
+                SavePreferences();
             }
             List<string> settingChanges = new List<string>();
             if (storytellerChanged)
