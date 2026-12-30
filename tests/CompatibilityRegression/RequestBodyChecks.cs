@@ -33,6 +33,8 @@ internal static partial class Program
     {
         "{}", "{\"preview\":true}", "{\"preview\":false}", "{\"preview\":1}", "{\"preview\":0}", "{\"preview\":\"true\"}", "{\"preview\":\" true \"}", "{\"preview\":\"True\"}",
         "{\"preview\":\"yes\"}", "{\"preview\":null}", "{\"preview\":{}}", "{\"preview\":{\"a\":1}}", "{\"preview\":true,\"preview\":false}", "{\"preview\":true", "{\"preview\":true,",
+        // The JSON reader fails on this one with an IndexOutOfRangeException.
+        "{\"preview\":true,\"q\":0[{\"x\":1.5}],\"r\":null}",
     };
 
     // Each body's status with everything allowed, while the game is held, and with the tool off.
@@ -73,6 +75,7 @@ internal static partial class Program
         "blueprint {\"preview\":true,\"preview\":false} -> 400 logged, 409 logged, 403 logged",
         "blueprint {\"preview\":true -> 400, 400, 403",
         "blueprint {\"preview\":true, -> 400, 400, 403",
+        "blueprint {\"preview\":true,\"q\":0[{\"x\":1.5}],\"r\":null} -> 400 logged, 400 logged, 403 logged",
     };
 
     private static void CheckBodyOutcomes()

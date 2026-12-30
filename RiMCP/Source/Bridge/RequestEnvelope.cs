@@ -41,6 +41,7 @@ namespace RiMCP.Bridge
             {
                 return envelope;
             }
+            // The reader runs past its own bounds on some broken arrays.
             try
             {
                 using (XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(Encoding.UTF8.GetBytes(body), XmlDictionaryReaderQuotas.Max))
@@ -48,7 +49,7 @@ namespace RiMCP.Bridge
                     envelope.Error = envelope.ReadBody(reader);
                 }
             }
-            catch (Exception ex) when (ex is XmlException || ex is FormatException || ex is ArgumentException || ex is InvalidOperationException)
+            catch (Exception ex) when (ex is XmlException || ex is FormatException || ex is ArgumentException || ex is InvalidOperationException || ex is IndexOutOfRangeException)
             {
                 envelope.Error = ex.Message;
             }
