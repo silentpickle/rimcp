@@ -89,17 +89,19 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 - **Fix:** give one family of each pair a new free letter, and rename it in every place the code appears (`Test(...)`
   name, docs, baselines). Pure renames. Small.
 
-### Six replay cases stop before what they are named for
+### Six replay cases are not recorded yet
 
-- **Where:** `tests/Replay/suites/`, and the golden of the same name for each.
+- **Where:** `tests/Replay/suites/fixture_cases.json` has the six as they should be. The old ones are still in
+  `tests/Replay/suites/`, with a golden of the same name for each:
   - `rituals.json`: `M4_execution_cast`, `M4_execution_twice` and `M4_execution_args` all stop at "You need an
     executioner", like `M4_execution_spot`; `M4_start_role` is blocked by the cold and the lack of a spectator.
   - `place_blueprint.json`: `M8_satisfied_existing`, and `selectors.json`: `W1A_placement_rectangle`, both stop at "Door
     cannot be rotated".
-- **What:** each passes, but its golden is that early refusal. So no replay casts an execution, starts a ritual, finds a
-  placement already there, or searches a rectangle with a material.
-- **Fix:** give the fixture an executioner, a spectator and a warm spot; drop `rotation` from the two doors; then record the
-  six again. Small, but it needs the game running.
+- **What:** each old one passes, but its golden is that early refusal. `fixture_cases` has no golden, so no replay casts an
+  execution, starts a ritual, finds a placement already there, or searches a rectangle with a material yet.
+- **Fix:** in a running game, make the save with `tests/Replay/make_fixture.py`, which no live game has tried, fix what
+  it stops at, and record the suite ([how](verification.md#the-fixture-save)). Then take the six out of the old suites
+  and goldens. Small, but it needs the game running.
 
 ## Housekeeping
 

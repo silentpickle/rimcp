@@ -29,7 +29,9 @@ tested so far. It:
 3. runs the proxy tests (`cargo test --locked`);
 4. checks that [the tool reference](tool-reference.md) matches the manifest (rebuild it with
    `python3 scripts/tool-reference.py`);
-5. builds and runs the compatibility harness. With RimWorld 1.7 installed on macOS (or
+5. checks the [replay tools](#pinned-live-replays) against a fake game
+   (`python3 tests/Replay/check_offline.py`);
+6. builds and runs the compatibility harness. With RimWorld 1.7 installed on macOS (or
    `RimWorldGamePath` set), [`scripts/game-harness.sh`](../scripts/game-harness.sh) runs it on that game's own
    assemblies without starting the game, and any failure not listed in
    `tests/GameRuntimeHost/expected-failures.txt` fails the script. It then fails on any game member, text or enum
@@ -45,8 +47,11 @@ Rebuild the proxy as well as the DLL whenever the manifest changes.
 ## Static analysis
 
 [`scripts/static-checks.sh`](../scripts/static-checks.sh) is the first step of `scripts/check-rimcp.sh`, which is
-the gate: run it before landing work. CI runs the static checks, the build and the helper's tests on every push, but
-not the compatibility harness, which needs the game. The pre-commit hook
+the gate: run it before landing work. CI runs the static checks, the build, the helper's tests and the offline replay
+checks on every push. **CI can't run the compatibility harness or any live replay, and that isn't a gap to close:** the
+harness runs the game's own code, and the game's assemblies may not be put in this repository or handed to a CI runner.
+CI only has the reference package, which holds the names and signatures the mod compiles against and no code to run. So
+the harness runs on a machine with the game installed, before the work lands. The pre-commit hook
 (`git config core.hooksPath .githooks`) runs the same checks as advice: it reports problems and commits anyway.
 
 Claude Code agents get the complexity ratchet as they work: a `PostToolUse` hook in
@@ -99,9 +104,9 @@ harness can't: code that needs a loaded map.
   left as it was found. Loading discards unsaved changes, so the runner loads only with `--load`;
   without it, it stops and names the save to load.
 
-The suites use **Replay 1.7 - Tedshobrad 628831**, one of the maintainer's saves, which isn't in this repository.
-To run them on another machine, make a save of your own, name it and its tick in the suites, and record new goldens
-with `--capture`. The save was made on RimWorld 1.7.5041 with the current mod list, so loading it asks no questions. The goldens were recorded on it
+Every suite but `fixture_cases` uses **Replay 1.7 - Tedshobrad 628831**, one of the maintainer's saves, which isn't in
+this repository. To run those on another machine, make a save of your own, name it and its tick in the suites, and
+record new goldens with `--capture`. The save was made on RimWorld 1.7.5041 with the current mod list, so loading it asks no questions. The goldens were recorded on it
 on 24 December 2026, and eight again on 26 December. All were run once more that day after a refactor: 22 suites
 matched, and `gizmos` differed only in its guest-bed cases, which need Hospitality, and in two replies whose wording
 had changed earlier. The game renumbers rocks and chunks as it loads, the same
@@ -141,7 +146,53 @@ uv run tests/Replay/replay.py run reload_check --load
 | `gizmos` | `use_gizmo`: toggles, actions, targeted buttons, repeats up to the limit, and every refusal. Its two guest-bed cases need the Hospitality mod: without it the suite stops at the first |
 | `assign_owner` | `assign_owner`: assign, move, replace and unassign, and who can't own what |
 | `prisoner_interaction` | prisoner interaction modes on the save's wild prisoner: refusals and the modes that apply |
+| `fixture_cases` | on [the fixture save](#the-fixture-save): an execution cast, one pawn in two roles, a role change's arguments on an execution, a role change started, a wall and door already there, a rectangle searched with a material. **Not recorded yet** |
 | `pawn_orders` | `order_pawn` and `order_pawns`: equip and wear, queued orders, drafted moves and attacks, disabled options, a mixed batch |
+
+### The fixture save
+
+[`tests/Replay/make_fixture.py`](../tests/Replay/make_fixture.py) builds the save `fixture_cases` runs on, on any
+machine: a new Lost Tribe colony with a prison cell, a ritual spot, an executioner and a prisoner. **It has not been run
+against a live game yet, and the suite has no golden.** Only
+[`check_offline.py`](../tests/Replay/check_offline.py) has tried it: against a fake game, with every call checked
+against the tool manifest.
+
+Before you run it:
+
+- Build the helper, and turn on RimMCP's **Full control** preset and **Test incidents** setting.
+- In the game's options, use English, and turn on development mode and **Pause on load**. Ideology must be active.
+- Go to the main menu. With a colony loaded the script stops at once; `--discard-colony` makes it leave that colony and
+  drop its unsaved changes.
+- Either turn on **Unattended game setup**, or stay at the screen: the game asks you to approve the colony, and the
+  script waits up to ten minutes.
+
+```sh
+uv run tests/Replay/make_fixture.py
+uv run tests/Replay/replay.py run fixture_cases --load --capture   # the first time: record it
+uv run tests/Replay/replay.py run fixture_cases --load             # after that: compare
+```
+
+The script saves as **RimMCP replay fixture** and writes the save's tick, ids and cells to `tests/Replay/fixture.json`,
+which stays on your machine. It won't replace a save of that name without `--overwrite`. When the game refuses a step it
+stops and prints the tool and the game's reason; a colony it had started by then stays open and unsaved. Before saving it
+asks the game to preview both rituals, and stops unless both are ready.
+
+**Read a new golden before you commit it.** Each case should show what it is named for, not a refusal on the way there:
+
+| Case | Its reply should have |
+|---|---|
+| `M4_execution_cast` | `ready: true`, with the executioner and the prisoner in their roles |
+| `M4_execution_twice` | an error saying a pawn can only be given one ritual role |
+| `M4_execution_args` | an error saying `pawnId` and `roleId` are for role changes |
+| `M4_start_role` | `changed: true` and `status: "started"` |
+| `M8_satisfied_existing` | two results, both `alreadySatisfied` |
+| `W1A_placement_rectangle` | positions where the door fits, and the wall's cells among the rejections |
+
+**Two fixtures are alike, not identical.** The seed fixes the world, and the game seeds the map from the world and the
+tile, so the same game version, expansions and mods should give the same tile and cells. Colonists are rolled without a
+seed: their traits, skills and health differ each time, as do all ids and the tick. The suite names ids as
+`"$fixture:NAME"`, and the runner writes them back that way in the replies, so new ids don't break the golden. New cells,
+or colonists who watch in another order, do: record it again.
 
 `--capture` records a suite's replies as its golden, for a reviewed change or a new suite. The replies
 come from the mod the game loaded, so install the build under test first.
