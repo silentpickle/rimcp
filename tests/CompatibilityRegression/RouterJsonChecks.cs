@@ -15,6 +15,7 @@ internal static partial class Program
     {
         Test("J1_json_values", CheckJsonValues);
         Test("G1_dispatch_guards", CheckDispatchGuards);
+        RegisterRequestBodyChecks();
     }
 
     // One row per value kind: its label and what Json.Serialize writes, or the exception it throws.
