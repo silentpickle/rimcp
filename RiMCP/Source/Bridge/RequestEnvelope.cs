@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Runtime.Serialization.Json;
@@ -20,9 +21,9 @@ namespace RiMCP.Bridge
         private readonly HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
 
         // Why the body can't be read, or null. The other fields then hold what came before the fault.
-        public string Error { get; private set; }
-        public string ExpectedLoadId { get; private set; }
-        public string RequestId { get; private set; }
+        public string? Error { get; private set; }
+        public string? ExpectedLoadId { get; private set; }
+        public string? RequestId { get; private set; }
         public bool Preview { get; private set; }
 
         public IEnumerable<string> Keys
@@ -34,7 +35,7 @@ namespace RiMCP.Bridge
         {
         }
 
-        public static RequestEnvelope Read(string body)
+        public static RequestEnvelope Read(string? body)
         {
             RequestEnvelope envelope = new RequestEnvelope();
             if (string.IsNullOrWhiteSpace(body))
@@ -58,10 +59,10 @@ namespace RiMCP.Bridge
             return envelope;
         }
 
-        private string ReadBody(XmlDictionaryReader reader)
+        private string? ReadBody(XmlDictionaryReader reader)
         {
             reader.MoveToContent();
-            string type = reader.GetAttribute(TypeAttribute);
+            string? type = reader.GetAttribute(TypeAttribute);
             if (type == "null")
             {
                 return null;
@@ -73,7 +74,7 @@ namespace RiMCP.Bridge
             reader.ReadStartElement();
             while (reader.NodeType == XmlNodeType.Element)
             {
-                string refusal = ReadField(reader);
+                string? refusal = ReadField(reader);
                 if (refusal != null)
                 {
                     return refusal;
@@ -83,7 +84,7 @@ namespace RiMCP.Bridge
             return null;
         }
 
-        private string ReadField(XmlDictionaryReader reader)
+        private string? ReadField(XmlDictionaryReader reader)
         {
             string key = reader.GetAttribute(KeyAttribute) ?? reader.LocalName;
             bool first = keys.Add(key);
@@ -110,7 +111,7 @@ namespace RiMCP.Bridge
             return "'" + key + "' is given twice.";
         }
 
-        private static string ReadText(XmlDictionaryReader reader)
+        private static string? ReadText(XmlDictionaryReader reader)
         {
             bool isNull = reader.GetAttribute(TypeAttribute) == "null";
             string text = reader.ReadElementContentAsString();
@@ -120,7 +121,7 @@ namespace RiMCP.Bridge
         // As the serializer reads a flag; anything else is no preview, and the handler refuses it.
         private static bool ReadFlag(XmlDictionaryReader reader)
         {
-            string type = reader.GetAttribute(TypeAttribute);
+            string? type = reader.GetAttribute(TypeAttribute);
             if (type == "object" || type == "array")
             {
                 reader.Skip();

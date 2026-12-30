@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -172,8 +173,8 @@ namespace RiMCP.Bridge
                 bool pathMatched = false;
                 foreach (BridgeRoute route in Routes)
                 {
-                    RouteMatch match;
-                    if (!route.TryMatchPath(bridgeRequest.Uri.AbsolutePath, out match))
+                    var match = route.MatchPath(bridgeRequest.Uri.AbsolutePath);
+                    if (match == null)
                     {
                         continue;
                     }
@@ -259,7 +260,7 @@ namespace RiMCP.Bridge
         }
 
         // A section the tool does not list is refused, not ignored, so the agent learns the right name.
-        private static string IncludeRefusal(ToolSpec spec, BridgeRequest request)
+        private static string? IncludeRefusal(ToolSpec spec, BridgeRequest request)
         {
             List<string> asked = ReadRequest.FromUri(request.Uri).Include.ToList();
             if (asked.Count == 0 || spec.Name == null)
@@ -267,9 +268,9 @@ namespace RiMCP.Bridge
                 return null;
             }
             object value;
-            Dictionary<string, object> properties = spec.InputSchema.TryGetValue("properties", out value) ? value as Dictionary<string, object> : null;
-            Dictionary<string, object> include = properties != null && properties.TryGetValue("include", out value) ? value as Dictionary<string, object> : null;
-            Dictionary<string, object> items = include != null && include.TryGetValue("items", out value) ? value as Dictionary<string, object> : null;
+            var properties = spec.InputSchema.TryGetValue("properties", out value) ? value as Dictionary<string, object> : null;
+            var include = properties != null && properties.TryGetValue("include", out value) ? value as Dictionary<string, object> : null;
+            var items = include != null && include.TryGetValue("items", out value) ? value as Dictionary<string, object> : null;
             string[] sections = items != null && items.TryGetValue("enum", out value) ? value as string[] ?? new string[0] : new string[0];
             if (sections.Length == 0)
             {
@@ -282,9 +283,9 @@ namespace RiMCP.Bridge
         private static BridgeResponse Dispatch(BridgeRoute route, BridgeRequest bridgeRequest, RouteMatch match, bool preview = false)
         {
             DispatchCall call = new DispatchCall(route, bridgeRequest, preview);
-            foreach (Func<DispatchCall, BridgeResponse> guard in DispatchGuards)
+            foreach (Func<DispatchCall, BridgeResponse?> guard in DispatchGuards)
             {
-                BridgeResponse refusal = guard(call);
+                BridgeResponse? refusal = guard(call);
                 if (refusal != null)
                 {
                     return refusal;
@@ -302,7 +303,7 @@ namespace RiMCP.Bridge
 
         // Run in this order; the first refusal is the reply. Access comes first, so a refused tool is
         // not counted as called; the game's state is checked last, and for changes only.
-        private static readonly Func<DispatchCall, BridgeResponse>[] DispatchGuards =
+        private static readonly Func<DispatchCall, BridgeResponse?>[] DispatchGuards =
         {
             RefuseWhenDisabled,
             RefuseToolOff,
@@ -325,7 +326,7 @@ namespace RiMCP.Bridge
             public readonly bool Preview;
             public readonly bool IsChange;
             public readonly AccessState Access = BridgeRuntime.Access;
-            public RequestRecord Retried;
+            public RequestRecord? Retried;
 
             public DispatchCall(BridgeRoute route, BridgeRequest request, bool preview)
             {
@@ -336,12 +337,12 @@ namespace RiMCP.Bridge
             }
         }
 
-        private static BridgeResponse RefuseWhenDisabled(DispatchCall call)
+        private static BridgeResponse? RefuseWhenDisabled(DispatchCall call)
         {
             return call.Access.Enabled ? null : BridgeResponse.Error(HttpStatus.Forbidden, "RimMCP is disabled in its settings.");
         }
 
-        private static BridgeResponse RefuseToolOff(DispatchCall call)
+        private static BridgeResponse? RefuseToolOff(DispatchCall call)
         {
             ToolSpec spec = call.Route.Spec;
             if (call.Access.AllowsTool(spec))
@@ -351,11 +352,12 @@ namespace RiMCP.Bridge
             string access = " in RimMCP settings (access: " + AccessPresets.Label(call.Access.Preset) + ").";
             return BridgeResponse.Error(HttpStatus.Forbidden, call.Access.Allows(spec.Group)
                 ? spec.Name + " is turned off" + access
-                : (spec.Name ?? call.Route.Template) + " is disabled: the " + ToolGroups.Label(spec.Group) + " group is off" + access);
+                // Allows is true of a route with no group.
+                : (spec.Name ?? call.Route.Template) + " is disabled: the " + ToolGroups.Label(spec.Group!) + " group is off" + access);
         }
 
         // Not a refusal: every call that passes access counts toward the agent activity shown in game.
-        private static BridgeResponse CountToolCall(DispatchCall call)
+        private static BridgeResponse? CountToolCall(DispatchCall call)
         {
             if (call.Route.Spec.Name != null)
             {
@@ -364,23 +366,23 @@ namespace RiMCP.Bridge
             return null;
         }
 
-        private static BridgeResponse RefuseUnknownInclude(DispatchCall call)
+        private static BridgeResponse? RefuseUnknownInclude(DispatchCall call)
         {
-            string unknownSection = call.IsChange ? null : IncludeRefusal(call.Route.Spec, call.Request);
+            string? unknownSection = call.IsChange ? null : IncludeRefusal(call.Route.Spec, call.Request);
             return unknownSection == null ? null : BridgeResponse.Error(HttpStatus.BadRequest, unknownSection);
         }
 
-        private static BridgeResponse RefuseWhileChangingGames(DispatchCall call)
+        private static BridgeResponse? RefuseWhileChangingGames(DispatchCall call)
         {
             if (AnswerWhileBusy.Contains(call.Route.Spec.HandlerId) || !GameIsChanging())
             {
                 return null;
             }
-            Operation changing = OperationRunner.Active;
+            Operation? changing = OperationRunner.Active;
             return BridgeResponse.Error(HttpStatus.ServiceUnavailable, "RimWorld is loading, saving, or changing games" + (changing == null ? "" : " (operation " + changing.Id + ", " + changing.Tool + ")") + ", so the game cannot be read or changed right now. Check progress with get_operation, then try again.");
         }
 
-        private static BridgeResponse RefuseInMultiplayer(DispatchCall call)
+        private static BridgeResponse? RefuseInMultiplayer(DispatchCall call)
         {
             if (!call.IsChange || call.Preview || !GameContext.InMultiplayer)
             {
@@ -392,7 +394,7 @@ namespace RiMCP.Bridge
         // Refuses a change whose body can't be read, and finds the request it retries. A retry
         // of a request already recorded gets its operation back: while that operation holds the game,
         // and after it loaded another game. The registry refuses a requestId reused with other arguments.
-        private static BridgeResponse ReadChangeGuard(DispatchCall call)
+        private static BridgeResponse? ReadChangeGuard(DispatchCall call)
         {
             if (!call.IsChange)
             {
@@ -403,14 +405,14 @@ namespace RiMCP.Bridge
             {
                 return BridgeResponse.Error(HttpStatus.BadRequest, "Invalid JSON body: " + body.Error);
             }
-            RequestRecord retried = call.Preview ? null : OperationRunner.FindRequest(body.RequestId);
+            RequestRecord? retried = call.Preview ? null : OperationRunner.FindRequest(body.RequestId);
             call.Retried = retried != null && retried.Tool == call.Route.Spec.Name ? retried : null;
             return null;
         }
 
         // A key the tool doesn't have is refused, not ignored, as the helper does for its callers.
         // Why: docs/DESIGN.md#arguments-a-tool-does-not-have
-        private static BridgeResponse RefuseUnknownKeys(DispatchCall call)
+        private static BridgeResponse? RefuseUnknownKeys(DispatchCall call)
         {
             if (!call.IsChange)
             {
@@ -429,9 +431,9 @@ namespace RiMCP.Bridge
         // Read here for every change, so a tool need not list them.
         private static readonly string[] EnvelopeKeys = { RequestEnvelope.ExpectedLoadIdKey, RequestEnvelope.RequestIdKey };
 
-        private static BridgeResponse RefuseWhileHeld(DispatchCall call)
+        private static BridgeResponse? RefuseWhileHeld(DispatchCall call)
         {
-            Operation holding = OperationRunner.ProtectingGame ? OperationRunner.Active : null;
+            Operation? holding = OperationRunner.ProtectingGame ? OperationRunner.Active : null;
             if (!call.IsChange || call.Preview || holding == null || ChangeWhileHeld.Contains(call.Route.Spec.HandlerId))
             {
                 return null;
@@ -443,15 +445,15 @@ namespace RiMCP.Bridge
             return BridgeResponse.Error(HttpStatus.Conflict, "Operation " + holding.Id + " (" + holding.Tool + ") saved the colony and is about to replace the game, so the game is held unchanged until then. Check it with get_operation.");
         }
 
-        private static BridgeResponse RefuseOtherLoad(DispatchCall call)
+        private static BridgeResponse? RefuseOtherLoad(DispatchCall call)
         {
             if (!call.IsChange)
             {
                 return null;
             }
             // Read on every change, as before: reading LoadId is what notices a newly loaded game.
-            string loaded = GameContext.LoadId;
-            string expected = call.Request.Envelope.ExpectedLoadId;
+            string? loaded = GameContext.LoadId;
+            string? expected = call.Request.Envelope.ExpectedLoadId;
             if (expected == null || expected == loaded || call.Retried != null)
             {
                 return null;

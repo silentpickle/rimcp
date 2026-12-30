@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Linq;
 using System.Reflection;
@@ -10,21 +11,22 @@ namespace RiMCP.Bridge
     {
         // Distinguishes RimWorld sessions, so a load id cannot repeat after a restart.
         public static readonly string SessionId = Guid.NewGuid().ToString("N").Substring(0, 8);
-        private static readonly System.WeakReference<Game> loadedGame = new System.WeakReference<Game>(null);
+        private static readonly System.WeakReference<Game?> loadedGame = new System.WeakReference<Game?>(null);
         private static int loads;
 
         // Identifies the loaded game. It changes on every load, including reloading the same save,
         // so a command planned against one load can be refused after another. Main thread only.
-        public static string LoadId
+        // Null while no game is loaded.
+        public static string? LoadId
         {
             get
             {
-                Game game = Current.Game;
+                Game? game = Current.Game;
                 if (game == null)
                 {
                     return null;
                 }
-                Game known;
+                Game? known;
                 if (!loadedGame.TryGetTarget(out known) || !ReferenceEquals(known, game))
                 {
                     loadedGame.SetTarget(game);
@@ -34,7 +36,8 @@ namespace RiMCP.Bridge
             }
         }
 
-        public static Map ResolveMap(string mapId)
+        // The map with this id, or the one on screen. Null only while no map is loaded.
+        public static Map? ResolveMap(string? mapId)
         {
             if (Find.Maps == null || Find.Maps.Count == 0)
             {
@@ -42,7 +45,7 @@ namespace RiMCP.Bridge
             }
             if (!string.IsNullOrWhiteSpace(mapId))
             {
-                Map found = Find.Maps.FirstOrDefault(map => map.uniqueID.ToString() == mapId);
+                Map? found = Find.Maps.FirstOrDefault(map => map.uniqueID.ToString() == mapId);
                 if (found == null)
                 {
                     throw new BridgeException(HttpStatus.NotFound, "No map '" + mapId + "'; the maps are " + string.Join(", ", Find.Maps.Select(map => map.uniqueID.ToString()).ToArray()) + ".");
@@ -61,16 +64,16 @@ namespace RiMCP.Bridge
             {
                 if (multiplayerCheck == null)
                 {
-                    Type api = AppDomain.CurrentDomain.GetAssemblies()
+                    Type? api = AppDomain.CurrentDomain.GetAssemblies()
                         .Select(assembly => assembly.GetType("Multiplayer.API.MP", false))
                         .FirstOrDefault(type => type != null);
-                    PropertyInfo flag = api == null ? null : api.GetProperty("IsInMultiplayer", BindingFlags.Public | BindingFlags.Static);
+                    PropertyInfo? flag = api == null ? null : api.GetProperty("IsInMultiplayer", BindingFlags.Public | BindingFlags.Static);
                     multiplayerCheck = flag == null ? (Func<bool>)(() => false) : () => (bool)flag.GetValue(null, null);
                 }
                 return multiplayerCheck();
             }
         }
 
-        private static Func<bool> multiplayerCheck;
+        private static Func<bool>? multiplayerCheck;
     }
 }

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Threading;
 
@@ -26,10 +27,11 @@ namespace RiMCP.Bridge
         // Time the handler spent on RimWorld's main thread; null when it never ran there.
         public double? MainThreadMs;
         // Set by handlers that may wait for game time to pass before answering.
-        public DeferredReply Deferred;
+        public DeferredReply? Deferred;
         // Builds the same reply again, once the windows it shows have been read.
-        public Func<BridgeResponse> Rebuild;
-        public string ErrorMessage;
+        public Func<BridgeResponse>? Rebuild;
+        // Null unless this is an error.
+        public string? ErrorMessage;
         // Whether a command changed the game, where its envelope says.
         public bool? Changed;
 

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,11 +17,11 @@ namespace RiMCP.Bridge
             { "opencode", "OpenCode" }
         };
 
-        public static string Describe(string name, string session, string role = null)
+        public static string? Describe(string? name, string? session, string? role = null)
         {
-            string client = Clean(name, 40);
-            string id = Clean(session, 8);
-            string roleLabel = ValidRole(role) ? role : null;
+            string? client = Clean(name, 40);
+            string? id = Clean(session, 8);
+            string? roleLabel = ValidRole(role) ? role : null;
             if (client == null && id == null && roleLabel == null)
             {
                 return null;
@@ -34,15 +35,15 @@ namespace RiMCP.Bridge
             return id == null ? label : label + " " + id;
         }
 
-        private static bool ValidRole(string role)
+        private static bool ValidRole(string? role)
         {
-            return !string.IsNullOrEmpty(role) && role.Length <= 32 &&
+            return role is { Length: > 0 and <= 32 } &&
                 role.All(c => c < 128 && (char.IsLetterOrDigit(c) || c == '-' || c == '_'));
         }
 
-        private static string Clean(string text, int max)
+        private static string? Clean(string? text, int max)
         {
-            if (string.IsNullOrWhiteSpace(text))
+            if (text == null || string.IsNullOrWhiteSpace(text))
             {
                 return null;
             }

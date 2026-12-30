@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using RiMCP.Shared;
@@ -25,10 +26,11 @@ namespace RiMCP.Bridge
 
         private readonly string[] templateSegments;
 
-        private BridgeRoute(string method, string template, Handler handle)
+        private BridgeRoute(ToolSpec spec, Handler handle)
         {
-            Method = method;
-            Template = NormalizePath(template);
+            Spec = spec;
+            Method = spec.Method;
+            Template = NormalizePath(spec.PathTemplate);
             Handle = handle;
             templateSegments = SplitPath(Template);
         }
@@ -41,7 +43,7 @@ namespace RiMCP.Bridge
 
         public static BridgeRoute Create(ToolSpec spec, Handler handle)
         {
-            return new BridgeRoute(spec.Method, spec.PathTemplate, handle) { Spec = spec };
+            return new BridgeRoute(spec, handle);
         }
 
         public bool MethodMatches(string method)
@@ -49,13 +51,13 @@ namespace RiMCP.Bridge
             return string.Equals(Method, method, StringComparison.OrdinalIgnoreCase);
         }
 
-        public bool TryMatchPath(string path, out RouteMatch match)
+        // The path's values, or null when it is another route's.
+        public RouteMatch? MatchPath(string path)
         {
-            match = null;
             string[] pathSegments = SplitPath(NormalizePath(path));
             if (pathSegments.Length != templateSegments.Length)
             {
-                return false;
+                return null;
             }
 
             Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -71,12 +73,11 @@ namespace RiMCP.Bridge
 
                 if (!string.Equals(templateSegment, pathSegments[i], StringComparison.Ordinal))
                 {
-                    return false;
+                    return null;
                 }
             }
 
-            match = new RouteMatch(values);
-            return true;
+            return new RouteMatch(values);
         }
 
         private static bool IsCapture(string segment)

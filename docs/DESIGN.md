@@ -367,8 +367,8 @@ read at once, where a tool per question would each need its own.
 
 - **Nullable annotations are opt-in per file.** The projects keep `<Nullable>disable</Nullable>`, and a file starts with
   `#nullable enable`. Turning a whole project on at once would bury the real nulls under thousands of warnings.
-- **Folders that have opted in:** `Shared/`, `RiMCP/Source/Util/`, `RiMCP/Source/Settings/`. A new file in one of them
-  starts with `#nullable enable`, and none of them has a CS86xx warning.
+- **Folders that have opted in:** `Shared/`, `RiMCP/Source/Util/`, `RiMCP/Source/Settings/`, `RiMCP/Source/Bridge/`. A new
+  file in one of them starts with `#nullable enable`, and none of them has a CS86xx warning.
 - **`?` says that null gets there, not that it might.** The game's and .NET Framework's assemblies carry no annotations, so
   the compiler is silent about what they return: check it against the game's code.
 - **`!` is the last resort,** with a comment that says what rules the null out. .NET Framework has no `NotNullWhen`, so

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Diagnostics;
@@ -35,7 +36,8 @@ namespace RiMCP.Bridge
                 }
                 item.Done.Wait();
             }
-            return item.Response;
+            // Done is set without a reply only for work that was cancelled above.
+            return item.Response!;
         }
 
         // Runs at least one item per frame, then stops once the frame budget is spent so a burst
@@ -113,7 +115,8 @@ namespace RiMCP.Bridge
             private const int Cancelled = 2;
             public readonly ManualResetEventSlim Done = new ManualResetEventSlim(false);
             private int state;
-            public BridgeResponse Response;
+            // Null until the main thread has run the action.
+            public BridgeResponse? Response;
 
             public WorkItem(Func<BridgeResponse> action)
             {

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,8 +24,9 @@ namespace RiMCP.Bridge
         // callers, with when each was last seen. The helper's access poll keeps an idle one counted.
         private readonly Dictionary<string, DateTime> recentClients = new Dictionary<string, DateTime>();
         private static readonly TimeSpan RecentClientWindow = TimeSpan.FromMinutes(1);
-        private HttpListener listener;
-        private Thread thread;
+        // Null until Start.
+        private HttpListener? listener;
+        private Thread? thread;
         private volatile bool stopping;
         // Changed on the main thread while requests are checked on others.
         private volatile string token;
@@ -71,13 +73,14 @@ namespace RiMCP.Bridge
         public void Start()
         {
             stopping = false;
-            listener = new HttpListener();
-            listener.Prefixes.Add("http://127.0.0.1:" + Port + "/");
-            listener.Start();
+            HttpListener opened = new HttpListener();
+            listener = opened;
+            opened.Prefixes.Add("http://127.0.0.1:" + Port + "/");
+            opened.Start();
             IsRunning = true;
             log.Add("Bridge started on 127.0.0.1:" + Port);
 
-            thread = new Thread(ListenLoop);
+            thread = new Thread(() => ListenLoop(opened));
             thread.IsBackground = true;
             thread.Name = "RiMCP";
             thread.Start();
@@ -102,11 +105,11 @@ namespace RiMCP.Bridge
 
         // Runs until Stop, or until the listener fails under it; then the bridge reports stopped, so
         // applying settings starts a new one, instead of retrying a dead listener forever.
-        private void ListenLoop()
+        private void ListenLoop(HttpListener opened)
         {
             while (!stopping)
             {
-                HttpListenerContext context = NextContext();
+                HttpListenerContext? context = NextContext(opened);
                 if (context == null)
                 {
                     break;
@@ -118,11 +121,11 @@ namespace RiMCP.Bridge
         // The next request, or null once the listener is closed or stopped. GetContext throws only
         // then: a single broken connection fails on its own request or response instead. Mono keeps
         // IsListening true after Close, so the exception is the signal.
-        private HttpListenerContext NextContext()
+        private HttpListenerContext? NextContext(HttpListener opened)
         {
             try
             {
-                return listener.GetContext();
+                return opened.GetContext();
             }
             catch (HttpListenerException ex)
             {
@@ -138,7 +141,7 @@ namespace RiMCP.Bridge
             }
         }
 
-        private HttpListenerContext ListenerEnded(Exception ex)
+        private HttpListenerContext? ListenerEnded(Exception ex)
         {
             if (!stopping)
             {
@@ -177,7 +180,7 @@ namespace RiMCP.Bridge
 
         private void Seen(HttpListenerRequest request)
         {
-            string session = request.Headers["X-RimMCP-Session"];
+            string? session = request.Headers["X-RimMCP-Session"];
             string client = !string.IsNullOrWhiteSpace(session) ? "session " + session.Trim()
                 : request.RemoteEndPoint == null ? "unknown" : request.RemoteEndPoint.Address.ToString();
             lock (recentClients)
@@ -220,7 +223,7 @@ namespace RiMCP.Bridge
         }
 
         // Null for a caller that may ask.
-        private BridgeResponse Refusal(HttpListenerRequest request)
+        private BridgeResponse? Refusal(HttpListenerRequest request)
         {
             if (!IsOriginAllowed(request.Headers["Origin"]))
             {
@@ -259,7 +262,7 @@ namespace RiMCP.Bridge
             log.Add(request.HttpMethod + " " + request.Url.PathAndQuery + " -> " + response.StatusCode + timing);
         }
 
-        private static string ReadBody(HttpListenerRequest request)
+        private static string? ReadBody(HttpListenerRequest request)
         {
             if (request.HttpMethod == "GET" || request.InputStream == null)
             {
@@ -317,7 +320,7 @@ namespace RiMCP.Bridge
             return difference == 0;
         }
 
-        private static bool IsOriginAllowed(string origin)
+        private static bool IsOriginAllowed(string? origin)
         {
             if (string.IsNullOrEmpty(origin))
             {
@@ -336,7 +339,7 @@ namespace RiMCP.Bridge
 
         private static void WriteResponse(HttpListenerContext context, BridgeResponse response)
         {
-            byte[] bytes = Encoding.UTF8.GetBytes(response.Body ?? string.Empty);
+            byte[] bytes = Encoding.UTF8.GetBytes(response.Body);
             context.Response.StatusCode = response.StatusCode;
             context.Response.ContentType = response.ContentType + "; charset=utf-8";
             if (response.MainThreadMs.HasValue)

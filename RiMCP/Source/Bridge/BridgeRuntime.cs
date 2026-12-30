@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,8 +20,10 @@ namespace RiMCP.Bridge
 
         private static readonly MainThreadDispatcher Dispatcher = new MainThreadDispatcher();
         private static readonly RecentLog RecentLog = new RecentLog(12);
-        private static BridgeServer server;
-        private static RiMCPSettings settings;
+        // Null while the bridge is stopped.
+        private static BridgeServer? server;
+        // Null until Configure.
+        private static RiMCPSettings? settings;
         private static volatile AccessState access = AccessState.None;
         private static volatile bool applicationFocused = true;
         private static volatile bool runInBackground;
@@ -119,7 +122,7 @@ namespace RiMCP.Bridge
 
         private static async Task<BridgeResponse> Settle(BridgeResponse response)
         {
-            DeferredReply deferred = response.Deferred;
+            DeferredReply? deferred = response.Deferred;
             if (deferred == null)
             {
                 return response;
@@ -164,6 +167,9 @@ namespace RiMCP.Bridge
 
             settings.EnsureToken();
             settings.EnsureAccess();
+            // The two calls above set these.
+            string token = settings.Token!;
+            string preset = settings.AccessPreset!;
 
             if (!settings.BridgeEnabled)
             {
@@ -172,15 +178,15 @@ namespace RiMCP.Bridge
                 return;
             }
 
-            ApplyAccess(settings.AccessPreset, settings.EnabledGroups, settings.EnabledToolsOn, settings.AccessToolsOff);
+            ApplyAccess(preset, settings.EnabledGroups, settings.EnabledToolsOn, settings.AccessToolsOff);
             if (server != null && server.IsRunning && server.Port == settings.Port)
             {
-                server.UpdateToken(settings.Token);
+                server.UpdateToken(token);
                 return;
             }
 
             Stop();
-            BridgeServer newServer = new BridgeServer(settings.Port, settings.Token, DispatchAsync, RecentLog, () => access);
+            BridgeServer newServer = new BridgeServer(settings.Port, token, DispatchAsync, RecentLog, () => access);
             try
             {
                 newServer.Start();
@@ -203,7 +209,7 @@ namespace RiMCP.Bridge
             AdvanceRunner.Revoke("RimMCP was disabled in its settings.");
             Interactions.Revoke(interaction => true, "RimMCP was disabled in its settings.");
             // Every operation stops, whatever its group, including a search.
-            Operation running = OperationRunner.Active;
+            Operation? running = OperationRunner.Active;
             if (running != null)
             {
                 OperationRunner.Revoke(running.Group, "RimMCP was disabled in its settings.");
@@ -228,7 +234,7 @@ namespace RiMCP.Bridge
                 AdvanceRunner.Revoke(access.Allows(ToolGroups.Time) ? "advance_time was turned off in RimMCP settings." : "Time access was turned off in RimMCP settings.");
             }
             // A queued operation never starts; a running one stops at its next step.
-            Operation running = OperationRunner.Active;
+            Operation? running = OperationRunner.Active;
             if (running != null && !access.AllowsTool(running.Tool))
             {
                 OperationRunner.Revoke(running.Group, access.Allows(running.Group) ? running.Tool + " was turned off in RimMCP settings." : ToolGroups.Label(running.Group) + " access was turned off in RimMCP settings.");
