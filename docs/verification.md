@@ -66,7 +66,7 @@ The static checks run:
   nesting for every C# and Rust function. A new function fails over 20 and warns over 15 or nesting deeper than 2;
   a function in `scripts/baselines/complexity.json` may shrink but never grow. `--report` lists them worst first.
 - `ruff format --check`, `ruff check` (every rule) and `mypy --strict` on the Python scripts. Existing ruff hits
-  carry `noqa` comments and existing scripts are in mypy's `exclude` list in `pyproject.toml`; both only shrink.
+  carry `noqa` comments, which only shrink.
 - ShellCheck at style level on every shell script.
 - `cargo fmt --check` and `cargo clippy --all-targets -D warnings` with the pedantic group on (`McpProxy/Cargo.toml`).
 - the .NET analyzer ratchet, [`scripts/analyzers.py`](../scripts/analyzers.py): both C# projects rebuilt with
