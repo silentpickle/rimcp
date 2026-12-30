@@ -333,6 +333,8 @@ and probes from `DangerChecks.cs`), with test names of the form `<CODE>_<word>_<
 - `NamingInputChecks.cs`: names given to a naming window, their limits, locked fields and the window's refusal.
 - `NewGameSetupChecks.cs`: the agent log's entry for a change made while a new game is being set up,
   the planet sizes `generate_world` takes, and the save-name limit in the schemas.
+- `SetupPinChecks.cs`: the whole output of new-game setup's branching functions, on setup screens made in the test:
+  what each screen's fingerprint holds. It runs only on the installed 1.7, and is skipped on 1.6.
 - `RitualDialogChecks.cs`: what a ritual window's cast is refused for, the window's members the mod reads,
   and the inputs a dialog's answer may give. Filling a cast and beginning a ritual need a running game.
 - `TradeGiftChecks.cs`: gift arguments, gift rows and lines, and the trade session's gift mode.

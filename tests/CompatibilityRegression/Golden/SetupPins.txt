@@ -1,0 +1,26 @@
+fingerprint custom memes open	customIdeoligion|#|#|Probe|Probic|Prober|False|M1Culture|M1Structure,M1Normal|M1StyleA|102:M1Custom:Old name:-,101:M1IssueOne:M1 issue:-,103:M1Required:M1 multi issue:-|True
+fingerprint custom set	customIdeoligion|#|#|Probe|Probic|Prober|False|M1Culture|M1Structure,M1Normal|M1StyleA|102:M1Custom:Old name:-,101:M1IssueOne:M1 issue:-,103:M1Required:M1 multi issue:-|False
+fingerprint custom unset	customIdeoligion|#|-|False
+fingerprint no page	none
+fingerprint other page	unsupported|#
+fingerprint pawns biotech	pawns|#|2|SPHuman9001:Ada 'Ada' Setup|-|SPHuman9002:|Adult/SPXenotype/-|Child/-/2|Baby, Child/-/-
+fingerprint pawns core	pawns|#|2|SPHuman9001:Ada 'Ada' Setup|-|SPHuman9002:
+fingerprint pawns no setup	pawns|#
+fingerprint pawns none	pawns|#|2
+fingerprint preset set	ideoligion|#|CustomFluid|SPPreset|M1Structure
+fingerprint preset unset	ideoligion|#|Classic|-|-
+fingerprint scenario page	scenario|#
+fingerprint site set	site|#|7,-1|275/Spring
+fingerprint site unset	site|#|-|-
+fingerprint storyteller anomaly off	storyteller|#|SPTeller|SPDifficulty|True/False|1.25,False,True,True,True,True,1,1,1,1,1,1,1,1,0,1,0,1,1,3,0.15,0.08,0.3,1,False,False,False,True,4,1,-5,1,1,1,1,1,1,0.4,1,True,True,True,True,True,True,False,1,1,False,12|-
+fingerprint storyteller anomaly set	storyteller|#|SPTeller|SPDifficulty|True/False|1.25,False,True,True,True,True,1,1,1,1,1,1,1,1,0,1,0,1,1,3,0.15,0.08,0.3,1,False,False,False,True,4,1,-5,1,1,1,1,1,1,0.4,1,True,True,True,True,True,True,False,1,1,False,12|SPPlaystyle
+fingerprint storyteller anomaly unset	storyteller|#|SPTeller|SPDifficulty|True/False|1.25,False,True,True,True,True,1,1,1,1,1,1,1,1,0,1,0,1,1,3,0.15,0.08,0.3,1,False,False,False,True,4,1,-5,1,1,1,1,1,1,0.4,1,True,True,True,True,True,True,False,1,1,False,12|-
+fingerprint storyteller modded	storyteller|#|SPTeller|SPDifficulty|True/True|1.25,False,True,True,True,True,1,1,1,1,1,1,1,1,0,1,0,1,1,3,0.15,0.08,0.3,1,False,False,False,True,4,1,-5,1,1,1,1,1,1,0.4,1,True,True,True,True,True,True,False,1,1,False,12|-
+fingerprint storyteller no game	storyteller|#|SPTeller|SPDifficulty|-
+fingerprint storyteller set	storyteller|#|SPTeller|SPDifficulty|True/False
+fingerprint storyteller unset	storyteller|#|-|-|-
+fingerprint storyteller values	storyteller|#|SPTeller|SPDifficulty|False/False|1.25,False,True,True,True,True,1,1,1,1,1,1,1,1,0,1,0,1,1,3,0.15,0.08,0.3,1,False,False,False,True,4,1,-5,1,1,1,1,1,1,0.4,1,True,True,True,True,True,True,False,1,1,False,12|-
+fingerprint world no factions	world|#|sp seed|1|High|LittleBitColder|AlmostNone|Sparse|0|
+fingerprint world set	world|#|sp seed|1|High|LittleBitColder|AlmostNone|Sparse|0|SPSecond,SPFirst,SPSecond
+fingerprint world unreadable	world|#|sp seed|1|High|unreadable
+fingerprint world unset factions	world|#|sp seed|1|High|LittleBitColder|AlmostNone|Sparse|0|-
