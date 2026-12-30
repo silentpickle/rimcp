@@ -17,12 +17,6 @@
    3
   ]
  ],
- "McpProxy/src/main.rs::serve": [
-  [
-   14,
-   3
-  ]
- ],
  "McpProxy/src/manifest.rs::allowed_tools": [
   [
    8,
@@ -38,6 +32,12 @@
  "McpProxy/src/reply_budget.rs::omitted": [
   [
    7,
+   3
+  ]
+ ],
+ "McpProxy/src/stdio.rs::serve": [
+  [
+   14,
    3
   ]
  ],

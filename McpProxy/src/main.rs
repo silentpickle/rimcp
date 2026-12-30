@@ -7,6 +7,7 @@ mod pins;
 mod play_metrics;
 mod protocol;
 mod reply_budget;
+mod stdio;
 #[cfg(test)]
 mod tests;
 mod updates;
@@ -22,24 +23,19 @@ use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::error::Error;
-use std::io::{self, BufRead, Read, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc, Mutex};
-use std::thread;
+use std::io;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
+use stdio::serve;
 use updates::{Catalog, Offer, Scope, Updates};
 use ureq::http::{HeaderValue, Uri};
 
 const BYTES_PER_MIB: u64 = 1024 * 1024;
 // The mod's whole tool list, far over a tool reply's ceiling.
 const MAX_TOOL_LIST_BYTES: u64 = 4 * BYTES_PER_MIB;
-const MAX_REQUEST_BYTES: u64 = BYTES_PER_MIB;
-const WORKERS: usize = 8;
 // The bridge's default address. The port pairs with RiMCPSettings.Port in
 // RiMCP/Source/Settings/RiMCPSettings.cs; change both together.
 const DEFAULT_BRIDGE_URL: &str = "http://127.0.0.1:39571";
-// How often the access poller wakes to check whether its interval has passed.
-const POLL_TICK: Duration = Duration::from_millis(100);
 // A tool call's whole HTTP exchange, above the bridge's longest wait (advance waits up to 90 s).
 const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(100);
 // Longest RIMCP_ROLE.
@@ -102,137 +98,6 @@ fn main() {
 
 fn run() -> Result<(), ProxyError> {
     serve(Arc::new(Proxy::new()?), io::stdin().lock(), io::stdout())
-}
-
-/// Reads requests in order but runs tool calls on worker threads, so a slow call does not hold up
-/// pings or other calls. Responses carry their request ids and may arrive in any order.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "baseline: serve could borrow the proxy and hand clones to its workers"
-)]
-fn serve<W: Write + Send + 'static>(
-    proxy: Arc<Proxy>,
-    mut input: impl BufRead,
-    output: W,
-) -> Result<(), ProxyError> {
-    let output = Arc::new(Mutex::new(io::BufWriter::new(output)));
-    let (calls, queue) = mpsc::channel::<(Value, Value)>();
-    let queue = Arc::new(Mutex::new(queue));
-    let stopping = Arc::new(AtomicBool::new(false));
-    let poller = proxy.access_poll.map(|interval| {
-        let (proxy, output, stopping) = (proxy.clone(), output.clone(), stopping.clone());
-        thread::spawn(move || {
-            let mut waited = Duration::ZERO;
-            while !stopping.load(Ordering::Relaxed) {
-                thread::sleep(POLL_TICK);
-                waited += POLL_TICK;
-                if waited < interval {
-                    continue;
-                }
-                waited = Duration::ZERO;
-                if let Some((version, _)) = proxy.fetch_access() {
-                    if proxy.should_notify(&version)
-                        && write_line(
-                            &output,
-                            &json!({"jsonrpc": "2.0", "method": "notifications/tools/list_changed"}),
-                        )
-                        .is_err()
-                    {
-                        break;
-                    }
-                }
-            }
-        })
-    });
-    let workers: Vec<_> = (0..WORKERS)
-        .map(|_| {
-            let (proxy, output, queue) = (proxy.clone(), output.clone(), queue.clone());
-            thread::spawn(move || loop {
-                let next = match queue.lock() {
-                    Ok(queue) => queue.recv(),
-                    Err(_) => break,
-                };
-                let Ok((id, params)) = next else { break };
-                // A call cancelled while it waited in the queue never reaches the game.
-                if proxy.withdraw_if_cancelled(&id) {
-                    continue;
-                }
-                let response = proxy.call(&id, &params);
-                if proxy.finish(&id) && write_line(&output, &response).is_err() {
-                    break;
-                }
-            })
-        })
-        .collect();
-    let read = read_requests(&proxy, &mut input, &output, &calls);
-    stopping.store(true, Ordering::Relaxed);
-    read?;
-    // Input closed: let calls already in progress answer before exiting.
-    drop(calls);
-    for worker in workers {
-        let _ = worker.join();
-    }
-    if let Some(poller) = poller {
-        let _ = poller.join();
-    }
-    Ok(())
-}
-
-fn read_requests<W: Write>(
-    proxy: &Proxy,
-    input: &mut impl BufRead,
-    output: &Mutex<io::BufWriter<W>>,
-    calls: &mpsc::Sender<(Value, Value)>,
-) -> Result<(), ProxyError> {
-    let mut line = Vec::new();
-    loop {
-        line.clear();
-        if (&mut *input)
-            .take(MAX_REQUEST_BYTES + 2)
-            .read_until(b'\n', &mut line)?
-            == 0
-        {
-            return Ok(());
-        }
-        let terminated = line.last() == Some(&b'\n');
-        if terminated {
-            line.pop();
-            if line.last() == Some(&b'\r') {
-                line.pop();
-            }
-        }
-        let dispatch = if line.len() as u64 > MAX_REQUEST_BYTES {
-            // Drain the rest without retaining it, then resume with the next request.
-            if !terminated {
-                input.skip_until(b'\n')?;
-            }
-            Dispatch::Reply(failure(
-                &Value::Null,
-                INVALID_REQUEST,
-                &format!("Request exceeds {} MiB.", MAX_REQUEST_BYTES / BYTES_PER_MIB),
-            ))
-        } else if line.iter().all(u8::is_ascii_whitespace) {
-            Dispatch::Silent
-        } else {
-            proxy.dispatch(&line)
-        };
-        match dispatch {
-            Dispatch::Reply(response) => write_line(output, &response)?,
-            Dispatch::Silent => {}
-            Dispatch::Call(id, params) => {
-                proxy.begin(&id);
-                calls.send((id, params))?;
-            }
-        }
-    }
-}
-
-fn write_line<W: Write>(output: &Mutex<io::BufWriter<W>>, value: &Value) -> io::Result<()> {
-    let mut output = output
-        .lock()
-        .map_err(|_| io::Error::other("output lock poisoned"))?;
-    writeln!(output, "{value}")?;
-    output.flush()
 }
 
 impl Proxy {
