@@ -137,18 +137,6 @@
    2
   ]
  ],
- "RiMCP/Source/Command/Confirmations.cs::Confirmations::Await": [
-  [
-   22,
-   3
-  ]
- ],
- "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AcceptQuest": [
-  [
-   26,
-   2
-  ]
- ],
  "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AnswerLetter": [
   [
    17,
@@ -171,12 +159,6 @@
   [
    9,
    3
-  ]
- ],
- "RiMCP/Source/Command/GameSettingsCommandService.cs::GameSettingsCommandService::SetSettings": [
-  [
-   25,
-   2
   ]
  ],
  "RiMCP/Source/Command/GizmoStepper.cs::GizmoService::PlanSteps": [

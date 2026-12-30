@@ -14,6 +14,9 @@ namespace RiMCP.Command
     // Answers are ordinary play, so they need no approval.
     internal static class DecisionCommandService
     {
+        // The harness puts its own in: the game's asks whether a gravship's scene plays, which needs its textures.
+        internal static Func<Quest, AcceptanceReport> CanAccept = QuestUtility.CanAcceptQuest;
+
         public static BridgeResponse AnswerLetter(BridgeRequest request, RouteMatch route)
         {
             AnswerLetterBody body = CommandUtil.ReadBody<AnswerLetterBody>(request);
@@ -301,99 +304,125 @@ namespace RiMCP.Command
         {
             AgentLog.About("Accept the quest '" + quest.name + "'");
             AgentLog.Decision();
+            RequireOnOffer(quest);
+            QuestPart_Choice choice = quest.PartsListForReading.OfType<QuestPart_Choice>().FirstOrDefault();
+            QuestPart_Choice.Choice reward = ChosenReward(quest, choice, body.Reward);
+            bool needsAccepter = reward == null ? quest.RequiresAccepter : QuestWorldReadService.ChoiceNeedsAccepter(quest, choice, reward);
+            Pawn accepter = needsAccepter ? NamedAccepter(quest, body.Accepter) : NoAccepter(quest, body.Accepter);
+
+            Action accept = () => Accept(quest, choice, reward, accepter);
+            string warning = needsAccepter ? RoyalFavorWarning(quest, accepter) : null;
+            if (warning != null)
+            {
+                return AskAboutFavor(quest, accepter, warning, accept);
+            }
+            accept();
+            return Accepted(quest, accepter, reward);
+        }
+
+        private static void RequireOnOffer(Quest quest)
+        {
             if (quest.State != QuestState.NotYetAccepted)
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' is not on offer: it is " + quest.State + ".");
             }
-            AcceptanceReport report = QuestUtility.CanAcceptQuest(quest);
+            AcceptanceReport report = CanAccept(quest);
             if (!report.Accepted)
             {
                 throw new CommandException(HttpStatus.Conflict, "'" + quest.name + "' cannot be accepted" + (string.IsNullOrEmpty(report.Reason) ? "." : ": " + report.Reason.StripTags()));
             }
-            QuestPart_Choice choice = quest.PartsListForReading.OfType<QuestPart_Choice>().FirstOrDefault();
-            QuestPart_Choice.Choice reward = null;
-            bool needsAccepter;
-            if (choice != null)
+        }
+
+        // Null when the quest has no rewards to choose from.
+        private static QuestPart_Choice.Choice ChosenReward(Quest quest, QuestPart_Choice choice, int? reward)
+        {
+            if (choice == null && reward.HasValue)
             {
-                if (!body.Reward.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' is accepted for one of its rewardChoices; give reward, its index from list_quests.");
-                }
-                int index = body.Reward.Value;
-                if (index < 0 || index >= choice.choices.Count || choice.choices[index].rewards.Count == 0)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choice " + index + ". list_quests lists its rewardChoices.");
-                }
-                reward = choice.choices[index];
-                needsAccepter = QuestWorldReadService.ChoiceNeedsAccepter(quest, choice, reward);
+                throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choices; leave out reward.");
             }
-            else
+            if (choice == null)
             {
-                if (body.Reward.HasValue)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choices; leave out reward.");
-                }
-                needsAccepter = quest.RequiresAccepter;
+                return null;
             }
-            Pawn accepter = null;
-            if (needsAccepter)
+            if (!reward.HasValue)
             {
-                if (string.IsNullOrEmpty(body.Accepter))
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs a colonist to accept it; give accepter, one of its accepters in list_quests.");
-                }
-                accepter = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoSuspended
-                    .FirstOrDefault(pawn => pawn.HasId(body.Accepter));
-                if (accepter == null)
-                {
-                    throw new CommandException(HttpStatus.NotFound, "No free colonist '" + body.Accepter + "'.");
-                }
-                if (!QuestUtility.CanPawnAcceptQuest(accepter, quest))
-                {
-                    throw new CommandException(HttpStatus.Conflict, ReadUtil.PawnName(accepter) + " cannot accept '" + quest.name + "': they do not meet its requirements.");
-                }
+                throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' is accepted for one of its rewardChoices; give reward, its index from list_quests.");
             }
-            else if (!string.IsNullOrEmpty(body.Accepter))
+            int index = reward.Value;
+            if (index < 0 || index >= choice.choices.Count || choice.choices[index].rewards.Count == 0)
+            {
+                throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' has no reward choice " + index + ". list_quests lists its rewardChoices.");
+            }
+            return choice.choices[index];
+        }
+
+        private static Pawn NamedAccepter(Quest quest, string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs a colonist to accept it; give accepter, one of its accepters in list_quests.");
+            }
+            Pawn accepter = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoSuspended
+                .FirstOrDefault(pawn => pawn.HasId(id));
+            if (accepter == null)
+            {
+                throw new CommandException(HttpStatus.NotFound, "No free colonist '" + id + "'.");
+            }
+            if (!QuestUtility.CanPawnAcceptQuest(accepter, quest))
+            {
+                throw new CommandException(HttpStatus.Conflict, ReadUtil.PawnName(accepter) + " cannot accept '" + quest.name + "': they do not meet its requirements.");
+            }
+            return accepter;
+        }
+
+        private static Pawn NoAccepter(Quest quest, string id)
+        {
+            if (!string.IsNullOrEmpty(id))
             {
                 throw new CommandException(HttpStatus.BadRequest, "'" + quest.name + "' needs no accepter; leave out accepter.");
             }
+            return null;
+        }
 
-            Pawn by = accepter;
-            Func<bool> accept = () =>
+        private static void Accept(Quest quest, QuestPart_Choice choice, QuestPart_Choice.Choice reward, Pawn by)
+        {
+            // Checked again when the player confirms the game's question, in case the offer moved on.
+            if (quest.State != QuestState.NotYetAccepted || !CanAccept(quest) || by != null && !QuestUtility.CanPawnAcceptQuest(by, quest))
             {
-                // Checked again when the player confirms the game's question, in case the offer moved on.
-                if (quest.State != QuestState.NotYetAccepted || !QuestUtility.CanAcceptQuest(quest) || by != null && !QuestUtility.CanPawnAcceptQuest(by, quest))
-                {
-                    Messages.Message("MessageCannotAcceptQuest".Translate(), MessageTypeDefOf.RejectInput, false);
-                    return false;
-                }
-                if (reward != null)
-                {
-                    choice.Choose(reward);
-                }
-                quest.Accept(by);
-                if (by != null)
-                {
-                    Messages.Message("MessageQuestAccepted".Translate(by, quest.name), by, MessageTypeDefOf.TaskCompletion, false);
-                }
-                AgentLog.Done("Accepted the quest '" + quest.name + "'" + (by == null ? "" : " with " + ReadUtil.PawnName(by)), by);
-                return true;
-            };
-            Dictionary<string, object> data = Dto.Obj(Dto.Field("questId", quest.id));
-            string warning = needsAccepter ? RoyalFavorWarning(quest, accepter) : null;
-            if (warning != null)
-            {
-                List<Window> before = FollowUps.Snapshot();
-                Find.WindowStack.Add(new Dialog_MessageBox(warning, "Confirm".Translate(), () => accept(), "GoBack".Translate()));
-                data["accepted"] = false;
-                data["asking"] = "The game asks before giving royal favor to " + ReadUtil.PawnName(accepter) + "; answer with answer_dialog.";
-                AgentLog.Done("Asked to confirm accepting the quest '" + quest.name + "'", accepter);
-                FollowUps.Report(data, "respond_to_quest", quest.name, FollowUps.OpenedSince(before));
-                return new CommandResult(false, data);
+                Messages.Message("MessageCannotAcceptQuest".Translate(), MessageTypeDefOf.RejectInput, false);
+                return;
             }
-            accept();
-            data["accepted"] = true;
-            data["state"] = quest.State.ToString();
+            if (reward != null)
+            {
+                choice.Choose(reward);
+            }
+            quest.Accept(by);
+            if (by != null)
+            {
+                Messages.Message("MessageQuestAccepted".Translate(by, quest.name), by, MessageTypeDefOf.TaskCompletion, false);
+            }
+            AgentLog.Done("Accepted the quest '" + quest.name + "'" + (by == null ? "" : " with " + ReadUtil.PawnName(by)), by);
+        }
+
+        private static CommandResult AskAboutFavor(Quest quest, Pawn accepter, string warning, Action accept)
+        {
+            List<Window> before = FollowUps.Snapshot();
+            Find.WindowStack.Add(new Dialog_MessageBox(warning, "Confirm".Translate(), accept, "GoBack".Translate()));
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("questId", quest.id),
+                Dto.Field("accepted", false),
+                Dto.Field("asking", "The game asks before giving royal favor to " + ReadUtil.PawnName(accepter) + "; answer with answer_dialog."));
+            AgentLog.Done("Asked to confirm accepting the quest '" + quest.name + "'", accepter);
+            FollowUps.Report(data, "respond_to_quest", quest.name, FollowUps.OpenedSince(before));
+            return new CommandResult(false, data);
+        }
+
+        private static CommandResult Accepted(Quest quest, Pawn accepter, QuestPart_Choice.Choice reward)
+        {
+            Dictionary<string, object> data = Dto.Obj(
+                Dto.Field("questId", quest.id),
+                Dto.Field("accepted", true),
+                Dto.Field("state", quest.State.ToString()));
             if (accepter != null)
             {
                 data["accepter"] = Dto.Obj(Dto.Field("id", ReadUtil.ThingId(accepter)), Dto.Field("name", ReadUtil.PawnName(accepter)));
