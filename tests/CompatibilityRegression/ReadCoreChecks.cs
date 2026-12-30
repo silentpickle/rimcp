@@ -416,6 +416,9 @@ internal static partial class Program
             Check((string)Invoke(service, "KindForType", subclasses[i]) == ListedKinds[i], subclasses[i].Name + " type kind");
             Check((int)Invoke(service, "LegacyKindSortIndex", subclasses[i]) == i, subclasses[i].Name + " sort index");
         }
+        // However many levels below the listed type it is.
+        Check((string)Invoke(service, "KindForDef", NewDef(typeof(RegressionDistantDef))) == "thing", "a distant ThingDef descendant instance is a thing");
+        Check((string)Invoke(service, "KindForType", typeof(RegressionDistantDef)) == "thing", "a distant ThingDef descendant type is a thing");
         // Unlisted types are named for themselves, without "Def".
         Check((string)Invoke(service, "KindForDef", NewDef(typeof(HediffDef))) == "hediff", "an unlisted def instance");
         Check((string)Invoke(service, "KindForType", typeof(HediffDef)) == "hediff", "an unlisted def type");
@@ -427,7 +430,11 @@ internal static partial class Program
 
 namespace RiMCP.Regression
 {
-    internal sealed class RegressionThingDef : ThingDef { }
+    internal class RegressionThingDef : ThingDef { }
+
+    internal class RegressionNearerDef : RegressionThingDef { }
+
+    internal sealed class RegressionDistantDef : RegressionNearerDef { }
 
     internal sealed class RegressionDefless : Def { }
 

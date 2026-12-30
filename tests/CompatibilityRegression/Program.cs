@@ -360,6 +360,8 @@ internal static partial class Program
         var rows = Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=probeWorkType&limit=10"))["defs"]);
         Check(rows.Count == 1 && (string)((Dictionary<string, object>)rows[0])["defName"] == "SubclassProbe", "subclass kind must find its defs");
         Check(Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=workType&query=SubclassProbe"))["defs"]).Count == 1, "parent kind must include subclass defs");
+        var everyKind = Rows(Data(Call("DefReadService", "SearchDefs", "/v1/defs?kind=all&query=SubclassProbe"))["defs"]);
+        Check(everyKind.Count == 1 && (string)((Dictionary<string, object>)everyKind[0])["kind"] == "workType", "every kind together must list a subclass def once, under its parent's kind");
         Data(Call("DefReadService", "GetDef", "/v1/defs/SubclassProbe?kind=probeWorkType", "defName", "SubclassProbe"));
     }
 
