@@ -931,6 +931,16 @@ read at once, where a tool per question would each need its own.
   Floors page. The Orders page adds what no page shows. `cancel` and `deconstruct` are on every page of the game's menu,
   so the short kinds are listed on the Orders page alone.
 
+## Orders on animals
+
+- **The game's own tools judge and mark the animal.** `designate_animal` once repeated their rules by hand, so an update or
+  a mod could have made it disagree with `designate`, which gives Hunt and Tame too. It keeps what the tools lack: the
+  question about another faction's animal, asked once the order can be given, and the `warning` for a bonded one.
+- **Our reasons only fill a silence.** The tools refuse mostly without a word. What the game says comes first; ours
+  explains a refusal it has made and never makes one.
+- **It works on any map, though the game's tools only know the one shown.** `ShownMap` names the animal's map as the shown
+  one for the call and puts the player's back, below the setter that would move the camera and the sound.
+
 ## Planning marks
 
 - **Plans go with zones.** A plan is a named patch of cells like a zone, so `list_zones`, `get_zone` and

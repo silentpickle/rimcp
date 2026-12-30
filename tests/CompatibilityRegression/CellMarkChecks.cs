@@ -20,7 +20,7 @@ internal static partial class Program
         { "Mine", TargetType.Cell }, { "MineVein", TargetType.Cell }, { "SmoothWall", TargetType.Cell }, { "SmoothFloor", TargetType.Cell },
         { "RemoveFloor", TargetType.Cell }, { "RemoveFoundation", TargetType.Cell }, { "PaintFloor", TargetType.Cell }, { "RemovePaintFloor", TargetType.Cell },
         { "PaintBuilding", TargetType.Thing }, { "RemovePaintBuilding", TargetType.Thing }, { "Strip", TargetType.Thing }, { "Uninstall", TargetType.Thing },
-        { "Deconstruct", TargetType.Thing }, { "Haul", TargetType.Thing }, { "Hunt", TargetType.Thing }, { "Tame", TargetType.Thing }, { "Open", TargetType.Thing },
+        { "Deconstruct", TargetType.Thing }, { "Haul", TargetType.Thing }, { "Hunt", TargetType.Thing }, { "Tame", TargetType.Thing }, { "Slaughter", TargetType.Thing }, { "ReleaseAnimalToWild", TargetType.Thing }, { "Open", TargetType.Thing },
         { "EjectFuel", TargetType.Thing }, { "ExtractTree", TargetType.Thing }, { "ExtractSkull", TargetType.Thing }, { "FillIn", TargetType.Thing }
     };
 

@@ -13,49 +13,99 @@ namespace RiMCP.Command
     {
         private const string Slaughter = "slaughter";
         private const string Release = "release";
+        private const string None = "none";
+        private const string NotOurs = "Pawn is not a colony animal.";
+
+        private static readonly AnimalOrder[] Orders =
+        {
+            new AnimalOrder { Action = "hunt", Mark = () => DesignationDefOf.Hunt, Tool = () => new Designator_Hunt(), Why = NotHunted },
+            new AnimalOrder { Action = "tame", Mark = () => DesignationDefOf.Tame, Tool = () => new Designator_Tame(), Why = NotTamed },
+            new AnimalOrder { Action = Slaughter, Mark = () => DesignationDefOf.Slaughter, Tool = () => new Designator_Slaughter(), Why = NotSlaughtered },
+            new AnimalOrder { Action = Release, Mark = () => DesignationDefOf.ReleaseAnimalToWild, Tool = () => new Designator_ReleaseAnimalToWild(), Why = NotReleased }
+        };
+
+        // One of the game's orders on an animal. Its own tool says which animals it takes and marks them.
+        // Why: docs/DESIGN.md#orders-on-animals
+        private sealed class AnimalOrder
+        {
+            public string Action;
+            public Func<DesignationDef> Mark;
+            public Func<Designator> Tool;
+            // Why the tool refused an animal, for when it doesn't say; null when that isn't known either.
+            public Func<Pawn, string> Why;
+        }
 
         public static BridgeResponse SetDesignation(BridgeRequest request, RouteMatch route)
         {
             string pawnId = route["pawnId"];
             SetAnimalDesignationBody body = CommandUtil.ReadBody<SetAnimalDesignationBody>(request);
             string action = NormalizeAction(body.Action);
+            // Null to clear the marks.
+            AnimalOrder order = Orders.FirstOrDefault(each => each.Action == action);
 
             CommandContext context = CommandUtil.ContextFor(body.MapId);
             CommandUtil.RequireMap(context);
 
             Pawn pawn = CommandUtil.ResolveSpawnedPawn(context, pawnId);
-            string animalOrder = action == "none" ? "Clear the orders on " + AgentLog.Name(pawn) : "Mark " + AgentLog.Name(pawn) + " to " + action;
-            AgentLog.About(animalOrder, pawn);
+            AgentLog.About(order == null ? "Clear the orders on " + AgentLog.Name(pawn) : "Mark " + AgentLog.Name(pawn) + " to " + action, pawn);
             CommandUtil.RequireAnimalOrWildPerson(pawn);
-
-            DesignationDef target = DesignationForAction(action);
-            ValidateDesignationAction(context.Map, pawn, action);
-            RequireFactionConsent(pawn, action, body.Accept);
+            if (order != null && pawn.Position.Fogged(context.Map))
+            {
+                throw new CommandException(HttpStatus.Conflict, "Animal is in an unexplored area.");
+            }
 
             List<DesignationDef> previous = CurrentAnimalDesignations(context.Map, pawn);
-            bool hadTarget = target != null && previous.Contains(target);
-            bool hadOnlyTarget = target != null && hadTarget && previous.Count == 1;
-            bool changed = target == null ? previous.Count > 0 : !hadOnlyTarget;
-
-            if (changed)
+            bool changed = order == null ? previous.Count > 0 : !previous.Contains(order.Mark());
+            if (changed && order == null)
             {
                 RemoveAnimalDesignations(context.Map, pawn);
-                if (target != null)
-                {
-                    context.Map.designationManager.AddDesignation(new Designation(new LocalTargetInfo(pawn), target, null));
-                }
-                AgentLog.Done(target == null ? "Cleared the orders on " + AgentLog.Name(pawn) : "Marked " + AgentLog.Name(pawn) + " to " + action, pawn);
             }
-            else
+            else if (changed)
             {
-                AgentLog.NoChange(target == null ? AgentLog.Name(pawn) + " had no orders" : AgentLog.Name(pawn) + " was already marked to " + action, pawn);
+                ShownMap.During(context.Map, () => Give(order, pawn, body.Accept));
             }
+            Log(order, pawn, changed);
 
             return CommandEnvelope.Ok(context, changed, Dto.Obj(
                 Dto.Field("pawn", CommandUtil.PawnSummary(pawn)),
                 Dto.Field("previousDesignations", previous.Select(def => def.defName).ToArray()),
                 Dto.Field("designation", CurrentAnimalDesignation(context.Map, pawn)),
                 Dto.Field("warning", action == Slaughter || action == Release ? BondWarning(pawn, action) : null)));
+        }
+
+        // The game's tool judges the animal and marks it, taking off the marks that don't go with it.
+        private static void Give(AnimalOrder order, Pawn pawn, bool? accept)
+        {
+            Designator tool = order.Tool();
+            string refusal = Refusal(order, tool, pawn);
+            if (refusal != null)
+            {
+                throw new CommandException(HttpStatus.Conflict, refusal);
+            }
+            RequireFactionConsent(pawn, order.Action, accept);
+            tool.DesignateThing(pawn);
+        }
+
+        // Null when the game's tool takes the animal; else its reason, or ours where it gives none.
+        private static string Refusal(AnimalOrder order, Designator tool, Pawn pawn)
+        {
+            AcceptanceReport report = tool.CanDesignateThing(pawn);
+            if (report.Accepted)
+            {
+                return null;
+            }
+            return string.IsNullOrWhiteSpace(report.Reason) ? order.Why(pawn) ?? OrderReasons.Unsaid : report.Reason.StripTags();
+        }
+
+        private static void Log(AnimalOrder order, Pawn pawn, bool changed)
+        {
+            string name = AgentLog.Name(pawn);
+            if (changed)
+            {
+                AgentLog.Done(order == null ? "Cleared the orders on " + name : "Marked " + name + " to " + order.Action, pawn);
+                return;
+            }
+            AgentLog.NoChange(order == null ? name + " had no orders" : name + " was already marked to " + order.Action, pawn);
         }
 
         // The Animals tab asks before the colony kills or frees an animal that belongs to another faction.
@@ -147,101 +197,56 @@ namespace RiMCP.Command
                 throw new CommandException(HttpStatus.BadRequest, "Missing required field 'action'.");
             }
             string normalized = action.Trim().ToLowerInvariant();
-            if (normalized != "hunt" && normalized != "tame" && normalized != Slaughter && normalized != Release && normalized != "none")
+            if (normalized != None && Orders.All(order => order.Action != normalized))
             {
                 throw new CommandException(HttpStatus.BadRequest, "Animal designation action must be hunt, tame, slaughter, release, or none.");
             }
             return normalized;
         }
 
-        private static DesignationDef DesignationForAction(string action)
+        private static string NotHunted(Pawn pawn)
         {
-            switch (action)
+            if (pawn.IsColonyAnimal)
             {
-                case "hunt":
-                    return DesignationDefOf.Hunt;
-                case "tame":
-                    return DesignationDefOf.Tame;
-                case Slaughter:
-                    return DesignationDefOf.Slaughter;
-                case Release:
-                    return DesignationDefOf.ReleaseAnimalToWild;
-                default:
-                    return null;
+                return "Colony animals cannot be designated for hunting; use slaughter instead.";
             }
+            if (pawn.IsPrisonerInPrisonCell())
+            {
+                return "Animal is a prisoner in a prison cell.";
+            }
+            return pawn.Faction?.def.humanlikeFaction == true ? "Animal belongs to another faction; hunting it would harm relations." : null;
         }
 
-        // Mirrors CanDesignateThing on Designator_Hunt, Designator_Tame, Designator_Slaughter and Designator_ReleaseAnimalToWild.
-        private static void ValidateDesignationAction(Map map, Pawn pawn, string action)
+        private static string NotTamed(Pawn pawn)
         {
-            if (action != "none" && pawn.Position.Fogged(map))
+            if (pawn.IsColonyAnimal)
             {
-                throw new CommandException(HttpStatus.Conflict, "Animal is in an unexplored area.");
+                return "Colony animals are already tamed.";
             }
-            switch (action)
-            {
-                case "hunt":
-                    if (pawn.IsColonyAnimal)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Colony animals cannot be designated for hunting; use slaughter instead.");
-                    }
-                    if (pawn.Faction != null && pawn.Faction.def.humanlikeFaction)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Animal belongs to another faction; hunting it would harm relations.");
-                    }
-                    if (pawn.IsPrisonerInPrisonCell())
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Animal is a prisoner in a prison cell.");
-                    }
-                    return;
-                case "tame":
-                    if (pawn.IsColonyAnimal)
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Colony animals are already tamed.");
-                    }
-                    if (!TameUtility.CanTame(pawn))
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Animal cannot be tamed.");
-                    }
-                    if (pawn.health.hediffSet.HasHediff(HediffDefOf.Scaria))
-                    {
-                        throw new CommandException(HttpStatus.Conflict, "Animals with scaria cannot be tamed.");
-                    }
-                    return;
-                case Release:
-                case Slaughter:
-                    ValidateLoss(pawn, action);
-                    return;
-                default:
-                    return;
-            }
+            return pawn.health.hediffSet.HasHediff(HediffDefOf.Scaria) ? "Animals with scaria cannot be tamed." : "Animal cannot be tamed.";
         }
 
-        // Slaughtering or releasing one of the colony's own.
-        private static void ValidateLoss(Pawn pawn, string action)
+        private static string NotSlaughtered(Pawn pawn)
         {
-            CommandUtil.RequireColonyAnimal(pawn);
-            if (action == Release && !pawn.RaceProps.canReleaseToWild)
+            if (!pawn.IsColonyAnimal)
             {
-                throw new CommandException(HttpStatus.Conflict, "The game does not let this kind of animal be released to the wild.");
+                return NotOurs;
             }
-            if (action == Slaughter && pawn.InAggroMentalState)
+            return pawn.InAggroMentalState ? "Animal is in an aggressive mental state." : null;
+        }
+
+        private static string NotReleased(Pawn pawn)
+        {
+            if (!pawn.IsColonyAnimal)
             {
-                throw new CommandException(HttpStatus.Conflict, "Animal is in an aggressive mental state.");
+                return NotOurs;
             }
+            return pawn.RaceProps.canReleaseToWild ? null : "The game does not let this kind of animal be released to the wild.";
         }
 
         private static List<DesignationDef> CurrentAnimalDesignations(Map map, Pawn pawn)
         {
-            List<DesignationDef> defs = new List<DesignationDef>();
-            foreach (DesignationDef def in AnimalDesignationDefs())
-            {
-                if (map.designationManager.DesignationOn(pawn, def) != null)
-                {
-                    defs.Add(def);
-                }
-            }
-            return defs;
+            return AnimalDesignationDefs().Where(def => map.designationManager.DesignationOn(pawn, def) != null).ToList();
         }
 
         private static object CurrentAnimalDesignation(Map map, Pawn pawn)
@@ -260,15 +265,9 @@ namespace RiMCP.Command
             }
         }
 
-        private static DesignationDef[] AnimalDesignationDefs()
+        private static IEnumerable<DesignationDef> AnimalDesignationDefs()
         {
-            return new[]
-            {
-                DesignationDefOf.Hunt,
-                DesignationDefOf.Tame,
-                DesignationDefOf.Slaughter,
-                DesignationDefOf.ReleaseAnimalToWild
-            };
+            return Orders.Select(order => order.Mark());
         }
 
         private static List<TrainingAssignment> ParseTrainingAssignments(Pawn pawn, SetAnimalTrainingAssignmentBody[] bodies)

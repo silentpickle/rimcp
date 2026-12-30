@@ -200,6 +200,7 @@ internal static partial class Program
         RegisterGuardedReadChecks();
         RegisterRefactorPinChecks();
         RegisterDecisionPinChecks();
+        RegisterAnimalOrderChecks();
         Console.WriteLine(passed + " passed; " + failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
