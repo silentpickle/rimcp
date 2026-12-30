@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Helpers running side by side no longer risk sharing an id in the agent log: a helper's id there is eight characters, up from four.
+
 ## [2.2.0] - 2026-12-26
 
 ### For players

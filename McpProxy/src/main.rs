@@ -17,11 +17,12 @@ use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use std::env;
 use std::error::Error;
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::io::{self, BufRead, Read, Write};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use updates::{Catalog, Offer, Scope, Updates};
 use ureq::http::{HeaderValue, Uri};
 
@@ -41,6 +42,8 @@ const TOOL_CALL_TIMEOUT: Duration = Duration::from_secs(100);
 const ACCESS_TIMEOUT: Duration = Duration::from_secs(3);
 // Longest client, session or role text sent in a header.
 const MAX_HEADER_TEXT: usize = 40;
+// AgentClients.Describe in RiMCP/Source/Bridge/AgentClients.cs shows this many characters.
+const SESSION_ID_DIGITS: usize = 8;
 // Longest RIMCP_ROLE.
 const MAX_ROLE_LENGTH: usize = 32;
 // How often the proxy asks RimMCP whether the tools that are on changed, by default.
@@ -302,7 +305,7 @@ impl Proxy {
             listed: Mutex::new(None),
             notified: Mutex::new(None),
             client: Mutex::new(None),
-            session: session_id(),
+            session: session_id(std::process::id(), SystemTime::now()),
             play_metrics: Mutex::default(),
             updates: Updates::new(Scope { groups, names }),
         })
@@ -926,12 +929,12 @@ fn header_text(text: &str) -> String {
 }
 
 /// A short id told apart from other helpers running at the same time.
-fn session_id() -> String {
-    use std::collections::hash_map::RandomState;
-    use std::hash::{BuildHasher, Hasher};
-    let mut hasher = RandomState::new().build_hasher();
-    hasher.write_u32(std::process::id());
-    format!("{:04x}", hasher.finish() & 0xffff)
+fn session_id(process: u32, started: SystemTime) -> String {
+    let mut hasher = DefaultHasher::new();
+    (process, started).hash(&mut hasher);
+    let mut id = format!("{:016x}", hasher.finish());
+    id.truncate(SESSION_ID_DIGITS);
+    id
 }
 
 fn access_agent() -> ureq::Agent {
@@ -1727,6 +1730,19 @@ mod tests {
             .expect("the call reached the bridge");
         assert!(line.contains("client=codex-mcp-client"), "{line}");
         assert!(line.contains("session=test"), "{line}");
+    }
+
+    #[test]
+    fn session_ids_have_eight_digits_and_differ_by_process_and_start_time() {
+        const PROCESS: u32 = 4242;
+        const SHOWN_BY_THE_MOD: usize = 8;
+        let started = SystemTime::UNIX_EPOCH;
+        let id = session_id(PROCESS, started);
+        assert_eq!(id.len(), SHOWN_BY_THE_MOD);
+        assert!(id.bytes().all(|byte| byte.is_ascii_hexdigit()), "{id}");
+        assert_eq!(id, session_id(PROCESS, started));
+        assert_ne!(id, session_id(PROCESS + 1, started));
+        assert_ne!(id, session_id(PROCESS, started + Duration::from_secs(1)));
     }
 
     #[test]
