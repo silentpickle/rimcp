@@ -34,12 +34,12 @@ COLOR = {
 }
 
 
-def rnd(x, y, s):  # noqa: ANN001, ANN201, D103
+def rnd(x: float, y: float, s: float) -> float:  # noqa: D103
     v = math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453
     return v - math.floor(v)
 
 
-def noise(x, y, s):  # noqa: ANN001, ANN201, D103
+def noise(x: float, y: float, s: float) -> float:  # noqa: D103
     xi, yi = math.floor(x), math.floor(y)
     xf, yf = x - xi, y - yi
     u, v = xf * xf * (3 - 2 * xf), yf * yf * (3 - 2 * yf)
@@ -47,7 +47,7 @@ def noise(x, y, s):  # noqa: ANN001, ANN201, D103
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 
 
-def colony():  # noqa: ANN201, D103
+def colony() -> list[list[str]]:  # noqa: D103
     m = []
     for y in range(ROWS):
         row = []
@@ -80,7 +80,7 @@ SLOPE = 0.42
 FEATHER = 0.07
 
 
-def lit(px, py):  # noqa: ANN001, ANN201
+def lit(px: float, py: float) -> float:
     """How brightly the agent sees a point: 1 inside the cone, fading at its edge."""
     dx = px - EYE[0]
     if dx <= 0:
@@ -96,17 +96,17 @@ def lit(px, py):  # noqa: ANN001, ANN201
 CLEAR = [(60, 180, 440, 480), (60, 560, 760, 700)]
 
 
-def cleared(px, py):  # noqa: ANN001, ANN201, D103
+def cleared(px: float, py: float) -> bool:  # noqa: D103
     return any(x0 < px < x1 and y0 - 14 < py < y1 for x0, y0, x1, y1 in CLEAR)
 
 
-def mix(a, b, t):  # noqa: ANN001, ANN201, D103
+def mix(a: str, b: str, t: float) -> str:  # noqa: D103
     ca = [int(a[i : i + 2], 16) for i in (1, 3, 5)]
     cb = [int(b[i : i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join("%02x" % round(x + (y - x) * t) for x, y in zip(ca, cb))  # noqa: B905, UP031
 
 
-def text_rows(m):  # noqa: ANN001, ANN201, D103
+def text_rows(m: list[list[str]]) -> str:  # noqa: D103
     out = []
     for y, row in enumerate(m):
         py = Y0 + y * CH
@@ -128,8 +128,8 @@ def text_rows(m):  # noqa: ANN001, ANN201, D103
     return "\n".join(out)
 
 
-def robot(cx, cy, k):  # noqa: ANN001, ANN201, D103
-    def r(x, y, w, h, rx, fill):  # noqa: ANN001, ANN202, PLR0913, PLR0917
+def robot(cx: float, cy: float, k: float) -> str:  # noqa: D103
+    def r(x: float, y: float, w: float, h: float, rx: float, fill: str) -> str:  # noqa: PLR0913, PLR0917
         return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="%s"/>' % (  # noqa: UP031
             cx + (x - 200) * k,
             cy + (y - 371) * k,
@@ -153,7 +153,7 @@ def robot(cx, cy, k):  # noqa: ANN001, ANN201, D103
     return "\n".join(parts)
 
 
-def brackets(x0, y0, x1, y1, size=14):  # noqa: ANN001, ANN201, D103
+def brackets(x0: int, y0: int, x1: int, y1: int, size: int = 14) -> str:  # noqa: D103
     d = "M%d %dV%dH%d M%d %dH%dV%d M%d %dV%dH%d M%d %dH%dV%d" % (  # noqa: UP031
         x0,
         y0 + size,
