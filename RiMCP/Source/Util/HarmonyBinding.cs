@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Linq;
 using System.Reflection;
@@ -24,10 +25,10 @@ namespace RiMCP.Util
         }
 
         // Null when no Harmony is loaded.
-        public static HarmonyBinding For(string id)
+        public static HarmonyBinding? For(string id)
         {
-            Type harmony = Loaded("Harmony");
-            Type wrapper = Loaded("HarmonyMethod");
+            Type? harmony = Loaded("Harmony");
+            Type? wrapper = Loaded("HarmonyMethod");
             if (harmony == null || wrapper == null)
             {
                 return null;
@@ -42,21 +43,21 @@ namespace RiMCP.Util
             get { return Loaded("Harmony") != null; }
         }
 
-        public void Patch(MethodInfo original, MethodInfo prefix, MethodInfo postfix = null)
+        public void Patch(MethodInfo original, MethodInfo prefix, MethodInfo? postfix = null)
         {
-            object[] arguments = new object[patch.GetParameters().Length];
+            object?[] arguments = new object?[patch.GetParameters().Length];
             arguments[OriginalAt] = original;
             arguments[PrefixAt] = Wrap(prefix);
             arguments[PostfixAt] = Wrap(postfix);
             Reflect.Call(patch, owner, arguments);
         }
 
-        private object Wrap(MethodInfo method)
+        private object? Wrap(MethodInfo? method)
         {
             return method == null ? null : Activator.CreateInstance(wrapper, method);
         }
 
-        private static Type Loaded(string name)
+        private static Type? Loaded(string name)
         {
             return AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("HarmonyLib." + name))
                 .FirstOrDefault(type => type != null);

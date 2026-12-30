@@ -362,6 +362,17 @@ read at once, where a tool per question would each need its own.
   the runtime would, so a new feature is covered without a check of its own. Names in strings are found by
   the shape of the lookup.
 - **Expected failures are named.** A count would let a new failure hide behind one that was fixed.
+
+## Null in C#
+
+- **Nullable annotations are opt-in per file.** The projects keep `<Nullable>disable</Nullable>`, and a file starts with
+  `#nullable enable`. Turning a whole project on at once would bury the real nulls under thousands of warnings.
+- **Folders that have opted in:** `Shared/`, `RiMCP/Source/Util/`, `RiMCP/Source/Settings/`. A new file in one of them
+  starts with `#nullable enable`, and none of them has a CS86xx warning.
+- **`?` says that null gets there, not that it might.** The game's and .NET Framework's assemblies carry no annotations, so
+  the compiler is silent about what they return: check it against the game's code.
+- **`!` is the last resort,** with a comment that says what rules the null out. .NET Framework has no `NotNullWhen`, so
+  narrow a value with a pattern or split the method instead.
 ## Order warnings
 
 - **The order is given, then warned about.** The game gives such an order without a word, and an

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,9 +8,8 @@ namespace RiMCP.Util
 {
     internal static class GameText
     {
-        // Game text as an agent should read it: rich-text tags removed and surrounding space trimmed.
         // Whether the text contains this, in any case.
-        public static bool Mentions(string text, string query)
+        public static bool Mentions(string? text, string query)
         {
             return text != null && text.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
@@ -21,14 +21,21 @@ namespace RiMCP.Util
         }
 
         // Why the game greys out a button or option.
-        public static string DisabledReason(string reason)
+        public static string DisabledReason(string? reason)
         {
-            return string.IsNullOrEmpty(reason) ? "Unavailable." : Clean(reason);
+            return reason == null || reason.Length == 0 ? "Unavailable." : Plain(reason);
         }
 
-        public static string Clean(string text)
+        // Game text as an agent should read it. Null only for null: the game leaves many labels unset.
+        public static string? Clean(string? text)
         {
-            return string.IsNullOrEmpty(text) ? text : text.StripTags().Trim();
+            return text == null ? null : Plain(text);
+        }
+
+        // Rich-text tags removed and surrounding space trimmed.
+        private static string Plain(string text)
+        {
+            return text.StripTags().Trim();
         }
     }
 }

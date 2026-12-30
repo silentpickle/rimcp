@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -11,10 +12,10 @@ namespace RiMCP.Util
         public struct Property
         {
             public string Name;
-            public string Value;
+            public string? Value;
         }
 
-        public static Property Prop(string name, string rawValue)
+        public static Property Prop(string name, string? rawValue)
         {
             return new Property { Name = name, Value = rawValue };
         }
@@ -37,12 +38,12 @@ namespace RiMCP.Util
             return builder.ToString();
         }
 
-        public static string Array(IEnumerable<string> rawItems)
+        public static string Array(IEnumerable<string?> rawItems)
         {
             StringBuilder builder = new StringBuilder();
             builder.Append('[');
             bool first = true;
-            foreach (string item in rawItems)
+            foreach (string? item in rawItems)
             {
                 if (!first)
                 {
@@ -55,7 +56,7 @@ namespace RiMCP.Util
             return builder.ToString();
         }
 
-        public static string String(string value)
+        public static string String(string? value)
         {
             if (value == null)
             {
@@ -130,7 +131,7 @@ namespace RiMCP.Util
             return value ? "true" : "false";
         }
 
-        public static string Serialize(object value)
+        public static string Serialize(object? value)
         {
             StringBuilder builder = new StringBuilder();
             WriteValue(builder, value);
@@ -145,21 +146,29 @@ namespace RiMCP.Util
             typeof(decimal),
         };
 
-        private static void WriteValue(StringBuilder builder, object value)
+        private static void WriteValue(StringBuilder builder, object? value)
         {
-            if (TryWritePrimitive(builder, value))
+            if (value == null)
             {
+                builder.Append("null");
                 return;
             }
 
-            IDictionary dictionary = value as IDictionary;
+            string? primitive = PrimitiveText(value);
+            if (primitive != null)
+            {
+                builder.Append(primitive);
+                return;
+            }
+
+            IDictionary? dictionary = value as IDictionary;
             if (dictionary != null)
             {
                 WriteDictionary(builder, dictionary);
                 return;
             }
 
-            IEnumerable enumerable = value as IEnumerable;
+            IEnumerable? enumerable = value as IEnumerable;
             if (enumerable != null)
             {
                 WriteEnumerable(builder, enumerable);
@@ -169,26 +178,11 @@ namespace RiMCP.Util
             throw new JsonSerializationException("Unsupported JSON value type: " + value.GetType().FullName);
         }
 
-        // Writes null, text, a boolean, a number or an enum's name; false leaves containers and
-        // other types to the caller.
-        private static bool TryWritePrimitive(StringBuilder builder, object value)
+        // Text, a boolean, a number or an enum's name as JSON; null leaves containers and other types
+        // to the caller.
+        private static string? PrimitiveText(object value)
         {
-            string written = PrimitiveText(value);
-            if (written == null)
-            {
-                return false;
-            }
-            builder.Append(written);
-            return true;
-        }
-
-        private static string PrimitiveText(object value)
-        {
-            if (value == null)
-            {
-                return "null";
-            }
-            string text = value as string;
+            string? text = value as string;
             if (text != null)
             {
                 return String(text);
@@ -226,7 +220,7 @@ namespace RiMCP.Util
                 {
                     continue;
                 }
-                string key = entry.Key as string;
+                string? key = entry.Key as string;
                 if (key == null)
                 {
                     throw new JsonSerializationException("Unsupported JSON object key type: " + entry.Key.GetType().FullName);
@@ -259,7 +253,7 @@ namespace RiMCP.Util
             builder.Append(']');
         }
 
-        private static bool ShouldOmit(object value)
+        private static bool ShouldOmit(object? value)
         {
             return value == null;
         }

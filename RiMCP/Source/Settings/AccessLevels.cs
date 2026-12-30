@@ -1,3 +1,4 @@
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 using RiMCP.Shared;
@@ -16,7 +17,8 @@ namespace RiMCP.Settings
 
         // Groups for a named preset. Presets list their groups, so groups added later stay off
         // unless a preset includes them.
-        public static string[] Groups(string preset)
+        // Null, a preset not migrated yet, fails closed as an unknown one does.
+        public static string[] Groups(string? preset)
         {
             switch (preset)
             {
@@ -34,7 +36,7 @@ namespace RiMCP.Settings
 
         // Settings saved before presets only had Allow changes. A new install has neither, and its
         // Allow changes default was on, so it starts with Full control.
-        public static string Migrate(string savedPreset, bool legacyAllowChanges)
+        public static string Migrate(string? savedPreset, bool legacyAllowChanges)
         {
             if (savedPreset == null)
             {
@@ -99,12 +101,12 @@ namespace RiMCP.Settings
         public static void Normalize(HashSet<string> groups, HashSet<string> toolsOn, HashSet<string> toolsOff)
         {
             List<ToolSpec> tools = ToolManifest.McpTools.ToList();
-            HashSet<string> known = new HashSet<string>(tools.Select(spec => spec.Name));
+            HashSet<string> known = new HashSet<string>(tools.Select(spec => spec.McpName));
             toolsOn.RemoveWhere(name => !known.Contains(name));
             toolsOff.RemoveWhere(name => !known.Contains(name));
             foreach (string group in ToolGroups.All)
             {
-                List<string> members = tools.Where(spec => spec.Group == group).Select(spec => spec.Name).ToList();
+                List<string> members = tools.Where(spec => spec.Group == group).Select(spec => spec.McpName).ToList();
                 if (members.Count == 0)
                 {
                     continue;
@@ -174,7 +176,7 @@ namespace RiMCP.Settings
 
         // Whether the group is on as a whole. Bridge routes outside any group, such as the access
         // endpoint, are reachable whenever RimMCP is enabled.
-        public bool Allows(string group)
+        public bool Allows(string? group)
         {
             return Enabled && (group == null || groups.Contains(group));
         }
@@ -187,7 +189,7 @@ namespace RiMCP.Settings
 
         public bool AllowsTool(string name)
         {
-            ToolSpec spec = ToolManifest.McpTools.FirstOrDefault(candidate => candidate.Name == name);
+            ToolSpec? spec = ToolManifest.McpTools.FirstOrDefault(candidate => candidate.Name == name);
             return spec != null && AllowsTool(spec);
         }
 
@@ -229,7 +231,7 @@ namespace RiMCP.Settings
         }
 
         // Why a test tool cannot run now, or null when it can.
-        public static string Refusal(bool devMode, bool allowed)
+        public static string? Refusal(bool devMode, bool allowed)
         {
             if (!allowed)
             {

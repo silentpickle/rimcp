@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +13,7 @@ namespace RiMCP.Settings
     {
         public bool BridgeEnabled = true;
         // One of AccessPresets; null until EnsureAccess migrates older settings.
-        public string AccessPreset;
+        public string? AccessPreset;
         // The enabled groups when AccessPreset is Custom.
         public List<string> CustomGroups = new List<string>();
         // With Custom: tools turned on in a group that is off, and off in a group that is on.
@@ -23,7 +24,8 @@ namespace RiMCP.Settings
         // McpProxy/src/main.rs's default bridge URL uses the same port.
         public const int DefaultPort = 39571;
         public int Port = DefaultPort;
-        public string Token;
+        // Null until EnsureToken makes one.
+        public string? Token;
         // Agents answer the game's questions during new-game setup and start the colony without the
         // player's approval. Off by default: the player approves and answers on screen.
         public bool UnattendedSetup;
@@ -66,7 +68,7 @@ namespace RiMCP.Settings
         // The game loads a list that was never saved as null; here it is empty.
         private static void LookList(ref List<string> list, string label)
         {
-            List<string> saved = list;
+            List<string>? saved = list;
             Scribe_Collections.Look(ref saved, label, LookMode.Value);
             list = saved ?? new List<string>();
         }
@@ -122,7 +124,7 @@ namespace RiMCP.Settings
         internal void SetGroup(string group, bool enabled)
         {
             HashSet<string> groups = new HashSet<string>(EnabledGroups);
-            HashSet<string> members = new HashSet<string>(ToolManifest.McpTools.Where(spec => spec.Group == group).Select(spec => spec.Name));
+            HashSet<string> members = new HashSet<string>(ToolManifest.McpTools.Where(spec => spec.Group == group).Select(spec => spec.McpName));
             HashSet<string> on = new HashSet<string>(EnabledToolsOn.Where(name => !members.Contains(name)));
             HashSet<string> off = new HashSet<string>(EnabledToolsOff.Where(name => !members.Contains(name)));
             if (enabled)
@@ -142,16 +144,16 @@ namespace RiMCP.Settings
             HashSet<string> groups = new HashSet<string>(EnabledGroups);
             HashSet<string> on = new HashSet<string>(EnabledToolsOn);
             HashSet<string> off = new HashSet<string>(EnabledToolsOff);
-            on.Remove(spec.Name);
-            off.Remove(spec.Name);
-            bool groupOn = groups.Contains(spec.Group);
+            on.Remove(spec.McpName);
+            off.Remove(spec.McpName);
+            bool groupOn = EnabledGroups.Contains(spec.Group);
             if (enabled && !groupOn)
             {
-                on.Add(spec.Name);
+                on.Add(spec.McpName);
             }
             else if (!enabled && groupOn)
             {
-                off.Add(spec.Name);
+                off.Add(spec.McpName);
             }
             Store(groups, on, off);
         }

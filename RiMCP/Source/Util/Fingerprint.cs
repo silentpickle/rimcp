@@ -1,3 +1,4 @@
+#nullable enable
 namespace RiMCP.Util
 {
     internal static class Fingerprint
@@ -6,7 +7,7 @@ namespace RiMCP.Util
         public static string Of(string text)
         {
             ulong hash = 14695981039346656037UL;
-            foreach (char c in text ?? "")
+            foreach (char c in text)
             {
                 hash ^= c;
                 hash *= 1099511628211UL;
