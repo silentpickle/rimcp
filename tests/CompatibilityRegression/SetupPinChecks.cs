@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using System.Threading;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -25,6 +26,14 @@ internal static partial class Program
     private const string SetupControllerType = "RiMCP.Command.SetupController";
     private static readonly char[] GoldenColumn = { '\t' };
     private const string SetupService = "RiMCP.Command.SetupCommandService";
+    private static readonly string[] SettlementLists = { "worldObjects", "settlements", "settlementBases", "mapParents" };
+    private const int SlowFrameMs = 20;
+    private const int MostAlikeSites = 18;
+    private const int MostSiteStops = 8;
+    private const string SiteSearchType = "RiMCP.Command.SiteSearch";
+    private const float SitePlanetRadius = 100f;
+    private const float SiteWholeSphere = 180f;
+    private const float SiteMildTemperature = 20f;
     private const string BlankOnly = "Made with Blank, without its constructor.";
     private const string AdaRerolled = "{\"slot\":0,\"minAge\":20}";
     private const string AdaNamed = "{\"slot\":0,\"first\":\"Ada\",\"last\":\"Setup\"}";
@@ -50,6 +59,7 @@ internal static partial class Program
         Test("SP1_page_fingerprints", () => ComparePins("fingerprint ", FingerprintCases()));
         Test("SP2_custom_difficulty", () => ComparePins("difficulty ", WithDifficulties(DifficultyCases)));
         Test("SP3_starting_pawns", () => ComparePins("pawns ", StartingPawnCases()));
+        Test("SP4_site_search", () => ComparePins("sites ", SiteCases()));
     }
 
     // ModsConfig and the mod list load from an empty folder with only the core mod, as if no expansion were installed.
@@ -568,5 +578,309 @@ internal static partial class Program
         cases["preference refused"] = StartingPawns(false, "\"preferences\":[{\"slot\":0,\"stage\":\"Adult\"}]");
         cases["preference slot above"] = StartingPawns(true, "\"preferences\":[{\"slot\":4,\"stage\":\"Adult\"}]");
         cases["preferences set"] = StartingPawns(true, "\"preferences\":[{\"slot\":3,\"stage\":\"Adult\"},{\"slot\":0,\"xenotype\":\"anyNonArchite\"}]");
+    }
+
+    // ---- SiteSearch.Run ----
+
+    // A planet of 32 tiles, all lake until a case makes some land, in a new game with no expansions.
+    private sealed class SitePlanet
+    {
+        private readonly BiomeDef lake = SiteBiome("SPLake");
+        private readonly BiomeDef land = SiteBiome("SPLand");
+        private readonly BiomeDef ocean = SiteBiome("SPOcean");
+        private readonly WorldGrid grid = Blank<WorldGrid>();
+        private readonly Faction player = TestFaction("Colony", true);
+
+        public World World { get; } = Blank<World>();
+
+        public SitePlanet()
+        {
+            SurfaceLayer surface = Layer(0);
+            SetSightField(grid, "planetLayers", new Dictionary<int, PlanetLayer> { { 0, surface }, { 1, Layer(1) } });
+            SetSightField(grid, "surface", surface);
+            surface.MarkRootSurface();
+            World.info = new WorldInfo { seedString = "sp-world" };
+            World.grid = grid;
+            World.factionManager = Blank<FactionManager>();
+            SetSightField(World.factionManager, "ofPlayer", player);
+        }
+
+        public Game Open()
+        {
+            Game game = Blank<Game>();
+            SetSightField(game, "worldInt", World);
+            SetSightField(game, "maps", new List<Map>());
+            Current.Game = game;
+            foreach (PlanetLayer layer in grid.PlanetLayers.Values)
+            {
+                layer.InitializeLayer();
+                layer.Tiles.AddRange(Enumerable.Range(0, layer.TilesCount).Select(id => new SurfaceTile(new PlanetTile(id, layer)) { PrimaryBiome = lake, elevation = 0f, hilliness = Hilliness.Flat }));
+            }
+            World.pathGrid = Blank<WorldPathGrid>();
+            SetSightField(World.pathGrid, "layerMovementDifficulty", grid.PlanetLayers.Values.ToDictionary(layer => layer, layer => new float[layer.TilesCount]));
+            World.reachability = new WorldReachability();
+            World.worldObjects = new WorldObjectsHolder();
+            return game;
+        }
+
+        public SurfaceTile Land(int id, float temperature)
+        {
+            SurfaceTile tile = grid[id];
+            tile.PrimaryBiome = land;
+            tile.elevation = 1f;
+            tile.temperature = temperature;
+            return tile;
+        }
+
+        public BiomeDef Sea(int id)
+        {
+            grid[id].PrimaryBiome = ocean;
+            return ocean;
+        }
+
+        public void Wall(int id)
+        {
+            World.pathGrid.layerMovementDifficulty[grid.Surface][id] = float.MaxValue;
+            World.reachability.ClearCache();
+        }
+
+        public Faction Neighbor(string name, FactionRelationKind kind, bool forever)
+        {
+            Faction faction = TestFaction(name, false);
+            faction.def.permanentEnemy = forever;
+            ((List<FactionRelation>)typeof(Faction).GetField("relations", Instance).GetValue(faction)).Add(new FactionRelation(player, kind));
+            return faction;
+        }
+
+        public void Settle(string name, PlanetTile tile, Faction faction)
+        {
+            Settlement settlement = Blank<Settlement>();
+            settlement.def = new WorldObjectDef { defName = "SPSettlement", canHaveMap = true };
+            settlement.Name = name;
+            SetSightField(settlement, "tile", tile);
+            SetSightField(settlement, "factionInt", faction);
+            foreach (string list in SettlementLists)
+            {
+                ((IList)typeof(WorldObjectsHolder).GetField(list, Instance).GetValue(World.worldObjects)).Add(settlement);
+            }
+        }
+
+        public void SettleHome(string name, int tile)
+        {
+            Settle(name, tile, player);
+        }
+
+        private static SurfaceLayer Layer(int id)
+        {
+            var def = new PlanetLayerDef { defName = "SPLayer" + id, worldDrawLayers = new List<Type>(), rangeDistanceFactor = 1f };
+            return (SurfaceLayer)Activator.CreateInstance(typeof(SurfaceLayer), id, def, SitePlanetRadius, UnityEngine.Vector3.zero, UnityEngine.Vector3.forward, SiteWholeSphere, 1, 0f, 0f, 0f);
+        }
+
+        private static BiomeDef SiteBiome(string name)
+        {
+            BiomeDef biome = Blank<BiomeDef>();
+            biome.defName = name;
+            biome.label = name;
+            biome.canBuildBase = true;
+            biome.implemented = true;
+            biome.allowRoads = true;
+            biome.allowRivers = true;
+            return biome;
+        }
+    }
+
+    // Six tiles of land: 18, 20 and 30 alike on the equator, 27 there but warmer and with a river and a road, 12 by the
+    // sea, and 0 far north.
+    private static void SixSites(SitePlanet planet)
+    {
+        planet.Land(18, SiteMildTemperature);
+        planet.Land(20, SiteMildTemperature);
+        planet.Land(30, SiteMildTemperature);
+        SurfaceTile river = planet.Land(27, 25f);
+        river.potentialRivers = new List<SurfaceTile.RiverLink> { default };
+        river.potentialRoads = new List<SurfaceTile.RoadLink> { default };
+        SurfaceTile hills = planet.Land(12, 15f);
+        hills.hilliness = Hilliness.SmallHills;
+        hills.rainfall = 800f;
+        planet.Land(0, 5f);
+        BiomeDefOf.Ocean = planet.Sea(16);
+    }
+
+    // More equal sites than fit, and more than the sort keeps in order: one that only ties is never put in.
+    // Five too many: the sort swaps ties back every second time, so an even number would hide it.
+    private static void AlikeSites(SitePlanet planet)
+    {
+        foreach (int id in Enumerable.Range(4, 9).Concat(Enumerable.Range(15, 8)).Concat(Enumerable.Range(25, 6)))
+        {
+            planet.Land(id, 24f);
+        }
+    }
+
+    private static string SiteIds(string result)
+    {
+        return string.Join(",", Regex.Matches(result, "\"tileId\":([0-9]+)").Cast<Match>().Select(match => match.Groups[1].Value).ToArray());
+    }
+
+    // Two towns share tile 8, so every tile is as near one as the other. Raiders at 11 never lose goodwill. The colony's
+    // own town at 19, the ruin of no faction at 3 and the town in orbit are not counted. Nothing can travel to or from
+    // tile 0, so no town is encroached on from there.
+    private static void Towns(SitePlanet planet)
+    {
+        SixSites(planet);
+        planet.Settle("Rivertown", 8, planet.Neighbor("River folk", FactionRelationKind.Neutral, false));
+        planet.Settle("Alliance", 8, planet.Neighbor("Friends", FactionRelationKind.Ally, false));
+        planet.Settle("Raider camp", 11, planet.Neighbor("Raiders", FactionRelationKind.Hostile, true));
+        planet.SettleHome("Home", 19);
+        planet.Settle("Ruin", 3, null);
+        planet.Settle("Station", new PlanetTile(20, 1), planet.Neighbor("Orbiters", FactionRelationKind.Neutral, false));
+        planet.Wall(0);
+    }
+
+    // The search's last result on a planet arranged this way.
+    private static string Sites(Action<SitePlanet> arrange, Action<Dictionary<string, object>> criteria)
+    {
+        return OnSitePlanet(arrange, planet =>
+        {
+            object operation = SiteOperation();
+            Check(SiteSteps(operation, SiteCriteria(criteria)).All(step => step == "searching"), "each stop is a step of the search");
+            return SiteResult(operation);
+        });
+    }
+
+    private static string OnSitePlanet(Action<SitePlanet> arrange, Func<SitePlanet, string> run)
+    {
+        Action[] held =
+        {
+            Hold(typeof(BiomeDefOf), "Ocean", null),
+            Hold(typeof(Log), "logDisablers", 1)
+        };
+        var planet = new SitePlanet();
+        try
+        {
+            planet.Open();
+            arrange(planet);
+            return run(planet).Replace("#" + RuntimeHelpers.GetHashCode(planet.World), "#world");
+        }
+        finally
+        {
+            Current.Game = null;
+            held.ToList().ForEach(restore => restore());
+        }
+    }
+
+    private static object SiteOperation()
+    {
+        return Activator.CreateInstance(mod.GetType("RiMCP.Command.Operation", true), "op-sp", "find_starting_sites", "observe", null);
+    }
+
+    private static object SiteCriteria(Action<Dictionary<string, object>> fill)
+    {
+        var fields = new Dictionary<string, object>();
+        fill(fields);
+        object criteria = Activator.CreateInstance(mod.GetType("RiMCP.Command.SiteCriteria", true), true);
+        fields.ToList().ForEach(pair => criteria.GetType().GetField(pair.Key).SetValue(criteria, pair.Value));
+        return criteria;
+    }
+
+    private static IEnumerable<string> SiteSteps(object operation, object criteria)
+    {
+        return (IEnumerable<string>)Invoke(SiteSearchType, "Run", operation, criteria, Invoke(SiteSearchType, "WorldId"));
+    }
+
+    private static string SiteResult(object operation)
+    {
+        return (string)Invoke("RiMCP.Util.Json", "Serialize", Field<object>(operation, "Result"));
+    }
+
+    private static Dictionary<string, string> SiteCases()
+    {
+        var cases = new Dictionary<string, string>
+        {
+            { "no land", Sites(planet => { }, fields => { }) },
+            { "any", Sites(SixSites, fields => { }) },
+            { "one best", Sites(SixSites, fields => fields["Limit"] = 1) },
+            { "four best", Sites(SixSites, fields => fields["Limit"] = 4) },
+            { "warmest best", Sites(SixSites, fields => { fields["Limit"] = 1; fields["MinTemperature"] = 20f; fields["MaxTemperature"] = 30f; }) },
+            { "dry", Sites(SixSites, fields => fields["MaxRainfall"] = 100f) },
+            { "coastal", Sites(SixSites, fields => fields["Coastal"] = true) },
+            { "inland", Sites(SixSites, fields => fields["Coastal"] = false) },
+            { "alike", SiteIds(Sites(AlikeSites, fields => fields["Limit"] = MostAlikeSites)) },
+            { "growing edge", Sites(SixSites, fields => fields["MinGrowingDays"] = 40) },
+            { "growing longer", Sites(SixSites, fields => fields["MinGrowingDays"] = 41) },
+            { "towns", Sites(Towns, fields => { }) },
+            { "towns near", Sites(Towns, fields => fields["MaxSettlementDistance"] = 2f) },
+            { "towns far", Sites(Towns, fields => fields["MinSettlementDistance"] = 2f) },
+            { "towns allied", Sites(Towns, fields => fields["SettlementRelations"] = new HashSet<FactionRelationKind> { FactionRelationKind.Ally }) },
+            { "towns avoided", Sites(Towns, fields => fields["AvoidEncroaching"] = true) },
+            { "no towns near", Sites(SixSites, fields => fields["MaxSettlementDistance"] = 2f) },
+            { "no towns far", Sites(SixSites, fields => fields["MinSettlementDistance"] = 2f) },
+            { "paused", OnSitePlanet(SixSites, PausedSites) },
+            { "world changed", OnSitePlanet(SixSites, ChangedWorld) }
+        };
+        return cases;
+    }
+
+    // Stands in for a slow frame: the listed lookups, counted from 0, take longer than a frame's budget.
+    private sealed class SlowBiomes : IEqualityComparer<string>
+    {
+        private readonly int[] slow;
+        private int lookups;
+
+        public SlowBiomes(params int[] slow)
+        {
+            this.slow = slow;
+        }
+
+        public bool Equals(string x, string y)
+        {
+            return x == y;
+        }
+
+        public int GetHashCode(string obj)
+        {
+            if (slow.Contains(lookups++))
+            {
+                Thread.Sleep(SlowFrameMs);
+            }
+            return StringComparer.Ordinal.GetHashCode(obj);
+        }
+    }
+
+    // The set's own making is lookup 0, then the land tiles 0, 12, 18, 20, 27 and 30.
+    private static object SlowCriteria(params int[] slow)
+    {
+        return SiteCriteria(fields => fields["Biomes"] = new HashSet<string>(new SlowBiomes(slow)) { "SPLand" });
+    }
+
+    // The search stops for the frame before the tile after each slow one, and goes on from there on a fresh budget. A
+    // busy machine may add a stop, so only those two are compared, and the rest are few.
+    private static string PausedSites(SitePlanet planet)
+    {
+        object operation = SiteOperation();
+        var stops = new List<string>();
+        foreach (string step in SiteSteps(operation, SlowCriteria(2, 4)))
+        {
+            stops.Add(step + " " + SiteResult(operation));
+        }
+        Check(stops.Count < MostSiteStops, "a frame's budget starts again after each stop, but the search stopped " + stops.Count + " times");
+        IEnumerable<string> expected = stops.Where(stop => stop.Contains("\"scanned\":13,") || stop.Contains("\"scanned\":21,"));
+        return string.Join(" || ", expected.Concat(new[] { SiteResult(operation) }).ToArray());
+    }
+
+    private static string ChangedWorld(SitePlanet planet)
+    {
+        object operation = SiteOperation();
+        IEnumerator<string> steps = SiteSteps(operation, SlowCriteria(1)).GetEnumerator();
+        Check(steps.MoveNext(), "the search stops for the frame");
+        planet.World.info.seedString = "sp-other";
+        try
+        {
+            steps.MoveNext();
+            return "went on";
+        }
+        catch (Exception e) when (e.GetType().Name == "OperationEnded")
+        {
+            return Field<string>(e, "State") + ": " + e.Message;
+        }
     }
 }
