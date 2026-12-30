@@ -28,19 +28,60 @@ namespace RiMCP.Command
             Dictionary<string, object> confirmation = Dto.Obj(
                 Dto.Field("confirmationId", id),
                 Dto.Field("kind", kind),
-                Dto.Field("message", message ?? (box != null ? box.text.ToString().StripTags() : mods != null ? "The file was made with a different mod list. Accepting loads it anyway; declining goes back." : "The game is asking before it goes on.")),
+                Dto.Field("message", message ?? Question(box, mods)),
                 Dto.Field("answeredBy", answerable ? "agent" : "player"),
                 Dto.Field("dialogs", asking.Select(window => window.GetType().Name).ToArray()));
             foreach (Dto.JsonField field in details.Where(field => field.Value != null))
             {
                 confirmation[field.Name] = field.Value;
             }
-            // Every way of accepting checks first, right before it acts: the dialog's buttons and Enter
-            // key, the mod list dialog's Load anyway, and answer_confirmation. A stop asked for, or a
-            // stale question, refuses it, even before the operation's next step.
-            Func<string> refusal = () => operation.Done ? "The operation has ended, so its question no longer applies."
-                : operation.CancelRequested != null || operation.RevokeRequested != null ? "The operation is stopping, so its question no longer applies."
-                : stale();
+            Func<string> refusal = () => Ended(operation) ?? stale();
+            GuardAccepting(asking, refusal);
+            operation.State = Operation.AwaitingConfirmation;
+            operation.ConfirmationId = id;
+            operation.Confirmation = confirmation;
+            operation.Answer = answerable ? accept => Answer(box, mods, accept, refusal) : (Func<bool, string>)null;
+            try
+            {
+                while (asking.Any(Find.WindowStack.IsOpen) && !proceeded())
+                {
+                    InterruptIfStale(stale);
+                    hold?.Invoke();
+                    yield return "awaitingConfirmation";
+                }
+            }
+            finally
+            {
+                Withdraw(operation, asking);
+            }
+        }
+
+        // What the dialog asks, in its own words when it has any.
+        private static string Question(Dialog_MessageBox box, Dialog_ModMismatch mods)
+        {
+            if (box != null)
+            {
+                return box.text.ToString().StripTags();
+            }
+            return mods != null ? "The file was made with a different mod list. Accepting loads it anyway; declining goes back." : "The game is asking before it goes on.";
+        }
+
+        // Why the operation can no longer take an answer, or null.
+        private static string Ended(Operation operation)
+        {
+            if (operation.Done)
+            {
+                return "The operation has ended, so its question no longer applies.";
+            }
+            bool stopping = operation.CancelRequested != null || operation.RevokeRequested != null;
+            return stopping ? "The operation is stopping, so its question no longer applies." : null;
+        }
+
+        // Every way of accepting checks first, right before it acts: the dialog's buttons and Enter
+        // key, the mod list dialog's Load anyway, and answer_confirmation. A stop asked for, or a
+        // stale question, refuses it, even before the operation's next step.
+        private static void GuardAccepting(List<Window> asking, Func<string> refusal)
+        {
             foreach (Dialog_MessageBox each in asking.OfType<Dialog_MessageBox>())
             {
                 each.buttonAAction = Guard(each.buttonAAction, refusal);
@@ -50,57 +91,57 @@ namespace RiMCP.Command
             {
                 SetupController.Set(each, "loadAction", Guard((Action)SetupController.Get(each, "loadAction"), refusal));
             }
-            operation.State = Operation.AwaitingConfirmation;
-            operation.ConfirmationId = id;
-            operation.Confirmation = confirmation;
-            operation.Answer = !answerable ? (Func<bool, string>)null : accept =>
+        }
+
+        // As the button does: its action, then the dialog closes. Why it was refused, or null.
+        private static string Answer(Dialog_MessageBox box, Dialog_ModMismatch mods, bool accept, Func<string> refusal)
+        {
+            string reason = refusal();
+            if (reason != null)
             {
-                string reason = refusal();
-                if (reason != null)
-                {
-                    return reason;
-                }
-                // As the button does: its action, then the dialog closes. The mod list dialog's
-                // accept is Load anyway, and its decline Go back.
-                Action action = box != null ? (accept ? box.buttonAAction : box.buttonBAction) : accept ? (Action)SetupController.Get(mods, "loadAction") : null;
-                if (action != null)
-                {
-                    action();
-                }
-                (box ?? (Window)mods).Close();
-                return null;
-            };
-            try
-            {
-                while (asking.Any(Find.WindowStack.IsOpen) && !proceeded())
-                {
-                    string reason = stale();
-                    if (reason != null)
-                    {
-                        throw new OperationEnded(Operation.Interrupted, reason);
-                    }
-                    if (hold != null)
-                    {
-                        hold();
-                    }
-                    yield return "awaitingConfirmation";
-                }
+                return reason;
             }
-            finally
+            Action action = box != null ? BoxAction(box, accept) : ModsAction(mods, accept);
+            action?.Invoke();
+            (box ?? (Window)mods).Close();
+            return null;
+        }
+
+        private static Action BoxAction(Dialog_MessageBox box, bool accept)
+        {
+            return accept ? box.buttonAAction : box.buttonBAction;
+        }
+
+        // The mod list dialog's accept is Load anyway, and its decline Go back, which only closes it.
+        private static Action ModsAction(Dialog_ModMismatch mods, bool accept)
+        {
+            return accept ? (Action)SetupController.Get(mods, "loadAction") : null;
+        }
+
+        private static void InterruptIfStale(Func<string> stale)
+        {
+            string reason = stale();
+            if (reason != null)
             {
-                // Still open when the operation stops or the question goes stale: withdrawn.
-                foreach (Window window in asking.Where(Find.WindowStack.IsOpen).ToList())
-                {
-                    window.Close(false);
-                }
-                if (!operation.Done)
-                {
-                    operation.State = Operation.Running;
-                    operation.Confirmation = null;
-                    operation.ConfirmationId = null;
-                    operation.Answer = null;
-                }
+                throw new OperationEnded(Operation.Interrupted, reason);
             }
+        }
+
+        // Dialogs still open when the operation stops or the question goes stale close with it.
+        private static void Withdraw(Operation operation, List<Window> asking)
+        {
+            foreach (Window window in asking.Where(Find.WindowStack.IsOpen).ToList())
+            {
+                window.Close(false);
+            }
+            if (operation.Done)
+            {
+                return;
+            }
+            operation.State = Operation.Running;
+            operation.Confirmation = null;
+            operation.ConfirmationId = null;
+            operation.Answer = null;
         }
 
         private static Action Guard(Action action, Func<string> refusal)

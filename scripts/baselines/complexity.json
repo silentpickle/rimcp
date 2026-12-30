@@ -137,12 +137,6 @@
    2
   ]
  ],
- "RiMCP/Source/Command/Confirmations.cs::Confirmations::Await": [
-  [
-   22,
-   3
-  ]
- ],
  "RiMCP/Source/Command/DecisionCommandService.cs::DecisionCommandService::AcceptQuest": [
   [
    26,
