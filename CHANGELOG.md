@@ -7,10 +7,14 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - `assign_owner` answers with `ownership`, as `list_buildings` and `get_building` give it: `owners` as `{id, name}`, `slots` and `freeSlots`. It had `owners` and `slots` at the top of its reply, with longer owner rows. `unassigned` lists `{id, name}` too.
+- For programs that call the bridge directly: a command whose JSON body has a key the tool doesn't take is refused with 400, naming the key and those it takes. It used to be ignored, so a misspelled `preview` could make the change. An array as the body is refused too. The helper already refused such arguments, so MCP clients see no difference.
 
 ### Fixed
 
 - Helpers running side by side no longer risk sharing an id in the agent log: a helper's id there is eight characters, up from four.
+- Calls that wait for the game, such as `advance_time` and anything with `waitSeconds`, no longer hold a thread each. With many waiting at once, other calls could be answered seconds late.
+- `set_game_settings` takes `expectedLoadId`, as its schema says. It refused it as an unknown setting.
+- A token made with **Regenerate token** counts at once, on every thread that checks one.
 
 ## [2.2.0] - 2026-12-26
 

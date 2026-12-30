@@ -146,14 +146,16 @@ namespace RiMCP.Command
         private static SettingsBody ReadBody(BridgeRequest request)
         {
             XElement root = ParseJson(request.Body);
-            if ((string)root.Attribute("type") != "object" || !root.HasElements)
+            // The router has checked the load; it is no setting.
+            List<XElement> fields = root.Elements().Where(field => field.Name.LocalName != RequestEnvelope.ExpectedLoadIdKey).ToList();
+            if ((string)root.Attribute("type") != "object" || fields.Count == 0)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Provide an object containing at least one supported setting.");
             }
 
             SettingsBody body = new SettingsBody();
             HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
-            foreach (XElement field in root.Elements())
+            foreach (XElement field in fields)
             {
                 string name = field.Name.LocalName;
                 if (!seen.Add(name))

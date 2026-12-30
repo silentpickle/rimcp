@@ -223,7 +223,7 @@ internal static partial class Program
         try
         {
             System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
-            Task<object> call = Task.Run(() => bridge.GetMethod("Dispatch", Static).Invoke(null, new[] { Request("/v1/time/advance?runId=1&waitSeconds=10") }));
+            Task<object> call = Task.Run(() => Result(bridge.GetMethod("DispatchAsync", Static).Invoke(null, new[] { Request("/v1/time/advance?runId=1&waitSeconds=10") })));
             MethodInfo pump = bridge.GetMethod("ProcessMainThreadQueue", Static);
             bool ended = false;
             while (!call.IsCompleted && elapsed.Elapsed.TotalSeconds < 8)

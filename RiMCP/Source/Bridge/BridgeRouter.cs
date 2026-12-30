@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.Serialization;
 using RiMCP.Command;
 using RiMCP.Read;
 using RiMCP.Settings;
@@ -231,26 +230,7 @@ namespace RiMCP.Bridge
             {
                 return true;
             }
-            if (!PreviewHandlers.Contains(route.Spec.HandlerId))
-            {
-                return false;
-            }
-            try
-            {
-                return CommandUtil.ReadBody<PreviewBody>(request).Preview;
-            }
-            catch (CommandException)
-            {
-                // Keep malformed submissions on the normal access, hold, and agent-log path.
-                return false;
-            }
-        }
-
-        [DataContract]
-        private sealed class PreviewBody
-        {
-            [DataMember(Name = "preview")]
-            public bool Preview { get; set; }
+            return PreviewHandlers.Contains(route.Spec.HandlerId) && request.Envelope.Preview;
         }
 
         // A camera move changes only the view; logging each would bury what agents did.
@@ -331,12 +311,13 @@ namespace RiMCP.Bridge
             RefuseWhileChangingGames,
             RefuseInMultiplayer,
             ReadChangeGuard,
+            RefuseUnknownKeys,
             RefuseWhileHeld,
             RefuseOtherLoad,
         };
 
-        // One request on its way through the guards. Changes also carry their load guard body and
-        // the recorded request they retry, read by ReadChangeGuard.
+        // One request on its way through the guards. Changes also carry the recorded request they
+        // retry, found by ReadChangeGuard.
         private sealed class DispatchCall
         {
             public readonly BridgeRoute Route;
@@ -344,7 +325,6 @@ namespace RiMCP.Bridge
             public readonly bool Preview;
             public readonly bool IsChange;
             public readonly AccessState Access = BridgeRuntime.Access;
-            public LoadGuardBody Guard;
             public RequestRecord Retried;
 
             public DispatchCall(BridgeRoute route, BridgeRequest request, bool preview)
@@ -409,21 +389,45 @@ namespace RiMCP.Bridge
             return BridgeResponse.Error(HttpStatus.Conflict, "RimMCP does not change the game or control time during a Multiplayer session, so every player's game stays in sync. Reads still work.");
         }
 
-        // Not a refusal: reads a change's load guard body (a malformed body throws, as the 400 reply).
-        // A retry of a request already recorded gets its operation back: while that operation holds
-        // the game, and after it loaded another game. The registry refuses a requestId reused with
-        // other arguments.
+        // Refuses a change whose body can't be read, and finds the request it retries. A retry
+        // of a request already recorded gets its operation back: while that operation holds the game,
+        // and after it loaded another game. The registry refuses a requestId reused with other arguments.
         private static BridgeResponse ReadChangeGuard(DispatchCall call)
         {
             if (!call.IsChange)
             {
                 return null;
             }
-            call.Guard = CommandUtil.ReadBody<LoadGuardBody>(call.Request);
-            RequestRecord retried = call.Preview ? null : OperationRunner.FindRequest(call.Guard.RequestId);
+            RequestEnvelope body = call.Request.Envelope;
+            if (body.Error != null)
+            {
+                return BridgeResponse.Error(HttpStatus.BadRequest, "Invalid JSON body: " + body.Error);
+            }
+            RequestRecord retried = call.Preview ? null : OperationRunner.FindRequest(body.RequestId);
             call.Retried = retried != null && retried.Tool == call.Route.Spec.Name ? retried : null;
             return null;
         }
+
+        // A key the tool doesn't have is refused, not ignored, as the helper does for its callers.
+        // Why: docs/DESIGN.md#arguments-a-tool-does-not-have
+        private static BridgeResponse RefuseUnknownKeys(DispatchCall call)
+        {
+            if (!call.IsChange)
+            {
+                return null;
+            }
+            ToolSpec spec = call.Route.Spec;
+            string[] unknown = call.Request.Envelope.Keys.Except(spec.BodyKeys).Except(EnvelopeKeys).ToArray();
+            if (unknown.Length == 0)
+            {
+                return null;
+            }
+            string takes = spec.BodyKeys.Length == 0 ? "nothing in its body" : string.Join(", ", spec.BodyKeys);
+            return BridgeResponse.Error(HttpStatus.BadRequest, spec.Name + " has no body field " + string.Join(", ", unknown) + "; it takes " + takes + ".");
+        }
+
+        // Read here for every change, so a tool need not list them.
+        private static readonly string[] EnvelopeKeys = { RequestEnvelope.ExpectedLoadIdKey, RequestEnvelope.RequestIdKey };
 
         private static BridgeResponse RefuseWhileHeld(DispatchCall call)
         {
@@ -447,7 +451,7 @@ namespace RiMCP.Bridge
             }
             // Read on every change, as before: reading LoadId is what notices a newly loaded game.
             string loaded = GameContext.LoadId;
-            string expected = call.Guard.ExpectedLoadId;
+            string expected = call.Request.Envelope.ExpectedLoadId;
             if (expected == null || expected == loaded || call.Retried != null)
             {
                 return null;
@@ -458,16 +462,6 @@ namespace RiMCP.Bridge
         private static bool GameIsChanging()
         {
             return OperationRunner.ReplacingGame || Verse.LongEventHandler.AnyEventNowOrWaiting;
-        }
-
-        [DataContract]
-        private sealed class LoadGuardBody
-        {
-            [DataMember(Name = "expectedLoadId")]
-            public string ExpectedLoadId { get; set; }
-
-            [DataMember(Name = "requestId")]
-            public string RequestId { get; set; }
         }
 
         private static BridgeRoute[] CreateRoutes()

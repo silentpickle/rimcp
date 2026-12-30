@@ -53,6 +53,12 @@ namespace RiMCP.Command
 
     internal static class CommandUtil
     {
+        // One serializer for each kind of body, made on its first use.
+        private static class BodySerializer<T>
+        {
+            public static readonly DataContractJsonSerializer Instance = new DataContractJsonSerializer(typeof(T));
+        }
+
         public static T ReadBody<T>(BridgeRequest request) where T : class, new()
         {
             if (string.IsNullOrWhiteSpace(request.Body))
@@ -62,11 +68,10 @@ namespace RiMCP.Command
 
             try
             {
-                DataContractJsonSerializer serializer = new DataContractJsonSerializer(typeof(T));
                 byte[] bytes = Encoding.UTF8.GetBytes(request.Body);
                 using (MemoryStream stream = new MemoryStream(bytes))
                 {
-                    T body = serializer.ReadObject(stream) as T;
+                    T body = BodySerializer<T>.Instance.ReadObject(stream) as T;
                     return body ?? new T();
                 }
             }

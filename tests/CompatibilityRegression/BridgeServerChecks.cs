@@ -29,6 +29,8 @@ internal static partial class Program
         Test("N1_listener_exit", CheckListenerExit);
         Test("N1_busy_rebuild", CheckBusyRebuild);
         Test("N1_http_replies", CheckHttpReplies);
+        Test("N1_token_match", CheckTokenMatch);
+        RegisterWaitingReplyChecks();
     }
 
     // A listener that closes while the bridge is not stopping ends the listen thread, marks the
@@ -69,7 +71,7 @@ internal static partial class Program
         queued.SetValue(dispatcher, FullQueue);
         try
         {
-            object settled = Invoke("RiMCP.Bridge.BridgeRuntime", "Settle", first);
+            object settled = Result(Invoke("RiMCP.Bridge.BridgeRuntime", "Settle", first));
             Check(ReferenceEquals(settled, first), "a full queue lost the run: " + settled.GetType().GetField("Body").GetValue(settled));
         }
         finally
@@ -111,22 +113,14 @@ internal static partial class Program
 
     private static void CheckHttpReplies()
     {
-        Type serverType = mod.GetType("RiMCP.Bridge.BridgeServer", true);
-        object log = Activator.CreateInstance(mod.GetType("RiMCP.Bridge.RecentLog", true), Instance, null, new object[] { AllLogLines }, null);
-        ParameterInfo[] parameters = serverType.GetConstructors(Instance).Single().GetParameters();
-        ParameterExpression request = Expression.Parameter(mod.GetType("RiMCP.Bridge.BridgeRequest", true));
-        Delegate dispatch = Expression.Lambda(parameters[2].ParameterType, Expression.Convert(
-            Expression.Invoke(Expression.Constant((Func<object, object>)EchoRequest), request), mod.GetType("RiMCP.Bridge.BridgeResponse", true)), request).Compile();
-        Delegate access = Expression.Lambda(parameters[4].ParameterType, Expression.Constant(
-            Activator.CreateInstance(mod.GetType("RiMCP.Settings.AccessState", true), Instance, null, new object[] { "full", AllGroups(), 1, true }, null))).Compile();
+        object log = NewLog();
         int port = FreePort();
-        object server = Activator.CreateInstance(serverType, Instance, null, new object[] { port, "token", dispatch, log, access }, null);
-        serverType.GetMethod("Start", Instance).Invoke(server, null);
+        object server = StartServer(port, log, type => Dispatcher(type, request => Finished(EchoRequest(request))));
         var rows = new List<string>();
         try
         {
             Action<string, string, string, string, string, string> send = (label, method, path, token, origin, body) =>
-                rows.Add(label + " -> " + HttpReply("http://127.0.0.1:" + port + path, method, token, origin, body));
+                rows.Add(label + " -> " + HttpReply("http://127.0.0.1:" + port + path, method, token == null ? null : "Bearer " + token, origin, body));
             send("foreign origin", "GET", "/v1/research", "token", "https://example.com", null);
             send("own origin", "GET", "/v1/research", "token", "http://127.0.0.1:" + port, null);
             send("no token", "GET", "/v1/research", null, null, null);
@@ -143,10 +137,54 @@ internal static partial class Program
         finally
         {
             rows.AddRange(LogLines(log, HttpGolden.Count(row => row.StartsWith("log: ", StringComparison.Ordinal))));
-            rows.Add("clients: " + serverType.GetProperty("RecentClientCount", Instance).GetValue(server, null));
-            serverType.GetMethod("Stop", Instance).Invoke(server, null);
+            rows.Add("clients: " + server.GetType().GetProperty("RecentClientCount", Instance).GetValue(server, null));
+            StopServer(server);
         }
         ExpectGolden(rows.Select(row => row.Replace(port.ToString(CultureInfo.InvariantCulture), "<port>")).ToArray(), HttpGolden);
+    }
+
+    // Which Authorization header passes for a token: only the whole one, and none while the token is empty.
+    private static readonly string[][] TokenCases =
+    {
+        new[] { "token", "Bearer token", "in" },
+        new[] { "token", "Bearer toke", "out" },
+        new[] { "token", "Bearer tokens", "out" },
+        new[] { "token", "Bearer tokenBearer token", "out" },
+        new[] { "token", "Bearer Token", "out" },
+        new[] { "token", "bearer token", "out" },
+        new[] { "token", "token", "out" },
+        new[] { "token", null, "out" },
+        new[] { "other", "Bearer token", "out" },
+        new[] { "other", "Bearer other", "in" },
+        new[] { "", "Bearer ", "out" },
+        new[] { "", null, "out" },
+        new[] { null, "Bearer ", "out" },
+    };
+
+    // One running server, given each token in turn, as when the player makes a new one.
+    private static void CheckTokenMatch()
+    {
+        int port = FreePort();
+        object server = StartServer(port, NewLog(), type => null);
+        try
+        {
+            foreach (string[] item in TokenCases)
+            {
+                server.GetType().GetMethod("UpdateToken", Instance).Invoke(server, new object[] { item[0] });
+                string reply = HttpReply("http://127.0.0.1:" + port + "/health", "GET", item[1], null, null);
+                Check(reply.StartsWith(item[2] == "in" ? "200 " : "401 ", StringComparison.Ordinal), "token '" + item[0] + "' with header '" + item[1] + "' answered " + reply);
+            }
+        }
+        finally
+        {
+            StopServer(server);
+        }
+    }
+
+    private static Delegate FullAccess(Type accessor)
+    {
+        return Expression.Lambda(accessor, Expression.Constant(
+            Activator.CreateInstance(mod.GetType("RiMCP.Settings.AccessState", true), Instance, null, new object[] { "full", AllGroups(), 1, true }, null))).Compile();
     }
 
     // The log's lines in alphabetical order: a request's line is written after its reply is sent, so two can cross.
@@ -170,13 +208,13 @@ internal static partial class Program
         return Invoke("RiMCP.Bridge.BridgeResponse", "Json", OkStatus, "echo " + Field<string>(request, "Method") + " " + uri.AbsolutePath + shown);
     }
 
-    private static string HttpReply(string url, string method, string token, string origin, string body)
+    private static string HttpReply(string url, string method, string authorization, string origin, string body)
     {
         var request = (HttpWebRequest)WebRequest.Create(new Uri(url));
         request.Method = method;
-        if (token != null)
+        if (authorization != null)
         {
-            request.Headers["Authorization"] = "Bearer " + token;
+            request.Headers["Authorization"] = authorization;
         }
         if (origin != null)
         {

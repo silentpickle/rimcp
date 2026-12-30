@@ -817,6 +817,25 @@ read at once, where a tool per question would each need its own.
 - **The proxy refuses a call with an argument its tool doesn't have, and lists those it does.** It used to drop it in
   silence, so a misspelled filter gave an unfiltered list that looked like the answer. The check sits in the proxy
   because the tool list there covers every tool at once, and a proxy test holds each tool's schema to what it sends.
+- **The bridge refuses an unknown key in a command's body too.** Other callers reach it directly, and the serializer drops
+  a key it doesn't know, so a misspelled `preview` would build. The keys are the manifest's `bodyKeys`; `expectedLoadId`
+  and `requestId` pass for every tool, because the router reads them. Access is checked first. A harness check
+  (`G3_body_keys`) reads each handler's code for the body it takes, and fails when the manifest and the body disagree.
+
+## Serving HTTP
+
+- **The token is read once per request and compared in full.** The settings window replaces it on the main thread while
+  requests are checked on others. The comparison takes as long for a wrong token as for the right one, so its time
+  doesn't tell how much was right. An empty token lets nobody in.
+- **A body is parsed twice at most.** The router takes its own fields and the list of keys in one pass
+  (`RequestEnvelope`), and the handler reads its typed body from the same text. JSON the router can't read is no
+  preview, so it goes the way of a change: access first, then 400, with a line in the agent log.
+- **A waiting reply holds no thread.** A call can wait up to 90 seconds for the game, several agents wait at once, and the
+  map layers are worked out on the same pool, so a blocked worker for each wait could starve everything else. The reply
+  looks every 20 ms whether what it waits for has come, on a timer. Waiting on the event itself
+  (`ThreadPool.RegisterWaitForSingleObject`) is free on .NET, but on Mono, which RimWorld 1.6 runs on, each such wait
+  keeps a worker of the pool: with 96 of them on 16 workers, other work took over 20 seconds. The short hop onto the
+  main thread still blocks its worker.
 
 ## A covered game window
 
