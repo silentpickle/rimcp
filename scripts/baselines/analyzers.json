@@ -376,8 +376,25 @@
   "CA1825": 2,
   "CA1861": 2
  },
+ "tests/CompatibilityRegression/AdvanceRunChecks.cs": {
+  "CA1310": 1,
+  "CA1825": 3,
+  "CA1861": 1,
+  "CA2322": 2
+ },
  "tests/CompatibilityRegression/AdvanceWatcherChecks.cs": {
   "CA1861": 2
+ },
+ "tests/CompatibilityRegression/AgentLogChecks.cs": {
+  "CA1825": 3,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/CallChecks.cs": {
+  "CA1825": 2,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/ColonyReadChecks.cs": {
+  "CA1305": 4
  },
  "tests/CompatibilityRegression/DangerProbeChecks.cs": {
   "CA1825": 4,
@@ -385,6 +402,15 @@
  },
  "tests/CompatibilityRegression/DangerRowChecks.cs": {
   "CA1825": 1
+ },
+ "tests/CompatibilityRegression/DialogChecks.cs": {
+  "CA1305": 1,
+  "CA1508": 1,
+  "CA1861": 3,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/DispatcherChecks.cs": {
+  "CA1508": 1
  },
  "tests/CompatibilityRegression/ErrorClarityChecks.cs": {
   "CA1305": 1,
@@ -394,32 +420,60 @@
  "tests/CompatibilityRegression/FightPlanChecks.cs": {
   "CA1861": 2
  },
+ "tests/CompatibilityRegression/GameActionChecks.cs": {
+  "CA2263": 2
+ },
  "tests/CompatibilityRegression/HarnessFollowUpChecks.cs": {
   "CA1812": 1,
   "CA1861": 1
  },
+ "tests/CompatibilityRegression/HistoryChecks.cs": {
+  "CA1861": 7
+ },
  "tests/CompatibilityRegression/MapProjectionChecks.cs": {
-  "CA1861": 1
+  "CA1861": 3
+ },
+ "tests/CompatibilityRegression/OperationChecks.cs": {
+  "CA1310": 1,
+  "CA1825": 1,
+  "CA1861": 4,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/OrderRuleChecks.cs": {
+  "CA1861": 2
  },
  "tests/CompatibilityRegression/Program.cs": {
   "CA1031": 3,
+  "CA2201": 2,
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/ReplyBudgetChecks.cs": {
+  "CA1861": 15,
+  "CA2322": 10
+ },
+ "tests/CompatibilityRegression/SaveFileChecks.cs": {
+  "CA1840": 1,
+  "CA1861": 1
+ },
+ "tests/CompatibilityRegression/SetupRuleChecks.cs": {
+  "CA2322": 1
+ },
+ "tests/CompatibilityRegression/StorageChecks.cs": {
   "CA1050": 2,
-  "CA1305": 7,
-  "CA1310": 2,
-  "CA1508": 2,
+  "CA1305": 2,
   "CA1515": 2,
   "CA1820": 1,
-  "CA1825": 11,
-  "CA1840": 1,
   "CA1854": 1,
-  "CA1861": 46,
-  "CA2201": 2,
-  "CA2263": 2,
-  "CA2322": 20
+  "CA1861": 5
  },
  "tests/CompatibilityRegression/TestIncidentChecks.cs": {
   "CA1825": 2,
   "CA2322": 1
+ },
+ "tests/CompatibilityRegression/ToolAccessChecks.cs": {
+  "CA1825": 2,
+  "CA1861": 6,
+  "CA2322": 2
  },
  "tests/CompatibilityRegression/TradeChecks.cs": {
   "CA1825": 1,

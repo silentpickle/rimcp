@@ -18,6 +18,15 @@ internal static partial class Program
     private const int TileCells = 16;
     private const int StrongGround = TileCells - 1;
 
+    private static void RegisterMapSurveyChecks()
+    {
+        Test("S1_tile_edges", CheckSurveyTileEdges);
+        Test("S1_tile_priority", CheckSurveyPriority);
+        Test("S1_region_connectivity", CheckSurveyRegions);
+        Test("S2_path_heading", CheckSurveyHeading);
+        Test("S3_cluster_radius", CheckSurveyClusters);
+    }
+
     private static void CheckSurveyTileEdges()
     {
         var size = new IntVec3(TileTestMapWidth, 0, TileTestMapHeight);
