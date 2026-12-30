@@ -806,6 +806,12 @@ read at once, where a tool per question would each need its own.
   silence, so a misspelled filter gave an unfiltered list that looked like the answer. The check sits in the proxy
   because the tool list there covers every tool at once, and a proxy test holds each tool's schema to what it sends.
 
+## Serving HTTP
+
+- **The token is read once per request and compared in full.** The settings window replaces it on the main thread while
+  requests are checked on others. The comparison takes as long for a wrong token as for the right one, so its time
+  doesn't tell how much was right. An empty token lets nobody in.
+
 ## A covered game window
 
 - **RimWorld 1.7 draws nothing while its window is covered, and one thing waits for the drawing.** The engine goes on

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using RiMCP.Settings;
@@ -24,7 +25,8 @@ namespace RiMCP.Bridge
         private HttpListener listener;
         private Thread thread;
         private volatile bool stopping;
-        private string token;
+        // Changed on the main thread while requests are checked on others.
+        private volatile string token;
 
         public BridgeServer(int port, string token, Func<BridgeRequest, BridgeResponse> dispatch, RecentLog log, Func<AccessState> access)
         {
@@ -294,8 +296,23 @@ namespace RiMCP.Bridge
 
         private bool IsAuthorized(HttpListenerRequest request)
         {
-            string header = request.Headers["Authorization"];
-            return !string.IsNullOrEmpty(token) && header == "Bearer " + token;
+            string expected = token;
+            return !string.IsNullOrEmpty(expected) && SameText(request.Headers["Authorization"] ?? "", "Bearer " + expected);
+        }
+
+        // Takes as long for a wrong text as for the right one of its length, so timing doesn't tell how much
+        // of it was right. .NET Framework has no FixedTimeEquals.
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+        private static bool SameText(string given, string expected)
+        {
+            byte[] left = Encoding.UTF8.GetBytes(given);
+            byte[] right = Encoding.UTF8.GetBytes(expected);
+            int difference = left.Length ^ right.Length;
+            for (int i = 0; i < left.Length; i++)
+            {
+                difference |= left[i] ^ right[i % right.Length];
+            }
+            return difference == 0;
         }
 
         private static bool IsOriginAllowed(string origin)
