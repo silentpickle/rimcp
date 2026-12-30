@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 using RiMCP.Command;
 using RiMCP.Settings;
 using RiMCP.Shared;
@@ -11,6 +12,8 @@ namespace RiMCP.Bridge
     internal static class BridgeRuntime
     {
         private const int MainThreadWaitMs = 10000;
+        // How often a waiting reply looks whether what it waits for has come: about a frame.
+        private const int WaitCheckMs = 20;
         private const int MaxQueuedRequestsPerFrame = 16;
         private const double MainThreadBudgetMsPerFrame = 4;
 
@@ -97,7 +100,13 @@ namespace RiMCP.Bridge
             runInBackground = enabled;
         }
 
+        // Only for the harness's check of a waiting advance, which wants the finished reply.
         public static BridgeResponse Dispatch(BridgeRequest request)
+        {
+            return DispatchAsync(request).GetAwaiter().GetResult();
+        }
+
+        public static async Task<BridgeResponse> DispatchAsync(BridgeRequest request)
         {
             // Polled by the proxy to keep the agent's tool list current. It reads only the immutable
             // access state, so it answers off the main thread, even with RimWorld in the background.
@@ -105,11 +114,16 @@ namespace RiMCP.Bridge
             {
                 return RiMCP.Read.ToolReadService.GetAccess(access);
             }
-            // At most the game time a call waits for, then the windows its reply shows.
-            return Settle(Settle(RunOnMainThread(() => BridgeRouter.Handle(request))));
+            return await SettleBoth(RunOnMainThread(() => BridgeRouter.Handle(request))).ConfigureAwait(false);
         }
 
-        private static BridgeResponse Settle(BridgeResponse response)
+        // At most the game time a call waits for, then the windows its reply shows.
+        private static async Task<BridgeResponse> SettleBoth(BridgeResponse response)
+        {
+            return await Settle(await Settle(response).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        private static async Task<BridgeResponse> Settle(BridgeResponse response)
         {
             DeferredReply deferred = response.Deferred;
             if (deferred == null)
@@ -117,10 +131,12 @@ namespace RiMCP.Bridge
                 return response;
             }
 
-            // Wait off the main thread so the game keeps running, then rebuild the same reply.
+            // Wait off the main thread so the game keeps running, and on no other thread either, then
+            // rebuild the same reply. Why: docs/DESIGN.md#serving-http
             Stopwatch waited = Stopwatch.StartNew();
-            while (waited.Elapsed.TotalSeconds < deferred.Seconds && MainThreadAvailable && !deferred.Done.Wait(250))
+            while (waited.Elapsed.TotalSeconds < deferred.Seconds && MainThreadAvailable && !deferred.Done.IsSet)
             {
+                await Task.Delay(WaitCheckMs).ConfigureAwait(false);
             }
             // The work goes on either way. If the main thread cannot rebuild the reply, the one from
             // when the wait began still names the operation or run to check.
@@ -170,7 +186,7 @@ namespace RiMCP.Bridge
             }
 
             Stop();
-            BridgeServer newServer = new BridgeServer(settings.Port, settings.Token, Dispatch, RecentLog, () => access);
+            BridgeServer newServer = new BridgeServer(settings.Port, settings.Token, DispatchAsync, RecentLog, () => access);
             try
             {
                 newServer.Start();

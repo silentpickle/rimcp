@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace RiMCP.Bridge
 {
-    // The bridge waits off the main thread until Done is set or Seconds pass, then sends Reply().
+    // The bridge waits, on no thread, until Done is set or Seconds pass, then sends Reply().
     internal sealed class DeferredReply
     {
         public readonly ManualResetEventSlim Done;

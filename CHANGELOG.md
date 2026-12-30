@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Calls that wait for the game, such as `advance_time` and anything with `waitSeconds`, no longer hold a thread each. With many waiting at once, other calls could be answered seconds late.
 - `set_game_settings` takes `expectedLoadId`, as its schema says. It refused it as an unknown setting.
 - A token made with **Regenerate token** counts at once, on every thread that checks one.
 

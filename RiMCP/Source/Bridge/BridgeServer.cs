@@ -6,6 +6,7 @@ using System.Net;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using RiMCP.Settings;
 using RiMCP.Util;
 
@@ -15,7 +16,7 @@ namespace RiMCP.Bridge
     {
         private const int MaxRequestBodyBytes = 16 * 1024;
 
-        private readonly Func<BridgeRequest, BridgeResponse> dispatch;
+        private readonly Func<BridgeRequest, Task<BridgeResponse>> dispatch;
         private readonly RecentLog log;
         private readonly Func<AccessState> access;
         // Callers that passed the token, by the helper's session id, or by address for other
@@ -28,7 +29,7 @@ namespace RiMCP.Bridge
         // Changed on the main thread while requests are checked on others.
         private volatile string token;
 
-        public BridgeServer(int port, string token, Func<BridgeRequest, BridgeResponse> dispatch, RecentLog log, Func<AccessState> access)
+        public BridgeServer(int port, string token, Func<BridgeRequest, Task<BridgeResponse>> dispatch, RecentLog log, Func<AccessState> access)
         {
             Port = port;
             this.token = token;
@@ -110,7 +111,7 @@ namespace RiMCP.Bridge
                 {
                     break;
                 }
-                ThreadPool.QueueUserWorkItem(_ => HandleContext(context));
+                ThreadPool.QueueUserWorkItem(state => { _ = HandleContext(context); });
             }
         }
 
@@ -147,11 +148,12 @@ namespace RiMCP.Bridge
             return null;
         }
 
-        private void HandleContext(HttpListenerContext context)
+        // Holds no thread while the reply waits for the game.
+        private async Task HandleContext(HttpListenerContext context)
         {
             try
             {
-                ProcessContext(context);
+                await ProcessContext(context).ConfigureAwait(false);
             }
             catch (Exception ex)
             {
@@ -184,7 +186,7 @@ namespace RiMCP.Bridge
             }
         }
 
-        private void ProcessContext(HttpListenerContext context)
+        private async Task ProcessContext(HttpListenerContext context)
         {
             // The proxy's access poll keeps a client counted, but is not activity.
             bool poll = context.Request.HttpMethod == "GET" && context.Request.Url.AbsolutePath.TrimEnd('/') == "/v1/access";
@@ -192,7 +194,7 @@ namespace RiMCP.Bridge
             {
                 LastRequestUtc = DateTime.UtcNow;
             }
-            BridgeResponse response = Answer(context.Request);
+            BridgeResponse response = await Answer(context.Request).ConfigureAwait(false);
             WriteResponse(context, response);
             if (!poll || response.StatusCode != HttpStatus.Ok)
             {
@@ -201,11 +203,11 @@ namespace RiMCP.Bridge
         }
 
         // The reply, whatever goes wrong while making it.
-        private BridgeResponse Answer(HttpListenerRequest request)
+        private async Task<BridgeResponse> Answer(HttpListenerRequest request)
         {
             try
             {
-                return Refusal(request) ?? Respond(request);
+                return Refusal(request) ?? await Respond(request).ConfigureAwait(false);
             }
             catch (RequestBodyTooLargeException ex)
             {
@@ -227,15 +229,15 @@ namespace RiMCP.Bridge
             return IsAuthorized(request) ? null : BridgeResponse.Error(HttpStatus.Unauthorized, "Missing or invalid bearer token.");
         }
 
-        private BridgeResponse Respond(HttpListenerRequest request)
+        private async Task<BridgeResponse> Respond(HttpListenerRequest request)
         {
             Seen(request);
             if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/health")
             {
                 return Health();
             }
-            return dispatch(new BridgeRequest(request.HttpMethod, request.Url, ReadBody(request),
-                AgentClients.Describe(request.Headers["X-RimMCP-Client"], request.Headers["X-RimMCP-Session"], request.Headers["X-RimMCP-Role"])));
+            return await dispatch(new BridgeRequest(request.HttpMethod, request.Url, ReadBody(request),
+                AgentClients.Describe(request.Headers["X-RimMCP-Client"], request.Headers["X-RimMCP-Session"], request.Headers["X-RimMCP-Role"]))).ConfigureAwait(false);
         }
 
         private BridgeResponse Health()

@@ -30,6 +30,7 @@ internal static partial class Program
         Test("N1_busy_rebuild", CheckBusyRebuild);
         Test("N1_http_replies", CheckHttpReplies);
         Test("N1_token_match", CheckTokenMatch);
+        RegisterWaitingReplyChecks();
     }
 
     // A listener that closes while the bridge is not stopping ends the listen thread, marks the
@@ -70,7 +71,7 @@ internal static partial class Program
         queued.SetValue(dispatcher, FullQueue);
         try
         {
-            object settled = Invoke("RiMCP.Bridge.BridgeRuntime", "Settle", first);
+            object settled = Result(Invoke("RiMCP.Bridge.BridgeRuntime", "Settle", first));
             Check(ReferenceEquals(settled, first), "a full queue lost the run: " + settled.GetType().GetField("Body").GetValue(settled));
         }
         finally
@@ -112,16 +113,9 @@ internal static partial class Program
 
     private static void CheckHttpReplies()
     {
-        Type serverType = mod.GetType("RiMCP.Bridge.BridgeServer", true);
-        object log = Activator.CreateInstance(mod.GetType("RiMCP.Bridge.RecentLog", true), Instance, null, new object[] { AllLogLines }, null);
-        ParameterInfo[] parameters = serverType.GetConstructors(Instance).Single().GetParameters();
-        ParameterExpression request = Expression.Parameter(mod.GetType("RiMCP.Bridge.BridgeRequest", true));
-        Delegate dispatch = Expression.Lambda(parameters[2].ParameterType, Expression.Convert(
-            Expression.Invoke(Expression.Constant((Func<object, object>)EchoRequest), request), mod.GetType("RiMCP.Bridge.BridgeResponse", true)), request).Compile();
-        Delegate access = FullAccess(parameters[4].ParameterType);
+        object log = NewLog();
         int port = FreePort();
-        object server = Activator.CreateInstance(serverType, Instance, null, new object[] { port, "token", dispatch, log, access }, null);
-        serverType.GetMethod("Start", Instance).Invoke(server, null);
+        object server = StartServer(port, log, type => Dispatcher(type, request => Finished(EchoRequest(request))));
         var rows = new List<string>();
         try
         {
@@ -143,8 +137,8 @@ internal static partial class Program
         finally
         {
             rows.AddRange(LogLines(log, HttpGolden.Count(row => row.StartsWith("log: ", StringComparison.Ordinal))));
-            rows.Add("clients: " + serverType.GetProperty("RecentClientCount", Instance).GetValue(server, null));
-            serverType.GetMethod("Stop", Instance).Invoke(server, null);
+            rows.Add("clients: " + server.GetType().GetProperty("RecentClientCount", Instance).GetValue(server, null));
+            StopServer(server);
         }
         ExpectGolden(rows.Select(row => row.Replace(port.ToString(CultureInfo.InvariantCulture), "<port>")).ToArray(), HttpGolden);
     }
@@ -170,24 +164,20 @@ internal static partial class Program
     // One running server, given each token in turn, as when the player makes a new one.
     private static void CheckTokenMatch()
     {
-        Type serverType = mod.GetType("RiMCP.Bridge.BridgeServer", true);
-        object log = Activator.CreateInstance(mod.GetType("RiMCP.Bridge.RecentLog", true), Instance, null, new object[] { AllLogLines }, null);
-        ParameterInfo[] parameters = serverType.GetConstructors(Instance).Single().GetParameters();
         int port = FreePort();
-        object server = Activator.CreateInstance(serverType, Instance, null, new object[] { port, "first", null, log, FullAccess(parameters[4].ParameterType) }, null);
-        serverType.GetMethod("Start", Instance).Invoke(server, null);
+        object server = StartServer(port, NewLog(), type => null);
         try
         {
             foreach (string[] item in TokenCases)
             {
-                serverType.GetMethod("UpdateToken", Instance).Invoke(server, new object[] { item[0] });
+                server.GetType().GetMethod("UpdateToken", Instance).Invoke(server, new object[] { item[0] });
                 string reply = HttpReply("http://127.0.0.1:" + port + "/health", "GET", item[1], null, null);
                 Check(reply.StartsWith(item[2] == "in" ? "200 " : "401 ", StringComparison.Ordinal), "token '" + item[0] + "' with header '" + item[1] + "' answered " + reply);
             }
         }
         finally
         {
-            serverType.GetMethod("Stop", Instance).Invoke(server, null);
+            StopServer(server);
         }
     }
 
