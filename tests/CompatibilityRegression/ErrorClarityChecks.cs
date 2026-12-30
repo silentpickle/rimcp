@@ -14,13 +14,13 @@ internal static partial class Program
 
     private static void RegisterErrorClarityChecks()
     {
-        Test("B1_save_limit", CheckSaveNameLimit);
-        Test("B2_research_prerequisites", CheckResearchPrerequisites);
-        Test("B3_unbuilt_workshop", CheckUnbuiltWorkshop);
-        Test("B4_pawn_fields", CheckPawnFields);
-        Test("B5_ignored_stuff", CheckIgnoredStuff);
-        Test("B6_wild_prisoner", CheckWildPrisonerRefusal);
-        Test("B7_trait_names", CheckUnknownTraitNames);
+        Test("EC1_save_limit", CheckSaveNameLimit);
+        Test("EC2_research_prerequisites", CheckResearchPrerequisites);
+        Test("EC3_unbuilt_workshop", CheckUnbuiltWorkshop);
+        Test("EC4_pawn_fields", CheckPawnFields);
+        Test("EC5_ignored_stuff", CheckIgnoredStuff);
+        Test("EC6_wild_prisoner", CheckWildPrisonerRefusal);
+        Test("EC7_trait_names", CheckUnknownTraitNames);
     }
 
     private const int MaintainOrder = 0;
