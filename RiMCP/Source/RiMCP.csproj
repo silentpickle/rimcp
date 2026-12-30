@@ -48,7 +48,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../../Shared/ToolManifest.cs" Link="Shared/ToolManifest.cs" />
+    <Compile Include="../../Shared/**/*.cs" LinkBase="Shared" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="Assembly-CSharp">
       <HintPath>$(RimWorldManagedPath)/Assembly-CSharp.dll</HintPath>

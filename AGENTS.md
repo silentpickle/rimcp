@@ -9,7 +9,7 @@ For an agent changing this repository. To play the game with RimMCP, read [the a
 | `RiMCP/` | The mod as it is installed. `Source/` is the C# bridge: `Bridge/` serves HTTP, `Read/` answers reads, `Command/` gives orders |
 | `RiMCP/Agents/` | The agent kit that ships in the mod and is the Claude Code plugin |
 | `McpProxy/` | The Rust helper that MCP clients start |
-| `Shared/ToolManifest.cs` | Every tool: name, description, parameters, route. The mod and the helper are both built from it |
+| `Shared/` | The tool manifest, which the mod and the helper are both built from. `ToolManifest.cs` lists every tool: name, description, route. `Manifest/` holds their parameters, one file per access group |
 | `tests/CompatibilityRegression/` | Checks that run on the game's own code, without starting the game |
 | `tests/Replay/` | Recorded calls to a running game, for live checks |
 | `docs/` | [Manual](docs/manual.md), [design](docs/DESIGN.md), [verification](docs/verification.md), [backlog](docs/backlog.md) |

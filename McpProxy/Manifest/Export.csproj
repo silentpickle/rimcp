@@ -6,6 +6,6 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../Shared/ToolManifest.cs" Link="ToolManifest.cs" />
+    <Compile Include="../../Shared/**/*.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>
