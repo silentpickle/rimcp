@@ -63,8 +63,9 @@ tells the agent at once when the edit breaks a limit, and passes warnings along.
 The static checks run:
 
 - the complexity ratchet, [`scripts/complexity.py`](../scripts/complexity.py): lizard's cyclomatic complexity and
-  nesting for every C# and Rust function. A new function fails over 20 and warns over 15 or nesting deeper than 2;
-  a function in `scripts/baselines/complexity.json` may shrink but never grow. `--report` lists them worst first.
+  nesting for every C# and Rust function. Any function over 20 fails, and no baseline entry excuses it. A new function
+  warns over 15 or nesting deeper than 2; one in `scripts/baselines/complexity.json` may shrink but never grow.
+  `--report` lists them worst first.
 - `ruff format --check`, `ruff check` (every rule) and `mypy --strict` on the Python scripts. Existing ruff hits
   carry `noqa` comments, which only shrink.
 - ShellCheck at style level on every shell script.

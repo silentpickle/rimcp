@@ -7,10 +7,11 @@
 Complexity is lizard's cyclomatic number; nesting is lizard's count of control structures inside one another.
 Thresholds, the baseline path and the source folders come from [complexity] in config.toml.
 
-A function not in the baseline fails over `hard`, and warns over `soft` or when it nests deeper than `depth`.
-A function in the baseline may stay or shrink, never grow: growth fails. A renamed or moved function counts as
-new. The baseline is every function over `soft` or deeper than `depth`, keyed "path::name"; overloads that share a
-name are a sorted list. Raising an entry by hand is a reviewed edit.
+Any function over `hard` fails, in the baseline or not, and --update writes nothing while there is one.
+A function not in the baseline warns over `soft` or when it nests deeper than `depth`. A function in the baseline
+may stay or shrink, never grow: growth fails. A renamed or moved function counts as new. The baseline is every
+function over `soft` or deeper than `depth`, keyed "path::name"; overloads that share a name are a sorted list.
+Raising an entry by hand is a reviewed edit, and can't lift it over `hard`.
 """
 
 from __future__ import annotations
@@ -120,17 +121,21 @@ def read_baseline(path: Path) -> dict[str, list[Score]]:
     return {key: [Score(complexity, nesting) for complexity, nesting in values] for key, values in raw.items()}
 
 
-def judge_new(key: str, score: Score, limits: Limits) -> tuple[list[str], list[str]]:
-    """Judge a function the baseline does not hold: fail over hard, warn over soft or depth."""
-    failures: list[str] = []
-    warnings: list[str] = []
+def over_hard(key: str, score: Score, limits: Limits) -> list[str]:
+    """Judge any function, baselined or not: it fails over hard."""
     if score.complexity > limits.hard:
-        failures.append(f"{key}: complexity {score.complexity} is over the hard limit {limits.hard}")
-    elif score.complexity > limits.soft:
+        return [f"{key}: complexity {score.complexity} is over the hard limit {limits.hard}"]
+    return []
+
+
+def judge_new(key: str, score: Score, limits: Limits) -> list[str]:
+    """Judge a function the baseline does not hold: warn over soft or depth. Over hard it has failed already."""
+    warnings: list[str] = []
+    if limits.soft < score.complexity <= limits.hard:
         warnings.append(f"{key}: complexity {score.complexity} is over {limits.soft}")
     if score.nesting > limits.depth:
         warnings.append(f"{key}: nesting {score.nesting} is deeper than {limits.depth}")
-    return failures, warnings
+    return warnings
 
 
 def judge_known(key: str, score: Score, allowed: Score) -> list[str]:
@@ -148,14 +153,12 @@ def judge_known(key: str, score: Score, allowed: Score) -> list[str]:
 def judge_key(key: str, values: list[Score], allowed: list[Score], limits: Limits) -> tuple[list[str], list[str]]:
     """Pair a name's listed scores with its baseline entries, worst with worst, and judge each."""
     listed = sorted((score for score in values if is_listed(score, limits)), key=lambda s: (s.complexity, s.nesting))
-    failures: list[str] = []
+    failures = [failure for score in listed for failure in over_hard(key, score, limits)]
     warnings: list[str] = []
     known = allowed[-len(listed) :] if listed else []
     unmatched = len(listed) - len(known)
     for score in listed[:unmatched]:
-        failed, warned = judge_new(key, score, limits)
-        failures += failed
-        warnings += warned
+        warnings += judge_new(key, score, limits)
     for score, entry in zip(listed[unmatched:], known, strict=True):
         failures += judge_known(key, score, entry)
     return failures, warnings
@@ -175,7 +178,7 @@ def guard(scores: Scores, limits: Limits) -> int:
     for line in failures:
         print("FAIL: " + line)
     if failures:
-        print("Split the function, or, after review, run scripts/complexity.py --update.")
+        print("Split the function. After review, --update takes one that grew, but none over the hard limit.")
         return FAILED
     print(f"Complexity ratchet passed ({len(baseline)} baselined names, {len(warnings)} warnings).")
     return 0
@@ -191,7 +194,15 @@ def report(scores: Scores, limits: Limits) -> int:
 
 
 def update(scores: Scores, limits: Limits) -> int:
-    """Rewrite the baseline from the code as it is now."""
+    """Rewrite the baseline from the code as it is now, unless a function is over hard."""
+    failures = [
+        line for key, values in sorted(scores.items()) for score in values for line in over_hard(key, score, limits)
+    ]
+    if failures:
+        for line in failures:
+            print("FAIL: " + line)
+        print(f"Wrote nothing: split what is over the hard limit {limits.hard} first.")
+        return FAILED
     limits.baseline.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(baseline_from(scores, limits), indent=1, sort_keys=True) + "\n"
     limits.baseline.write_text(text, encoding="utf-8")

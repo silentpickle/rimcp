@@ -1,8 +1,8 @@
 # Settings only. No secrets: those live in secrets.env.
 
 # The complexity ratchet (scripts/complexity.py). Complexity is cyclomatic (lizard); nesting counts control
-# structures inside one another. A function not in the baseline fails over hard and warns over soft or over depth;
-# a function in the baseline may stay or shrink, never grow.
+# structures inside one another. Any function over hard fails, in the baseline or not. A function not in the baseline
+# warns over soft or over depth; a function in the baseline may stay or shrink, never grow.
 [complexity]
 soft = 15
 hard = 20
