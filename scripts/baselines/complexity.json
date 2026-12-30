@@ -11,18 +11,6 @@
    3
   ]
  ],
- "McpProxy/src/main.rs::every_path_argument_of_its_schema_type_fills_the_path": [
-  [
-   8,
-   3
-  ]
- ],
- "McpProxy/src/main.rs::fake_bridge_with_access": [
-  [
-   9,
-   4
-  ]
- ],
  "McpProxy/src/main.rs::path_value": [
   [
    8,
@@ -51,6 +39,18 @@
   [
    7,
    3
+  ]
+ ],
+ "McpProxy/src/tests.rs::every_path_argument_of_its_schema_type_fills_the_path": [
+  [
+   8,
+   3
+  ]
+ ],
+ "McpProxy/src/tests.rs::fake_bridge_with_access": [
+  [
+   9,
+   4
   ]
  ],
  "RiMCP/Source/Bridge/BridgeRouter.cs::BridgeRouter::Handle": [
