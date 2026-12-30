@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::bridge::MAX_HEADER_TEXT;
+use crate::instructions::GUIDE;
 use std::net::TcpListener;
 
 const GOLDEN: &str = include_str!("pins_golden.json");

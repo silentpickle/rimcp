@@ -10,6 +10,8 @@
 )]
 
 use super::*;
+use crate::instructions::{GUIDE, GUIDE_URI};
+use crate::protocol::RESOURCE_NOT_FOUND;
 
 fn disconnected_proxy() -> Proxy {
     Proxy {
