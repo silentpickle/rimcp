@@ -1,4 +1,4 @@
-#nullable disable
+#nullable enable
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -57,10 +57,10 @@ namespace RiMCP.Shared
             }
         }
 
-        private static void WriteCanonical(StringBuilder text, object value)
+        private static void WriteCanonical(StringBuilder text, object? value)
         {
-            Dictionary<string, object> map = value as Dictionary<string, object>;
-            IEnumerable items = value is string ? null : value as IEnumerable;
+            Dictionary<string, object?>? map = value as Dictionary<string, object?>;
+            IEnumerable? items = value is string ? null : value as IEnumerable;
             if (map != null)
             {
                 WriteFields(text, map);
@@ -76,9 +76,9 @@ namespace RiMCP.Shared
             text.Append('\n');
         }
 
-        private static void WriteFields(StringBuilder text, Dictionary<string, object> map)
+        private static void WriteFields(StringBuilder text, Dictionary<string, object?> map)
         {
-            foreach (KeyValuePair<string, object> field in map)
+            foreach (KeyValuePair<string, object?> field in map)
             {
                 text.Append(field.Key).Append('=');
                 WriteCanonical(text, field.Value);
@@ -87,18 +87,18 @@ namespace RiMCP.Shared
 
         private static void WriteItems(StringBuilder text, IEnumerable items)
         {
-            foreach (object item in items)
+            foreach (object? item in items)
             {
                 WriteCanonical(text.Append('['), item);
             }
         }
 
-        public static void Validate(IEnumerable<string> knownHandlerIds)
+        public static void Validate(IEnumerable<string>? knownHandlerIds)
         {
             List<string> errors = new List<string>();
-            HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string?> names = new HashSet<string?>(StringComparer.Ordinal);
             HashSet<string> routes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            HashSet<string> handlers = knownHandlerIds == null
+            var handlers = knownHandlerIds == null
                 ? null
                 : new HashSet<string>(knownHandlerIds, StringComparer.Ordinal);
 
@@ -409,13 +409,8 @@ namespace RiMCP.Shared
 
         private static bool SchemaHasProperty(Dictionary<string, object> schema, string name)
         {
-            object properties;
-            if (schema == null || !schema.TryGetValue("properties", out properties))
-            {
-                return false;
-            }
-            Dictionary<string, object> typed = properties as Dictionary<string, object>;
-            return typed != null && typed.ContainsKey(name);
+            return schema.TryGetValue("properties", out object? properties)
+                && properties is Dictionary<string, object> typed && typed.ContainsKey(name);
         }
     }
 }

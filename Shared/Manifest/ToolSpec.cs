@@ -1,4 +1,4 @@
-#nullable disable
+#nullable enable
 using System.Collections.Generic;
 
 namespace RiMCP.Shared
@@ -6,10 +6,11 @@ namespace RiMCP.Shared
     internal sealed class ToolSpec
     {
         public readonly string HandlerId;
-        // Access group from ToolGroups; null for bridge routes that are always reachable.
-        public readonly string Group;
-        public readonly string Name;
-        public readonly string Description;
+        // Access group from ToolGroups; null for bridge routes that are always reachable. Those have
+        // no name or description either.
+        public readonly string? Group;
+        public readonly string? Name;
+        public readonly string? Description;
         public readonly string Method;
         public readonly string PathTemplate;
         public readonly string[] QueryKeys;
@@ -18,7 +19,7 @@ namespace RiMCP.Shared
         public readonly Dictionary<string, object> Annotations;
         public readonly bool ExposeAsMcp;
 
-        public ToolSpec(string handlerId, string group, string name, string description, string method, string pathTemplate, string[] queryKeys, string[] bodyKeys, Dictionary<string, object> inputSchema, Dictionary<string, object> annotations, bool exposeAsMcp)
+        public ToolSpec(string handlerId, string? group, string? name, string? description, string method, string pathTemplate, string[] queryKeys, string[] bodyKeys, Dictionary<string, object>? inputSchema, Dictionary<string, object>? annotations, bool exposeAsMcp)
         {
             HandlerId = handlerId;
             Group = group;
@@ -26,19 +27,26 @@ namespace RiMCP.Shared
             Description = description;
             Method = method;
             PathTemplate = pathTemplate;
-            QueryKeys = queryKeys ?? new string[0];
-            BodyKeys = bodyKeys ?? new string[0];
+            QueryKeys = queryKeys;
+            BodyKeys = bodyKeys;
             InputSchema = inputSchema ?? new Dictionary<string, object>();
             Annotations = annotations ?? new Dictionary<string, object>();
             ExposeAsMcp = exposeAsMcp;
         }
 
-        public bool ReadsOnly
+        // The name of one of ToolManifest.McpTools.
+        public string McpName
         {
-            get { return Annotations.TryGetValue(ToolManifest.ReadOnlyHint, out object hint) && hint is true; }
+            // ToolManifest.Validate refuses a manifest with an unnamed MCP tool.
+            get { return Name!; }
         }
 
-        public Dictionary<string, object> ToDto()
+        public bool ReadsOnly
+        {
+            get { return Annotations.TryGetValue(ToolManifest.ReadOnlyHint, out object? hint) && hint is true; }
+        }
+
+        public Dictionary<string, object?> ToDto()
         {
             return J(
                 F("handlerId", HandlerId),
@@ -54,15 +62,15 @@ namespace RiMCP.Shared
                 F("exposeAsMcp", ExposeAsMcp));
         }
 
-        private static KeyValuePair<string, object> F(string name, object value)
+        private static KeyValuePair<string, object?> F(string name, object? value)
         {
-            return new KeyValuePair<string, object>(name, value);
+            return new KeyValuePair<string, object?>(name, value);
         }
 
-        private static Dictionary<string, object> J(params KeyValuePair<string, object>[] fields)
+        private static Dictionary<string, object?> J(params KeyValuePair<string, object?>[] fields)
         {
-            Dictionary<string, object> dto = new Dictionary<string, object>();
-            foreach (KeyValuePair<string, object> field in fields)
+            Dictionary<string, object?> dto = new Dictionary<string, object?>();
+            foreach (KeyValuePair<string, object?> field in fields)
             {
                 dto[field.Key] = field.Value;
             }

@@ -384,9 +384,6 @@
  "Shared/Manifest/ToolManifest.Schema.cs": {
   "CA1825": 1
  },
- "Shared/Manifest/ToolSpec.cs": {
-  "CA1825": 2
- },
  "Shared/ToolManifest.cs": {
   "CA1825": 5,
   "CA1861": 8

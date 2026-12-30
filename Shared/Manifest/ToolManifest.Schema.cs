@@ -1,4 +1,4 @@
-#nullable disable
+#nullable enable
 using System.Collections.Generic;
 using System.Linq;
 
@@ -71,7 +71,7 @@ namespace RiMCP.Shared
 
         private static Dictionary<string, object> Input(params ToolProperty[] properties)
         {
-            return Input(null, properties);
+            return Input(new string[0], properties);
         }
 
         private static Dictionary<string, object> Required(ToolProperty requiredProperty, params ToolProperty[] optionalProperties)
@@ -106,7 +106,7 @@ namespace RiMCP.Shared
             {
                 props[property.Name] = property.Schema;
             }
-            return ObjectSchema(props, required ?? new string[0]);
+            return ObjectSchema(props, required);
         }
 
         private static Dictionary<string, object> ObjectSchema(Dictionary<string, object> properties, params string[] required)
