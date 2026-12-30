@@ -19,7 +19,6 @@ internal static partial class Program
     private const string PinGoldenFile = "DecisionPins.txt";
     private const string PinRecordVariable = "RIMCP_RECORD_DP";
     private const int HttpDone = 200;
-    private static readonly char[] PinColumns = { '\t' };
     private const string SettingsService = "RiMCP.Command.GameSettingsCommandService";
     private const string PinTellerNow = "DPTellerNow";
     private const string PinTellerNext = "DPTellerNext";
@@ -36,36 +35,23 @@ internal static partial class Program
 
     private static void RegisterDecisionPinChecks()
     {
-        Test("DP1_settings_refused", () => ComparePins("settings refused", SettingsPins(SettingsRefusals)));
-        Test("DP2_settings_applied", () => ComparePins("settings applied", SettingsPins(SettingsChanges)));
+        Test("DP1_settings_refused", () => CompareDecisionPins("settings refused", SettingsPins(SettingsRefusals)));
+        Test("DP2_settings_applied", () => CompareDecisionPins("settings applied", SettingsPins(SettingsChanges)));
         Test("DP3_settings_saved", CheckSettingsSaver);
-        Test("DP4_questions_asked", () => ComparePins("question asked", QuestionPins(QuestionsAsked())));
-        Test("DP5_questions_answered", () => ComparePins("question answered", QuestionPins(QuestionsAnswered())));
-        Test("DP6_buttons_pressed", () => ComparePins("button pressed", QuestionPins(ButtonsPressed())));
-        Test("DP7_waits_ended", () => ComparePins("wait ended", QuestionPins(WaitsEnded())));
+        Test("DP4_questions_asked", () => CompareDecisionPins("question asked", QuestionPins(QuestionsAsked())));
+        Test("DP5_questions_answered", () => CompareDecisionPins("question answered", QuestionPins(QuestionsAnswered())));
+        Test("DP6_buttons_pressed", () => CompareDecisionPins("button pressed", QuestionPins(ButtonsPressed())));
+        Test("DP7_waits_ended", () => CompareDecisionPins("wait ended", QuestionPins(WaitsEnded())));
         Test("DP8_questions_counted", CheckQuestionsCounted);
-        Test("DP9_quest_refused", () => ComparePins("quest refused", QuestPins(QuestsRefused())));
-        Test("DP10_quest_accepted", () => ComparePins("quest accepted", QuestPins(QuestsAccepted())));
-        Test("DP11_favor_asked", () => ComparePins("favor asked", QuestPins(FavorsAsked())));
+        Test("DP9_quest_refused", () => CompareDecisionPins("quest refused", QuestPins(QuestsRefused())));
+        Test("DP10_quest_accepted", () => CompareDecisionPins("quest accepted", QuestPins(QuestsAccepted())));
+        Test("DP11_favor_asked", () => CompareDecisionPins("favor asked", QuestPins(FavorsAsked())));
         Test("DP12_quest_rule", CheckQuestRule);
     }
 
-    // Each case of a family must read as its line of the golden does, and the golden has no other line of that family.
-    private static void ComparePins(string family, Dictionary<string, string> cases)
+    private static void CompareDecisionPins(string family, Dictionary<string, string> cases)
     {
-        string path = Path.Combine(Path.GetDirectoryName(IdeoGoldenPath()), PinGoldenFile);
-        Dictionary<string, string> golden = File.Exists(path)
-            ? File.ReadAllLines(path).Select(line => line.Split(PinColumns, 2)).ToDictionary(parts => parts[0], parts => parts[1])
-            : new Dictionary<string, string>();
-        string start = family + ": ";
-        Dictionary<string, string> actual = cases.ToDictionary(pair => start + pair.Key, pair => pair.Value.Replace("\n", "\\n"));
-        if (Environment.GetEnvironmentVariable(PinRecordVariable) == "1")
-        {
-            IEnumerable<KeyValuePair<string, string>> kept = golden.Where(pair => !pair.Key.StartsWith(start, StringComparison.Ordinal)).Concat(actual);
-            File.WriteAllLines(path, kept.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "\t" + pair.Value));
-            return;
-        }
-        CompareGolden(family, golden.Where(pair => pair.Key.StartsWith(start, StringComparison.Ordinal)).ToDictionary(pair => pair.Key, pair => pair.Value), actual);
+        ComparePins(Path.Combine(Path.GetDirectoryName(IdeoGoldenPath()), PinGoldenFile), PinRecordVariable, family + ": ", cases);
     }
 
     // The call's reply without the load's own id, or its refusal, then its entry in the agents' log.

@@ -28,6 +28,16 @@ namespace RiMCP.Command
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly Dictionary<string, FieldInfo> fieldCache = new Dictionary<string, FieldInfo>();
 
+        private static readonly PagePrint[] pagePrints =
+        {
+            PagePrint.For<Page_SelectStoryteller>(AddStoryteller),
+            PagePrint.For<Page_CreateWorldParams>(AddWorld),
+            PagePrint.For<Page_SelectStartingSite>(AddSite),
+            PagePrint.For<Page_ChooseIdeoPreset>(AddIdeoligion),
+            PagePrint.For<Page_ConfigureIdeo>(AddCustomIdeoligion),
+            PagePrint.For<Page_ConfigureStartingPawns>(AddPawns)
+        };
+
         private static int revision;
         private static string recorded;
         private static bool lastChangeExternal;
@@ -233,66 +243,101 @@ namespace RiMCP.Command
                 return "none";
             }
             List<string> parts = new List<string> { StageOf(page), RuntimeHelpers.GetHashCode(page).ToString() };
-            GameInitData init = Current.Game == null ? null : Current.Game.InitData;
+            AddPage(page, Current.Game == null ? null : Current.Game.InitData, parts);
+            return string.Join("|", parts.ToArray());
+        }
+
+        private static void AddPage(Page page, GameInitData init, List<string> parts)
+        {
+            PagePrint print = pagePrints.FirstOrDefault(each => each.Covers(page));
+            if (print == null)
+            {
+                return;
+            }
             try
             {
-                if (page is Page_SelectStoryteller)
-                {
-                    parts.Add(Name(Get(page, "storyteller")));
-                    parts.Add(Name(Get(page, "difficulty")));
-                    parts.Add(init == null ? "-" : init.permadeathChosen + "/" + init.permadeath);
-                    // The custom panel's values, which the player edits on this screen.
-                    Difficulty values = Get(page, "difficultyValues") as Difficulty;
-                    if (values != null)
-                    {
-                        parts.Add(string.Join(",", DifficultySettings.All.Select(setting => setting.Toggle ? setting.ReadToggle(values).ToString() : setting.Read(values).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)).ToArray()));
-                        parts.Add(ModsConfig.AnomalyActive && values.AnomalyPlaystyleDef != null ? values.AnomalyPlaystyleDef.defName : "-");
-                    }
-                }
-                else if (page is Page_CreateWorldParams)
-                {
-                    foreach (string field in new[] { "seedString", "planetCoverage", "rainfall", "temperature", "population", "landmarkDensity", "pollution" })
-                    {
-                        parts.Add(Convert.ToString(Get(page, field)));
-                    }
-                    List<FactionDef> factions = Get(page, "factions") as List<FactionDef>;
-                    parts.Add(factions == null ? "-" : string.Join(",", factions.Select(def => def.defName).ToArray()));
-                }
-                else if (page is Page_SelectStartingSite)
-                {
-                    parts.Add(Find.WorldInterface == null ? "-" : Find.WorldInterface.SelectedTile.ToString());
-                    parts.Add(init == null ? "-" : init.mapSize + "/" + init.startingSeason);
-                }
-                else if (page is Page_ChooseIdeoPreset)
-                {
-                    parts.Add(Convert.ToString(Get(page, "presetSelection")));
-                    parts.Add(Name(Get(page, "selectedIdeo")));
-                    parts.Add(Name(Get(page, "selectedStructure")));
-                }
-                else if (page is Page_ConfigureIdeo)
-                {
-                    parts.Add(IdeoEditor.Fingerprint(((Page_ConfigureIdeo)page).ideo));
-                    parts.Add(Find.WindowStack.IsOpen(typeof(Dialog_ChooseMemes)).ToString());
-                }
-                else if (page is Page_ConfigureStartingPawns && init != null)
-                {
-                    parts.Add(init.startingPawnCount.ToString());
-                    parts.AddRange(init.startingAndOptionalPawns.Select(pawn => pawn == null ? "-" : pawn.ThingID + ":" + pawn.Name));
-                    if (ModsConfig.BiotechActive)
-                    {
-                        for (int slot = 0; slot < init.startingAndOptionalPawns.Count; slot++)
-                        {
-                            PawnGenerationRequest request = StartingPawnUtility.GetGenerationRequest(slot);
-                            parts.Add(request.AllowedDevelopmentalStages + "/" + (request.ForcedXenotype == null ? "-" : request.ForcedXenotype.defName) + "/" + (request.AllowedXenotypes == null ? "-" : request.AllowedXenotypes.Count.ToString()));
-                        }
-                    }
-                }
+                print.Add(page, init, parts);
             }
             catch (CommandException)
             {
                 parts.Add("unreadable");
             }
-            return string.Join("|", parts.ToArray());
+        }
+
+        // What one kind of screen adds to the fingerprint. It covers a mod's subclass of the screen too.
+        private sealed class PagePrint
+        {
+            public Func<Page, bool> Covers;
+            public Action<Page, GameInitData, List<string>> Add;
+
+            public static PagePrint For<T>(Action<T, GameInitData, List<string>> add) where T : Page
+            {
+                return new PagePrint { Covers = page => page is T, Add = (page, init, parts) => add((T)page, init, parts) };
+            }
+        }
+
+        private static void AddStoryteller(Page_SelectStoryteller page, GameInitData init, List<string> parts)
+        {
+            parts.Add(Name(Get(page, "storyteller")));
+            parts.Add(Name(Get(page, "difficulty")));
+            parts.Add(init == null ? "-" : init.permadeathChosen + "/" + init.permadeath);
+            // The custom panel's values, which the player edits on this screen.
+            Difficulty values = Get(page, "difficultyValues") as Difficulty;
+            if (values == null)
+            {
+                return;
+            }
+            parts.Add(string.Join(",", DifficultySettings.All.Select(setting => setting.Toggle ? setting.ReadToggle(values).ToString() : setting.Read(values).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture)).ToArray()));
+            parts.Add(ModsConfig.AnomalyActive && values.AnomalyPlaystyleDef != null ? values.AnomalyPlaystyleDef.defName : "-");
+        }
+
+        private static void AddWorld(Page_CreateWorldParams page, GameInitData init, List<string> parts)
+        {
+            foreach (string field in new[] { "seedString", "planetCoverage", "rainfall", "temperature", "population", "landmarkDensity", "pollution" })
+            {
+                parts.Add(Convert.ToString(Get(page, field)));
+            }
+            List<FactionDef> factions = Get(page, "factions") as List<FactionDef>;
+            parts.Add(factions == null ? "-" : string.Join(",", factions.Select(def => def.defName).ToArray()));
+        }
+
+        private static void AddSite(Page_SelectStartingSite page, GameInitData init, List<string> parts)
+        {
+            parts.Add(Find.WorldInterface == null ? "-" : Find.WorldInterface.SelectedTile.ToString());
+            parts.Add(init == null ? "-" : init.mapSize + "/" + init.startingSeason);
+        }
+
+        private static void AddIdeoligion(Page_ChooseIdeoPreset page, GameInitData init, List<string> parts)
+        {
+            parts.Add(Convert.ToString(Get(page, "presetSelection")));
+            parts.Add(Name(Get(page, "selectedIdeo")));
+            parts.Add(Name(Get(page, "selectedStructure")));
+        }
+
+        private static void AddCustomIdeoligion(Page_ConfigureIdeo page, GameInitData init, List<string> parts)
+        {
+            parts.Add(IdeoEditor.Fingerprint(page.ideo));
+            parts.Add(Find.WindowStack.IsOpen(typeof(Dialog_ChooseMemes)).ToString());
+        }
+
+        private static void AddPawns(Page_ConfigureStartingPawns page, GameInitData init, List<string> parts)
+        {
+            if (init == null)
+            {
+                return;
+            }
+            parts.Add(init.startingPawnCount.ToString());
+            parts.AddRange(init.startingAndOptionalPawns.Select(pawn => pawn == null ? "-" : pawn.ThingID + ":" + pawn.Name));
+            if (ModsConfig.BiotechActive)
+            {
+                parts.AddRange(Enumerable.Range(0, init.startingAndOptionalPawns.Count).Select(RequestPrint));
+            }
+        }
+
+        private static string RequestPrint(int slot)
+        {
+            PawnGenerationRequest request = StartingPawnUtility.GetGenerationRequest(slot);
+            return request.AllowedDevelopmentalStages + "/" + (request.ForcedXenotype == null ? "-" : request.ForcedXenotype.defName) + "/" + (request.AllowedXenotypes == null ? "-" : request.AllowedXenotypes.Count.ToString());
         }
 
         private static string Name(object def)

@@ -139,7 +139,7 @@
  "RiMCP/Source/Command/SetupCommandService.Pawns.cs": {
   "CA1305": 1,
   "CA1812": 4,
-  "CA1825": 9,
+  "CA1825": 8,
   "CA1859": 2,
   "CA1861": 1
  },

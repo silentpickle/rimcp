@@ -22,46 +22,62 @@ namespace RiMCP.Command
             PawnsBody body = CommandUtil.ReadBody<PawnsBody>(request);
             AgentLog.Expect("Set the starting colonists", "Set the starting colonists");
             string requestId = CommandUtil.ValidateRequestId(body.RequestId);
-            return SessionCommandService.Begin(request, "set_starting_pawns", requestId, () =>
+            return SessionCommandService.Begin(request, "set_starting_pawns", requestId, () => PreparePawns(body), Fingerprint(body));
+        }
+
+        // Checks the whole request against the open screen before anything changes.
+        private static Func<Operation, IEnumerable<string>> PreparePawns(PawnsBody body)
+        {
+            SetupController.Require<Page_ConfigureStartingPawns>(SetupController.Pawns);
+            SetupController.RequireRevision(body.ExpectedRevision);
+            int count = Find.GameInitData.startingAndOptionalPawns.Count;
+            List<Reroll> rerolls = (body.Rerolls ?? new RerollEntry[0]).Select(entry => ParseReroll(entry, count)).ToList();
+            NameEntry[] names = body.Names ?? new NameEntry[0];
+            RequireNames(names, count);
+            int[] order = body.Order;
+            RequireOrder(order, count);
+            List<Preference> preferences = (body.Preferences ?? new PreferenceEntry[0]).Select(entry => ParsePreference(entry, count)).ToList();
+            if (rerolls.Count == 0 && preferences.Count == 0 && order == null && names.Length == 0)
             {
-                SetupController.Require<Page_ConfigureStartingPawns>(SetupController.Pawns);
-                SetupController.RequireRevision(body.ExpectedRevision);
-                int count = Find.GameInitData.startingAndOptionalPawns.Count;
-                List<Reroll> rerolls = new List<Reroll>();
-                foreach (RerollEntry entry in body.Rerolls ?? new RerollEntry[0])
-                {
-                    if (entry == null || !entry.Slot.HasValue || entry.Slot.Value < 0 || entry.Slot.Value >= count)
-                    {
-                        throw new CommandException(HttpStatus.BadRequest, "Each reroll needs a slot from 0 to " + (count - 1) + ".");
-                    }
-                    rerolls.Add(new Reroll
-                    {
-                        Slot = entry.Slot.Value,
-                        Criteria = Criteria(entry),
-                        MaxAttempts = Math.Max(1, Math.Min(MaxRerollAttempts, entry.MaxAttempts ?? DefaultRerollAttempts))
-                    });
-                }
-                foreach (NameEntry name in body.Names ?? new NameEntry[0])
-                {
-                    if (name == null || !name.Slot.HasValue || name.Slot.Value < 0 || name.Slot.Value >= count || string.IsNullOrWhiteSpace(name.First) || string.IsNullOrWhiteSpace(name.Last))
-                    {
-                        throw new CommandException(HttpStatus.BadRequest, "Each name needs a slot from 0 to " + (count - 1) + ", first, and last.");
-                    }
-                }
-                int[] order = body.Order;
-                if (order != null && (order.Length != count || order.Distinct().Count() != count || order.Any(slot => slot < 0 || slot >= count)))
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'order' lists every slot from 0 to " + (count - 1) + " once, in the new order; the first " + Find.GameInitData.startingPawnCount + " start.");
-                }
-                List<Preference> preferences = (body.Preferences ?? new PreferenceEntry[0]).Select(entry => ParsePreference(entry, count)).ToList();
-                if (rerolls.Count == 0 && preferences.Count == 0 && order == null && (body.Names == null || body.Names.Length == 0))
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Give order, preferences, rerolls, or names.");
-                }
-                int own = SetupController.Revision;
-                NameEntry[] names = body.Names ?? new NameEntry[0];
-                return operation => Rerolls(operation, order, preferences, rerolls, names, own);
-            }, Fingerprint(body));
+                throw new CommandException(HttpStatus.BadRequest, "Give order, preferences, rerolls, or names.");
+            }
+            int own = SetupController.Revision;
+            return operation => Rerolls(operation, order, preferences, rerolls, names, own);
+        }
+
+        private static bool IsSlot(int? slot, int count)
+        {
+            return slot.HasValue && slot.Value >= 0 && slot.Value < count;
+        }
+
+        private static Reroll ParseReroll(RerollEntry entry, int count)
+        {
+            if (entry == null || !IsSlot(entry.Slot, count))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Each reroll needs a slot from 0 to " + (count - 1) + ".");
+            }
+            return new Reroll
+            {
+                Slot = entry.Slot.Value,
+                Criteria = Criteria(entry),
+                MaxAttempts = Math.Max(1, Math.Min(MaxRerollAttempts, entry.MaxAttempts ?? DefaultRerollAttempts))
+            };
+        }
+
+        private static void RequireNames(NameEntry[] names, int count)
+        {
+            if (names.Any(name => name == null || !IsSlot(name.Slot, count) || string.IsNullOrWhiteSpace(name.First) || string.IsNullOrWhiteSpace(name.Last)))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Each name needs a slot from 0 to " + (count - 1) + ", first, and last.");
+            }
+        }
+
+        private static void RequireOrder(int[] order, int count)
+        {
+            if (order != null && (order.Length != count || order.Distinct().Count() != count || order.Any(slot => !IsSlot(slot, count))))
+            {
+                throw new CommandException(HttpStatus.BadRequest, "Field 'order' lists every slot from 0 to " + (count - 1) + " once, in the new order; the first " + Find.GameInitData.startingPawnCount + " start.");
+            }
         }
 
         private sealed class Reroll

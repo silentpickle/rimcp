@@ -67,67 +67,89 @@ namespace RiMCP.Command
         // its control would set it. Checked in full before the screen changes.
         private static Difficulty CustomDifficulty(Page_SelectStoryteller page, CustomBody custom)
         {
-            DifficultyDef current = SetupController.Get(page, "difficulty") as DifficultyDef;
-            Difficulty values;
-            if (custom != null && !string.IsNullOrWhiteSpace(custom.Base))
+            Difficulty values = StartingValues(page, custom == null ? null : custom.Base);
+            List<SettingEntry> entries = CheckedEntries(custom);
+            foreach (DifficultySetting setting in DifficultySettings.All)
             {
-                DifficultyDef preset = DefDatabase<DifficultyDef>.AllDefs.FirstOrDefault(def => !def.isCustom && string.Equals(def.defName, custom.Base.Trim(), StringComparison.OrdinalIgnoreCase));
-                if (preset == null)
+                SettingEntry entry = entries.FirstOrDefault(candidate => string.Equals(candidate.Setting.Trim(), setting.Name, StringComparison.OrdinalIgnoreCase));
+                if (entry != null)
                 {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'custom.base' must be a preset: " + string.Join(", ", DefDatabase<DifficultyDef>.AllDefs.Where(def => !def.isCustom).Select(def => def.defName).ToArray()) + ".");
+                    ApplyEntry(setting, entry, values);
                 }
-                values = new Difficulty(preset);
             }
-            else if (current != null && current.isCustom)
+            return values;
+        }
+
+        private static Difficulty StartingValues(Page_SelectStoryteller page, string presetName)
+        {
+            DifficultyDef current = SetupController.Get(page, "difficulty") as DifficultyDef;
+            if (!string.IsNullOrWhiteSpace(presetName))
             {
-                values = DifficultySettings.Copy((Difficulty)SetupController.Get(page, "difficultyValues"));
+                return new Difficulty(PresetNamed(presetName.Trim()));
             }
-            else
+            return current != null && current.isCustom
+                ? DifficultySettings.Copy((Difficulty)SetupController.Get(page, "difficultyValues"))
+                : new Difficulty(DifficultyDefOf.Rough);
+        }
+
+        private static DifficultyDef PresetNamed(string name)
+        {
+            List<DifficultyDef> presets = DefDatabase<DifficultyDef>.AllDefs.Where(def => !def.isCustom).ToList();
+            DifficultyDef preset = presets.FirstOrDefault(def => string.Equals(def.defName, name, StringComparison.OrdinalIgnoreCase));
+            if (preset == null)
             {
-                values = new Difficulty(DifficultyDefOf.Rough);
+                throw new CommandException(HttpStatus.BadRequest, "Field 'custom.base' must be a preset: " + string.Join(", ", presets.Select(def => def.defName).ToArray()) + ".");
             }
+            return preset;
+        }
+
+        // The settings asked for, each known and named once.
+        private static List<SettingEntry> CheckedEntries(CustomBody custom)
+        {
             List<SettingEntry> entries = (custom == null || custom.Settings == null ? new SettingEntry[0] : custom.Settings).ToList();
             if (entries.Any(entry => entry == null) || entries.Select(entry => (entry.Setting ?? "").Trim().ToLowerInvariant()).Distinct().Count() != entries.Count)
             {
                 throw new CommandException(HttpStatus.BadRequest, "Field 'custom.settings' names each setting once.");
             }
-            foreach (SettingEntry entry in entries)
+            SettingEntry unknown = entries.FirstOrDefault(entry => DifficultySettings.Named(entry.Setting) == null);
+            if (unknown != null)
             {
-                if (DifficultySettings.Named(entry.Setting) == null)
-                {
-                    throw new CommandException(HttpStatus.BadRequest, "Field 'custom.settings' has an unknown setting: " + entry.Setting + "; get_setup lists them.");
-                }
+                throw new CommandException(HttpStatus.BadRequest, "Field 'custom.settings' has an unknown setting: " + unknown.Setting + "; get_setup lists them.");
             }
-            foreach (DifficultySetting setting in DifficultySettings.All)
+            return entries;
+        }
+
+        private static void ApplyEntry(DifficultySetting setting, SettingEntry entry, Difficulty values)
+        {
+            string unavailable = setting.Unavailable(values);
+            if (unavailable != null)
             {
-                SettingEntry entry = entries.FirstOrDefault(candidate => string.Equals(candidate.Setting.Trim(), setting.Name, StringComparison.OrdinalIgnoreCase));
-                if (entry == null)
-                {
-                    continue;
-                }
-                string unavailable = setting.Unavailable(values);
-                if (unavailable != null)
-                {
-                    throw new CommandException(HttpStatus.Conflict, "The custom difficulty panel does not offer " + setting.Name + " now: " + unavailable + ".");
-                }
-                if (setting.Toggle)
-                {
-                    if (!entry.Enabled.HasValue || entry.Value.HasValue)
-                    {
-                        throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a checkbox; give enabled: true or false.");
-                    }
-                    setting.WriteToggle(values, entry.Enabled.Value);
-                }
-                else
-                {
-                    if (!entry.Value.HasValue || entry.Enabled.HasValue || float.IsNaN(entry.Value.Value) || entry.Value.Value < setting.Min || entry.Value.Value > setting.Max)
-                    {
-                        throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a slider; give value from " + setting.Min + " to " + setting.Max + " in steps of " + setting.Step + ".");
-                    }
-                    setting.Write(values, entry.Value.Value);
-                }
+                throw new CommandException(HttpStatus.Conflict, "The custom difficulty panel does not offer " + setting.Name + " now: " + unavailable + ".");
             }
-            return values;
+            if (setting.Toggle)
+            {
+                ApplyToggle(setting, entry, values);
+                return;
+            }
+            ApplySlider(setting, entry, values);
+        }
+
+        private static void ApplyToggle(DifficultySetting setting, SettingEntry entry, Difficulty values)
+        {
+            if (!entry.Enabled.HasValue || entry.Value.HasValue)
+            {
+                throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a checkbox; give enabled: true or false.");
+            }
+            setting.WriteToggle(values, entry.Enabled.Value);
+        }
+
+        private static void ApplySlider(DifficultySetting setting, SettingEntry entry, Difficulty values)
+        {
+            if (!entry.Value.HasValue || entry.Enabled.HasValue || float.IsNaN(entry.Value.Value) || entry.Value.Value < setting.Min || entry.Value.Value > setting.Max)
+            {
+                throw new CommandException(HttpStatus.BadRequest, setting.Name + " is a slider; give value from " + setting.Min + " to " + setting.Max + " in steps of " + setting.Step + ".");
+            }
+            setting.Write(values, entry.Value.Value);
         }
 
         private static DifficultyDef CustomDifficultyDef()

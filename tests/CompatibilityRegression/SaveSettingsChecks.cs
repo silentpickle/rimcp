@@ -372,6 +372,27 @@ internal static partial class Program
         return result;
     }
 
+    private static readonly char[] PinColumn = { '\t' };
+    private const int PinColumns = 2;
+
+    // Every line of a pin file that starts so has its case, and every case its line ("case<TAB>output"). With the record
+    // variable at 1, the cases replace those lines instead.
+    private static void ComparePins(string path, string recordVariable, string start, Dictionary<string, string> cases)
+    {
+        Dictionary<string, string> all = File.Exists(path)
+            ? File.ReadAllLines(path).Select(line => line.Split(PinColumn, PinColumns)).ToDictionary(parts => parts[0], parts => parts[1])
+            : new Dictionary<string, string>();
+        Dictionary<string, string> golden = all.Where(pair => pair.Key.StartsWith(start, StringComparison.Ordinal)).ToDictionary(pair => pair.Key, pair => pair.Value);
+        Dictionary<string, string> actual = cases.ToDictionary(pair => start + pair.Key, pair => pair.Value.Replace("\n", "\\n"));
+        if (Environment.GetEnvironmentVariable(recordVariable) != "1")
+        {
+            CompareGolden(start + "pins", golden, actual);
+            return;
+        }
+        IEnumerable<KeyValuePair<string, string>> kept = all.Where(pair => !golden.ContainsKey(pair.Key)).Concat(actual);
+        File.WriteAllLines(path, kept.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key + "\t" + pair.Value).ToArray());
+    }
+
     // Every case's text must equal today's; a missing or different one fails, listing all of them.
     private static void CompareGolden(string what, Dictionary<string, string> golden, Dictionary<string, string> actual)
     {
