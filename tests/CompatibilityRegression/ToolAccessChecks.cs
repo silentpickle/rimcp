@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Verse;
@@ -19,6 +20,7 @@ internal static partial class Program
     {
         Test("disabled groups are refused, and the access endpoint stays reachable", CheckAccessEnforcement);
         Test("single tools turn on or off as exceptions to their group, and settle back into presets", CheckToolAccess);
+        Test("TM2_missing_lists", CheckSettingsWithoutLists);
     }
 
     private static void RegisterTimeRevocationChecks()
@@ -126,6 +128,38 @@ internal static partial class Program
         finally
         {
             SetAccess("full", AllGroups());
+        }
+    }
+
+    // Settings saved before there were tool exceptions have no node for either list.
+    private static void CheckSettingsWithoutLists()
+    {
+        const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        Type settingsType = mod.GetType("RiMCP.Settings.RiMCPSettings", true);
+        ModSettings settings = (ModSettings)Activator.CreateInstance(settingsType);
+        LoadSettings(settings, "<accessPreset>custom</accessPreset><customGroups><li>observe</li></customGroups>");
+        settingsType.GetMethod("EnsureAccess", Members).Invoke(settings, null);
+        Func<string, List<string>> list = field => (List<string>)settingsType.GetField(field).GetValue(settings);
+        Check(list("CustomGroups").Single() == "observe", "the saved groups are kept: " + string.Join(", ", list("CustomGroups")));
+        Check(list("ToolsOn").Count == 0 && list("ToolsOff").Count == 0, "tool exceptions that were never saved are none");
+        LoadSettings(settings, "<allowColonyChanges>False</allowColonyChanges>");
+        settingsType.GetMethod("EnsureAccess", Members).Invoke(settings, null);
+        Check((string)settingsType.GetField("AccessPreset").GetValue(settings) == "readOnly" && list("CustomGroups").Count == 0, "settings from before presets migrate, with no groups of their own");
+    }
+
+    private static void LoadSettings(ModSettings settings, string nodes)
+    {
+        string path = Path.GetTempFileName();
+        File.WriteAllText(path, "<SettingsBlock>" + nodes + "</SettingsBlock>");
+        try
+        {
+            Scribe.loader.InitLoading(path);
+            settings.ExposeData();
+        }
+        finally
+        {
+            Scribe.loader.ForceStop();
+            File.Delete(path);
         }
     }
 
