@@ -180,7 +180,9 @@ internal static partial class Program
             return e.GetType().GetField("StatusCode").GetValue(e) + " " + e.Message;
         }
         string json = (string)response.GetType().GetField("Body").GetValue(response);
-        string data = json.Substring(json.IndexOf(DataField, StringComparison.Ordinal) + DataField.Length).TrimEnd('}');
+        // data is the reply's last field, so what follows it is the reply's own closing brace.
+        int start = json.IndexOf(DataField, StringComparison.Ordinal) + DataField.Length;
+        string data = json.Substring(start, json.Length - start - 1);
         return response.GetType().GetField("Changed").GetValue(response) + " " + data;
     }
 
@@ -221,13 +223,14 @@ internal static partial class Program
             Pawn deer = game.Sight.Deer;
             owners.Candidates.Add(deer);
             const string Named = "\"building\":{\"ids\":{\"id\":\"Spot7001\",\"loadId\":\"Thing_Spot7001\"},\"def\":{\"defName\":\"Spot\",\"label\":\"Spot\"},\"label\":\"Spot\"},";
-            const string Owned = "{" + Named + "\"owners\":[{\"ids\":{\"id\":\"RegressionCreature5102\",\"loadId\":\"Thing_RegressionCreature5102\"},\"name\":\"Deer\",\"label\":\"Deer\"}],\"slots\":2";
-            const string Empty = "{" + Named + "\"owners\":[],\"slots\":2";
-            CheckGolden(AssignReply(spot, deer), "True " + Owned, "assigned");
-            CheckGolden(AssignReply(spot, deer), "False " + Owned + ",\"alreadySatisfied\":\"Deer already owns Spot.\"", "assigned again");
-            const string Lost = ",\"unassigned\":[{\"ids\":{\"id\":\"RegressionCreature5102\",\"loadId\":\"Thing_RegressionCreature5102\"},\"name\":\"Deer\",\"label\":\"Deer\"}]";
-            CheckGolden(AssignReply(spot, deer, "unassign"), "True " + Empty + Lost, "unassigned");
-            CheckGolden(AssignReply(spot, deer, "unassign"), "False " + Empty + ",\"alreadySatisfied\":\"Deer does not own Spot.\"", "unassigned again");
+            const string DeerRow = "{\"id\":\"RegressionCreature5102\",\"name\":\"Deer\"}";
+            const string Owned = "{" + Named + "\"ownership\":{\"owners\":[" + DeerRow + "],\"slots\":2,\"freeSlots\":1}";
+            const string Empty = "{" + Named + "\"ownership\":{\"slots\":2,\"freeSlots\":2}";
+            CheckGolden(AssignReply(spot, deer), "True " + Owned + "}", "assigned");
+            CheckGolden(AssignReply(spot, deer), "False " + Owned + ",\"alreadySatisfied\":\"Deer already owns Spot.\"}", "assigned again");
+            const string Lost = ",\"unassigned\":[" + DeerRow + "]";
+            CheckGolden(AssignReply(spot, deer, "unassign"), "True " + Empty + Lost + "}", "unassigned");
+            CheckGolden(AssignReply(spot, deer, "unassign"), "False " + Empty + ",\"alreadySatisfied\":\"Deer does not own Spot.\"}", "unassigned again");
         });
     }
     // A new bed takes the place of the old one; a meditation spot is owned beside it.

@@ -8,6 +8,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
+from typing import TypedDict
 import urllib.request
 
 
@@ -19,7 +20,48 @@ TARGETS = {
 }
 
 
-def native_rid():  # noqa: ANN201, D103
+class CommandOptions(TypedDict):
+    """What every cargo and rustc call here shares."""
+
+    cwd: Path
+    env: dict[str, str]
+    check: bool
+
+
+class Package(TypedDict):
+    """A crate in `cargo metadata`, as far as the notices read it."""
+
+    name: str
+    version: str
+    id: str
+    source: str | None
+    manifest_path: str
+    license: str | None
+    license_file: str | None
+    repository: str | None
+
+
+class Node(TypedDict):
+    """A crate the build resolved to."""
+
+    id: str
+
+
+class Resolve(TypedDict):
+    """The crates the build resolved to."""
+
+    nodes: list[Node]
+
+
+class Metadata(TypedDict):
+    """What `cargo metadata` prints, as far as this script reads it."""
+
+    packages: list[Package]
+    resolve: Resolve
+    target_directory: str
+
+
+def native_rid() -> str:  # noqa: D103
     system = {"Windows": "win", "Linux": "linux", "Darwin": "osx"}.get(platform.system())
     architecture = {"AMD64": "x64", "x86_64": "x64", "arm64": "arm64", "aarch64": "arm64"}.get(platform.machine())
     rid = f"{system}-{architecture}"
@@ -28,7 +70,7 @@ def native_rid():  # noqa: ANN201, D103
     return rid
 
 
-def ensure_target(target, command_options):  # noqa: ANN001, ANN201
+def ensure_target(target: str, command_options: CommandOptions) -> None:
     """Install the Rust target with rustup, or accept a toolchain that already builds for it natively."""
     if shutil.which("rustup") is not None:
         subprocess.run(["rustup", "target", "add", target], **command_options)  # noqa: PLW1510, S603, S607
@@ -41,7 +83,7 @@ def ensure_target(target, command_options):  # noqa: ANN001, ANN201
         )
 
 
-def dependency_notices(metadata, rust_version):  # noqa: ANN001, ANN201, D103
+def dependency_notices(metadata: Metadata, rust_version: str) -> str:  # noqa: D103
     parts = [f"Rust {rust_version} standard library (MIT OR Apache-2.0)"]
     for name in ("LICENSE-MIT", "LICENSE-APACHE"):
         url = f"https://raw.githubusercontent.com/rust-lang/rust/{rust_version}/{name}"
@@ -55,21 +97,22 @@ def dependency_notices(metadata, rust_version):  # noqa: ANN001, ANN201, D103
         parts.append(
             f"{package['name']} {package['version']}\n{package['license'] or ''}\n{package['repository'] or ''}"
         )
-        files = set()
+        files: set[Path] = set()
         for child in directory.iterdir():
             if child.name.lower().startswith(("license", "copying", "notice")):
                 if child.is_file():
                     files.add(child)
                 elif child.is_dir():
                     files.update(path for path in child.rglob("*") if path.is_file())
-        if package.get("license_file"):
-            files.add(directory / package["license_file"])
+        license_file = package.get("license_file")
+        if license_file:
+            files.add(directory / license_file)
         for path in sorted(files):
             parts.append(f"{path.relative_to(directory)}\n{path.read_text(encoding='utf-8')}")  # noqa: PERF401
     return "\n\n".join(parts) + "\n"
 
 
-def main():  # noqa: ANN201, D103
+def main() -> None:  # noqa: D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rid", choices=TARGETS, help="defaults to the current platform")
     parser.add_argument("--output-root", type=Path, help="defaults to RiMCP/Tools/McpProxy")
@@ -85,11 +128,11 @@ def main():  # noqa: ANN201, D103
     environment = dict(os.environ)
     if rid.startswith("osx-"):
         environment["MACOSX_DEPLOYMENT_TARGET"] = "10.15" if rid == "osx-x64" else "11.0"
-    command_options = {"cwd": root, "env": environment, "check": True}
+    command_options: CommandOptions = {"cwd": root, "env": environment, "check": True}
     ensure_target(target, command_options)
     cargo = ["cargo", "build", "--locked", "--release", "--manifest-path", "McpProxy/Cargo.toml", "--target", target]
     subprocess.run(cargo, **command_options)  # noqa: PLW1510, S603
-    metadata = json.loads(
+    metadata: Metadata = json.loads(
         subprocess.run(  # noqa: PLW1510, S603
             [  # noqa: S607
                 "cargo",

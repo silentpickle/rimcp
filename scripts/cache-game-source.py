@@ -12,18 +12,18 @@ import subprocess
 import tempfile
 
 
-def sha256(path):  # noqa: ANN001, ANN201, D103
+def sha256(path: Path) -> str:  # noqa: D103
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def segment(value):  # noqa: ANN001, ANN201, D103
+def segment(value: str) -> str:  # noqa: D103
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._+-]*", value):
         raise argparse.ArgumentTypeError("use a game build or package id without path separators")  # noqa: EM101, TRY003
     return value
 
 
-def main():  # noqa: ANN201, D103
+def main() -> None:  # noqa: D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-build", required=True, type=segment, help="Full game version and revision")
     parser.add_argument("--package", required=True, type=segment, help="Mod package id or ludeon.rimworld")

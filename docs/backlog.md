@@ -5,19 +5,6 @@ delete it when it lands, and name the commit that fixed it in that commit's mess
 
 Each item says where it is, what is wrong, why it matters, and roughly what the fix is.
 
-## Bugs
-
-### A ThingDef subclass has one kind as a def and another as a type
-
-- **Where:** `RiMCP/Source/Read/DefReadService.cs`, `KindForDef` and `KindForType`.
-- **What:** a mod's subclass of a listed type, such as `class MyThingDef : ThingDef`, reads as kind `thing` for each of
-  its defs (`KindForDef`), but its type is named for itself, `myThing` (`KindForType`), and sorts as unlisted.
-- **Why it matters:** an agent that lists kinds and then searches by one can see `myThing` in one place and never find
-  those defs under it, because they come back as `thing`.
-- **Fix:** decide which name is right (probably the listed parent's, `thing`) and make both functions agree. The pin
-  `Y1_def_kinds` in `ReadCoreChecks.cs` asserts today's split on purpose, so the fix changes that check, in its own fix
-  commit. Small.
-
 ## Not doable yet
 
 ### Piloting a gravship
@@ -69,12 +56,6 @@ Each item says where it is, what is wrong, why it matters, and roughly what the 
 - **What:** `cutOff` leaves prisoners out. They eat only what is in their cell, so the check has to ask whether food is
   in the cell or a warden can walk to it.
 - **Fix:** a second set of targets for prisoners. Small.
-
-### `assign_owner` names owners in the longer form
-
-- **Where:** `RiMCP/Source/Command/OwnerCommandService.cs`, `Result`.
-- **What:** its reply gives owners as full id objects and has no `freeSlots`, while the reads use `{id, name}`.
-- **Fix:** use `OwnerRead`'s row. It changes the `assign_owner` replay goldens. Small.
 
 ## Tests
 

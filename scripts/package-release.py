@@ -66,7 +66,7 @@ def copy_release_file(source: Path, destination: Path, relative: str) -> None:
         shutil.copyfile(source, destination)
 
 
-def main():  # noqa: ANN201, D103
+def main() -> None:  # noqa: D103
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, help="new directory for release files")
     parser.add_argument("--proxy-root", type=Path, help="directory containing the four published helpers")

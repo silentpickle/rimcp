@@ -77,21 +77,25 @@ namespace RiMCP.Read
             {
                 return;
             }
-            row["ownership"] = Describe(owners.AssignedPawnsForReading, owners.MaxAssignedPawnsCount, TakesOrders(owners));
+            row["ownership"] = Ownership(owners);
             if (building is Building_Bed bed)
             {
                 row["bed"] = BedRead.Describe(bed, owners);
             }
         }
 
+        // Who owns a building and how many more an order can add, as the reads and assign_owner's reply give it.
         // freeSlots counts what assign_owner can fill without taking anybody's place, so a building that takes no
         // owners by order has none to give.
-        private static Dictionary<string, object> Describe(List<Pawn> owners, int slots, bool assignable)
+        public static Dictionary<string, object> Ownership(CompAssignableToPawn owners)
         {
+            List<Pawn> assigned = owners.AssignedPawnsForReading;
+            int slots = owners.MaxAssignedPawnsCount;
+            bool assignable = TakesOrders(owners);
             return Dto.Obj(
-                Dto.Field("owners", People(owners)),
+                Dto.Field("owners", People(assigned)),
                 Dto.Field("slots", slots),
-                Dto.Field("freeSlots", assignable ? Math.Max(0, slots - owners.Count) : (int?)null),
+                Dto.Field("freeSlots", assignable ? Math.Max(0, slots - assigned.Count) : (int?)null),
                 Dto.Field("assignable", assignable ? (bool?)null : false));
         }
 

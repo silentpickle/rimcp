@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- `assign_owner` answers with `ownership`, as `list_buildings` and `get_building` give it: `owners` as `{id, name}`, `slots` and `freeSlots`. It had `owners` and `slots` at the top of its reply, with longer owner rows. `unassigned` lists `{id, name}` too.
+
 ## [2.2.0] - 2026-12-26
 
 ### For players

@@ -127,13 +127,11 @@ namespace RiMCP.Command
 
         private static CommandResult Result(bool changed, Building building, CompAssignableToPawn owners, List<Pawn> before, string alreadySatisfied, string movedFrom)
         {
-            List<Pawn> after = owners.AssignedPawnsForReading.ToList();
             return new CommandResult(changed, Dto.Obj(
                 Dto.Field("building", SummaryDto.Thing(building)),
-                Dto.Field("owners", after.Select(pawn => (object)SummaryDto.Pawn(pawn)).ToArray()),
-                Dto.Field("slots", owners.MaxAssignedPawnsCount),
+                Dto.Field("ownership", OwnerRead.Ownership(owners)),
                 // Assigning to a full bed replaces an owner, as in game.
-                Dto.Field("unassigned", changed && before.Except(after).Any() ? before.Except(after).Select(pawn => (object)SummaryDto.Pawn(pawn)).ToArray() : null),
+                Dto.Field("unassigned", OwnerRead.People(before.Except(owners.AssignedPawnsForReading))),
                 Dto.Field("movedFromBed", movedFrom),
                 Dto.Field("alreadySatisfied", alreadySatisfied)));
         }
