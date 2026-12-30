@@ -111,47 +111,97 @@ namespace RiMCP.Command
 
         public static IEnumerable<string> Run(Operation operation, SiteCriteria criteria, string worldId)
         {
-            int count = Find.WorldGrid.TilesCount;
-            List<KeyValuePair<double, object>> best = new List<KeyValuePair<double, object>>();
-            int matched = 0;
-            int invalid = 0;
-            List<Settlement> settlements = Find.WorldObjects.Settlements
-                .Where(settlement => settlement.Faction != null && !settlement.Faction.IsPlayer && settlement.Tile.Layer == Find.WorldGrid.Surface
-                    && (criteria.SettlementRelations == null || criteria.SettlementRelations.Contains(settlement.Faction.RelationKindWith(Faction.OfPlayer))))
-                .ToList();
-            List<Pair<Settlement, int>> encroached = new List<Pair<Settlement, int>>();
+            Scan scan = new Scan(criteria, worldId);
             Stopwatch frame = Stopwatch.StartNew();
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < scan.Total; i++)
             {
                 if (frame.Elapsed.TotalMilliseconds >= BudgetMsPerFrame)
                 {
-                    operation.Result = Progress(worldId, i, count, matched, invalid, best, false);
+                    operation.Result = scan.Progress(i, false);
                     yield return "searching";
-                    if (WorldId() != worldId)
-                    {
-                        throw new OperationEnded(Operation.Interrupted, "The world was generated again during the search, so its results no longer apply.");
-                    }
+                    RequireWorld(worldId);
                     frame.Restart();
                 }
-                SurfaceTile tile = Find.WorldGrid[i];
-                SiteFacts facts = Facts(i, tile);
+                scan.Consider(i);
+            }
+            operation.Result = scan.Progress(scan.Total, true);
+        }
+
+        private static void RequireWorld(string worldId)
+        {
+            if (WorldId() != worldId)
+            {
+                throw new OperationEnded(Operation.Interrupted, "The world was generated again during the search, so its results no longer apply.");
+            }
+        }
+
+        // One search's counts, and its best sites so far, best first.
+        private sealed class Scan
+        {
+            public readonly int Total = Find.WorldGrid.TilesCount;
+            private readonly SiteCriteria criteria;
+            private readonly string worldId;
+            private readonly List<Settlement> settlements;
+            private readonly List<KeyValuePair<double, object>> best = new List<KeyValuePair<double, object>>();
+            private readonly List<Pair<Settlement, int>> encroached = new List<Pair<Settlement, int>>();
+            private int matched;
+            private int invalid;
+
+            public Scan(SiteCriteria criteria, string worldId)
+            {
+                this.criteria = criteria;
+                this.worldId = worldId;
+                settlements = Find.WorldObjects.Settlements.Where(Counted).ToList();
+            }
+
+            private bool Counted(Settlement settlement)
+            {
+                return settlement.Faction != null && !settlement.Faction.IsPlayer && settlement.Tile.Layer == Find.WorldGrid.Surface
+                    && (criteria.SettlementRelations == null || criteria.SettlementRelations.Contains(settlement.Faction.RelationKindWith(Faction.OfPlayer)));
+            }
+
+            public void Consider(int id)
+            {
+                SurfaceTile tile = Find.WorldGrid[id];
+                SiteFacts facts = Facts(id, tile);
                 if (!PassesCheap(criteria, facts))
                 {
-                    continue;
+                    return;
                 }
-                PlanetTile planet = new PlanetTile(i, Find.WorldGrid.Surface);
+                PlanetTile planet = new PlanetTile(id, Find.WorldGrid.Surface);
                 bool coastal = tile.IsCoastal;
                 if (criteria.Coastal.HasValue && coastal != criteria.Coastal.Value)
                 {
-                    continue;
+                    return;
                 }
                 int days = GrowingDays(planet);
                 if (criteria.MinGrowingDays.HasValue && days < criteria.MinGrowingDays.Value)
                 {
-                    continue;
+                    return;
                 }
+                float? distance;
+                Settlement nearest = Nearest(planet, out distance);
+                if (!PassesDistance(criteria, distance) || Encroaches(planet))
+                {
+                    return;
+                }
+                matched++;
+                if (!TileFinder.IsValidTileForNewSettlement(planet, null))
+                {
+                    invalid++;
+                    return;
+                }
+                double score = Score(criteria, facts.Temperature, days);
+                if (best.Count < criteria.Limit || score > best[best.Count - 1].Key)
+                {
+                    Keep(score, Describe(id, tile, facts, coastal, days, nearest, distance, encroached));
+                }
+            }
+
+            private Settlement Nearest(PlanetTile planet, out float? distance)
+            {
                 Settlement nearest = null;
-                float? distance = null;
+                distance = null;
                 foreach (Settlement settlement in settlements)
                 {
                     float apart = Find.WorldGrid.ApproxDistanceInTiles(planet, settlement.Tile);
@@ -161,34 +211,38 @@ namespace RiMCP.Command
                         nearest = settlement;
                     }
                 }
-                if (!PassesDistance(criteria, distance))
-                {
-                    continue;
-                }
+                return nearest;
+            }
+
+            // Lists the settlements a colony there would encroach on, and says whether that rules the tile out.
+            private bool Encroaches(PlanetTile planet)
+            {
                 encroached.Clear();
                 SettlementProximityGoodwillUtility.AppendProximityGoodwillOffsets(planet, encroached, false, true);
-                if (criteria.AvoidEncroaching && encroached.Count > 0)
+                return criteria.AvoidEncroaching && encroached.Count > 0;
+            }
+
+            private void Keep(double score, object site)
+            {
+                best.Add(new KeyValuePair<double, object>(score, site));
+                best.Sort((a, b) => b.Key.CompareTo(a.Key));
+                if (best.Count > criteria.Limit)
                 {
-                    continue;
-                }
-                matched++;
-                if (!TileFinder.IsValidTileForNewSettlement(planet, null))
-                {
-                    invalid++;
-                    continue;
-                }
-                double score = Score(criteria, facts.Temperature, days);
-                if (best.Count < criteria.Limit || score > best[best.Count - 1].Key)
-                {
-                    best.Add(new KeyValuePair<double, object>(score, Describe(i, tile, facts, coastal, days, nearest, distance, encroached)));
-                    best.Sort((a, b) => b.Key.CompareTo(a.Key));
-                    if (best.Count > criteria.Limit)
-                    {
-                        best.RemoveAt(best.Count - 1);
-                    }
+                    best.RemoveAt(best.Count - 1);
                 }
             }
-            operation.Result = Progress(worldId, count, count, matched, invalid, best, true);
+
+            public object Progress(int scanned, bool done)
+            {
+                return Dto.Obj(
+                    Dto.Field("worldId", worldId),
+                    Dto.Field("scanned", scanned),
+                    Dto.Field("tiles", Total),
+                    Dto.Field("matching", matched),
+                    Dto.Field("matchingButNotSettleable", invalid > 0 ? (object)invalid : null),
+                    Dto.Field("complete", done),
+                    Dto.Field("sites", best.Select(pair => pair.Value).ToArray()));
+            }
         }
 
         public static SiteFacts Facts(int id, SurfaceTile tile)
@@ -228,18 +282,6 @@ namespace RiMCP.Command
                     Dto.Field("settlement", pair.First.LabelCap.ToString()),
                     Dto.Field("faction", pair.First.Faction.Name),
                     Dto.Field("goodwillPerQuadrum", pair.Second))).ToArray()));
-        }
-
-        private static object Progress(string worldId, int scanned, int total, int matched, int invalid, List<KeyValuePair<double, object>> best, bool done)
-        {
-            return Dto.Obj(
-                Dto.Field("worldId", worldId),
-                Dto.Field("scanned", scanned),
-                Dto.Field("tiles", total),
-                Dto.Field("matching", matched),
-                Dto.Field("matchingButNotSettleable", invalid > 0 ? (object)invalid : null),
-                Dto.Field("complete", done),
-                Dto.Field("sites", best.Select(pair => pair.Value).ToArray()));
         }
     }
 }
